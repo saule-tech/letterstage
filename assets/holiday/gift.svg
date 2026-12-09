@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230"><defs>
+<filter id="paint" x="-10%" y="-10%" width="120%" height="120%">
+ <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="warp"/>
+ <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="grain"/>
+ <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.05" result="speck"/>
+ <feComposite in="wob" in2="speck" operator="in" result="tex"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="2" result="streak"/>
+ <feColorMatrix in="streak" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 -0.18" result="hl"/>
+ <feComposite in="hl" in2="tex" operator="in" result="hl2"/>
+ <feMerge><feMergeNode in="tex"/><feMergeNode in="hl2"/></feMerge>
+</filter></defs><g filter="url(#paint)"><rect x="22" y="96" width="176" height="124" rx="6" fill="#2f4a3a"/>
+<rect x="12" y="70" width="196" height="40" rx="6" fill="#36543f"/>
+<g fill="#f1e5cf" opacity=".9"><rect x="40" y="110" width="8" height="110"/><rect x="72" y="110" width="8" height="110"/><rect x="140" y="110" width="8" height="110"/><rect x="172" y="110" width="8" height="110"/></g>
+<rect x="98" y="70" width="24" height="150" fill="#f0a6b3"/><rect x="12" y="84" width="196" height="14" fill="#f0a6b3" opacity=".0"/>
+<path d="M110 72 C 80 20, 30 30, 44 60 C 54 80, 96 78, 110 72z" fill="#f0a6b3"/><path d="M110 72 C 140 20, 190 30, 176 60 C 166 80, 124 78, 110 72z" fill="#e8899a"/>
+<ellipse cx="110" cy="72" rx="13" ry="11" fill="#d97386"/></g></svg>

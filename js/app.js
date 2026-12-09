@@ -1,0 +1,1818 @@
+/* Letterstage Studio — app: dashboard → project → template → editor. */
+
+const TEX_PX_PER_MM = 8;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, attrs = {}, kids = []) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(kids)) if (c != null && c !== false) n.append(c);
+  return n;
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const pid = () => Math.random().toString(36).slice(2, 10);
+
+const App = { projects: [], project: null, piece: null, view: 'home', side: 'outside', sel: null, mode: 'flat', guides: true, sheet: 'a4', leftTab: 'graphics', spin: true };
+
+/* ======================================================================
+   Helpers: toast, thumbnails, fold previews
+   ====================================================================== */
+let toastTimer;
+function toast(msg, action) {
+  const t = $('#toast'); t.innerHTML = '';
+  t.append(el('span', { text: msg }));
+  if (action) t.append(el('button', { type: 'button', class: 'link', onclick: () => { action.fn(); t.classList.remove('on'); }, text: action.label }));
+  t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 4200);
+}
+
+function ago(ts) {
+  const s = (Date.now() - ts) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+const thumbCache = new Map();
+function pieceThumb(piece, px = 240) {
+  const f = pieceFormat(piece);
+  if (!piece.design) return null;
+  const key = `${piece.id}:${piece.rev || 0}:${piece.shape || ''}:${px}`;
+  if (!thumbCache.has(key)) thumbCache.set(key, thumbnail(f, piece.design, 'outside', px).toDataURL('image/png'));
+  return thumbCache.get(key);
+}
+
+const sideCache = new Map();
+function sideURLs(f, design, key) {
+  if (key && sideCache.has(key)) return sideCache.get(key);
+  const s = Math.min(3, 520 / geom(f).W);
+  const v = { in: renderSide(document.createElement('canvas'), f, design, 'inside', s).toDataURL('image/jpeg', 0.85), out: renderSide(document.createElement('canvas'), f, design, 'outside', s).toDataURL('image/jpeg', 0.85) };
+  if (key) sideCache.set(key, v);
+  return v;
+}
+
+// A CSS-3D model of the format folding open, painted with a design's two sides.
+function foldPreview(f, urls, bw, bh) {
+  const g = geom(f), lie = f.pose === 'lie';
+  const s = lie ? Math.min(bw * 0.7 / g.W, bh * 0.8 / g.H) : Math.min(bw * 0.92 / g.W, bh * 0.84 / g.H);
+  const B = BLEED, bgSize = `${(g.W + 2 * B) * s}px ${(g.H + 2 * B) * s}px`;
+  const clip = (p, mirror) => 'polygon(' + shapePoly(p.shape, p.w, p.h).map(([x, y]) => `${((mirror ? p.w - x : x) / p.w * 100).toFixed(2)}% ${(y / p.h * 100).toFixed(2)}%`).join(',') + ')';
+  const panelEl = (k, parent) => {
+    const p = f.panels[k];
+    const node = el('div', { class: 'fp-pn', style: `width:${p.w * s}px;height:${p.h * s}px;left:${(p.x - (parent ? parent.x : g.W / 2)) * s}px;top:${(p.y - (parent ? parent.y : g.H / 2)) * s}px` });
+    const fIn = el('div', { class: 'fp-face in', style: `background-image:url(${urls.in});background-size:${bgSize};background-position:${-(B + p.x) * s}px ${-(B + p.y) * s}px;clip-path:${clip(p)}` });
+    const fOut = el('div', { class: 'fp-face out', style: `background-image:url(${urls.out});background-size:${bgSize};background-position:${-(B + g.W - p.x - p.w) * s}px ${-(B + p.y) * s}px;clip-path:${clip(p, true)}` });
+    node.append(fIn, fOut);
+    return node;
+  };
+  const nodes = [panelEl(0, null)];
+  for (const h of f.hinges) {
+    const info = hingeInfo(f, h), parent = f.panels[h.p], n = panelEl(h.c, parent);
+    const sign = (info.side === 'left' || info.side === 'below') ? 1 : -1, axis = info.dir === 'v' ? 'Y' : 'X';
+    n.style.transformOrigin = { left: '100% 50%', right: '0% 50%', above: '50% 100%', below: '50% 0%' }[info.side];
+    n.style.setProperty('--c', `rotate${axis}(${sign * h.closed}deg)`);
+    n.style.setProperty('--o', `rotate${axis}(${sign * h.open}deg)`);
+    n.style.animationDelay = `${-(h.delay || 0) * 1.2}s`;
+    n.classList.add('fold');
+    nodes[h.p].append(n); nodes[h.c] = n;
+  }
+  if (lie) nodes[0].classList.add('flip');
+  const rig = el('div', { class: `fp-rig pose-${f.pose}` }, [nodes[0]]);
+  return el('div', { class: 'fp', style: `width:${bw}px;height:${bh}px` }, [rig]);
+}
+
+/* ======================================================================
+   Persistence
+   ====================================================================== */
+let saveTimer;
+function touch(project = App.project) {
+  if (!project) return;
+  project.updatedAt = Date.now();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => Store.save(project), 600);
+  $('#save-state').textContent = 'Saving…';
+}
+Store.onSaved = () => { $('#save-state').textContent = '✓ Saved'; };
+
+function newPiece(formatId, styleKey = 'garden', name, details, shape) {
+  const f = FORMAT[formatId];
+  const pc = { id: pid(), name: name || f.name, formatId, styleKey: styleKey || 'garden', shape: shape || null, design: null, rev: 0, gsm: f.paper.rec };
+  pc.design = buildDesign(pieceFormat(pc), pc.styleKey, details);
+  if (shape) pc.design.shape = shape;
+  return pc;
+}
+// The style most of a project's pieces use, so new pieces can match the suite.
+function suiteStyle(p) {
+  const n = {}; for (const pc of p.pieces) if (pc.styleKey && pc.styleKey !== 'blank') n[pc.styleKey] = (n[pc.styleKey] || 0) + 1;
+  return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+async function loadUploads(p) { for (const u of p?.uploads || []) { try { await registerUpload(u); } catch (e) { console.warn(e); } } }
+
+/* ---------- readable colour: words switch ink when the paper behind them changes ---------- */
+function lumOf(hex) {
+  const n = parseInt((hex || '#ffffff').slice(1, 7), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+const contrast = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+function bestInk(bg, need = 3) {
+  const opts = [PAL.cobalt, PAL.paper, PAL.ink, '#FFFFFF', '#1E1A14'];
+  return opts.find(c => contrast(c, bg) >= need + 0.6) || opts.sort((a, b) => contrast(b, bg) - contrast(a, bg))[0];
+}
+function fixContrast(design, sides) {
+  let n = 0;
+  for (const s of sides) for (const it of design[s].items) {
+    const lineArt = it.type === 'shape' && ['line', 'lines', 'frame', 'dots'].includes(it.kind);
+    if (!(it.type === 'text' || it.type === 'postmark' || lineArt) || !it.color) continue;
+    if (it.finish && /^foil/.test(it.finish)) continue;
+    const need = it.type === 'text' ? 3 : 2;
+    if (contrast(it.color, design[s].bg) >= need) continue;
+    it.color = bestInk(design[s].bg, need); n++;
+  }
+  return n;
+}
+
+/* ---------- example projects: a cohesive suite where every piece has its own shape ---------- */
+function styled(pc, fn) { fn(pc.design); fixContrast(pc.design, ['outside', 'inside']); return pc; }
+function exampleProjects() {
+  const now = Date.now();
+  return [
+    { id: pid(), name: 'Garden supper', example: 'v9', createdAt: now, updatedAt: now, pieces: [
+      styled(newPiece('invite', 'lemon', 'Invitation', null, 'bigscallop'), d => { d.outside.bg = PAL.sunlight; d.texture = 'cotton'; }),
+      styled(newPiece('menu', 'garden', 'Menu', null, 'arch'), d => { d.outside.bg = PAL.cobalt; d.inside.bg = PAL.cobalt; d.texture = 'cotton'; }),
+      styled(newPiece('placecard', 'garden', 'Place card — Maya'), d => { d.outside.pattern = 'gingham'; d.outside.pc = PAL.cornflower; }),
+      newPiece('bifold', 'garden', 'Thank-you card', null, 'scalloptop'),
+      styled(newPiece('envelope', 'lemon', 'Envelope'), d => { d.inside.pattern = 'awning'; }),
+    ] },
+    { id: pid(), name: 'Jana’s 50th', example: 'v9', createdAt: now - 6e4, updatedAt: now - 6e4, pieces: [
+      newPiece('wavyinvite', 'fifty', 'Invitation'), newPiece('cloudrsvp', 'fifty', 'RSVP'), newPiece('ticket', 'fifty', 'Details card'),
+      newPiece('archtag', 'fifty', 'Favour tag'), newPiece('envelope', 'fifty', 'Envelope'),
+    ] },
+  ];
+}
+
+/* ======================================================================
+   Views
+   ====================================================================== */
+const isPhone = () => matchMedia('(max-width: 760px)').matches;
+function show(view) {
+  App.view = view;
+  $$('.view').forEach(v => v.hidden = v.id !== 'view-' + view);
+  $('#shell').hidden = !(view === 'home' || view === 'new' || view === 'ooh');
+  $$('#bottom-nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === view));
+  $('#ooh-link')?.classList.toggle('on', view === 'ooh');
+  document.body.dataset.view = view;
+  $$('.side-link[data-go="home"]').forEach(b => b.classList.toggle('on', view === 'home' && !App.filter));
+  if (view !== 'new') $$('#side-cats .side-link').forEach(b => b.classList.remove('on'));
+  Stage.setVisible((view === 'editor' && App.mode === '3d' && !F0()?.digital) || view === 'suite');
+  window.scrollTo(0, 0);
+}
+
+/* ---------- sidebar + dashboard ---------- */
+const CAT_ICON = {
+  cards: '<path d="M4 6l8-2v16l-8 2zM12 4l8 2v16l-8-2z"/>',
+  invites: '<rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+  table: '<path d="M4 19L8.5 7h7L20 19M8.5 7L12 19"/>',
+  tags: '<path d="M3.5 12.5l9-9H20v6.5l-9 9z"/><circle cx="16" cy="8" r="1.4"/>',
+  desk: '<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/>',
+  planning: '<rect x="3.5" y="5.5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4M8 14h2M14 14h2M8 17.5h2"/>',
+  editorial: '<path d="M12 6.5C9.5 5 6.5 4.5 3.5 5v13.5c3-.5 6 0 8.5 1.5 2.5-1.5 5.5-2 8.5-1.5V5c-3-.5-6 0-8.5 1.5zM12 6.5V20"/>',
+  wrap: '<rect x="3.5" y="9" width="17" height="11.5" rx="1"/><path d="M12 9v11.5M3.5 13.5h17M12 9C10 5 6.5 5 6.5 7.3S12 9 12 9c2-4 5.5-4 5.5-1.7S12 9 12 9"/>',
+  business: '<rect x="3" y="6" width="18" height="12.5" rx="1.5"/><circle cx="8.5" cy="11" r="2"/><path d="M13 10.5h5M13 14h5M5.8 15.5h5.4"/>',
+  digital: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+};
+const CAT_TINT = { cards: '#F9D7D2', invites: '#FBE3A0', table: '#D3DEF3', tags: '#E6DCF3', desk: '#DCE6CB', wrap: '#F9D3BC', business: '#E6E0D3', digital: '#CFE8E2' };
+const catIcon = id => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${CAT_ICON[id]}</g>`);
+
+const CAT_ART = { cards: 'cards', invites: 'invites', table: 'table', tags: 'tags', planning: 'planning', editorial: 'editorial', wrap: 'wrap', business: 'business', digital: 'digital' };
+const catArt = id => `assets/icons/cat-${CAT_ART[id] || 'desk'}.png`;
+
+/* collections: a shelf for projects (Weddings, Holidays…), plus favourites; kept in this browser */
+const Colls = {
+  KEY: 'letterstage.collections',
+  list() { try { const v = JSON.parse(localStorage.getItem(this.KEY)); if (Array.isArray(v)) return v; } catch { } return [{ id: 'weddings', name: 'Weddings' }, { id: 'parties', name: 'Parties & gatherings' }, { id: 'holidays', name: 'Holidays' }, { id: 'personal', name: 'Personal' }]; },
+  save(v) { try { localStorage.setItem(this.KEY, JSON.stringify(v)); } catch { } },
+  add(name) { const v = this.list(), c = { id: 'c' + pid(), name }; v.push(c); this.save(v); return c; },
+  name(id) { return id === 'fav' ? 'Favourites' : this.list().find(c => c.id === id)?.name; },
+};
+const heartSvg = () => svgIcon('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>');
+const folderSvg = () => svgIcon('<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>');
+function setFilter(f) { App.filter = f || null; renderHome(); }
+function buildSidebar() {
+  const box = $('#side-cats'); box.innerHTML = '';
+  for (const c of CATEGORIES) box.append(el('button', { type: 'button', class: 'side-link', 'data-cat': c.id, onclick: () => App.view === 'new' && NP.mode === 'new' ? (NP.cat = c.id, renderNew()) : openNew('new', c.id) }, [catIcon(c.id), c.name]));
+  const cb = $('#side-colls'); cb.innerHTML = '';
+  const n = id => App.projects.filter(p => id === 'fav' ? p.fav : p.coll === id).length;
+  const link = (id, name, icon) => el('button', { type: 'button', class: 'side-link' + (App.view === 'home' && App.filter === id ? ' on' : ''), onclick: () => setFilter(App.filter === id ? null : id) }, [icon, name, n(id) ? el('span', { class: 'count', text: n(id) }) : null]);
+  cb.append(link('fav', 'Favourites', heartSvg()), ...Colls.list().map(c => link(c.id, c.name, folderSvg())));
+  const add = el('button', { type: 'button', class: 'side-link add', onclick: () => {
+    const inp = el('input', { type: 'text', placeholder: 'Name', 'aria-label': 'New collection name', maxlength: 32 });
+    const ok = () => { const v = inp.value.trim(); if (v) { const c = Colls.add(v); toast(`Added “${v}”. Use ••• on a project to put it there.`); setFilter(c.id); } else buildSidebar(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') buildSidebar(); };
+    add.replaceWith(el('div', { class: 'side-new' }, [inp, el('button', { type: 'button', class: 'btn sm', onclick: ok, text: 'Add' })])); inp.focus();
+  } }, [svgIcon('<path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'), 'New collection']);
+  cb.append(add);
+}
+
+const meta = p => `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} · edited ${ago(p.updatedAt)}`;
+
+// A flat-lay photo of a project: its pieces scattered on a linen tablecloth.
+const layCache = new Map();
+function flatLay(p, w = 640, h = 480) {
+  const list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital).slice(0, 5);
+  const key = `${p.id}:${w}:${list.map(x => x.id + (x.rev || 0) + (x.shape || '')).join(',')}`;
+  if (layCache.has(key)) return layCache.get(key);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = '#EFE4D1'; x.fillRect(0, 0, w, h);
+  x.save(); x.globalAlpha = 0.5; const pat = x.createPattern(textureTile('linen'), 'repeat'); x.fillStyle = pat; x.fillRect(0, 0, w, h); x.restore();
+  const g = x.createRadialGradient(w * 0.42, h * 0.3, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+  g.addColorStop(0, 'rgba(255,250,240,.45)'); g.addColorStop(1, 'rgba(90,60,20,.16)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const area = pc => { const gg = geom(pieceFormat(pc)); return gg.W * gg.H; };
+  const under = pc => ['envelope', 'wrap', 'ribbon'].includes(FORMAT[pc.formatId].kind) ? 1 : 0;
+  const sorted = [...list].sort((a, b) => under(a) - under(b) || area(b) - area(a));
+  const spots = w / h > 1.6
+    ? [[0.36, 0.52, -6, 0.86], [0.62, 0.5, 5, 0.8], [0.86, 0.56, -4, 0.6], [0.13, 0.42, 9, 0.5], [0.5, 0.86, -11, 0.4]]
+    : [[0.32, 0.5, -6, 0.66], [0.66, 0.46, 5, 0.6], [0.84, 0.76, -4, 0.42], [0.14, 0.2, 10, 0.36], [0.52, 0.88, -12, 0.32]];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const pc = sorted[i], f = pieceFormat(pc), [sx, sy, rot, sz] = spots[i];
+    const t = thumbnail(f, pc.design, 'outside', 360, false), s = sz * h / Math.max(t.width, t.height * 1.05);
+    x.save(); x.translate(sx * w, sy * h); x.rotate(rot * Math.PI / 180);
+    x.shadowColor = 'rgba(50,35,10,.3)'; x.shadowBlur = h * 0.04; x.shadowOffsetY = h * 0.018;
+    x.drawImage(t, -t.width * s / 2, -t.height * s / 2, t.width * s, t.height * s); x.restore();
+  }
+  const url = c.toDataURL('image/jpeg', 0.86); layCache.set(key, url); return url;
+}
+
+function renderHome() {
+  show('home'); buildSidebar();
+  const all = [...App.projects].sort((a, b) => b.updatedAt - a.updatedAt), top = all[0];
+  const cont = $('#continue'); cont.innerHTML = ''; cont.hidden = !top || !!App.filter;
+  if (top && !App.filter) {
+    cont.onclick = () => openProject(top); cont.onkeydown = e => { if (e.key === 'Enter') openProject(top); };
+    const lead = top.pieces.find(x => x.design);
+    cont.append(el('div', { class: 'c-txt' }, [el('em', { text: 'Continue designing' }), el('h2', { text: top.name }), el('small', { text: meta(top) }), el('span', { class: 'link-arrow', text: 'Open project  →' })]),
+      el('div', { class: 'c-art' }, [el('img', { class: 'h-bells', src: 'assets/studio/hero-bluebells.png', alt: '' }), el('img', { class: 'h-env', src: 'assets/studio/hero-butterfly.png', alt: '' }),
+        lead ? el('img', { class: 'h-proj', src: pieceThumb(lead, 220), alt: `${top.name}: ${lead.name}` }) : null]));
+  }
+  const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
+  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '' }), el('span', { text: c.name }), c.isNew ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
+  renderProjectGrid();
+}
+function renderProjectGrid() {
+  const q = ($('#proj-search').value || '').trim().toLowerCase(), sort = $('#proj-sort').value, F_ = App.filter;
+  let list = App.projects.filter(p => (!F_ || (F_ === 'fav' ? p.fav : p.coll === F_)) && (!q || p.name.toLowerCase().includes(q) || p.pieces.some(x => x.name.toLowerCase().includes(q))));
+  list.sort(sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : sort === 'new' ? (a, b) => (b.createdAt || 0) - (a.createdAt || 0) : (a, b) => b.updatedAt - a.updatedAt);
+  const h = $('#proj-h'); h.innerHTML = '';
+  h.append(F_ ? Colls.name(F_) || 'Projects' : 'Your projects', ' ', el('small', { text: `(${list.length})` }), F_ ? el('button', { type: 'button', class: 'link clear', onclick: () => setFilter(null), text: 'Show all' }) : '');
+  const grid = $('#projects'); grid.innerHTML = '';
+  $('#projects-empty').hidden = App.projects.length > 0;
+  if (App.projects.length && !q) grid.append(newTile());
+  for (const p of list) grid.append(projectCard(p));
+  if (App.projects.length && !list.length) grid.append(el('p', { class: 'no-match', text: q ? `No projects match “${q}”.` : F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
+}
+function newTile() {
+  const go = () => openNew('new', undefined, App.filter && App.filter !== 'fav' ? App.filter : null);
+  return el('article', { class: 'proj new-tile', tabindex: 0, role: 'button', 'aria-label': 'New project', onclick: go, onkeydown: e => { if (e.key === 'Enter') go(); } }, [
+    el('div', { class: 'sc-y', style: 'height:100%' }, [el('div', { class: 'sc-x' }, [el('span', { class: 'dash' }), el('span', { class: 'plus-o', text: '+' }), el('b', { text: 'New project' }), el('i', { text: 'Create something new' })])])]);
+}
+
+function projectCard(p) {
+  const heart = el('button', { type: 'button', class: 'heart' + (p.fav ? ' on' : ''), 'aria-label': p.fav ? 'Remove from favourites' : 'Add to favourites', 'aria-pressed': String(!!p.fav), onclick: e => { e.stopPropagation(); p.fav = !p.fav; Store.save(p); renderHome(); } }, heartSvg());
+  const dots = el('button', { type: 'button', class: 'dots', 'aria-label': `More for ${p.name}`, text: '•••' });
+  dots.onclick = e => {
+    e.stopPropagation();
+    popMenu(dots, [
+      [p.fav ? 'Remove from favourites' : 'Add to favourites', () => { p.fav = !p.fav; Store.save(p); renderHome(); }],
+      ...Colls.list().filter(c => c.id !== p.coll).map(c => [`Move to ${c.name}`, () => { p.coll = c.id; Store.save(p); renderHome(); toast(`Moved to ${c.name}`); }]),
+      ...(p.coll ? [[`Take out of ${Colls.name(p.coll) || 'collection'}`, () => { delete p.coll; Store.save(p); renderHome(); }]] : []),
+      ['Duplicate', () => { const c = clone(p); c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now(); App.projects.push(c); Store.save(c); renderHome(); }],
+      ['Delete project', () => {
+        App.projects = App.projects.filter(x => x !== p); renderHome();
+        let undone = false; const t = setTimeout(() => { if (!undone) Store.remove(p.id); }, 6000);
+        toast(`Deleted “${p.name}”`, { label: 'Undo', fn: () => { undone = true; clearTimeout(t); App.projects.push(p); renderHome(); } });
+      }, 'danger'],
+    ]);
+  };
+  return el('article', { class: 'proj', tabindex: 0, onclick: () => openProject(p), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openProject(p); } }, [heart,
+    el('div', { class: 'sc-y' }, [el('div', { class: 'sc-x' }, [
+      el('div', { class: 'proj-art' }, p.pieces.some(x => x.design) ? [el('img', { src: flatLay(p, 520, 390), alt: '' })] : [el('span', { class: 'proj-empty', text: 'No pieces yet' })]),
+      el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', { text: p.name }), el('small', { text: meta(p) })]), dots]),
+    ])])]);
+}
+
+/* ---------- new project / add pieces: one page, many pieces, straight into the editor ---------- */
+const POPULAR = ['cal-month', 'invite', 'bifold', 'menu', 'placecard', 'wavyinvite', 'cloudrsvp', 'envelope', 'archtag', 'butterfly', 'ticket'];
+const NP = { mode: 'new', picked: [], cat: 'popular', style: 'garden', set: null, details: null };
+
+function openNew(mode = 'new', cat, coll = null) {
+  NP.coll = coll;
+  Object.assign(NP, { mode, picked: [], cat: cat || 'popular', set: null, details: null, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
+  show('new');
+  $('#new-title').textContent = mode === 'new' ? 'New project' : 'Add pieces';
+  $('#np-name-row').hidden = mode !== 'new';
+  $('#new-back').textContent = mode === 'new' ? '← Back to studio' : `← Back to ${App.project.name}`;
+  if (mode === 'new') $('#np-name').value = '';
+  renderNew();
+}
+
+function fmtTile(f) {
+  const d = buildDesign(f, NP.style, NP.details), on = NP.picked.includes(f.id);
+  const tile = el('button', { type: 'button', class: 'fmt-tile' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: async () => {
+    const has = NP.picked.includes(f.id);
+    if (!has && f.premium && !isUnlocked('fmt-' + f.id) && !(await paywall({ id: 'fmt-' + f.id, title: f.name, why: `${f.name} is a premium format: ${f.size}.`, art: () => foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 220, 160) }))) return;
+    NP.picked = has ? NP.picked.filter(x => x !== f.id) : [...NP.picked, f.id];
+    tile.classList.toggle('on', !has); tile.setAttribute('aria-pressed', String(!has));
+    syncNewFoot(); if (NP.picked.length <= 1) renderLooks();
+  } }, [
+    foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 150, 108),
+    el('span', { class: 'fmt-txt' }, [el('b', {}, [f.name, f.premium ? el('i', { class: 'pill' + (isUnlocked('fmt-' + f.id) ? '' : ' lock'), text: '★' }) : null]), el('small', { text: f.size })]),
+    el('span', { class: 'tick', 'aria-hidden': 'true' }),
+  ]);
+  return tile;
+}
+
+function renderNew() {
+  const body = $('#new-body'), add = NP.mode === 'add'; body.innerHTML = '';
+  $$('#side-cats .side-link').forEach(b => b.classList.toggle('on', b.dataset.cat === NP.cat));
+  body.append(el('h2', { class: 'new-h2', text: add ? `What else does ${App.project.name} need?` : 'Choose your pieces' }),
+    el('p', { class: 'new-sub', text: 'Pick as many as you like, then create. You can add more any time.' }),
+    // on a phone, "Create" opens a grid of painted formats first (like the mockup), then the formats in one
+    isPhone() && NP.cat === 'popular' && !add ? el('div', { class: 'cat-tiles' }, CATEGORIES.map(c => el('button', { type: 'button', class: 'cat-tile', onclick: () => { NP.cat = c.id; renderNew(); window.scrollTo(0, 0); } }, [el('img', { src: catArt(c.id), alt: '' }), el('span', { text: c.name })]))) : null,
+    isPhone() && NP.cat !== 'popular' ? el('div', { class: 'cat-page' }, [el('button', { type: 'button', class: 'link back', onclick: () => { NP.cat = 'popular'; renderNew(); }, text: '← All formats' }), el('h2', { class: 'new-h2', text: CATEGORIES.find(c => c.id === NP.cat)?.name }), el('p', { class: 'new-sub cat-blurb', text: CATEGORIES.find(c => c.id === NP.cat)?.blurb + '.' })]) : null,
+    el('div', { class: 'cat-chips' }, [['popular', 'Popular'], ...CATEGORIES.map(c => [c.id, c.name])].map(([k, l]) => el('button', { type: 'button', class: 'chip' + (NP.cat === k ? ' on' : ''), onclick: () => { NP.cat = k; renderNew(); }, text: l }))),
+    el('div', { class: 'pick-grid' }, (NP.cat === 'popular' ? POPULAR.map(id => FORMAT[id]) : FORMATS.filter(f => f.cat === NP.cat || f.also?.includes(NP.cat))).map(fmtTile)),
+    el('section', { class: 'new-sec', id: 'np-looks' }));
+  renderLooks();
+  if (!add) body.append(el('section', { class: 'new-sec' }, [
+    el('h2', { class: 'new-h2 sm', text: 'Or start from a ready-made set' }),
+    el('p', { class: 'new-sub', text: 'Every piece an occasion needs, picked for you.' }),
+    el('div', { class: 'coll-grid' }, COLLECTIONS.map(c => el('button', { type: 'button', class: 'coll', onclick: () => {
+      NP.set = c; NP.picked = [...c.formats]; NP.details = c.details ? { ...DETAILS_DEFAULT } : null; NP.style = c.style || NP.style;
+      renderNew(); $('#np-looks').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } }, [
+      el('div', { class: 'coll-art' }, c.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], c.style || 'garden'), 'outside', 90).toDataURL(), alt: '' }))),
+      el('b', { text: c.name }), el('small', { text: c.blurb }),
+    ]))),
+  ]));
+  syncNewFoot();
+}
+
+function renderLooks() {
+  const sec = $('#np-looks'); if (!sec) return; sec.innerHTML = '';
+  const f = FORMAT[NP.picked[0] || 'invite'];
+  sec.append(el('h2', { class: 'new-h2 sm', text: 'Pick a look' }), el('p', { class: 'new-sub', text: 'Every piece is designed to match, each in its own way. Change it any time.' }),
+    el('div', { class: 'style-row' }, STYLE_ORDER.filter(k => k !== 'blank').map(key => {
+      const st = STYLES[key];
+      return el('button', { type: 'button', class: 'mini-tpl' + (NP.style === key ? ' on' : ''), onclick: async () => {
+        if (st.premium && !isUnlocked('tpl-' + key) && !(await paywall({ id: 'tpl-' + key, title: st.name, why: `${st.name} is a premium template.`, art: () => el('img', { src: thumbnail(f, buildDesign(f, key), 'outside', 240).toDataURL(), alt: '' }) }))) return;
+        NP.style = key; renderNew();
+      } }, [el('img', { src: thumbnail(f, buildDesign(f, key, NP.details), 'outside', 110).toDataURL(), alt: '' }), el('small', {}, [st.name, st.premium && !isUnlocked('tpl-' + key) ? el('i', { class: 'pill lock', text: '★' }) : null])]);
+    })));
+  if (NP.details) {
+    const form = el('div', { class: 'detail-form' });
+    for (const [k, label] of [['company', 'Business name'], ['name', 'Your name'], ['title', 'Role'], ['email', 'Email'], ['web', 'Website'], ['phone', 'Phone']])
+      form.append(el('label', { class: 'field' }, [el('span', { text: label }), el('input', { type: 'text', value: NP.details[k], 'aria-label': label, oninput: e => { NP.details[k] = e.target.value; } })]));
+    sec.append(el('h3', { class: 'dlg-sub', text: 'Your details, typed once for every piece' }), form);
+  }
+}
+
+function syncNewFoot() {
+  const box = $('#np-picked'), n = NP.picked.length, add = NP.mode === 'add'; box.innerHTML = '';
+  if (!n) box.append(el('span', { text: 'Nothing picked yet' }));
+  for (const id of NP.picked) box.append(el('button', { type: 'button', class: 'chip', title: 'Remove', onclick: () => { NP.picked = NP.picked.filter(x => x !== id); renderNew(); } }, [FORMAT[id].name, el('b', { text: '✕' })]));
+  const go = $('#np-create'); go.disabled = !n;
+  go.textContent = add ? (n ? `Add ${n} piece${n === 1 ? '' : 's'} →` : 'Add pieces →') : (n ? `Create project · ${n} piece${n === 1 ? '' : 's'} →` : 'Create project →');
+}
+
+function createFromNew() {
+  if (!NP.picked.length) return;
+  if (NP.mode === 'new') {
+    const name = $('#np-name').value.trim() || NP.set?.name || 'Untitled project';
+    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)) };
+    App.projects.push(p); Store.save(p); openProject(p);
+  } else {
+    const added = NP.picked.map(id => newPiece(id, NP.style, undefined, App.project.details));
+    App.project.pieces.push(...added); touch(); openPiece(added[0]);
+    toast(`Added ${added.length} piece${added.length === 1 ? '' : 's'}${suiteStyle(App.project) === NP.style ? ' to match your suite' : ''}`);
+  }
+}
+
+/* ---------- open a project: straight into the editor ---------- */
+async function openProject(p) {
+  App.project = p; await loadUploads(p);
+  if (!p.pieces.length) { openNew('add'); return; }
+  openPiece(p.pieces.find(x => x.id === p.lastPiece) || p.pieces[0]);
+}
+function openPiece(pc) {
+  App.piece = pc; App.project.lastPiece = pc.id;
+  if (!pc.design) { pc.styleKey ||= suiteStyle(App.project) || 'garden'; pc.design = buildDesign(pieceFormat(pc), pc.styleKey, App.project.details); touch(); }
+  openEditor();
+}
+
+/* ======================================================================
+   Editor
+   ====================================================================== */
+const texCanvas = { inside: document.createElement('canvas'), outside: document.createElement('canvas') };
+const ed = { canvas: null, ctx: null, sc: 1, ox: 0, oy: 0, drag: null, dpr: 1, zoom: 1, panX: 0, panY: 0, fit: 0, pointers: new Map(), space: false };
+const hist = { past: [], future: [], cur: '' };
+const F = () => pieceFormat(App.piece);
+const F0 = () => App.piece ? pieceFormat(App.piece) : null;
+const D = () => App.piece.design;
+
+function openEditor() {
+  const was = App.view === 'editor';
+  show('editor');
+  const pc = App.piece, f = F();
+  App.side = 'outside'; App.sel = null; App.inspGroup = null; ed.zoom = 1; ed.panX = 0; ed.panY = 0;
+  hist.past = []; hist.future = []; hist.cur = JSON.stringify(pc.design);
+  $('.ed-main').classList.remove('sheet-left', 'sheet-insp');
+  const pj = $('#ed-proj'); pj.value = App.project.name;
+  pj.oninput = () => { App.project.name = pj.value.trim() || 'Untitled project'; touch(); };
+  pj.onkeydown = e => { if (e.key === 'Enter') pj.blur(); };
+  const nm = $('#ed-name'); nm.value = pc.name; nm.oninput = () => { pc.name = nm.value || FORMAT[pc.formatId].name; touch(); renderStrip(); };
+  nm.onkeydown = e => { if (e.key === 'Enter') nm.blur(); };
+  $('#ed-format').textContent = `${f.name} · ${f.size}`;
+  const names = sideNames(f);
+  $$('[data-side]').forEach(b => { b.classList.toggle('on', b.dataset.side === 'outside'); b.textContent = names[b.dataset.side]; });
+  $('[data-mode="3d"]').textContent = f.digital ? 'Phone' : '3D';
+  $('#print-btn').textContent = isPhone() ? 'Share' : (f.digital ? 'Send & share' : 'Print · Send · Use');
+  if (!was) Stage.attach($('#stage'));
+  setMode(App.mode === '3d' && was ? '3d' : 'flat');
+  rebuildGeometry(false);
+  renderStrip(); buildLeft(); buildInspector(); renderCalNav(); updateHistUI(); drawEditor(); updateZoomUI();
+}
+// Shape or format changed: new dieline in 3D, new textures.
+function rebuildGeometry(draw = true) {
+  const f = F(), pc = App.piece;
+  renderTextures();
+  Stage.build(f, texCanvas.inside, texCanvas.outside);
+  Stage.setThickness(gsmToMm(pc.gsm || f.paper.rec));
+  if (App.mode === '3d' && !f.digital) { Stage.frameCamera(); if (Stage.isStatic(f)) Stage.applyPose(1); else { Stage.applyPose(0); Stage.play(2600); } }
+  if (draw) { drawEditor(); renderStrip(); }
+}
+
+/* ---------- the pieces strip: every piece of the suite one tap away ---------- */
+function renderStrip() {
+  const s = $('#pieces-strip'); if (!s || !App.project) return; s.innerHTML = '';
+  for (const pc of App.project.pieces) {
+    const on = pc === App.piece;
+    s.append(el('div', { class: 'pc-wrap' }, [
+      el('button', { type: 'button', class: 'pc-chip' + (on ? ' on' : ''), title: on ? pc.name : `Edit ${pc.name}`, 'aria-current': on ? 'true' : null, onclick: () => { if (!on) openPiece(pc); } }, [el('img', { src: pieceThumb(pc, 120), alt: '' }), el('span', { text: pc.name })]),
+      on ? el('button', { type: 'button', class: 'pc-more', title: 'Piece options', 'aria-label': `Options for ${pc.name}`, onclick: e => pieceMenu(e.currentTarget, pc) }, '⋯') : null,
+    ]));
+  }
+  s.append(el('button', { type: 'button', class: 'pc-chip tool', onclick: () => openNew('add') }, [el('b', { text: '+' }), el('span', { text: 'Add piece' })]),
+    el('button', { type: 'button', class: 'pc-chip tool', onclick: openSuite }, [svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 15l9-4 9 4-9 4z"/><path d="M7 13V6l5-2v7M17 13V8l-5-4"/></g>'), el('span', { text: 'Suite in 3D' })]));
+  requestAnimationFrame(() => s.querySelector('.pc-chip.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
+}
+let stripTimer;
+const refreshStripSoon = () => { clearTimeout(stripTimer); stripTimer = setTimeout(() => { const img = $('#pieces-strip .pc-chip.on img'); if (img && App.piece) img.src = pieceThumb(App.piece, 120); }, 700); };
+
+function popMenu(anchor, items) {
+  $$('.pop-menu').forEach(m => m.remove());
+  const r = anchor.getBoundingClientRect();
+  const m = el('div', { class: 'pop-menu', role: 'menu' }, items.map(([label, fn, cls]) => el('button', { type: 'button', role: 'menuitem', class: cls || '', onclick: () => { m.remove(); fn(); }, text: label })));
+  document.body.append(m);
+  const mh = m.offsetHeight, mw = m.offsetWidth;
+  m.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left)) + 'px';
+  m.style.top = (r.top - mh - 6 > 8 ? r.top - mh - 6 : r.bottom + 6) + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off); } }), 0);
+}
+function pieceMenu(anchor, pc) {
+  const p = App.project;
+  popMenu(anchor, [
+    ['Duplicate piece', () => { const c = clone(pc); c.id = pid(); c.name = pc.name + ' (copy)'; p.pieces.splice(p.pieces.indexOf(pc) + 1, 0, c); touch(); openPiece(c); }],
+    ['Delete piece', () => {
+      const i = p.pieces.indexOf(pc); p.pieces.splice(i, 1); touch();
+      if (p.pieces.length) openPiece(p.pieces[Math.max(0, i - 1)]); else renderHome();
+      toast(`Removed “${pc.name}”`, { label: 'Undo', fn: () => { p.pieces.splice(i, 0, pc); touch(); App.project = p; openPiece(pc); } });
+    }, 'danger'],
+  ]);
+}
+
+/* ---------- phone sheets: tools and settings slide up under the canvas, never over it ---------- */
+function closeSheets() {
+  const m = $('.ed-main'); m.classList.remove('sheet-left', 'sheet-insp'); App.inspGroup = null;
+  $$('#ctx-bar button[data-g]').forEach(b => b.classList.remove('on'));
+}
+function openInspGroup(g) {
+  const m = $('.ed-main');
+  if (App.inspGroup === g && m.classList.contains('sheet-insp')) { closeSheets(); return; }
+  App.inspGroup = g; m.classList.remove('sheet-left'); m.classList.add('sheet-insp'); buildInspector();
+}
+function editText() {
+  const it = selItem(); if (!it || it.type !== 'text') return;
+  if (isPhone()) { App.inspGroup = null; openInspGroup('edit'); }
+  const ta = $('#insp-text'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+
+function setMode(m) {
+  App.mode = m;
+  $$('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
+  const f = F(), phone = f.digital && m === '3d';
+  $('#flat-wrap').hidden = m !== 'flat'; $('#stage-wrap').hidden = m !== '3d' || f.digital; $('#phone-wrap').hidden = !phone;
+  $('#side-seg').hidden = m !== 'flat' || !!f.oneSided;
+  $('.ed-main').classList.toggle('mode3d', m === '3d');
+  if (m === '3d') { App.sel = null; $('.ed-main').classList.remove('sheet-left', 'sheet-insp'); }
+  Stage.setVisible(App.view === 'editor' && m === '3d' && !f.digital);
+  if (phone) renderPhone();
+  else if (m === '3d') { Stage.frameCamera(); Stage.setAutoRotate(App.spin); if (Stage.isStatic(f)) Stage.applyPose(1); else { Stage.applyPose(0); Stage.play(2600); } }
+  buildInspector(); renderCalNav();
+  if (m === 'flat') requestAnimationFrame(drawEditor);
+}
+
+/* ---------- history ---------- */
+function commit() {
+  const s = JSON.stringify(D());
+  if (s === hist.cur) return;
+  hist.past.push(hist.cur); if (hist.past.length > 100) hist.past.shift();
+  hist.cur = s; hist.future = [];
+  App.piece.rev = (App.piece.rev || 0) + 1; touch(); updateHistUI(); refreshStripSoon();
+}
+let commitTimer;
+const commitSoon = () => { clearTimeout(commitTimer); commitTimer = setTimeout(commit, 450); };
+function restore(s) {
+  App.piece.design = JSON.parse(s); hist.cur = s; App.sel = null; App.piece.rev = (App.piece.rev || 0) + 1; touch();
+  const sh = App.piece.design.shape || null;
+  if ((App.piece.shape || null) !== sh) { App.piece.shape = sh; rebuildGeometry(); if (App.leftTab === 'templates') buildLeft(); }
+  changed(true); updateHistUI(); refreshStripSoon(); renderCalNav();
+}
+function undo() { clearTimeout(commitTimer); commit(); if (!hist.past.length) return; hist.future.push(hist.cur); restore(hist.past.pop()); }
+function redo() { if (!hist.future.length) return; hist.past.push(hist.cur); restore(hist.future.pop()); }
+function updateHistUI() { $('#undo').disabled = !hist.past.length; $('#redo').disabled = !hist.future.length; }
+
+/* ---------- rendering ---------- */
+let raf = 0, rebuildInsp = false;
+function changed(insp = false) {
+  rebuildInsp = rebuildInsp || insp;
+  if (raf) return;
+  raf = requestAnimationFrame(() => { raf = 0; renderTextures(); Stage.refreshTextures(); drawEditor(); if (App.mode === '3d' && F().digital) renderPhone(); if (rebuildInsp) { rebuildInsp = false; buildInspector(); } });
+}
+function renderTextures() { for (const side of ['inside', 'outside']) renderSide(texCanvas[side], F(), D(), side, TEX_PX_PER_MM); }
+
+function edLayout() {
+  const c = ed.canvas, r = c.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+  if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+  const g = geom(F()), m = 12, top = 14, bot = 10, reserve = 48; // room for the floating view controls on top and the zoom bar below
+  const fit = Math.min((r.width - 32) / (g.W + 2 * m), (r.height - 24 - reserve * 1.6) / (g.H + top + bot));
+  ed.fit = fit; ed.dpr = dpr; ed.sc = fit * ed.zoom * dpr;
+  ed.ox = (r.width * dpr - g.W * ed.sc) / 2 + ed.panX * dpr;
+  ed.oy = (r.height * dpr - (g.H + top + bot) * ed.sc) / 2 + top * ed.sc + ed.panY * dpr + reserve * 0.2 * dpr;
+}
+const toMM = (px, py) => [(px * ed.dpr - ed.ox) / ed.sc, (py * ed.dpr - ed.oy) / ed.sc];
+
+/* ---------- zoom & pan ---------- */
+const ZOOM_MIN = 0.4, ZOOM_MAX = 8;
+function zoomAt(z, px, py) {
+  if (px == null) { const r = ed.canvas.getBoundingClientRect(); px = r.width / 2; py = r.height / 2; }
+  const [mx, my] = toMM(px, py);
+  ed.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+  edLayout();
+  ed.panX += px - (ed.ox + mx * ed.sc) / ed.dpr;
+  ed.panY += py - (ed.oy + my * ed.sc) / ed.dpr;
+  drawEditor(); updateZoomUI();
+}
+function zoomFit() { ed.zoom = 1; ed.panX = 0; ed.panY = 0; drawEditor(); updateZoomUI(); }
+// Shows real print size (100 % = the sheet at its true size on a ~96 dpi screen).
+function updateZoomUI() {
+  const lbl = $('#zoom-label'); if (!lbl || !ed.fit) return;
+  lbl.textContent = Math.round(ed.fit * ed.zoom / 3.78 * 100) + '%';
+}
+
+function drawEditor() {
+  if (!ed.canvas || App.view !== 'editor' || App.mode !== 'flat') return;
+  edLayout();
+  const { ctx, canvas: c, sc, ox, oy } = ed, f = F(), g = geom(f), side = App.side;
+  if (!c.width || !c.height) return;
+  const ws = getComputedStyle(document.documentElement).getPropertyValue('--workspace').trim() || '#efe6d6';
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
+  ctx.setTransform(sc, 0, 0, sc, ox, oy);
+  ctx.save(); ctx.shadowColor = 'rgba(40,30,10,.18)'; ctx.shadowBlur = 18 * ed.dpr; ctx.shadowOffsetY = 6 * ed.dpr;
+  shapePath(ctx, f, side); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+  // draw the side directly (not from the texture) so text and art stay sharp at any zoom
+  ctx.save(); ctx.beginPath(); ctx.rect(-BLEED, -BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED); ctx.clip();
+  paintSide(ctx, D(), side, -BLEED, -BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED);
+  ctx.restore();
+  const veil = (alpha, withBleed) => {
+    const v = document.createElement('canvas'); v.width = c.width; v.height = c.height;
+    const vc = v.getContext('2d'); vc.fillStyle = ws; vc.fillRect(0, 0, v.width, v.height);
+    vc.setTransform(sc, 0, 0, sc, ox, oy); vc.globalCompositeOperation = 'destination-out';
+    shapePath(vc, f, side); vc.fill();
+    if (withBleed) { cutPath(vc, f, side); vc.lineWidth = BLEED * 2; vc.lineCap = 'round'; vc.stroke(); }
+    vc.globalCompositeOperation = 'source-over'; vc.beginPath(); for (const h of sideHoles(f, side)) holePath(vc, h); vc.fill();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; ctx.drawImage(v, 0, 0); ctx.restore();
+  };
+  veil(App.guides ? 0.62 : 1, false); veil(1, true);
+  const px = ed.dpr / sc;
+  cutPath(ctx, f, side); ctx.lineWidth = 1.25 * px; ctx.strokeStyle = PAL.cobalt; ctx.stroke();
+  if (App.guides) {
+    ctx.save(); ctx.setLineDash([5 * px, 4 * px]); ctx.strokeStyle = PAL.coral; ctx.lineWidth = 1.5 * px;
+    for (const l of sideFolds(f, side)) {
+      ctx.beginPath();
+      if (l.dir === 'v') { ctx.moveTo(l.x1, l.y1 - 6); ctx.lineTo(l.x2, l.y2 + 6); } else { ctx.moveTo(l.x1 - 6, l.y1); ctx.lineTo(l.x2 + 6, l.y2); }
+      ctx.stroke();
+    }
+    ctx.setLineDash([2 * px, 3 * px]); ctx.strokeStyle = 'rgba(24,61,164,.45)'; ctx.lineWidth = px;
+    for (let k = 0; k < f.panels.length; k++) { ctx.beginPath(); polyPath(ctx, sidePanelPoly(f, side, k, SAFE)); ctx.stroke(); }
+    ctx.restore();
+  }
+  ctx.font = `500 ${10 * px}px Inter, system-ui, sans-serif`; ctx.fillStyle = 'rgba(24,61,164,.75)'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${1.1 * px}px`;
+  const labels = panelLabels(f, side), drawnRows = new Set();
+  for (const [k, lab] of Object.entries(labels)) {
+    const r = sidePanelRect(f, side, +k);
+    if (r.y > 0.5) { ctx.save(); ctx.translate(r.x - BLEED - 3, r.y + r.h / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(lab.toUpperCase(), 0, 0); ctx.restore(); continue; }
+    ctx.fillText(lab.toUpperCase(), r.x + r.w / 2, -BLEED - 4); drawnRows.add(k);
+  }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  const it = selItem();
+  if (it) {
+    const b = itemBounds(it), pad = 1.5;
+    ctx.save(); ctx.translate(it.x, it.y); if (it.rot) ctx.rotate(it.rot * Math.PI / 180);
+    ctx.strokeStyle = PAL.cobalt; ctx.lineWidth = 1.2 * px; ctx.setLineDash([4 * px, 3 * px]);
+    ctx.strokeRect(-b.w / 2 - pad, -b.h / 2 - pad, b.w + 2 * pad, b.h + 2 * pad);
+    ctx.setLineDash([]); ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(b.w / 2 + pad, b.h / 2 + pad, 5 * px, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+}
+
+const selItem = () => App.piece?.design?.[App.side].items.find(i => i.id === App.sel) || null;
+
+function toLocal(it, mx, my) {
+  const a = -(it.rot || 0) * Math.PI / 180, dx = mx - it.x, dy = my - it.y;
+  return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)];
+}
+function hit(mx, my) {
+  const items = D()[App.side].items, it = selItem();
+  if (it) { const b = itemBounds(it), [lx, ly] = toLocal(it, mx, my); if (Math.hypot(lx - b.w / 2 - 1.5, ly - b.h / 2 - 1.5) < 9 * ed.dpr / ed.sc) return { it, mode: 'resize' }; }
+  for (let i = items.length - 1; i >= 0; i--) {
+    const c = items[i]; if (c.hidden || !onThisMonth(c)) continue;
+    const b = itemBounds(c), [lx, ly] = toLocal(c, mx, my);
+    if (Math.abs(lx) > b.w / 2 + 1 || Math.abs(ly) > b.h / 2 + 1) continue;
+    // a frame is hollow: grab it by its edge (or anywhere once selected) so words inside stay clickable
+    const edge = Math.max(2.5, 10 * ed.dpr / ed.sc);
+    if (c.kind === 'frame' && c !== it && Math.abs(lx) < b.w / 2 - edge && Math.abs(ly) < b.h / 2 - edge) continue;
+    return { it: c, mode: 'move' };
+  }
+  return null;
+}
+
+function initEditor() {
+  ed.canvas = $('#ed'); ed.ctx = ed.canvas.getContext('2d');
+  new ResizeObserver(() => { drawEditor(); updateZoomUI(); }).observe(ed.canvas.parentElement);
+  ed.canvas.addEventListener('pointerdown', e => {
+    const r = ed.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, [mx, my] = toMM(px, py);
+    if (ed.picker) {
+      const cb = ed.picker, c = sampleAt(px, py); stopDropper(); cb(c);
+      toast(`Picked ${c.toUpperCase()}`); e.preventDefault(); return;
+    }
+    ed.pointers.set(e.pointerId, { x: px, y: py });
+    ed.canvas.setPointerCapture(e.pointerId);
+    if (ed.pointers.size === 2) { // two fingers: pinch to zoom
+      const [a, b] = [...ed.pointers.values()];
+      ed.drag = { mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y), z0: ed.zoom };
+      return;
+    }
+    const h = ed.space || e.button === 1 ? null : hit(mx, my);
+    if (h) {
+      const wasSel = App.sel === h.it.id;
+      App.sel = h.it.id;
+      if (!wasSel && isPhone()) $('.ed-main').classList.remove('sheet-left');
+      ed.drag = { ...h, wasSel, sx: mx, sy: my, x: h.it.x, y: h.it.y, w: h.it.w, hh: h.it.h, size: h.it.size, d0: Math.hypot(mx - h.it.x, my - h.it.y) };
+    } else {
+      // empty space (or space bar held): drag to move around the sheet
+      if (!ed.space && App.sel) { App.sel = null; if (isPhone()) closeSheets(); }
+      ed.drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, px: ed.panX, py: ed.panY, moved: false };
+      ed.canvas.style.cursor = 'grabbing';
+    }
+    drawEditor(); buildInspector();
+  });
+  ed.canvas.addEventListener('pointermove', e => {
+    const r = ed.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, [mx, my] = toMM(px, py);
+    if (ed.picker) {
+      const lp = $('#loupe'); if (lp) { const c = sampleAt(px, py); lp.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--c:${c}`; lp.dataset.hex = c.toUpperCase(); }
+      return;
+    }
+    if (ed.pointers.has(e.pointerId)) ed.pointers.set(e.pointerId, { x: px, y: py });
+    if (!ed.drag) { const h = ed.space ? null : hit(mx, my); ed.canvas.style.cursor = ed.space ? 'grab' : h ? (h.mode === 'resize' ? 'nwse-resize' : 'move') : 'grab'; return; }
+    const d = ed.drag, it = d.it, f = F(), g = geom(f);
+    if (d.mode === 'pinch') {
+      const [a, b] = [...ed.pointers.values()]; if (!b) return;
+      zoomAt(d.z0 * Math.hypot(a.x - b.x, a.y - b.y) / d.d0, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      return;
+    }
+    if (d.mode === 'pan') { ed.panX = d.px + e.clientX - d.sx; ed.panY = d.py + e.clientY - d.sy; drawEditor(); return; }
+    if (Math.hypot(mx - d.sx, my - d.sy) > 0.8) d.moved = true;
+    if (d.mode === 'move') {
+      let nx = d.x + mx - d.sx, ny = d.y + my - d.sy;
+      for (let k = 0; k < f.panels.length; k++) { const p = sidePanelRect(f, App.side, k); if (Math.abs(nx - (p.x + p.w / 2)) < 1.4) nx = p.x + p.w / 2; if (Math.abs(ny - (p.y + p.h / 2)) < 1.4) ny = p.y + p.h / 2; }
+      if (Math.abs(nx - g.W / 2) < 1.4) nx = g.W / 2;
+      it.x = nx; it.y = ny;
+    } else {
+      const k = Math.max(0.1, Math.hypot(mx - d.x, my - d.y) / Math.max(1, d.d0));
+      if (it.type === 'text') it.size = Math.max(4, Math.round(d.size * k * 2) / 2);
+      else { it.w = Math.max(2, d.w * k); if ((it.type === 'shape' && it.kind !== 'line') || it.type === 'calgrid') it.h = Math.max(0.3, d.hh * k); }
+    }
+    changed();
+  });
+  const end = e => {
+    ed.pointers.delete(e.pointerId);
+    if (!ed.drag) return;
+    const dr = ed.drag, m = dr.mode; ed.drag = null; ed.canvas.style.cursor = ed.space ? 'grab' : 'default';
+    if (m === 'move' || m === 'resize') { commit(); buildInspector(); }
+    // tap words that are already selected to type straight away
+    if (m === 'move' && !dr.moved && dr.wasSel && dr.it.type === 'text') editText();
+  };
+  ed.canvas.addEventListener('pointerup', end); ed.canvas.addEventListener('pointercancel', end);
+  // trackpad: two-finger scroll pans, pinch (ctrl+wheel) zooms; mouse: ⌘/ctrl + wheel zooms
+  ed.canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = ed.canvas.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomAt(ed.zoom * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { ed.panX -= e.deltaX; ed.panY -= e.deltaY; drawEditor(); }
+  }, { passive: false });
+  window.addEventListener('keyup', e => { if (e.code === 'Space') { ed.space = false; if (ed.canvas) ed.canvas.style.cursor = 'default'; } });
+  $('#zoom-in').onclick = () => zoomAt(ed.zoom * 1.25);
+  $('#zoom-out').onclick = () => zoomAt(ed.zoom / 1.25);
+  $('#zoom-label').onclick = zoomFit;
+  // guides & shortcuts bubble
+  const info = $('#info-pop'), infoBtn = $('#info-btn');
+  const setInfo = open => { info.hidden = !open; infoBtn.setAttribute('aria-expanded', open); };
+  infoBtn.onclick = e => { e.stopPropagation(); setInfo(info.hidden); };
+  document.addEventListener('pointerdown', e => { if (!info.hidden && !info.contains(e.target) && e.target !== infoBtn) setInfo(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !info.hidden) setInfo(false); });
+  ed.canvas.addEventListener('dblclick', editText);
+
+  window.addEventListener('keydown', e => {
+    if (App.view !== 'editor') return;
+    if (ed.picker && e.key === 'Escape') { stopDropper(); return; }
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (mod && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); redo(); return; }
+    if (App.mode === 'flat' && !typing) {
+      if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); zoomAt(ed.zoom * 1.25); return; }
+      if (mod && e.key === '-') { e.preventDefault(); zoomAt(ed.zoom / 1.25); return; }
+      if (mod && e.key === '0') { e.preventDefault(); zoomFit(); return; }
+      if (e.code === 'Space') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.canvas.style.cursor = 'grab'; } return; }
+    }
+    if (typing || !App.sel) return;
+    const it = selItem(); if (!it) return;
+    if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSel(); return; }
+    const step = e.shiftKey ? 5 : 0.5;
+    if (e.key === 'Delete' || e.key === 'Backspace') { removeSel(); e.preventDefault(); }
+    else if (e.key.startsWith('Arrow')) {
+      if (e.key === 'ArrowLeft') it.x -= step; if (e.key === 'ArrowRight') it.x += step;
+      if (e.key === 'ArrowUp') it.y -= step; if (e.key === 'ArrowDown') it.y += step;
+      e.preventDefault(); changed(); commitSoon();
+    } else if (e.key === 'Escape') { App.sel = null; changed(true); }
+  });
+}
+
+/* ---------- adding things ---------- */
+function centreOfSide() {
+  const f = F(), roles = f.roles, want = App.side === 'outside' ? (roles.cover || roles.front || roles.flapL) : (roles.inR || roles.inC || roles.rear || roles.pages);
+  const k = want && want[0] === App.side ? (Array.isArray(want[1]) ? want[1][0] : want[1]) : 0;
+  const r = sidePanelRect(f, App.side, k);
+  return { x: r.x + r.w / 2, y: r.y + r.h / 2, w: r.w, h: r.h };
+}
+function addItem(it, { toBack = false } = {}) {
+  const items = D()[App.side].items;
+  if (D().cal && App.calScope === 'month' && calPageCount(D()) > 1) it.month = D().cal.cur;
+  toBack ? items.unshift(it) : items.push(it);
+  App.sel = it.id; if (App.mode === '3d') setMode('flat');
+  if (isPhone()) closeSheets();
+  commit(); changed(true);
+}
+function addImage(key) {
+  const c = centreOfSide(), a = ART[key], full = key.startsWith('painting') || a?.kind === 'background', framed = a?.kind === 'frame';
+  // painted frames fit the panel; papers cover it; motifs sit at a comfortable size
+  const w = full ? Math.max(c.w, c.h * (a?.aspect || 1.5)) + 2 * BLEED : framed ? Math.min(c.w * 0.94, c.h * 0.94 * a.aspect) : Math.min(c.w * 0.55, c.h * 0.55 * (a?.aspect || 1));
+  addItem(img(key, c.x, c.y, w), { toBack: full || framed });
+  ensureArt(key).then(() => changed());
+}
+function addText(preset) {
+  const c = centreOfSide(), t = txt(preset.text, c.x, c.y, preset.font, preset.size, preset.color || bestInk(D()[App.side].bg), { ls: preset.ls || 0 });
+  if (preset.curve) t.curve = preset.curve;
+  addItem(t);
+  setTimeout(() => { editText(); const ta = $('#insp-text'); ta && ta.select(); }, 60);
+}
+function addShape(kind) {
+  const c = centreOfSide(), col = isDark(D()[App.side].bg) ? PAL.paper : PAL.cobalt;
+  if (kind === 'frame') { addItem(frame(c.x, c.y, c.w - 12, c.h - 12, col, 'double')); return; }
+  const defs = { rect: [c.w * 0.6, c.w * 0.4, { radius: 2 }], circle: [c.w * 0.3, c.w * 0.3, {}], line: [c.w * 0.5, 0.3, {}], lines: [c.w * 0.6, 24, { n: 4 }], dots: [c.w * 0.4, 1.4, { fill: true }] };
+  const [w, h, extra] = defs[kind];
+  addItem(shape(kind, c.x, c.y, w, h, kind === 'rect' || kind === 'circle' ? PAL.coral : col, { fill: kind === 'rect' || kind === 'circle' || kind === 'dots', ...extra }));
+}
+function addStamp() { const c = centreOfSide(); addItem(stamp(STYLES[App.piece.styleKey]?.small && ART[STYLES[App.piece.styleKey].small] ? STYLES[App.piece.styleKey].small : 'cherries', c.x + c.w * 0.3, c.y - c.h * 0.25, Math.min(24, c.w * 0.22), PAL.cornflower)); }
+function addPostmark() { const c = centreOfSide(); addItem(postmark(c.x + c.w * 0.05, c.y - c.h * 0.25, Math.min(18, c.w * 0.16), PAL.ink)); }
+async function addUpload(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { toast('That file is not an image.'); return; }
+  toast('Adding your image…');
+  const u = await fileToUpload(file);
+  (App.project.uploads ||= []).push(u); await registerUpload(u); touch();
+  const c = centreOfSide(), a = ART['up-' + u.id];
+  addItem(img('up-' + u.id, c.x, c.y, Math.min(c.w * 0.7, c.h * 0.7 * a.aspect)));
+  buildLeft();
+}
+function removeSel() {
+  const items = D()[App.side].items, i = items.findIndex(x => x.id === App.sel);
+  if (i >= 0) items.splice(i, 1);
+  App.sel = null; commit(); changed(true);
+}
+function duplicateSel() {
+  const it = selItem(); if (!it) return;
+  const c = clone(it); c.id = uid(); c.x += 4; c.y += 4;
+  D()[App.side].items.push(c); App.sel = c.id; commit(); changed(true);
+}
+
+/* ---------- left panel ---------- */
+const TEXT_PRESETS = [
+  { label: 'Add a heading', text: 'a little gathering', font: 'serif-italic', size: 30, cls: 'p-h' },
+  { label: 'Display serif', text: 'Garden Supper', font: 'display', size: 26, cls: 'p-dis' },
+  { label: 'Didone italic', text: 'Dîner', font: 'didone', size: 30, cls: 'p-did' },
+  { label: 'Soft italic', text: 'with love', font: 'fraunces', size: 26, cls: 'p-fr' },
+  { label: 'FINE CAPS', text: 'SATURDAY', font: 'italiana', size: 18, ls: 0.12, cls: 'p-it' },
+  { label: 'Flowing script', text: 'Celebrate', font: 'vibes', size: 34, cls: 'p-gv' },
+  { label: 'Formal script', text: 'Kindly reply', font: 'script', size: 28, cls: 'p-sc' },
+  { label: 'Hand lettered', text: 'Thank you!', font: 'marker', size: 22, cls: 'p-mk' },
+  { label: 'Handwritten note', text: 'see you there', font: 'hand', size: 22, cls: 'p-hd' },
+  { label: 'Curved title', text: 'Happy Birthday', font: 'serif-italic', size: 24, curve: 0.45, cls: 'p-arc' },
+  { label: 'Subheading', text: 'Saturday in the garden', font: 'serif', size: 16, cls: 'p-s' },
+  { label: 'GEOMETRIC', text: 'MENU', font: 'geo', size: 10, ls: 0.3, cls: 'p-geo' },
+  { label: 'SMALL CAPS LABEL', text: 'WITH LOVE', font: 'sans', size: 6, ls: 0.28, cls: 'p-l' },
+  { label: 'Body text', text: 'Join us for supper,\nstories and lemon cake.', font: 'sans', size: 8, cls: 'p-b' },
+];
+const SHAPES = [['rect', 'Block'], ['circle', 'Circle'], ['frame', 'Frame'], ['line', 'Rule'], ['lines', 'Writing lines'], ['dots', 'Dot row']];
+const SWATCHES = [PAL.paper, PAL.white, PAL.sunlight, PAL.blush, PAL.sage, PAL.coral, PAL.marigold, PAL.cornflower, PAL.cobalt];
+const SW_NAMES = { [PAL.paper]: 'Paper', [PAL.white]: 'White', [PAL.sunlight]: 'Sunlight', [PAL.blush]: 'Blush', [PAL.sage]: 'Sage', [PAL.coral]: 'Coral', [PAL.marigold]: 'Marigold', [PAL.cornflower]: 'Cornflower', [PAL.cobalt]: 'Cobalt' };
+const STOCKS = { '#fbf4e6': 'Natural cream', '#ffffff': 'Bright white', '#c9a77c': 'Kraft' };
+const TAB_TITLES = { templates: 'Design', graphics: 'Graphics', text: 'Text', paper: 'Paper', uploads: 'Uploads', layers: 'Layers' };
+
+const artThumbs = {};
+function artThumb(key) {
+  if (artThumbs[key]) return artThumbs[key].cloneNode(true);
+  if (ART[key]?.painted) return el('img', { src: ART[key].src, alt: '', loading: 'lazy' });
+  const a = ART[key], t = document.createElement('canvas'), s = 120 / Math.max(a.canvas.width, a.canvas.height);
+  t.width = Math.max(1, Math.round(a.canvas.width * s)); t.height = Math.max(1, Math.round(a.canvas.height * s));
+  t.getContext('2d').drawImage(a.canvas, 0, 0, t.width, t.height);
+  const im = el('img', { src: t.toDataURL(), alt: '' }); artThumbs[key] = im; return im.cloneNode(true);
+}
+function swatchRow(current, onPick) {
+  const cur = (current || '').toLowerCase(), custom = cur && !SWATCHES.some(c => c.toLowerCase() === cur);
+  const picker = el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(current || '') ? current : '#183da4', 'aria-label': 'Custom colour' });
+  picker.addEventListener('input', e => onPick(e.target.value, true));
+  picker.addEventListener('change', e => onPick(e.target.value));
+  return el('div', { class: 'swatches' }, [...SWATCHES.map(c => el('button', {
+    type: 'button', class: 'sw' + (c.toLowerCase() === cur ? ' on' : ''), style: `--c:${c}`, title: SW_NAMES[c], 'aria-label': SW_NAMES[c], onclick: () => onPick(c),
+  })), el('label', { class: 'sw custom' + (custom ? ' on' : ''), style: custom ? `--c:${current}` : '', title: 'Pick any colour' }, [picker, el('span', { class: 'sr', text: 'Pick any colour' })]),
+  el('button', { type: 'button', class: 'sw drop', title: 'Colour dropper: pick a colour from your design', 'aria-label': 'Pick a colour from the design', onclick: () => startDropper(c => onPick(c)) },
+    svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4"/><path d="M16.8 3.2a2.1 2.1 0 0 1 3 3l-2.3 2.3-3-3z"/><path d="M15.5 8.5L7 17l-3 1 1-3 8.5-8.5"/></g>'))]);
+}
+
+/* ---------- colour dropper: click anywhere on the sheet to take its colour ---------- */
+const hex2 = n => n.toString(16).padStart(2, '0');
+function startDropper(cb) {
+  if (App.view !== 'editor') return;
+  if (App.mode !== 'flat') setMode('flat');
+  if (isPhone()) closeSheets();
+  ed.picker = cb; ed.canvas.classList.add('picking');
+  let loupe = $('#loupe'); if (!loupe) { loupe = el('div', { id: 'loupe', 'aria-hidden': 'true' }); document.body.append(loupe); }
+  toast('Click on your design to pick a colour', { label: 'Cancel', fn: stopDropper });
+}
+function stopDropper() { ed.picker = null; ed.canvas?.classList.remove('picking'); $('#loupe')?.remove(); }
+function sampleAt(px, py) {
+  const d = ed.ctx.getImageData(Math.round(px * ed.dpr), Math.round(py * ed.dpr), 1, 1).data;
+  return '#' + hex2(d[0]) + hex2(d[1]) + hex2(d[2]);
+}
+// Live colour drags update the sheet; the history entry is written when the picker closes.
+const pickColour = (obj, key, rebuild) => (c, live) => { obj[key] = c; if (live) changed(); else { commit(); changed(rebuild); } };
+const field = (label, control) => el('label', { class: 'field' }, [el('span', { text: label }), control]);
+const searchBox = (value, ph, onInput) => el('label', { class: 'search' }, [svgIcon('<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'), el('input', { type: 'search', placeholder: ph, value, 'aria-label': ph, oninput: e => onInput(e.target.value) })]);
+
+// Graphics: the vector library (sharp at any size), then shapes and postal marks.
+function artLibrary() {
+  const painted = PAINTED.filter(a => ART[a.key]);
+  if (typeof VECTOR_ART !== 'undefined') return [...painted, ...Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }))];
+  if (typeof VECTOR_ART !== 'undefined') return Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }));
+  return Object.entries(ASSET_DEFS).filter(([k]) => ART[k]).map(([k, d]) => ({ key: k, label: d.label, group: d.group }));
+}
+function setAllText(fn, msg) {
+  let n = 0; for (const s of ['outside', 'inside']) for (const it of D()[s].items) if (it.type === 'text') { fn(it); n++; }
+  if (!n) { toast('There are no words on this piece yet'); return; }
+  commit(); changed(true); toast(msg(n), { label: 'Undo', fn: undo });
+}
+
+function buildLeft() {
+  $$('.rail button').forEach(b => b.classList.toggle('on', b.dataset.tab === App.leftTab));
+  const box = $('#left-body'); box.innerHTML = '';
+  const tab = App.leftTab, f = F(), pc = App.piece, d = D();
+  $('#left-title').textContent = TAB_TITLES[tab];
+  box.ondragover = null; box.ondrop = null;
+  if (tab === 'layers') {
+    // top of the list = front of the sheet; drag to reorder, eye to hide, lock-free and simple
+    const items = d[App.side].items, list = el('div', { class: 'layers', role: 'list' });
+    const eye = on => svgIcon(on ? '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>' : '<path d="M4 4l16 16M9.9 5.8A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.2 7.6A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.9-.4 4.1-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>');
+    let dragFrom = null;
+    [...items].reverse().forEach(it => {
+      const i = items.indexOf(it);
+      const th = it.type === 'image' && ART[it.key] ? artThumb(it.key) : it.type === 'text' ? el('span', { text: 'Aa', style: `font:${(FONTS[it.font] || FONTS.serif).css(15)}` }) : it.type === 'calgrid' ? el('span', { text: '▦' }) : el('span', { text: '◻' });
+      const row = el('div', { class: 'layer' + (App.sel === it.id ? ' on' : '') + (it.hidden ? ' off' : ''), role: 'listitem', draggable: 'true', onclick: () => { App.sel = it.id; if (App.mode !== 'flat') setMode('flat'); changed(true); buildLeft(); } }, [
+        el('span', { class: 'grip', 'aria-hidden': 'true', text: '⋮⋮' }), el('span', { class: 'lthumb' }, [th]),
+        el('span', { class: 'lname', text: it.type === 'text' ? calText(textOf(it)).replace(/\n/g, ' ') : itemTitle(it) + (it.month != null && d.cal ? ` · ${calLabel(d.cal, it.month)}` : '') }),
+        el('button', { type: 'button', class: 'icon-btn', title: 'Bring forward', 'aria-label': 'Bring forward', disabled: i === items.length - 1, onclick: e => { e.stopPropagation(); moveLayer(it, 1); buildLeft(); }, text: '↑' }),
+        el('button', { type: 'button', class: 'icon-btn', title: 'Send backward', 'aria-label': 'Send backward', disabled: i === 0, onclick: e => { e.stopPropagation(); moveLayer(it, -1); buildLeft(); }, text: '↓' }),
+        el('button', { type: 'button', class: 'icon-btn', title: it.hidden ? 'Show' : 'Hide', 'aria-label': it.hidden ? 'Show' : 'Hide', 'aria-pressed': String(!it.hidden), onclick: e => { e.stopPropagation(); it.hidden = !it.hidden; if (!it.hidden) delete it.hidden; commit(); changed(true); buildLeft(); } }, eye(!it.hidden)),
+      ]);
+      row.ondragstart = () => { dragFrom = it; }; row.ondragover = e => e.preventDefault();
+      row.ondrop = e => { e.preventDefault(); if (!dragFrom || dragFrom === it) return; items.splice(items.indexOf(dragFrom), 1); items.splice(items.indexOf(it) + 1, 0, dragFrom); commit(); changed(true); buildLeft(); };
+      list.append(row);
+    });
+    box.append(el('p', { class: 'hint', style: 'margin-top:0', text: 'Top of the list sits in front. Hidden layers don’t print.' }), items.length ? list : el('p', { class: 'hint', text: 'Nothing on this side yet.' }));
+    return;
+  }
+  if (tab === 'graphics') {
+    const list = el('div');
+    const paint = () => {
+      const q = (App.artQ || '').trim().toLowerCase(); list.innerHTML = '';
+      const groups = {};
+      for (const a of artLibrary()) if (!q || a.label.toLowerCase().includes(q) || a.group.toLowerCase().includes(q)) (groups[a.group] ||= []).push(a);
+      for (const [g, items] of Object.entries(groups)) list.append(el('h4', { text: g }), el('div', { class: 'art-grid' }, items.map(a => el('button', { type: 'button', class: 'art', title: 'Add ' + a.label, onclick: () => addImage(a.key) }, [artThumb(a.key), el('span', { text: a.label })]))));
+      const shapes = SHAPES.filter(([, l]) => !q || l.toLowerCase().includes(q) || 'shapes'.includes(q));
+      if (shapes.length) list.append(el('h4', { text: 'Shapes & frames' }), el('div', { class: 'shape-grid' }, shapes.map(([k, label]) => el('button', { type: 'button', class: 'shape-btn', onclick: () => addShape(k) }, [el('span', { class: 'sh sh-' + k }), el('small', { text: label })]))));
+      if (!q || /stamp|post/.test(q)) {
+        const postal = el('div', { class: 'shape-grid' }, [
+          el('button', { type: 'button', class: 'shape-btn', onclick: addStamp }, [el('span', { class: 'sh sh-stamp' }), el('small', { text: 'Stamp' })]),
+          el('button', { type: 'button', class: 'shape-btn', onclick: addPostmark }, [el('span', { class: 'sh sh-postmark' }), el('small', { text: 'Postmark' })]),
+        ]);
+        if ((f.extras || []).includes('postal')) list.prepend(el('h4', { text: 'Stamps & postmarks' }), postal); else list.append(el('h4', { text: 'Stamps & postmarks' }), postal);
+      }
+      if (!list.childElementCount) list.append(el('p', { class: 'hint', text: `Nothing called “${q}” yet.` }));
+    };
+    box.append(searchBox(App.artQ || '', 'Search graphics', v => { App.artQ = v; paint(); }), list); paint();
+  } else if (tab === 'uploads') {
+    const file = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: e => { addUpload(e.target.files[0]); e.target.value = ''; } });
+    const ups = (App.project.uploads || []).filter(u => ART['up-' + u.id]);
+    box.append(file,
+      el('button', { type: 'button', class: 'upload-btn', onclick: () => file.click() }, [el('span', { class: 'plus', text: '+' }), el('span', {}, [el('b', { text: 'Upload an image' }), el('small', { text: 'Photos, logos, your own paintings' })])]),
+      ups.length ? el('div', { class: 'art-grid' }, ups.map(u => el('button', { type: 'button', class: 'art', title: 'Add ' + u.name, onclick: () => { const c = centreOfSide(); addItem(img('up-' + u.id, c.x, c.y, c.w * 0.6)); } }, [artThumb('up-' + u.id), el('span', { text: u.name })])))
+        : el('p', { class: 'hint', text: 'Your uploads stay with this project. Paintings on plain paper can have the paper taken out once they are on the sheet.' }));
+    box.ondragover = e => e.preventDefault();
+    box.ondrop = e => { e.preventDefault(); addUpload(e.dataTransfer.files[0]); };
+  } else if (tab === 'text') {
+    box.append(el('h4', { text: 'Tap to add' }), el('div', { class: 'text-presets' }, TEXT_PRESETS.map(p => el('button', { type: 'button', class: 'text-preset ' + p.cls, onclick: () => addText(p), text: p.label }))),
+      el('h4', { text: 'Colour of all words' }), swatchRow('', c => setAllText(it => { it.color = c; }, n => `Recoloured ${n} text box${n === 1 ? '' : 'es'}`)),
+      el('p', { class: 'field-note', text: 'Changes every text box on both sides at once.' }));
+  } else if (tab === 'paper') {
+    const nm = sideNames(f), split = !f.oneSided && (App.paperSplit === pc.id || d.inside.bg !== d.outside.bg);
+    const sidesFor = s => split ? [s] : (f.oneSided ? ['outside'] : ['outside', 'inside']);
+    const setBg = (sides, c, live) => {
+      for (const s of sides) d[s].bg = c;
+      if (live) { changed(); return; }
+      commit();
+      const n = fixContrast(d, sides);
+      if (n) { commit(); toast(`Changed ${n} text colour${n === 1 ? '' : 's'} so ${n === 1 ? 'it stays' : 'they stay'} readable`, { label: 'Undo', fn: undo }); }
+      changed(true); buildLeft();
+    };
+    if (split) box.append(el('h4', { text: `${nm.outside} colour` }), swatchRow(d.outside.bg, (c, l) => setBg(['outside'], c, l)), el('h4', { text: `${nm.inside} colour` }), swatchRow(d.inside.bg, (c, l) => setBg(['inside'], c, l)));
+    else box.append(el('h4', { text: 'Paper colour' }), swatchRow(d.outside.bg, (c, l) => setBg(sidesFor('outside'), c, l)));
+    if (!f.oneSided) box.append(el('label', { class: 'toggle-row' }, [el('span', { text: f.hinges.length ? 'Different colour inside' : 'Different colour on the back' }), el('span', { class: 'switch' }, [el('input', { type: 'checkbox', checked: split, onchange: e => {
+      if (e.target.checked) App.paperSplit = pc.id;
+      else { App.paperSplit = null; d.inside.bg = d.outside.bg; d.inside.pattern = d.outside.pattern; d.inside.pc = d.outside.pc; fixContrast(d, ['inside']); commit(); changed(true); }
+      buildLeft();
+    } }), el('span', { 'aria-hidden': 'true' })])]));
+    box.append(el('p', { class: 'field-note', text: 'Words change colour on their own when they would get hard to read.' }));
+    const ps = split ? [App.side] : sidesFor('outside'), sd = d[ps[0]];
+    box.append(el('h4', {}, [el('span', { text: 'Pattern' }), split ? el('small', { text: nm[App.side] }) : null]),
+      el('div', { class: 'pattern-grid' }, Object.entries(PATTERNS).map(([k, v]) => el('button', { type: 'button', class: 'chip' + ((sd.pattern || 'none') === k ? ' on' : ''), onclick: () => { for (const s of ps) d[s].pattern = k; commit(); changed(); buildLeft(); }, text: v }))));
+    if (sd.pattern && !['none', 'wash'].includes(sd.pattern)) box.append(el('h4', { text: 'Pattern colour' }), swatchRow(sd.pc || '', (c, live) => { for (const s of ps) d[s].pc = c; if (live) changed(); else { commit(); changed(); buildLeft(); } }));
+    box.append(el('h4', { text: 'Paper texture' }), el('div', { class: 'tex-grid' }, Object.entries(TEXTURES).map(([k, label]) => {
+      const c = document.createElement('canvas'); c.width = 72; c.height = 96; const x = c.getContext('2d');
+      x.fillStyle = d.outside.bg; x.fillRect(0, 0, 72, 96); x.scale(72 / 30, 72 / 30); drawTexture(x, k, 0, 0, 30, 40);
+      return el('button', { type: 'button', class: 'tex-opt' + ((d.texture || 'smooth') === k ? ' on' : ''), onclick: () => { d.texture = k; commit(); changed(true); buildLeft(); } }, [c, el('span', { text: label })]);
+    })), el('p', { class: 'field-note', text: 'Shown on screen and in 3D. Print on that paper and it brings its own feel.' }));
+    box.append(el('h4', { text: 'Finish on all words' }), el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt', onclick: () => setAllText(it => { it.finish = k; }, n => `${label} on ${n} text box${n === 1 ? '' : 'es'}`) }, [el('i', { class: k }), el('span', { text: label })]))),
+      el('p', { class: 'field-note', text: 'Or select one text box or graphic to give just that a finish.' }));
+    const sel = el('select', { id: 'gsm', onchange: e => { pc.gsm = +e.target.value; Stage.setThickness(gsmToMm(pc.gsm)); touch(); buildLeft(); } });
+    for (const v of [160, 200, 230, 250, 270, 300, 350, 400]) { const ok = v >= f.paper.min && v <= f.paper.max; sel.append(el('option', { value: v, text: `${v} gsm${v === f.paper.rec ? ' — recommended' : ok ? '' : ' — not ideal'}` })); }
+    sel.value = pc.gsm || f.paper.rec;
+    const stock = el('select', { id: 'stock', onchange: e => { App.stock = e.target.value; Stage.setStock(App.stock); } }, Object.entries(STOCKS).map(([hex, n]) => el('option', { value: hex, text: n })));
+    stock.value = App.stock || '#fbf4e6';
+    box.append(el('h4', { text: 'Weight' }), el('div', { class: 'select' }, [sel]), el('p', { class: 'field-note', text: `${gsmToLb(pc.gsm || f.paper.rec)} lb cover · ${gsmToMm(pc.gsm || f.paper.rec)} mm thick · ${f.paper.min}–${f.paper.max} gsm works best` }),
+      field('Card edges in 3D', el('div', { class: 'select' }, [stock])));
+  } else if (tab === 'templates') {
+    const base = FORMAT[pc.formatId], opts = shapeOptions(base);
+    if (opts.length) {
+      const cur = pc.shape || null, shapes = [{ id: null, name: 'Original' }, ...opts.filter(s => s.id !== base.panels[0].shape)];
+      box.append(el('h4', { text: 'Shape' }), el('div', { class: 'shape-tpls' }, shapes.map(s => {
+        const f2 = pieceFormat({ formatId: pc.formatId, shape: s.id }), locked = s.premium && !isUnlocked('shape-' + s.id);
+        return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: async () => {
+          if (locked && !(await paywall({ id: 'shape-' + s.id, title: `${s.name} die-cut`, why: `Custom die-cut shapes are part of Plus.`, art: () => el('img', { src: thumbnail(f2, d, 'outside', 260).toDataURL(), alt: '' }) }))) return;
+          setShape(s.id);
+        } }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name }), s.premium ? el('i', { class: 'pill' + (locked ? ' lock' : ''), text: '★' }) : null]);
+      })));
+    }
+    box.append(el('h4', { text: 'Look' }), el('p', { class: 'hint', style: 'margin-top:0', text: 'Your words and anything you added come with you. Undo brings the old look back.' }));
+    const grid = el('div', { class: 'mini-tpls' });
+    for (const key of STYLE_ORDER) {
+      const st = STYLES[key], dd = buildDesign(f, key, App.project.details), locked = st.premium && !isUnlocked('tpl-' + key);
+      grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: async () => {
+        if (locked && !(await paywall({ id: 'tpl-' + key, title: st.name, why: `${st.name} is a premium template.`, art: () => el('img', { src: thumbnail(f, dd, 'outside', 260).toDataURL(), alt: '' }) }))) return;
+        const was = pc.styleKey; pc.styleKey = key; const tex = D().texture, sh = D().shape;
+        pc.design = carryOver(D(), buildDesign(f, key, App.project.details), was, key); pc.design.texture = tex; if (sh) pc.design.shape = sh;
+        App.sel = null; commit(); changed(true); buildLeft();
+        toast(`Applied ${st.name}. Your words came with you`, { label: 'Undo', fn: undo });
+      } }, [el('img', { src: thumbnail(f, dd, 'outside', 120).toDataURL(), alt: '' }), el('small', {}, [st.name, st.premium ? el('i', { class: 'pill' + (locked ? ' lock' : ''), text: locked ? '★ $4' : '★' }) : null])]));
+    }
+    box.append(grid);
+  }
+}
+function setShape(id) {
+  App.piece.shape = id || null; D().shape = id || null; App.sel = null;
+  commit(); rebuildGeometry(); buildLeft(); buildInspector();
+}
+
+/* ---------- slider with value readout + typed entry ---------- */
+// scale: displayed = value * scale. Returns the wrapper; wrapper.setValue(v) updates it from outside.
+function slider({ id, label, min, max, step = 1, value, unit = '', scale = 1, decimals = 0, onInput, onCommit }) {
+  const fmt = v => (+(v * scale).toFixed(decimals)).toString();
+  const range = el('input', { id, type: 'range', min, max, step, value, 'aria-label': label });
+  const num = el('input', { id: id + '-num', type: 'number', min: min * scale, max: max * scale, step: step * scale, value: fmt(value), 'aria-label': `${label} value`, inputmode: 'decimal' });
+  const bubble = el('span', { class: 'sf-bubble', 'aria-hidden': 'true', text: fmt(value) + unit });
+  const paint = v => {
+    const p = ((v - min) / (max - min)) * 100;
+    const c = Math.min(100, Math.max(0, p)); wrap.style.setProperty('--p', c + '%'); wrap.style.setProperty('--pn', c / 100);
+    bubble.textContent = fmt(v) + unit;
+  };
+  range.addEventListener('input', () => { const v = +range.value; num.value = fmt(v); paint(v); onInput(v); });
+  range.addEventListener('change', () => onCommit && onCommit());
+  const fromNum = () => {
+    if (num.value === '' || isNaN(+num.value)) return;
+    const v = Math.min(max, Math.max(min, +num.value / scale));
+    range.value = v; paint(v); onInput(v);
+  };
+  num.addEventListener('input', fromNum);
+  num.addEventListener('change', () => { num.value = fmt(+range.value); onCommit && onCommit(); });
+  num.addEventListener('keydown', e => { if (e.key === 'Enter') num.blur(); });
+  const wrap = el('div', { class: 'sf' }, [
+    el('div', { class: 'sf-head' }, [el('label', { for: id, text: label }), el('span', { class: 'sf-num' }, [num, unit ? el('span', { class: 'sf-unit', text: unit.trim() }) : null])]),
+    el('div', { class: 'sf-track' }, [range, bubble]),
+    el('div', { class: 'sf-scale', 'aria-hidden': 'true' }, [el('span', { text: fmt(min) + unit }), el('span', { text: fmt(max) + unit })]),
+  ]);
+  wrap.setValue = v => { range.value = v; num.value = fmt(v); paint(v); };
+  paint(value);
+  return wrap;
+}
+
+/* ---------- right panel: inspector (desktop) / contextual tools + sheet (phone) ---------- */
+const ICON = {
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/>', font: '<path d="M5 19L11 5h2l6 14M8 13.5h8"/>', size: '<path d="M4 7V5h10v2M9 5v14M14 12v-1h6v1M17 11v8"/>',
+  style: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', colour: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', finish: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  arrange: '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  dup: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', del: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  flip: '<path d="M12 3v18M8.5 7L3 12l5.5 5zM15.5 7L21 12l-5.5 5z"/>', picture: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+  words: '<path d="M4 7h16M4 12h10M4 17h13"/>', frame: '<rect x="4" y="4" width="16" height="16" rx="1"/><rect x="7.5" y="7.5" width="9" height="9"/>', done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+};
+const ico = k => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>`);
+const itemTitle = it => it.type === 'calgrid' ? ({ month: 'Month grid', year: 'Year grid', perpetual: 'Birthday grid', week: 'Week planner', habit: 'Habit grid', meal: 'Meal grid' }[it.view] || 'Calendar') : it.type === 'text' ? 'Text' : it.type === 'image' ? (VECTOR_ART_LABEL(it.key) || 'Graphic') : it.type === 'stamp' ? 'Stamp' : it.type === 'postmark' ? 'Postmark' : it.kind === 'frame' ? 'Frame' : 'Shape';
+const VECTOR_ART_LABEL = k => (typeof VECTOR_ART !== 'undefined' && VECTOR_ART[k]?.label) || ASSET_DEFS[k]?.label || ART[k]?.label;
+// Groups each kind of element offers, in the order the phone toolbar shows them.
+function groupsFor(it) {
+  if (it.type === 'text') return [['edit', 'Edit'], ['font', 'Font'], ['size', 'Size'], ['colour', 'Colour'], ['style', 'Style'], ['finish', 'Finish'], ['arrange', 'Rotate']];
+  if (it.type === 'image') return [['size', 'Size'], ['finish', 'Finish'], ['arrange', 'Rotate']];
+  if (it.type === 'stamp') return [['picture', 'Picture'], ['words', 'Words'], ['colour', 'Colour'], ['size', 'Size'], ['arrange', 'Rotate']];
+  if (it.type === 'postmark') return [['words', 'Words'], ['size', 'Size'], ['colour', 'Ink'], ['arrange', 'Rotate']];
+  if (it.kind === 'frame') return [['style', 'Style'], ['size', 'Size'], ['colour', 'Colour'], ['arrange', 'Rotate']];
+  return [['size', 'Size'], ['colour', 'Colour'], ['finish', 'Finish'], ['arrange', 'Rotate']];
+}
+function moveLayer(it, dir) { const items = D()[App.side].items, i = items.indexOf(it), j = i + dir; if (j < 0 || j >= items.length) return; items.splice(i, 1); items.splice(j, 0, it); commit(); changed(true); }
+function buildCtxBar(it) {
+  const bar = $('#ctx-bar'); bar.innerHTML = '';
+  if (!it) return;
+  const btn = (k, label, fn, cls = '') => el('button', { type: 'button', class: cls, onclick: fn, 'aria-label': label }, [ico(k), el('span', { text: label })]);
+  for (const [g, label] of groupsFor(it)) { const b = btn(g === 'arrange' ? 'arrange' : g, label, () => openInspGroup(g), App.inspGroup === g ? 'on' : ''); b.dataset.g = g; bar.append(b); }
+  if (it.type === 'image') bar.append(btn('flip', 'Flip', () => { it.flip = !it.flip; commit(); changed(); }));
+  bar.append(btn('up', 'Forward', () => moveLayer(it, 1)), btn('down', 'Back', () => moveLayer(it, -1)), btn('dup', 'Copy', duplicateSel), btn('del', 'Delete', removeSel, 'danger'),
+    btn('done', 'Done', () => { App.sel = null; closeSheets(); changed(true); }, 'done'));
+}
+function finishPicker(it) {
+  return el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt' + ((it.finish || 'none') === k ? ' on' : ''), onclick: () => { it.finish = k; commit(); changed(true); } }, [el('i', { class: k }), el('span', { text: label })])));
+}
+
+function buildInspector() {
+  const box = $('#insp'), main = $('.ed-main'); box.innerHTML = '';
+  if (!App.piece) return;
+  const it = App.mode === 'flat' ? selItem() : null;
+  main.classList.toggle('has-sel', !!it);
+  if (!it && main.classList.contains('sheet-insp')) { main.classList.remove('sheet-insp'); App.inspGroup = null; }
+  if (it && App.inspGroup && !groupsFor(it).some(([g]) => g === App.inspGroup)) { App.inspGroup = null; main.classList.remove('sheet-insp'); }
+  buildCtxBar(it);
+  if (App.mode === '3d' && F().digital) {
+    $('#insp-title').textContent = 'On a phone';
+    box.append(el('h4', { text: 'On a phone' }), el('p', { class: 'hint', style: 'margin-top:0', text: 'This is how your design arrives in an inbox or a message. Send it from Share.' }));
+    return;
+  }
+  if (App.mode === '3d') {
+    $('#insp-title').textContent = 'See it real';
+    const open = slider({ id: 'open', label: 'Open', min: 0, max: 100, value: Math.round(Stage.t * 100), unit: '%', onInput: v => { Stage.stop(); Stage.applyPose(v / 100); } });
+    Stage.onPose = t => open.setValue(Math.round(t * 100));
+    const still = Stage.isStatic(F());
+    box.append(
+      el('h4', { text: 'See it real' }),
+      still ? '' : el('button', { type: 'button', class: 'btn wide', onclick: () => Stage.play(2600), text: F().kind === 'envelope' ? '▶  Open the flap' : '▶  Play opening' }),
+      still ? '' : open,
+      el('h4', { text: 'Setting' }),
+      el('div', { class: 'pattern-grid' }, Object.entries(Stage.SCENES).map(([k, sc]) => el('button', { type: 'button', class: 'chip' + (App.scene === k || (!App.scene && k === 'linen') ? ' on' : ''), onclick: () => { App.scene = k; Stage.setScene(k); buildInspector(); }, text: sc.label }))),
+      el('h4', { text: 'Camera' }),
+      el('div', { class: 'pattern-grid' }, [['three-quarter', '¾ view'], ['front', 'Front'], ['top', 'Top']].map(([k, l]) => el('button', { type: 'button', class: 'chip', onclick: () => Stage.frameCamera(k), text: l }))),
+      el('label', { class: 'chk' }, [el('input', { type: 'checkbox', id: 'spin', checked: App.spin, onchange: e => { App.spin = e.target.checked; Stage.setAutoRotate(App.spin); } }), 'Turntable']),
+      el('p', { class: 'hint', text: 'Drag to orbit, pinch or scroll to zoom. Switch back to Flat to edit.' }),
+    );
+    return;
+  }
+  const sd = D()[App.side];
+  if (!it) {
+    $('#insp-title').textContent = 'This side';
+    box.append(el('h4', { text: F().oneSided ? 'The sheet' : `${sideNames(F())[App.side]} of the sheet` }),
+      el('p', { class: 'hint', style: 'margin-top:0', text: 'Select something on the sheet to edit it. Double-click words to type.' }),
+      field('Paper colour', swatchRow(sd.bg, (c, live) => {
+        const sides = F().oneSided || App.paperSplit === App.piece.id || D().inside.bg !== D().outside.bg ? [App.side] : ['outside', 'inside'];
+        for (const s of sides) D()[s].bg = c; if (live) { changed(); return; }
+        commit(); const n = fixContrast(D(), sides); if (n) { commit(); toast(`Changed ${n} text colour${n === 1 ? '' : 's'} so ${n === 1 ? 'it stays' : 'they stay'} readable`, { label: 'Undo', fn: undo }); } changed(true); if (App.leftTab === 'paper') buildLeft();
+      })),
+      el('div', { class: 'quick-add' }, [
+        el('button', { type: 'button', class: 'btn ghost sm', onclick: () => addText(TEXT_PRESETS[0]), text: '+ Heading' }),
+        el('button', { type: 'button', class: 'btn ghost sm', onclick: () => addText(TEXT_PRESETS[13]), text: '+ Body text' }),
+        el('button', { type: 'button', class: 'btn ghost sm', onclick: () => { App.leftTab = 'paper'; buildLeft(); }, text: 'Paper & finishes' }),
+      ]));
+    if (D().cal) calSettings(box);
+    return;
+  }
+  $('#insp-title').textContent = (groupsFor(it).find(([g]) => g === App.inspGroup) || [, itemTitle(it)])[1];
+  const items = sd.items, i = items.indexOf(it);
+  const set = (k, v, rebuild) => { it[k] = v; changed(rebuild); commitSoon(); };
+  const sec = (g, label, kids) => box.append(el('section', { class: 'ig', 'data-g': g }, [label ? el('h4', { text: label }) : null, ...kids]));
+  box.append(el('div', { class: 'insp-head' }, [
+    el('h4', { text: itemTitle(it) }),
+    el('div', { class: 'row' }, [
+      el('button', { type: 'button', class: 'icon-btn', title: 'Bring forward', 'aria-label': 'Bring forward', disabled: i === items.length - 1, onclick: () => moveLayer(it, 1) }, '↑'),
+      el('button', { type: 'button', class: 'icon-btn', title: 'Send backward', 'aria-label': 'Send backward', disabled: i === 0, onclick: () => moveLayer(it, -1) }, '↓'),
+      el('button', { type: 'button', class: 'icon-btn', title: 'Duplicate (⌘D)', 'aria-label': 'Duplicate', onclick: duplicateSel }, iconCopy()),
+      el('button', { type: 'button', class: 'icon-btn danger', title: 'Delete', 'aria-label': 'Delete', onclick: removeSel }, iconTrash()),
+    ]),
+  ]));
+  const W = Math.round(Math.max(geom(F()).W, geom(F()).H));
+  if (D().cal && calPageCount(D()) > 1 && it.type !== 'calgrid') {
+    const cal = D().cal;
+    sec('months', 'Shows on', [el('div', { class: 'seg' }, [['All months', null], [`Only ${calLabel(cal, it.month ?? cal.cur)}`, it.month ?? cal.cur]].map(([l, v]) => el('button', { type: 'button', class: (it.month ?? null) === v ? 'on' : '', onclick: () => { if (v == null) delete it.month; else it.month = v; commit(); changed(true); }, text: l })))]);
+  }
+  if (it.type === 'calgrid') {
+    const NUM_FONTS = ['serif', 'modern', 'display', 'didone', 'fraunces', 'sans', 'geo', 'hand', 'marker'];
+    sec('colour', 'Colours', [field('Numbers and lines', swatchRow(it.color, pickColour(it, 'color', true))), field('Highlights', swatchRow(it.accent, pickColour(it, 'accent', true)))]);
+    sec('font', 'Numbers', [el('div', { class: 'font-list', role: 'listbox', 'aria-label': 'Typeface for numbers' }, NUM_FONTS.map(k => el('button', { type: 'button', role: 'option', 'aria-selected': it.font === k ? 'true' : 'false', class: 'font-opt' + (it.font === k ? ' on' : ''), onclick: () => { it.font = k; commit(); changed(true); } }, [el('span', { class: 'aa', style: `font:${FONTS[k].css(19)}`, text: '24' }), el('span', { class: 'fname', style: `font:${FONTS[k].css(k === 'sans' || k === 'geo' ? 14 : 18)}`, text: FONTS[k].label })])))]);
+    if (it.view === 'month') sec('style', 'Grid', [el('div', { class: 'seg' }, [['Boxes', 'boxes'], ['Rows', 'rows'], ['No lines', 'none']].map(([l, v]) => el('button', { type: 'button', class: (it.grid || 'boxes') === v ? 'on' : '', onclick: () => { it.grid = v; commit(); changed(true); }, text: l })))]);
+    if (it.view === 'habit') { const ta = el('textarea', { rows: 6, 'aria-label': 'Habits, one per line', oninput: e => set('habits', e.target.value.split('\n')) }); ta.value = (it.habits || ['Drink water', 'Walk outside', 'Read', 'Stretch', 'Write a line', 'No phone in bed']).join('\n'); sec('edit', 'Habits (one per line)', [ta]); }
+    if (it.view === 'meal') sec('edit', 'Meals', [el('input', { type: 'text', value: (it.meals || ['Breakfast', 'Lunch', 'Dinner']).join(', '), 'aria-label': 'Meals, separated by commas', oninput: e => set('meals', e.target.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 5)) })]);
+    sec('size', 'Size', [slider({ id: 'insp-w', label: 'Width', min: 30, max: Math.round(geom(F()).W), step: 0.5, value: it.w, unit: ' mm', decimals: 1, onInput: v => set('w', v) }),
+      slider({ id: 'insp-h', label: 'Height', min: 30, max: Math.round(geom(F()).H), step: 0.5, value: it.h, unit: ' mm', decimals: 1, onInput: v => set('h', v) })]);
+    sec('dates', 'Dates', [el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => { App.sel = null; changed(true); }, text: 'Year, months and dates to remember' })]);
+  } else if (it.type === 'text') {
+    const ta = el('textarea', { id: 'insp-text', rows: 3, 'aria-label': 'Words', oninput: e => set('text', e.target.value || ' ') }); ta.value = it.text;
+    sec('edit', 'Words', [ta]);
+    sec('font', 'Typeface', [el('div', { class: 'font-list', role: 'listbox', 'aria-label': 'Typeface', id: 'insp-font' }, Object.entries(FONTS).map(([k, v]) => el('button', {
+      type: 'button', role: 'option', 'aria-selected': it.font === k ? 'true' : 'false', class: 'font-opt' + (it.font === k ? ' on' : ''), onclick: () => { it.font = k; commit(); changed(true); },
+    }, [el('span', { class: 'aa', style: `font:${v.css(20)}`, text: 'Aa' }), el('span', { class: 'fname', style: `font:${v.css(k === 'caps' || k === 'sans' || k === 'geo' ? 14 : 19)}`, text: v.label })])))]);
+    sec('size', '', [
+      slider({ id: 'insp-size', label: 'Size', min: 4, max: 80, step: 0.5, value: it.size, unit: ' pt', decimals: 1, onInput: v => set('size', v) }),
+      slider({ id: 'insp-lh', label: 'Line height', min: 0.8, max: 2.2, step: 0.02, value: it.lh || 1.18, decimals: 2, onInput: v => set('lh', v) }),
+      slider({ id: 'insp-ls', label: 'Letter spacing', min: 0, max: 0.4, step: 0.01, value: it.ls || 0, scale: 1000, onInput: v => set('ls', v) })]);
+    sec('colour', 'Colour', [swatchRow(it.color, pickColour(it, 'color', true)),
+      el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => { const c = it.color; setAllText(x => { x.color = c; }, n => `Used this colour on all ${n} text boxes`); }, text: 'Use this colour for all words' })]);
+    sec('style', 'Style', [
+      field('Align', el('div', { class: 'seg' }, ['left', 'center', 'right'].map(a => el('button', { type: 'button', class: it.align === a ? 'on' : '', onclick: () => { it.align = a; commit(); changed(true); }, text: a[0].toUpperCase() + a.slice(1) })))),
+      field('Case', el('div', { class: 'seg' }, [['As typed', false], ['ALL CAPS', true]].map(([l, v]) => el('button', { type: 'button', class: !!it.upper === v ? 'on' : '', onclick: () => { it.upper = v; commit(); changed(true); }, text: l })))),
+      slider({ id: 'insp-curve', label: 'Curve', min: -1, max: 1, step: 0.05, value: it.curve || 0, scale: 100, unit: '', onInput: v => set('curve', Math.abs(v) < 0.04 ? 0 : v) }),
+      el('p', { class: 'field-note', text: 'Drag right to arch the words like a rainbow, left to make a smile.' })]);
+    sec('finish', 'Finish', [finishPicker(it)]);
+  } else if (it.type === 'image') {
+    const kids = [slider({ id: 'insp-w', label: 'Width', min: 4, max: Math.round(W * 1.6), step: 0.5, value: it.w, unit: ' mm', decimals: 1, onInput: v => set('w', v) }),
+      slider({ id: 'insp-op', label: 'Opacity', min: 0.1, max: 1, step: 0.01, value: it.opacity ?? 1, scale: 100, unit: '%', onInput: v => set('opacity', v) }),
+      el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => { it.flip = !it.flip; commit(); changed(); }, text: 'Flip horizontally' })];
+    const up = it.key.startsWith('up-') && (App.project.uploads || []).find(u => 'up-' + u.id === it.key);
+    if (up) kids.push(el('button', { type: 'button', class: 'btn ghost sm wide', onclick: async () => {
+      const cut = keyedUpload(up); App.project.uploads.push(cut); await registerUpload(cut); it.key = 'up-' + cut.id; commit(); changed(true); buildLeft(); toast('Background removed', { label: 'Undo', fn: undo });
+    }, text: 'Remove paper background' }), el('p', { class: 'field-note', text: 'Works best on paintings and drawings on plain paper.' }));
+    sec('size', 'Size', kids);
+    sec('finish', 'Finish', [finishPicker(it), el('p', { class: 'field-note', text: 'Foil turns the graphic into metallic foil. Letterpress and emboss press it into the paper.' })]);
+  } else if (it.type === 'stamp') {
+    const keys = ['cherries', 'lemon', 'bloom', 'blossom', 'bellflower', 'laurel', 'bow', 'butterfly', 'fig', 'poppy-peach-head', 'dopamine-red-tulips', 'folk-pink-tulip-sprig', 'bluebell-blue-stem', 'dopamine-lemon-branch', 'butterfly-yellow-watercolour', 'star', 'holly', 'gift', ...(App.project.uploads || []).map(u => 'up-' + u.id)].filter(k => ART[k]);
+    sec('picture', 'Picture', [el('div', { class: 'stamp-arts' }, keys.map(k => el('button', { type: 'button', class: 'stamp-art' + (it.art === k ? ' on' : ''), title: VECTOR_ART_LABEL(k), onclick: () => { it.art = k; commit(); changed(true); } }, artThumb(k))))]);
+    sec('words', 'Words', [field('Value', el('input', { type: 'text', value: it.value || '', 'aria-label': 'Stamp value', oninput: e => set('value', e.target.value) })),
+      field('Caption', el('input', { type: 'text', value: it.caption || '', placeholder: 'e.g. Garden post', 'aria-label': 'Stamp caption', oninput: e => set('caption', e.target.value) }))]);
+    sec('colour', 'Stamp colour', [swatchRow(it.color, pickColour(it, 'color', true))]);
+    sec('size', 'Size', [slider({ id: 'insp-w', label: 'Width', min: 8, max: 60, step: 0.5, value: it.w, unit: ' mm', decimals: 1, onInput: v => set('w', v) })]);
+  } else if (it.type === 'postmark') {
+    sec('words', 'Words', [field('Around the ring', el('input', { type: 'text', value: it.text || '', 'aria-label': 'Postmark words', oninput: e => set('text', e.target.value) })),
+      field('Date', el('input', { type: 'text', value: it.date || '', 'aria-label': 'Postmark date', oninput: e => set('date', e.target.value) }))]);
+    sec('size', 'Size', [slider({ id: 'insp-w', label: 'Size', min: 8, max: 50, step: 0.5, value: it.w, unit: ' mm', decimals: 1, onInput: v => set('w', v) })]);
+    sec('colour', 'Ink', [swatchRow(it.color, pickColour(it, 'color', true))]);
+  } else if (it.kind === 'frame') {
+    sec('style', 'Frame style', [el('div', { class: 'frame-grid' }, Object.entries(FRAME_STYLES).map(([k, label]) => {
+      const c = document.createElement('canvas'); c.width = 96; c.height = 64; const x = c.getContext('2d'); x.scale(2, 2); x.translate(24, 16); x.strokeStyle = PAL.cobalt;
+      drawFrame(x, { w: 38, h: 24, style: k, stroke: 0.9, radius: 0 });
+      return el('button', { type: 'button', class: 'frame-opt' + ((it.style || 'line') === k ? ' on' : ''), onclick: () => { it.style = k; commit(); changed(true); } }, [c, el('small', { text: label })]);
+    }))]);
+    const kids = [slider({ id: 'insp-w', label: 'Width', min: 4, max: Math.round(geom(F()).W), step: 0.5, value: it.w, unit: ' mm', decimals: 1, onInput: v => set('w', v) }),
+      slider({ id: 'insp-h', label: 'Height', min: 4, max: Math.round(geom(F()).H), step: 0.5, value: it.h, unit: ' mm', decimals: 1, onInput: v => set('h', v) }),
+      slider({ id: 'insp-stroke', label: 'Line weight', min: 0.15, max: 2, step: 0.05, value: it.stroke || 0.35, unit: ' mm', decimals: 2, onInput: v => set('stroke', v) })];
+    if (['line', 'double', 'dashed', 'dotted', 'ribbon'].includes(it.style || 'line')) kids.push(slider({ id: 'insp-rad', label: 'Corner radius', min: 0, max: 20, step: 0.5, value: it.radius || 0, unit: ' mm', decimals: 1, onInput: v => set('radius', v) }));
+    sec('size', 'Size', kids);
+    sec('colour', 'Colour', [swatchRow(it.color, pickColour(it, 'color', true))]);
+  } else {
+    const kids = [slider({ id: 'insp-w', label: it.kind === 'circle' ? 'Diameter' : 'Width', min: 1, max: Math.round(geom(F()).W), step: 0.5, value: it.w, unit: ' mm', decimals: 1, onInput: v => set('w', v) })];
+    if (it.kind !== 'line' && it.kind !== 'circle') kids.push(slider({ id: 'insp-h', label: 'Height', min: 0.3, max: Math.round(geom(F()).H), step: 0.5, value: it.h, unit: ' mm', decimals: 1, onInput: v => set('h', v) }));
+    if (it.kind === 'rect' || it.kind === 'circle') kids.push(el('div', { class: 'seg', style: 'margin-top:12px' }, [['Filled', true], ['Outline', false]].map(([l, v]) => el('button', { type: 'button', class: !!it.fill === v ? 'on' : '', onclick: () => { it.fill = v; commit(); changed(true); }, text: l }))));
+    sec('size', 'Size', kids);
+    sec('colour', 'Colour', [swatchRow(it.color, pickColour(it, 'color', true))]);
+    sec('finish', 'Finish', [finishPicker(it)]);
+  }
+  sec('arrange', 'Rotate', [slider({ id: 'insp-rot', label: 'Rotate', min: -180, max: 180, step: 1, value: it.rot || 0, unit: '°', onInput: v => set('rot', v) })]);
+  if (isPhone()) for (const s of $$('.ig', box)) s.hidden = s.dataset.g !== App.inspGroup;
+}
+
+/* ---------- print dialog ---------- */
+function openPrint() {
+  const f = F(), pc = App.piece, dlg = $('#print'), body = $('#print-body');
+  if (f.digital) return openSend();
+  if (D().cal) return openCalPrint();
+  setPrintTab('print');
+  $('#print-title').textContent = 'Print & make';
+  const fits = Object.keys(SHEETS).filter(k => sheetFit(f, k));
+  if (!fits.includes(App.sheet)) App.sheet = fits[0];
+  body.innerHTML = '';
+  const fill = App.fill !== false, lay = sheetLayout(f, App.sheet, fill), most = sheetLayout(f, App.sheet, true).n;
+  const sheet = lay.sheet, g = geom(f), gsm = pc.gsm || f.paper.rec;
+  const previews = el('div', { class: 'sheets' });
+  const nm = sideNames(f), per = lay.n > 1 ? ` · ${lay.n} per sheet` : '';
+  for (const [side, label] of (f.oneSided ? [['outside', 'Print one side' + per]] : [['outside', `Page 1 · ${nm.outside.toLowerCase()}${per}`], ['inside', `Page 2 · ${nm.inside.toLowerCase()}, on the back`]])) {
+    const k = 2.2, c = document.createElement('canvas'); c.width = sheet.w * k; c.height = sheet.h * k;
+    const ctx = c.getContext('2d'), art = printSideCanvas(f, D(), side, 3);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    for (const cp of lay.copies) {
+      const ox = side === 'inside' ? sheet.w - cp.x - g.W : cp.x, oy = cp.y;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(art, (ox - BLEED) * k, (oy - BLEED) * k, (g.W + 2 * BLEED) * k, (g.H + 2 * BLEED) * k);
+      ctx.setTransform(k, 0, 0, k, ox * k, oy * k); ctx.strokeStyle = PAL.coral; ctx.setLineDash([1, 0.8]); ctx.lineWidth = 0.3;
+      for (const l of sideFolds(f, side)) { ctx.beginPath(); if (l.dir === 'v') { ctx.moveTo(l.x1, -BLEED - 2); ctx.lineTo(l.x1, -BLEED - 6); ctx.moveTo(l.x1, g.H + BLEED + 2); ctx.lineTo(l.x1, g.H + BLEED + 6); } else { ctx.moveTo(-BLEED - 2, l.y1); ctx.lineTo(-BLEED - 6, l.y1); ctx.moveTo(g.W + BLEED + 2, l.y1); ctx.lineTo(g.W + BLEED + 6, l.y1); } ctx.stroke(); }
+    }
+    previews.append(el('figure', { class: sheet.orient }, [c, el('figcaption', { text: label })]));
+  }
+  const warn = preflight(f, D());
+  const status = el('p', { class: 'hint', role: 'status' });
+  const dl = downloadRunner(status);
+  const pdfBtn = el('button', { type: 'button', class: 'btn', text: 'Download print PDF' }); pdfBtn.onclick = () => dl(() => exportPDF(f, D(), App.sheet, gsm, pc.name, fill), pdfBtn, 'Preparing…');
+  const svgBtn = el('button', { type: 'button', class: 'btn ghost', text: 'Cut file (SVG)' }); svgBtn.onclick = () => dl(() => exportSVG(f, pc.name), svgBtn, 'Preparing…');
+  dlNote(status);
+  body.append(previews, el('div', { class: 'print-side' }, [
+    field('Sheet', el('div', { class: 'seg wrap' }, Object.entries(SHEETS).map(([k, s]) => el('button', { type: 'button', class: App.sheet === k ? 'on' : '', disabled: !sheetFit(f, k), title: sheetFit(f, k) ? '' : `${f.name} is too big for ${s.label}`, onclick: () => { App.sheet = k; openPrint(); }, text: s.label })))),
+    !sheetFit(f, 'a4') && !sheetFit(f, 'letter') ? el('p', { class: 'field-note', text: 'This piece needs a larger sheet. Most print shops print A3 or Tabloid while you wait.' }) : null,
+    most > 1 ? field('Copies per sheet', el('div', { class: 'seg' }, [['One', false], [`Fill the sheet · ${most}`, true]].map(([l, v]) => el('button', { type: 'button', class: fill === v ? 'on' : '', onclick: () => { App.fill = v; openPrint(); }, text: l })))) : null,
+    el('div', { class: 'spec' }, [
+      el('div', {}, [el('small', { text: 'Paper' }), el('b', { text: `${gsm} gsm` }), el('span', { text: `${gsmToMm(gsm)} mm · ${gsmToLb(gsm)} lb cover` })]),
+      el('div', {}, [el('small', { text: 'Works on' }), el('b', { text: `${f.paper.min}–${f.paper.max}` }), el('span', { text: 'gsm for this format' })]),
+      el('div', {}, [el('small', { text: 'Bleed' }), el('b', { text: `${BLEED} mm` }), el('span', { text: `keep words ${SAFE} mm in` })]),
+    ]),
+    warn.length ? el('div', { class: 'warn' }, [el('b', { text: 'Check before printing' }), el('ul', {}, warn.slice(0, 4).map(w => el('li', { text: w })))]) : el('div', { class: 'ok', text: '✓ Nothing sits too close to a cut or fold.' }),
+    el('ol', { class: 'steps' }, guideSteps(f, gsm).map(s => el('li', { text: s }))),
+    el('div', { class: 'row end' }, [svgBtn, pdfBtn]), status,
+  ]));
+  if (!dlg.open) dlg.showModal();
+}
+
+// Shared download handling: shows what happened, including when the viewer can't download here.
+function downloadRunner(status) {
+  return async (fn, btn, busy) => {
+    const t = btn.textContent; btn.textContent = busy; btn.disabled = true; btn.classList.add('busy');
+    status.textContent = 'Making your file. This takes a few seconds…';
+    // let the button and message paint before the heavy work starts (it used to look like nothing happened)
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
+    let msg;
+    try {
+      const r = await fn();
+      msg = {
+        saved: inClaude() ? 'Done. Claude may ask you to confirm the download: look for the prompt at the top of the window.' : 'Saved to your downloads.',
+        shared: 'Done.',
+        declined: 'Download cancelled.',
+        unavailable: 'This view can’t save files. Open Letterstage in its own browser tab (or from letterstage.com) to download.',
+      }[r] || 'The download did not go through. Try again.';
+    } catch (e) { console.error(e); msg = 'Something went wrong making the file: ' + (e.message || e); }
+    status.textContent = msg; toast(msg);
+    btn.classList.remove('busy'); btn.disabled = false; btn.textContent = t;
+  };
+}
+async function dlNote(status) {
+  if (!window.claude?.use) return;
+  const d = await window.claude.use('downloads');
+  if (!d) status.textContent = 'Downloads from this link only work for members of the workspace it was shared from. You can still design and preview everything.';
+}
+
+/* ---------- digital pieces: phone preview + image export ---------- */
+function digitalCanvas(f, design, px) {
+  const g = geom(f), s = px / g.W;
+  const c = renderSide(document.createElement('canvas'), f, design, 'outside', s);
+  const k = document.createElement('canvas'); k.width = px; k.height = Math.round(g.H * s);
+  k.getContext('2d').drawImage(c, -BLEED * s, -BLEED * s);
+  return k;
+}
+function renderPhone() {
+  const f = F(), scr = $('#phone-screen');
+  $('#phone-from').textContent = f.id === 'email' ? 'Inbox' : 'Messages';
+  scr.innerHTML = '';
+  if (f.id === 'email') scr.append(el('div', { class: 'mail-head' }, [el('b', { text: App.project.name }), el('small', { text: 'to me · ' + new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) })]));
+  scr.append(el('img', { src: digitalCanvas(f, D(), 600).toDataURL('image/jpeg', 0.9), alt: 'Your design on a phone' }));
+}
+/* ---------- send instead of print: image, moving GIF, link ---------- */
+const GIFENC_URL = 'https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js';
+
+// One panel of a side, clipped to its cut shape (the front of a folded card, say), px on its long edge.
+function faceCanvas(f, design, side, k, px) {
+  const g = geom(f), r = sidePanelRect(f, side, k), s = px / Math.max(r.w, r.h);
+  const art = renderSide(document.createElement('canvas'), f, design, side, Math.max(2, s * 1.1));
+  const c = document.createElement('canvas'); c.width = Math.round(r.w * s); c.height = Math.round(r.h * s);
+  const ctx = c.getContext('2d');
+  ctx.scale(s, s); ctx.translate(-r.x, -r.y);
+  ctx.save(); ctx.beginPath(); sidePanelPoly(f, side, k).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.clip();
+  ctx.drawImage(art, -BLEED, -BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED);
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath(); for (const h of sideHoles(f, side)) holePath(ctx, h); ctx.fill();
+  ctx.restore();
+  return c;
+}
+// The pictures worth sending for a piece: its front, then what is behind it.
+function sendViews(f, design) {
+  if (f.digital) return [{ key: 'full', label: 'Full image', make: px => digitalCanvas(f, design, px) }];
+  const role = f.roles.front || f.roles.cover || ['outside', 0];
+  const v = [{ key: 'front', label: f.hinges.length ? 'Front' : sideNames(f).outside, make: px => faceCanvas(f, design, role[0], role[1], px) }];
+  if (f.oneSided) return v;
+  if (f.kind === 'envelope' && f.roles.back) v.push({ key: 'back', label: 'Back', make: px => faceCanvas(f, design, f.roles.back[0], f.roles.back[1], px) });
+  else if (f.hinges.length) v.push({ key: 'inside', label: 'Inside', make: px => thumbnail(f, design, 'inside', px, false) });
+  else v.push({ key: 'back', label: sideNames(f).inside, make: px => thumbnail(f, design, 'inside', px, false) });
+  return v;
+}
+const canvasBlob = (c, type = 'image/png', q) => new Promise(res => c.toBlob(res, type, q));
+const slug = s => (s || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'card';
+const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+
+// Film the piece in 3D and turn the frames into a looping GIF (opens, pauses, closes again).
+async function makeGif(onStep, zoom = 0.86) {
+  onStep('Loading the GIF maker…');
+  const { GIFEncoder, quantize, applyPalette } = await import(GIFENC_URL);
+  onStep('Filming your card…');
+  const w = 480, h = 360, frames = await Stage.record({ n: 30, w, h, zoom });
+  if (!frames.length) throw new Error('Nothing to film yet.');
+  onStep('Mixing the colours…');
+  const data = frames.map(c => c.getContext('2d').getImageData(0, 0, w, h).data);
+  // one shared palette from a few frames keeps colours steady from frame to frame
+  const picks = [0, Math.floor(data.length / 2), data.length - 1].map(i => data[i]);
+  const sample = new Uint8ClampedArray(picks.length * picks[0].length); picks.forEach((d, i) => sample.set(d, i * d.length));
+  const palette = quantize(sample, 256);
+  const gif = GIFEncoder(), last = frames.length - 1;
+  const order = [...frames.keys(), ...[...frames.keys()].reverse().slice(1, -1)];
+  for (let j = 0; j < order.length; j++) {
+    const i = order[j], delay = i === last ? 1600 : (i === 0 ? 700 : 60);
+    gif.writeFrame(applyPalette(data[i], palette), w, h, j === 0 ? { palette, delay, repeat: 0 } : { delay });
+    if (j % 6 === 5) { onStep(`Making the GIF… ${Math.round(100 * j / order.length)}%`); await new Promise(r => setTimeout(r)); }
+  }
+  gif.finish();
+  return new Blob([gif.bytes()], { type: 'image/gif' });
+}
+
+function sendSection(title, sub, kids) {
+  return el('section', { class: 'send-opt' }, [el('div', { class: 'send-head' }, [el('b', { text: title }), el('small', { text: sub })]), ...kids]);
+}
+
+function openSend() {
+  const f = F(), pc = App.piece, dlg = $('#print'), body = $('#print-body');
+  setPrintTab('send');
+  $('#print-title').textContent = f.digital ? 'Send & share' : 'Send without printing';
+  body.innerHTML = '';
+  const views = sendViews(f, D()), hasPhoto = !f.digital;
+  let pick = views[0].key, gifBlob = null, gifURL = null;
+  const prevBox = el('div', { class: 'send-prev' }), cap = el('figcaption');
+  const fig = el('figure', { class: 'send-fig' }, [prevBox, cap]);
+  const status = el('p', { class: 'hint', role: 'status' }), dl = downloadRunner(status);
+  const pxFor = () => f.digital ? (f.id === 'email' ? 1200 : 1080) : 1600;
+
+  const imageFor = async key => {
+    if (key === 'photo') { const [c] = await Stage.record({ n: 1, w: 1600, h: 1200, swing: 0.5 }); return c; }
+    return views.find(v => v.key === key).make(pxFor());
+  };
+  const showImage = async key => {
+    pick = key; $$('button', chips).forEach(b => b.classList.toggle('on', b.dataset.k === key));
+    const c = key === 'photo' ? (await Stage.record({ n: 1, w: 800, h: 600, swing: 0.5 }))[0] : views.find(v => v.key === key).make(700);
+    prevBox.innerHTML = ''; prevBox.append(c);
+    cap.textContent = key === 'photo' ? 'A photo of it in 3D · 1600 × 1200 px' : `${views.find(v => v.key === key).label} · ${pxFor()} px ${f.digital ? 'wide' : 'on the long edge'}`;
+  };
+  const chips = el('div', { class: 'seg' }, [...views.map(v => [v.key, v.label]), ...(hasPhoto ? [['photo', '3D photo']] : [])].map(([k, l]) => el('button', { type: 'button', 'data-k': k, onclick: () => showImage(k), text: l })));
+
+  const copyBtn = el('button', { type: 'button', class: 'btn ghost', text: 'Copy image' });
+  copyBtn.onclick = () => {
+    // the clipboard write has to start inside the click, with the image still being made
+    const blob = imageFor(pick).then(c => canvasBlob(c));
+    try {
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+        .then(() => { status.textContent = 'Copied. Paste it straight into an email or a message.'; })
+        .catch(() => { status.textContent = 'This browser did not allow copying images here. Use Download instead.'; });
+    } catch { status.textContent = 'This browser did not allow copying images here. Use Download instead.'; }
+  };
+  const pngBtn = el('button', { type: 'button', class: 'btn', text: 'Download PNG' });
+  pngBtn.onclick = () => dl(async () => saveFile(`letterstage-${slug(pc.name)}-${pick}.png`, await canvasBlob(await imageFor(pick))), pngBtn, 'Preparing…');
+
+  let gifZoom = 0.86;
+  const gifStill = async () => { const [c] = await Stage.record({ n: 1, w: 640, h: 480, zoom: gifZoom, swing: 0 }); prevBox.innerHTML = ''; prevBox.append(c); $$('button', chips).forEach(b => b.classList.remove('on')); cap.textContent = 'How the GIF will be framed'; };
+  let stillT; const gifStillSoon = () => { clearTimeout(stillT); stillT = setTimeout(gifStill, 120); };
+  const sceneSeg = el('div', { class: 'pattern-grid' }, Object.entries(Stage.SCENES).map(([k, sc]) => el('button', { type: 'button', class: 'chip' + ((App.scene || 'linen') === k ? ' on' : ''), onclick: e => { App.scene = k; Stage.setScene(k); $$('.chip', sceneSeg).forEach(b => b.classList.toggle('on', b === e.currentTarget)); gifStillSoon(); }, text: sc.label })));
+  const zoomSl = slider({ id: 'gif-zoom', label: 'Zoom', min: 60, max: 150, step: 5, value: 100, unit: '%', onInput: v => { gifZoom = 0.86 * 100 / v; gifStillSoon(); } });
+  const gifCtl = el('div', { class: 'gif-ctl' }, [field('Background', sceneSeg), zoomSl]);
+  const gifBtn = el('button', { type: 'button', class: 'btn', text: 'Make the GIF' });
+  const gifSave = el('button', { type: 'button', class: 'btn ghost', text: 'Download GIF', hidden: true });
+  const gifNote = el('small', { class: 'hint' });
+  gifBtn.onclick = async () => {
+    gifBtn.disabled = true;
+    try {
+      gifBlob = await makeGif(t => { gifBtn.textContent = t; }, gifZoom);
+      if (gifURL) URL.revokeObjectURL(gifURL);
+      gifURL = URL.createObjectURL(gifBlob);
+      prevBox.innerHTML = ''; prevBox.append(el('img', { src: gifURL, alt: `${pc.name} opening in 3D` }));
+      $$('button', chips).forEach(b => b.classList.remove('on'));
+      cap.textContent = `Moving GIF · 480 × 360 px · ${kb(gifBlob.size)}`;
+      gifNote.textContent = gifBlob.size > 3e6 ? 'Over 3 MB: some email apps may shrink or block it. A plain background (Linen) keeps it smaller.' : 'Plays on its own in most email apps and messages.';
+      gifSave.hidden = false; gifBtn.textContent = 'Make it again';
+    } catch (e) {
+      console.error(e); gifBtn.textContent = 'Make the GIF';
+      status.textContent = 'The GIF could not be made here. Try again, or send a PNG.';
+    }
+    gifBtn.disabled = false;
+  };
+  gifSave.onclick = () => dl(() => saveFile(`letterstage-${slug(pc.name)}.gif`, gifBlob), gifSave, 'Preparing…');
+
+  dlNote(status);
+  body.append(fig, el('div', { class: 'print-side' }, [
+    el('ol', { class: 'send-steps' }, ['Pick a picture or make a GIF', 'Copy it or download it', 'Paste it into an email, a message or a post'].map((t, i) => el('li', {}, [el('b', { text: String(i + 1) }), t]))),
+    sendSection('Image', f.digital ? (f.id === 'email' ? 'Twice the 600 px email width, so it stays sharp on phones.' : '1080 px wide, the size phones use for messages and stories.') : 'A still picture of your design (PNG).', [
+      views.length + hasPhoto > 1 ? chips : null, el('div', { class: 'row end' }, [copyBtn, pngBtn])]),
+    hasPhoto ? sendSection('Moving GIF', `Your ${f.name.toLowerCase()} ${Stage.isStatic(f) ? 'turning' : 'opening'} in 3D, on a loop. Takes a few seconds to make.`, [gifCtl, el('div', { class: 'row end' }, [gifSave, gifBtn]), gifNote]) : null,
+    status,
+  ]));
+  showImage(pick);
+  if (!dlg.open) dlg.showModal();
+}
+const openShare = openSend;
+function setPrintTab(tab) {
+  const digital = !!F()?.digital;
+  $('#print-tabs').hidden = digital;
+  $$('[data-ps]').forEach(b => { b.classList.toggle('on', b.dataset.ps === tab); b.setAttribute('aria-pressed', b.dataset.ps === tab); });
+}
+
+/* ---------- calendars: month switcher, settings and printing ---------- */
+function calSetCur(i) { const c = D().cal; c.cur = Math.max(0, Math.min(calPageCount(D()) - 1, i)); App.sel = null; renderCalNav(); changed(true); refreshStripSoon(); }
+function renderCalNav() {
+  const nav = $('#cal-nav'); if (!nav) return;
+  const cal = App.piece?.design?.cal, n = cal ? calPageCount(App.piece.design) : 0;
+  nav.hidden = !cal || n < 2 || App.mode !== 'flat'; nav.innerHTML = '';
+  if (nav.hidden) return;
+  nav.append(
+    el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Previous month', disabled: cal.cur <= 0, onclick: () => calSetCur(cal.cur - 1), text: '‹' }),
+    el('select', { 'aria-label': 'Month shown', onchange: e => calSetCur(+e.target.value) }, Array.from({ length: n }, (_, i) => el('option', { value: i, selected: i === cal.cur, text: calLabel(cal, i) }))),
+    el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Next month', disabled: cal.cur >= n - 1, onclick: () => calSetCur(cal.cur + 1), text: '›' }),
+    el('div', { class: 'seg', role: 'group', 'aria-label': 'Where new things go', title: 'Where new graphics and words go' }, [['Add to all months', 'all'], ['This month only', 'month']].map(([l, v]) => el('button', { type: 'button', class: (App.calScope || 'all') === v ? 'on' : '', onclick: () => { App.calScope = v; renderCalNav(); }, text: l }))));
+}
+function calSettings(box) {
+  const cal = D().cal, dated = CAL_DATED.has(cal.kind);
+  const upd = (fn, rebuildNav = true) => { fn(); commit(); changed(true); if (rebuildNav) renderCalNav(); refreshStripSoon(); };
+  const months = Array.from({ length: 12 }, (_, m) => monthName(cal.locale, m));
+  const kids = [];
+  if (dated) {
+    const yr = el('input', { type: 'number', min: 1900, max: 2100, step: 1, value: cal.year, 'aria-label': 'Year', inputmode: 'numeric' });
+    yr.onchange = () => { const v = Math.round(+yr.value); if (v >= 1900 && v <= 2100) upd(() => { cal.year = v; }); else { yr.value = cal.year; toast('Choose a year between 1900 and 2100'); } };
+    kids.push(el('div', { class: 'cal-row' }, [field('Year', yr),
+      field(cal.kind === 'year' ? 'Starts in' : 'First month', el('select', { 'aria-label': 'First month', onchange: e => upd(() => { cal.start = +e.target.value; }) }, months.map((n, m) => el('option', { value: m, selected: m === cal.start, text: n }))))]));
+    if (cal.kind !== 'year') kids.push(field('How many months', el('div', { class: 'seg' }, [1, 3, 6, 12].map(n => el('button', { type: 'button', class: cal.count === n ? 'on' : '', onclick: () => upd(() => { cal.count = n; cal.cur = Math.min(cal.cur, n - 1); }), text: String(n) })))));
+    const end = calMonth(cal, (cal.kind === 'year' ? 12 : cal.count) - 1), st = calMonth(cal, 0);
+    kids.push(el('p', { class: 'field-note', text: `${monthName(cal.locale, st.m)} ${st.y} to ${monthName(cal.locale, end.m)} ${end.y}${[st.y, end.y].some(y => isLeap(y)) ? ' · leap year: February has 29 days' : ''}` }));
+  }
+  if (cal.kind !== 'perpetual') kids.push(field('Weeks start on', el('div', { class: 'seg' }, [['Monday', 1], ['Sunday', 0]].map(([l, v]) => el('button', { type: 'button', class: cal.weekStart === v ? 'on' : '', onclick: () => upd(() => { cal.weekStart = v; }), text: l })))));
+  kids.push(field('Language', el('select', { 'aria-label': 'Language for months and days', onchange: e => upd(() => { cal.locale = e.target.value; }) }, Object.entries(CAL_LOCALES).map(([k, l]) => el('option', { value: k, selected: k === cal.locale, text: l })))));
+  if (cal.kind === 'month' || cal.kind === 'year') kids.push(el('label', { class: 'chk' }, [el('input', { type: 'checkbox', checked: cal.weekends !== false, onchange: e => upd(() => { cal.weekends = e.target.checked; }, false) }), 'Colour the weekends']));
+  box.append(el('section', { class: 'ig', 'data-g': 'cal' }, [el('h4', { text: 'Calendar' }), ...kids]));
+  if (!dated) return;
+  // dates to remember: written into the day's box
+  const list = el('div', { class: 'cal-events' }), evs = Object.entries(cal.events || {}).sort();
+  for (const [k, v] of evs) list.append(el('div', { class: 'cal-ev' }, [el('small', { text: new Date(k + 'T12:00').toLocaleDateString(cal.locale, { day: 'numeric', month: 'short' }) }), el('span', { text: v }),
+    el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Remove ${v}`, onclick: () => upd(() => { delete cal.events[k]; }, false) }, iconTrash())]));
+  const s0 = calMonth(cal, cal.cur), dIn = el('input', { type: 'date', 'aria-label': 'Date', value: iso(s0.y, s0.m, 1) }), tIn = el('input', { type: 'text', placeholder: 'e.g. Mum’s birthday', maxlength: 40, 'aria-label': 'What happens' });
+  const add = () => { if (!dIn.value || !tIn.value.trim()) { toast('Pick a date and write what happens'); return; } upd(() => { (cal.events ||= {})[dIn.value] = tIn.value.trim(); }, false); };
+  tIn.onkeydown = e => { if (e.key === 'Enter') add(); };
+  box.append(el('section', { class: 'ig', 'data-g': 'dates' }, [el('h4', { text: 'Dates to remember' }), evs.length ? list : el('p', { class: 'field-note', text: 'Birthdays, holidays and plans appear in their day’s box, with room left to write.' }),
+    el('div', { class: 'cal-add' }, [dIn, tIn, el('button', { type: 'button', class: 'btn sm', onclick: add, text: 'Add' })])]));
+}
+function openCalPrint() {
+  const f = F(), pc = App.piece, dlg = $('#print'), body = $('#print-body'), design = D(), cal = design.cal, n = calPageCount(design);
+  setPrintTab('print'); $('#print-title').textContent = 'Print your calendar';
+  body.innerHTML = '';
+  App.calPick = App.calPick && App.calPick.length && App.calPick.every(i => i < n) ? App.calPick : Array.from({ length: n }, (_, i) => i);
+  const pick = el('div', { class: 'month-pick' });
+  const count = el('b'), status = el('p', { class: 'hint', role: 'status' }), dl = downloadRunner(status);
+  const pdfBtn = el('button', { type: 'button', class: 'btn' });
+  const sync = () => { const k = App.calPick.length; count.textContent = `${k} page${k === 1 ? '' : 's'}`; pdfBtn.textContent = k === n && n > 1 ? `Download the full set (${k} pages)` : `Download ${k} page${k === 1 ? '' : 's'}`; pdfBtn.disabled = !k; };
+  for (let i = 0; i < n; i++) {
+    const c = renderMonth(f, design, i, 0.75), box = el('input', { type: 'checkbox', checked: App.calPick.includes(i), 'aria-label': calLabel(cal, i) });
+    box.onchange = () => { App.calPick = box.checked ? [...new Set([...App.calPick, i])].sort((a, b) => a - b) : App.calPick.filter(x => x !== i); sync(); };
+    pick.append(el('label', {}, [box, c, el('span', { text: calLabel(cal, i) })]));
+  }
+  pdfBtn.onclick = () => dl(() => exportCalendarPDF(f, design, App.calPick, pc.name), pdfBtn, 'Preparing…');
+  sync(); dlNote(status);
+  const paper = f.page ? (f.page === 'letter' ? 'US Letter' : 'A4') : 'A4 (trim to A5 on the corner marks)';
+  body.append(el('div', { class: 'cal-print' }, [
+    n > 1 ? el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:8px' }, [el('span', {}, ['Choose the months to print · ', count]),
+      el('span', {}, [el('button', { type: 'button', class: 'link', onclick: () => { App.calPick = Array.from({ length: n }, (_, i) => i); openCalPrint(); }, text: 'All' }), ' · ', el('button', { type: 'button', class: 'link', onclick: () => { App.calPick = [cal.cur]; openCalPrint(); }, text: 'Just this month' })])]) : null,
+    pick]),
+    el('div', { class: 'print-side' }, [
+      el('div', { class: 'spec' }, [
+        el('div', {}, [el('small', { text: 'Paper' }), el('b', { text: paper.split(' (')[0] }), el('span', { text: `${pc.gsm || f.paper.rec} gsm recommended` })]),
+        el('div', {}, [el('small', { text: 'Pages' }), count.cloneNode(true), el('span', { text: 'one per month' })]),
+        el('div', {}, [el('small', { text: 'Margins' }), el('b', { text: '14 mm' }), el('span', { text: 'nothing gets cropped' })]),
+      ]),
+      el('ol', { class: 'steps' }, [
+        `Print at 100 % / Actual size on ${paper}. The design keeps clear of the edges, so home printers don't cut anything off.`,
+        'Use matte paper you can write on: 120–160 gsm for a wall calendar, 250 gsm for a desk card.',
+        n > 1 ? 'Punch two holes at the top, or clip the pages to a board, and turn a page each month.' : 'Pin it up or keep it on your desk.',
+      ].map(s => el('li', { text: s }))),
+      el('div', { class: 'row end' }, [pdfBtn]), status,
+    ]));
+  if (!dlg.open) dlg.showModal();
+}
+
+/* ---------- Use it: the same design on screens (tablet planners, wallpapers) ---------- */
+function screenPages(f, design) {
+  // calendars: every month; other pieces: each printed side, cropped to the trim
+  const cal = design.cal, out = [];
+  const crop = (c, s) => { const g = geom(f), k = document.createElement('canvas'); k.width = Math.round(g.W * s); k.height = Math.round(g.H * s); k.getContext('2d').drawImage(c, -BLEED * s, -BLEED * s); return k; };
+  if (cal) { for (let i = 0; i < calPageCount(design); i++) out.push({ label: calLabel(cal, i), make: s => crop(renderMonth(f, design, i, s), s) }); return out; }
+  for (const side of f.oneSided ? ['outside'] : ['outside', 'inside']) out.push({ label: sideNames(f)[side], make: s => { RENDER.print = true; try { return crop(renderSide(document.createElement('canvas'), f, design, side, s), s); } finally { RENDER.print = false; } } });
+  return out;
+}
+async function exportScreenPDF(f, design, name) {
+  const { jsPDF } = window.jspdf, g = geom(f), pages = screenPages(f, design);
+  const doc = new jsPDF({ orientation: g.W > g.H ? 'landscape' : 'portrait', unit: 'mm', format: [Math.min(g.W, g.H), Math.max(g.W, g.H)] });
+  pages.forEach((pg, n) => { if (n) doc.addPage(); doc.addImage(pg.make(7).toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, g.W, g.H); });
+  return saveFile(`letterstage-${slug(name)}-digital.pdf`, doc.output('blob'));
+}
+function wallpaper(f, design, W, H) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const bg = design.outside.bg || PAL.paper; x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = 0.35; x.fillStyle = x.createPattern(textureTile('linen'), 'repeat'); x.fillRect(0, 0, W, H); x.restore();
+  const page = screenPages(f, design)[design.cal?.cur || 0].make(6), k = Math.min(W * 0.78 / page.width, H * (W < H ? 0.62 : 0.8) / page.height);
+  const w = page.width * k, h = page.height * k, px = (W - w) / 2, py = (H - h) / 2 + (W < H ? H * 0.06 : 0);
+  x.save(); x.shadowColor = 'rgba(40,30,10,.28)'; x.shadowBlur = W * 0.03; x.shadowOffsetY = W * 0.01; x.fillStyle = '#fff'; x.fillRect(px, py, w, h); x.restore();
+  x.drawImage(page, px, py, w, h);
+  return c;
+}
+function openUse() {
+  const f = F(), pc = App.piece, design = D(), dlg = $('#print'), body = $('#print-body');
+  setPrintTab('use'); $('#print-title').textContent = 'Use it on screen';
+  body.innerHTML = '';
+  const status = el('p', { class: 'hint', role: 'status' }), dl = downloadRunner(status);
+  const n = screenPages(f, design).length;
+  const opt = (title, sub, preview, label, run) => { const b = el('button', { type: 'button', class: 'btn sm', text: label }); b.onclick = () => dl(run, b, 'Preparing…'); return el('div', { class: 'use-opt' }, [preview, el('b', { text: title }), el('small', { text: sub }), b]); };
+  const thumb = (W, H) => { const c = wallpaper(f, design, W, H), t = document.createElement('canvas'), k = 300 / Math.max(W, H); t.width = W * k; t.height = H * k; t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t; };
+  body.append(el('div', { class: 'use-wrap' }, [
+    el('p', { class: 'use-intro', text: design.cal ? 'Plan on a tablet: the digital PDF has every month, sized for GoodNotes, Notability or any PDF app. Or keep this month on your lock screen.' : 'The same design for screens: a clean PDF without crop marks for tablets and sharing, or a wallpaper for your phone or computer.' }),
+    el('div', { class: 'use-grid' }, [
+      opt('Digital PDF', `${n} page${n === 1 ? '' : 's'} · no crop marks · ${f.size.split(' · ').pop()}`, thumb(900, 1200), 'Download PDF', () => exportScreenPDF(f, design, pc.name)),
+      opt('Phone wallpaper', '1170 × 2532 px · fits iPhone and Android', thumb(1170, 2532), 'Download image', async () => saveFile(`letterstage-${slug(pc.name)}-phone.png`, await canvasBlob(wallpaper(f, design, 1170, 2532)))),
+      opt('Desktop wallpaper', '2880 × 1800 px · laptop and monitor', thumb(2880, 1800), 'Download image', async () => saveFile(`letterstage-${slug(pc.name)}-desktop.png`, await canvasBlob(wallpaper(f, design, 2880, 1800)))),
+    ]), status]));
+  dlNote(status);
+  if (!dlg.open) dlg.showModal();
+}
+
+/* ---------- premium: a test of the paid flow (no payment in the prototype) ---------- */
+const Plus = {
+  get on() { try { return localStorage.getItem('letterstage.plus') === '1'; } catch { return false; } },
+  owned() { try { return new Set(JSON.parse(localStorage.getItem('letterstage.owned') || '[]')); } catch { return new Set(); } },
+  own(id) { const o = Plus.owned(); o.add(id); try { localStorage.setItem('letterstage.owned', JSON.stringify([...o])); } catch { } },
+  join() { try { localStorage.setItem('letterstage.plus', '1'); } catch { } },
+};
+const isUnlocked = id => Plus.on || Plus.owned().has(id);
+function paywall({ id, title, why, art }) {
+  const dlg = $('#plus');
+  return new Promise(resolve => {
+    let plan = 'plus', settled = false;
+    const done = ok => { if (settled) return; settled = true; if (dlg.open) dlg.close(); resolve(ok); };
+    $('#plus-title').textContent = `Unlock ${title}`;
+    $('#plus-why').textContent = why + ' Unlock it on its own, or join Plus for every premium design.';
+    const a = $('#plus-art'); a.innerHTML = ''; try { a.append(art()); } catch { }
+    const go = $('#plus-go');
+    $$('#plus .plan').forEach(b => { b.classList.toggle('on', b.dataset.plan === plan); b.onclick = () => { plan = b.dataset.plan; $$('#plus .plan').forEach(x => x.classList.toggle('on', x === b)); go.textContent = plan === 'one' ? 'Unlock for $4' : 'Start Plus'; }; });
+    go.textContent = 'Start Plus';
+    go.onclick = () => { plan === 'one' ? Plus.own(id) : Plus.join(); toast(plan === 'one' ? `${title} unlocked` : 'Welcome to Plus. Every premium design is open.'); done(true); };
+    $('#plus-close').onclick = () => done(false);
+    dlg.onclose = () => done(false);
+    dlg.showModal();
+  });
+}
+
+/* ---------- the whole suite on the table ---------- */
+async function openSuite() {
+  const p = App.project, list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital);
+  if (isPhone()) closeSheets();
+  if (!list.length) { toast('Design a piece first to see it in 3D'); return; }
+  await loadUploads(p);
+  show('suite');
+  $('#suite-name').textContent = p.name;
+  const left = p.pieces.filter(pc => pc.design).length - list.length;
+  $('#suite-sub').textContent = `${list.length} piece${list.length === 1 ? '' : 's'}${left ? ' · digital pieces are left out' : ''}`;
+  Stage.attach($('#suite-host'));
+  Stage.buildSuite(list.map(pc => {
+    const f = pieceFormat(pc);
+    return { f, gsm: pc.gsm, inC: renderSide(document.createElement('canvas'), f, pc.design, 'inside', 6), outC: renderSide(document.createElement('canvas'), f, pc.design, 'outside', 6) };
+  }));
+  Stage.setVisible(true); Stage.setAutoRotate($('#suite-spin').checked);
+  const sc = $('#suite-scenes'); sc.innerHTML = '';
+  for (const [k, v] of Object.entries(Stage.SCENES)) {
+    const b = el('button', { type: 'button', class: (App.scene || 'linen') === k ? 'on' : '', text: v.label });
+    b.onclick = () => { App.scene = k; Stage.setScene(k); $$('button', sc).forEach(x => x.classList.toggle('on', x === b)); };
+    sc.append(b);
+  }
+  const strip = $('#suite-list'); strip.innerHTML = '';
+  for (const pc of p.pieces.filter(x => x.design)) strip.append(el('button', { type: 'button', class: 'suite-chip', title: 'Edit ' + pc.name, onclick: () => openPiece(pc) }, [el('img', { src: pieceThumb(pc, 120), alt: '' }), el('span', { text: pc.name })]));
+}
+
+/* ---------- icons ---------- */
+function svgIcon(d) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = d; return s; }
+const iconCopy = () => svgIcon('<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.6"/>');
+const iconTrash = () => svgIcon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>');
+
+/* ======================================================================
+   Boot
+   ====================================================================== */
+async function boot() {
+  Stage.init($('#stage'));
+  await Promise.all([Store.init(), loadFonts(), loadArt()]);
+  App.projects = await Store.list();
+  await Promise.all(App.projects.map(loadUploads));
+  // the example suites: replace older placeholders once
+  let ver = null; try { ver = localStorage.getItem('letterstage.examples'); } catch { }
+  if (ver !== 'v9') {
+    const old = App.projects.filter(p => p.example && p.example !== 'v9');
+    for (const p of old) await Store.remove(p.id);
+    App.projects = App.projects.filter(p => !old.includes(p));
+    if (!App.projects.some(p => p.example === 'v9')) for (const ex of exampleProjects()) { App.projects.push(ex); Store.save(ex); }
+    try { localStorage.setItem('letterstage.examples', 'v9'); } catch { }
+  }
+  // painted art used by saved projects and by the templates loads before anything is drawn
+  const styleArt = Object.values(STYLES).flatMap(st => [st.art, st.small, st.full, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])]).filter(Boolean);
+  await Promise.all([...App.projects.flatMap(p => p.pieces.map(pc => ensureDesignArt(pc.design))), ...styleArt.map(ensureArt)]);
+  document.addEventListener('art-loaded', e => { delete artThumbs[e.detail]; if (App.view === 'editor') { changed(); refreshStripSoon(); } });
+  initEditor(); buildSidebar();
+
+  // wiring
+  $('#home-link').onclick = e => { e.preventDefault(); renderHome(); };
+  $('#ed-home').onclick = () => { App.sel = null; renderHome(); };
+  $('#ed-logo').onclick = e => { e.preventDefault(); App.sel = null; renderHome(); };
+  $('#new-btn').onclick = () => openNew('new');
+  $('#new-btn-2').onclick = () => openNew('new');
+  $('#new-back').onclick = () => NP.mode === 'add' && App.piece ? openEditor() : renderHome();
+  $('#np-create').onclick = createFromNew;
+  $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };
+  $('#plus-link').onclick = () => paywall({ id: 'plus', title: 'Letterstage Plus', why: 'Die-cut shapes like the butterfly and pear, gold and rose foil, and every premium template.', art: () => el('img', { src: flatLay(App.projects.find(p => p.example) || App.projects[0] || { id: 'x', pieces: [] }, 420, 420), alt: '' }) });
+  $('#bell-btn').onclick = () => toast('You’re all caught up. New templates arrive here.');
+  $('#acct-btn').onclick = e => accountMenu(e.currentTarget);
+  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : accountMenu(b));
+  $('#ooh-link').onclick = () => { location.hash = 'ooh-butter'; openOohButter(); };
+  $('#proj-search').oninput = renderProjectGrid; $('#proj-sort').onchange = renderProjectGrid;
+  $$('[data-go="home"]').forEach(b => b.onclick = () => renderHome());
+  $$('[data-go="editor"]').forEach(b => b.onclick = () => App.piece ? openEditor() : renderHome());
+  $('#undo').onclick = undo; $('#redo').onclick = redo;
+  $$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $$('[data-side]').forEach(b => b.onclick = () => {
+    App.side = b.dataset.side; App.sel = null;
+    $$('[data-side]').forEach(x => x.classList.toggle('on', x === b));
+    drawEditor(); buildInspector(); if (App.leftTab === 'paper') buildLeft();
+  });
+  $$('.rail button').forEach(b => b.onclick = () => {
+    const main = $('.ed-main'), open = main.classList.contains('sheet-left');
+    if (isPhone() && open && App.leftTab === b.dataset.tab) { closeSheets(); return; }
+    App.leftTab = b.dataset.tab; buildLeft();
+    if (isPhone()) { main.classList.remove('sheet-insp'); main.classList.add('sheet-left'); $('#left').scrollTop = 0; }
+  });
+  $$('[data-close-sheet]').forEach(b => b.onclick = closeSheets);
+  // swipe a sheet down to close it
+  $$('.sheet-head').forEach(h => {
+    let y0 = null;
+    h.addEventListener('pointerdown', e => { y0 = e.clientY; });
+    h.addEventListener('pointerup', e => { if (y0 != null && e.clientY - y0 > 40) closeSheets(); y0 = null; });
+    h.addEventListener('pointercancel', () => { y0 = null; });
+  });
+  matchMedia('(max-width: 760px)').addEventListener('change', () => { if (App.view === 'editor') { closeSheets(); buildInspector(); $('#print-btn').textContent = isPhone() ? 'Share' : (F().digital ? 'Send & share' : 'Print · Send · Use'); } });
+  $('#guides').onchange = e => { App.guides = e.target.checked; drawEditor(); };
+  $('#print-btn').onclick = () => F().digital ? openSend() : openPrint();
+  $('#print-close').onclick = () => $('#print').close();
+  $$('[data-ps]').forEach(b => b.onclick = () => b.dataset.ps === 'send' ? openSend() : b.dataset.ps === 'use' ? openUse() : openPrint());
+  $('#suite-spin').onchange = e => Stage.setAutoRotate(e.target.checked);
+
+  renderHome();
+  document.body.classList.add('ready');
+  route();
+  window.addEventListener('hashchange', route);
+  if (!location.hash) maybeWelcome();
+}
+
+/* ---------- first visit: a warm hello and two ways in ---------- */
+function maybeWelcome() {
+  let seen = null; try { seen = localStorage.getItem('letterstage.welcomed'); } catch { }
+  if (seen) return;
+  const dlg = $('#welcome'), ex = App.projects.find(p => p.example && p.name.startsWith('Jana')) || App.projects.find(p => p.example);
+  const done = () => { try { localStorage.setItem('letterstage.welcomed', '1'); } catch { } if (dlg.open) dlg.close(); };
+  const art = $('#wel-art'); art.innerHTML = '';
+  if (ex) art.append(el('img', { src: flatLay(ex, 560, 620), alt: `${ex.name}: an example suite laid out on a table` }));
+  $('#wel-example').hidden = !ex;
+  if (ex) $('#wel-example-sub').textContent = `${ex.name}: ${ex.pieces.length} matching pieces you can change`;
+  $('#wel-new').onclick = () => { done(); openNew('new'); };
+  $('#wel-example').onclick = () => { done(); openProject(ex); };
+  $('#wel-skip').onclick = done;
+  dlg.onclose = done;
+  dlg.showModal();
+}
+boot().catch(err => { console.error(err); $('#boot-msg').textContent = 'Could not start: ' + err.message; });
+
+function accountMenu(anchor) {
+  popMenu(anchor, [
+    [Plus.on ? 'Letterstage Plus · on' : 'Try Letterstage Plus', () => $('#plus-link').click()],
+    ['Ooh Butter! table settings', () => { location.hash = 'ooh-butter'; openOohButter(); }],
+    ['Show the welcome again', () => { try { localStorage.removeItem('letterstage.welcomed'); } catch { } maybeWelcome(); }],
+    [Store.mode === 'cloud' ? 'Projects saved to your account' : 'Projects saved in this browser', () => { }],
+  ]);
+}
+
+/* ---------- links into the app: #ooh-butter (the recipe book's QR code), #new, #planning ---------- */
+function route() {
+  const h = location.hash.slice(1);
+  if (!h) return;
+  if (h === 'ooh-butter') { if (typeof openOohButter === 'function') openOohButter(); return; }
+  if (h === 'new') { openNew('new'); return; }
+  const cat = CATEGORIES.find(c => c.id === h);
+  if (cat) openNew('new', cat.id);
+}
+
+/* ---------- Ooh Butter! : table settings from the recipe book's photo shoot ----------
+   Readers scan the QR code in the book (letterstage.com/#ooh-butter) and land here; anyone can
+   also find it in the sidebar. Free tables come with the book, exclusive ones need Plus or a one-off. */
+const OOH = {
+  free: [
+    { id: 'ooh-placecards', name: 'Sunday lunch place cards', blurb: 'The folded name cards from the lemon tart chapter', formats: ['placecard'], style: 'butter' },
+    { id: 'ooh-menu', name: 'Butter-yellow menu', blurb: 'One card for the whole meal, as styled in the book', formats: ['menu'], style: 'butter' },
+    { id: 'ooh-recipe', name: 'Recipe cards', blurb: 'Write down the ones you make again and again', formats: ['recipe'], style: 'butter' },
+  ],
+  exclusive: [
+    { id: 'ooh-long-table', name: 'The long summer table', blurb: 'Invitation, menu, place cards, table numbers and envelope', formats: ['invite', 'menu', 'placecard', 'tablenumber', 'envelope'], style: 'butter' },
+    { id: 'ooh-tomato', name: 'Tomato season supper', blurb: 'Menu, place cards, coasters and a thank-you card', formats: ['wavymenu', 'placecard', 'coaster', 'bifold'], style: 'tomato' },
+    { id: 'ooh-christmas', name: 'Christmas at the big table', blurb: 'Menu, place cards, gift tags and crackers of wrap', formats: ['menu', 'placecard', 'tag', 'wrapping'], style: 'bauble' },
+  ],
+};
+function oohCard(t, locked) {
+  const f0 = FORMAT[t.formats[0]];
+  const art = el('div', { class: 'ooh-art' }, t.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], t.style), 'outside', 150).toDataURL(), alt: '' })));
+  const use = async () => {
+    if (locked && !isUnlocked(t.id) && !(await paywall({ id: t.id, title: t.name, why: `${t.name} is an exclusive table from Ooh Butter!: ${t.blurb.toLowerCase()}.`, art: () => art.cloneNode(true) }))) return;
+    const p = { id: pid(), name: `Ooh Butter! ${t.name.replace(/^The /, '')}`, createdAt: Date.now(), updatedAt: Date.now(), source: 'ooh-butter', pieces: t.formats.map(id => newPiece(id, t.style)) };
+    App.projects.push(p); Store.save(p); history.replaceState(null, '', location.pathname); openProject(p);
+    toast('Made for you from the book. The Ooh Butter! mark on the back of the place card can stay or go.');
+  };
+  return el('button', { type: 'button', class: 'ooh-card' + (locked ? ' locked' : ''), onclick: use }, [art,
+    el('span', { class: 'ooh-txt' }, [el('b', { text: t.name }), el('small', { text: t.blurb }), el('span', { class: 'ooh-go', text: locked ? (isUnlocked(t.id) ? 'Yours · use this →' : '★ Exclusive · unlock →') : 'Free with the book · use this →' })])]);
+}
+function openOohButter() {
+  show('ooh');
+  const v = $('#view-ooh'); v.innerHTML = '';
+  v.append(
+    el('button', { type: 'button', class: 'link back', onclick: () => { history.replaceState(null, '', location.pathname); renderHome(); }, text: '← Back to studio' }),
+    el('header', { class: 'ooh-head' }, [
+      el('div', { class: 'ooh-mark', 'aria-label': 'Ooh Butter!' }, [el('span', { text: 'Ooh' }), el('span', { text: 'Butter!' })]),
+      el('div', {}, [el('p', { class: 'ooh-kicker', text: 'Letterstage  ×  Ooh Butter!' }), el('h1', { class: 'title', text: 'Set the table from the book' }),
+        el('p', { class: 'ooh-lede', text: 'Every place card, menu and recipe card from the book’s photo shoot, ready to change and print at home. Scanned the code in your copy? The free tables are yours.' })]),
+    ]),
+    el('h2', { class: 'ooh-h', text: 'Free with the book' }),
+    el('div', { class: 'ooh-grid' }, OOH.free.map(t => oohCard(t, false))),
+    el('h2', { class: 'ooh-h', text: 'Exclusive tables' }),
+    el('p', { class: 'new-sub', text: 'Included in Letterstage Plus, or buy one table on its own.' }),
+    el('div', { class: 'ooh-grid' }, OOH.exclusive.map(t => oohCard(t, true))),
+    el('p', { class: 'field-note ooh-note', text: 'Placeholder wordmark: the real Ooh Butter! logo drops in here and on the back of each place card, where readers can keep it or delete it.' }),
+  );
+}

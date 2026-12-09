@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260"><defs>
+<filter id="paint" x="-10%" y="-10%" width="120%" height="120%">
+ <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="warp"/>
+ <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="grain"/>
+ <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.05" result="speck"/>
+ <feComposite in="wob" in2="speck" operator="in" result="tex"/>
+ <feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="2" result="streak"/>
+ <feColorMatrix in="streak" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 -0.18" result="hl"/>
+ <feComposite in="hl" in2="tex" operator="in" result="hl2"/>
+ <feMerge><feMergeNode in="tex"/><feMergeNode in="hl2"/></feMerge>
+</filter></defs><g filter="url(#paint)"><circle cx="120" cy="124" r="82" fill="none" stroke="#2f5a3a" stroke-width="34"/>
+<circle cx="120" cy="124" r="82" fill="none" stroke="#4a7a52" stroke-width="14" stroke-dasharray="10 9"/>
+<circle cx="120" cy="124" r="96" fill="none" stroke="#3a6a45" stroke-width="8" stroke-dasharray="4 12"/>
+<circle cx="120" cy="124" r="68" fill="none" stroke="#3a6a45" stroke-width="8" stroke-dasharray="4 12"/>
+<g fill="#c0312f"><circle cx="58" cy="90" r="7"/><circle cx="182" cy="96" r="7"/><circle cx="70" cy="178" r="7"/><circle cx="176" cy="172" r="7"/><circle cx="120" cy="208" r="7"/></g>
+<path d="M120 52 C 96 20, 60 24, 70 46 C 78 62, 108 58, 120 52z" fill="#f0a6b3"/><path d="M120 52 C 144 20, 180 24, 170 46 C 162 62, 132 58, 120 52z" fill="#e8899a"/>
+<path d="M114 56 C 104 110, 96 170, 84 232 L 100 226 C 110 170, 118 110, 122 58z" fill="#f0a6b3"/><path d="M126 56 C 136 110, 144 170, 156 232 L 140 226 C 130 170, 122 110, 118 58z" fill="#e8899a"/>
+<ellipse cx="120" cy="54" rx="11" ry="10" fill="#d97386"/></g></svg>
