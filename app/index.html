@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterstage app preview</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="47380b3a-e052-4aeb-97c6-b1e762969848" data-domains="letterstage.com"></script>
+<meta name="claude:search" content="The home screen of Letterstage, a stationery app for making personal cards, letters and invitations. Start a project, browse shapes and folds, plan birthdays and events, see seasonal edits, and pick up drafts from your desk, with a small card studio, moments, clubs and a library. Hand-painted look with cream paper, olive green, cobalt blue, coral and pink, like a greeting card maker or paper goods shop app. The studio is a card editor with a frosted glass toolbar of stacked tool pictures that puts the next useful tool on top as you work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5ece0,#1b1d12);
+--ink:light-dark(#23261a,#f1e8d8);
+--soft:light-dark(#5f5c4f,#bdb6a3);
+--olive:light-dark(#3b3f1e,#c9cf9a);
+--on-olive:light-dark(#f5ece0,#1b1d12);
+--paper:light-dark(#fbf5ec,#26281a);
+--t1:light-dark(#ede0ce,#2f2f22);
+--t2:light-dark(#cdd3e5,#262c45);
+--t3:light-dark(#efcab3,#45291f);
+--line:light-dark(#e2d4c0,#3a3b2a);
+--cobalt:#2f45a6;--coral:#d9583a;--pink:#f2a39a;--gold:#eea138;--leaf:#4a5226;--cream:#f7eedf;
+--bar:light-dark(rgba(245,236,224,.92),rgba(27,29,18,.92));
+--shadow:0 1px 0 rgba(0,0,0,.04),0 10px 24px -14px rgba(60,50,20,.35);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:10px}
+a{color:inherit}
+svg{display:block}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+.eyebrow{font:600 12px/1 "Inter",sans-serif;letter-spacing:.28em;text-transform:uppercase;margin:0}
+
+/* header */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;
+padding:14px max(20px,4vw) 10px;max-width:1240px;margin:0 auto;background:linear-gradient(var(--bg) 70%,transparent)}
+.mark{font:italic 400 38px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.me{position:relative;width:46px;height:46px;border-radius:50%;background:var(--t1);display:grid;place-items:center;flex:none}
+.me i{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px var(--bg)}
+
+/* nav */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);
+background:var(--bar);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--soft);padding:6px 0;min-height:52px}
+.tabs button[aria-current=page]{color:var(--ink);font-weight:600}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page] .fillme{fill:currentColor}
+main{max-width:1240px;margin:0 auto;padding:0 max(20px,4vw) 110px}
+@media(min-width:900px){
+ header{display:grid;grid-template-columns:1fr auto 1fr;padding-top:20px}
+ .me{justify-self:end}
+ .tabs{position:static;display:flex;gap:4px;background:var(--t1);border:0;border-radius:999px;padding:5px;backdrop-filter:none}
+ .tabs button{flex-direction:row;gap:7px;min-height:42px;padding:0 16px;border-radius:999px;font-size:14px}
+ .tabs button[aria-current=page]{background:var(--paper);box-shadow:var(--shadow)}
+ .tabs svg{width:20px;height:20px}
+ main{padding-bottom:60px}
+}
+
+.view{display:none;animation:in .35s ease}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:8px;padding-top:12px}
+.hero h1{font:400 clamp(46px,13.5vw,96px)/.9 "Instrument Serif",Georgia,serif;letter-spacing:-.025em;margin:16px 0 26px}
+.cta{display:inline-flex;align-items:center;gap:14px;background:var(--olive);color:var(--on-olive);border-radius:999px;
+padding:0 24px;min-height:56px;font-size:17px;font-weight:500;box-shadow:var(--shadow);transition:transform .15s}
+.cta:hover{transform:translateY(-1px)}.cta:active{transform:scale(.98)}
+.cta b{font-weight:300;font-size:26px;line-height:1}
+.art{margin-right:calc(-1 * max(20px,4vw));align-self:stretch;display:flex;align-items:center}
+.art svg{width:100%;height:auto;max-height:520px;overflow:visible}
+@media(max-width:520px){
+ .hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .hero h1{font-size:clamp(44px,13vw,64px)}
+ .cta{padding:0 18px;font-size:16px;gap:10px}
+ .eyebrow{font-size:10.5px;letter-spacing:.22em}
+}
+@media(min-width:900px){.hero{gap:40px;padding-top:30px}.art{margin-right:0}}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 10px}
+.tile{text-align:left;border-radius:18px;padding:18px 14px 20px;display:flex;flex-direction:column;gap:6px;transition:transform .18s,box-shadow .18s;min-height:150px}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.tile:active{transform:scale(.98)}
+.tile svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
+.tile .eyebrow{font-size:12px;letter-spacing:.22em}
+.tile span:last-child{font:italic 400 18px/1.2 "Instrument Serif",Georgia,serif;color:var(--soft)}
+.tile:nth-child(1){background:var(--t1)}.tile:nth-child(2){background:var(--t2)}.tile:nth-child(3){background:var(--t3)}
+@media(max-width:420px){.tiles{gap:9px}.tile{padding:14px 11px 16px}.tile .eyebrow{font-size:11px;letter-spacing:.16em}.tile span:last-child{font-size:16px}}
+@media(min-width:900px){.tile{padding:24px 22px 26px;min-height:190px}.tile span:last-child{font-size:21px}}
+
+/* section heads */
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:38px 0 14px}
+.head h2{font:400 clamp(28px,6.5vw,40px)/1.05 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.01em}
+.more{font:600 12px/1 "Inter",sans-serif;letter-spacing:.22em;text-transform:uppercase;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:0 2px}
+.more svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+.arrows{display:none;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+.arrows svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
+@media(min-width:900px){.arrows{display:flex}}
+
+/* carousel */
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1 * max(20px,4vw));padding:4px max(20px,4vw) 10px;scroll-padding:0 max(20px,4vw)}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{scroll-snap-align:start;flex:none}
+.edit{width:min(86%,640px);aspect-ratio:2.6/1;border-radius:16px;overflow:hidden;position:relative;text-decoration:none;display:block;box-shadow:var(--shadow);transition:transform .2s}
+.edit:hover{transform:translateY(-2px)}
+.edit svg{width:100%;height:100%}
+.edit .tag{position:absolute;left:14px;bottom:12px;font:600 11px/1 "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,250,240,.9);color:#23261a;padding:7px 10px;border-radius:999px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:all .2s}
+.dots i.on{width:18px;border-radius:3px;background:var(--olive)}
+
+.desk{display:flex;gap:14px}
+.draft{width:clamp(150px,40vw,230px);text-align:left}
+.draft .pic{aspect-ratio:1.15/1;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s}
+.draft:hover .pic{transform:translateY(-3px) rotate(-.6deg)}
+.draft .pic svg{width:100%;height:100%}
+.draft b{display:block;font-weight:500;font-size:15px;margin-top:10px}
+.draft small{color:var(--soft);font-size:13px}
+.draft.new .pic{display:grid;place-items:center;background:transparent;border:1.5px dashed var(--soft);box-shadow:none;color:var(--soft)}
+.draft.new .pic svg{width:34px;height:34px;stroke:currentColor;stroke-width:1.5;fill:none}
+.note{font-size:13px;color:var(--soft);margin:18px 0 0}
+
+/* generic page heads for other tabs */
+.page-h{padding:18px 0 6px}
+.page-h h1{font:400 clamp(40px,9vw,64px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:10px 0 8px}
+.page-h p{margin:0;color:var(--soft);max-width:60ch}
+
+/* studio */
+.studio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+@media(max-width:820px){.studio{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--t1);border-radius:22px;padding:clamp(18px,5vw,48px);display:grid;place-items:center;position:sticky;top:84px}
+@media(max-width:820px){.stage{position:static}}
+.stage svg{width:100%;max-width:440px;height:auto;filter:drop-shadow(0 14px 16px rgba(60,40,10,.22))}
+.ctrl{display:flex;flex-direction:column;gap:20px}
+.ctrl h3{font:italic 400 22px/1.1 "Instrument Serif",Georgia,serif;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;background:var(--paper)}
+.chips button[aria-pressed=true]{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink)}
+.motifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.motifs button{aspect-ratio:1;border-radius:14px;background:var(--paper);border:1.5px solid var(--line);padding:6px}
+.motifs button[aria-pressed=true]{border-color:var(--ink);background:var(--t1)}
+.motifs svg{width:100%;height:100%}
+textarea,input[type=text],input[type=date]{width:100%;font:16px/1.4 "Inter",sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.ghost{min-height:52px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);font-weight:500}
+
+/* moments */
+.mlist{display:grid;gap:12px;margin-top:22px;max-width:820px}
+.moment{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.cal{width:62px;border-radius:12px;overflow:hidden;text-align:center;background:var(--t3)}
+.cal small{display:block;background:var(--coral);color:#fff;font:600 11px/1 "Inter",sans-serif;letter-spacing:.14em;padding:5px 0;text-transform:uppercase}
+.cal b{display:block;font:400 30px/1.25 "Instrument Serif",serif}
+.moment h3{margin:0;font-size:17px;font-weight:600}
+.moment p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.moment .acts{display:flex;gap:6px;align-items:center}
+.bell{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}
+.bell svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.6;fill:none}
+.bell[aria-pressed=true]{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}
+.mk{min-height:44px;padding:0 14px;border-radius:999px;background:var(--t1);font-size:14px;font-weight:500}
+@media(max-width:560px){.moment{grid-template-columns:auto minmax(0,1fr)}.moment .acts{grid-column:1/-1;justify-content:flex-end}}
+.addm{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:10px;margin-top:22px;max-width:820px}
+@media(max-width:560px){.addm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addm .cta{grid-column:1/-1;justify-content:center}}
+
+/* clubs */
+.clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:22px}
+.club{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.club svg{width:100%;height:auto}
+.club div{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.club h3{margin:0;font:400 26px/1.1 "Instrument Serif",serif}
+.club p{margin:0;color:var(--soft);font-size:14.5px}
+.club .join{margin-top:auto;align-self:flex-start;min-height:44px;padding:0 20px;border-radius:999px;background:var(--olive);color:var(--on-olive);font-weight:500;margin-top:10px}
+.club .join[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+
+/* library */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.item{text-align:left}
+.item .pic{aspect-ratio:1;border-radius:16px;background:var(--t1);overflow:hidden;transition:transform .2s;display:grid;place-items:center}
+.item:nth-child(3n+2) .pic{background:var(--t2)}.item:nth-child(3n) .pic{background:var(--t3)}
+.item:hover .pic{transform:translateY(-3px)}
+.item .pic svg{width:86%;height:86%}
+.item b{display:block;font-weight:500;font-size:15px;margin-top:8px}
+.item small{color:var(--soft);font-size:13px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.on{display:block}
+.sheet .bd{position:absolute;inset:0;background:rgba(30,28,15,.38);animation:fade .2s}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;padding:10px max(20px,4vw) calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 14px}
+.sheet h2{font:400 34px/1.05 "Instrument Serif",serif;margin:0 0 4px}
+.sheet .sub{margin:0 0 16px;color:var(--soft)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none;min-height:76px}
+.opt .ic{width:52px;height:52px;border-radius:12px;background:var(--t1);flex:none;display:grid;place-items:center}
+.opt .ic svg{width:44px;height:44px}
+.opt b{display:block;font-weight:600;font-size:15px}
+.opt small{color:var(--soft);font-size:13px;line-height:1.3;display:block}
+.close{position:absolute;right:max(14px,3vw);top:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--t1)}
+.close svg{width:18px;height:18px;stroke:currentColor;stroke-width:2}
+@media(min-width:700px){.sheet .panel{left:50%;right:auto;bottom:auto;top:50%;width:min(620px,92vw);transform:translate(-50%,-50%);border-radius:24px;padding:22px 28px 28px;animation:pop .22s ease}.sheet .grab{display:none}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%)}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){.toast{bottom:32px}}
+
+/* editor */
+.glassy{background:color-mix(in srgb,var(--paper) 40%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 18px 40px -18px rgba(40,30,10,.45)}
+.edbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0 12px}
+.edbar h1{font:400 clamp(30px,6vw,44px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;margin:0;flex:1 1 200px}
+.ib{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:none}
+.ib svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ib:disabled{opacity:.35;cursor:default}
+.save{min-height:44px;padding:0 20px;border-radius:999px;background:var(--olive);color:var(--on-olive);font-weight:500;transition:box-shadow .3s}
+.save.ready{box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 50%,transparent)}
+.kinds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
+.kinds button{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;background:var(--paper)}
+.kinds button[aria-pressed=true]{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}
+.edstage{position:relative;height:min(72vh,720px);min-height:540px;border-radius:26px;overflow:hidden;background:var(--t1)}
+.edstage .back{position:absolute;inset:0;width:100%;height:100%}
+.cardbox{position:absolute;inset:0;display:grid;place-items:center;padding:60px 22px 24px 100px;transition:padding .3s ease}
+.cardbox svg{width:100%;height:100%;filter:drop-shadow(0 16px 18px rgba(60,40,10,.28))}
+.gtool{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:2px;padding:8px 6px;border-radius:28px;max-height:calc(100% - 24px);overflow-y:auto;scrollbar-width:none}
+.tl{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;padding:6px 2px;border-radius:18px;transition:background .18s}
+.tl:hover{background:color-mix(in srgb,var(--paper) 45%,transparent)}
+.tl[aria-expanded=true]{background:color-mix(in srgb,var(--paper) 75%,transparent)}
+.tl .im{width:46px;height:46px;border-radius:14px;background:var(--cream);display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 10px -6px rgba(40,30,10,.5)}
+.tl .im svg{width:80%;height:80%}
+.tl .n{font-size:12.5px;font-weight:500;color:var(--ink)}
+.tl.next .im{box-shadow:0 0 0 2.5px var(--coral),0 4px 10px -6px rgba(40,30,10,.5)}
+.tl.next::after{content:"";position:absolute;top:4px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px var(--paper)}
+.tl.done .im{opacity:.82}
+.gtool hr{border:0;height:1px;background:color-mix(in srgb,var(--ink) 18%,transparent);margin:5px 10px;width:auto}
+.fly{position:absolute;z-index:4;left:100px;top:50%;transform:translateY(-50%);width:min(330px,calc(100% - 116px));max-height:calc(100% - 32px);overflow:auto;padding:16px 16px 18px;border-radius:24px;display:none}
+.fly.on{display:block;animation:in .22s ease}
+.fly h3{font:italic 400 24px/1.1 "Instrument Serif",Georgia,serif;margin:0 0 4px;color:var(--ink)}
+.fly .why{margin:0 0 12px;font-size:13.5px;color:var(--soft)}
+.fly .chips button{background:color-mix(in srgb,var(--paper) 80%,transparent)}
+.fly .x{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.fly .x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2}
+.fontchips button{font-size:18px}
+.edstage.open .cardbox{padding-left:450px}
+.hint{position:absolute;right:14px;top:14px;z-index:2;font-size:14px;padding:9px 14px;border-radius:999px;color:var(--ink);max-width:calc(100% - 120px)}
+.hint b{font-weight:600}
+@media(max-width:760px){
+ .edstage{height:calc(100vh - 250px);min-height:560px}
+ .fly{left:10px;right:10px;top:auto;bottom:10px;transform:none;width:auto;max-height:48%}
+ .edstage.open .cardbox{padding-left:92px;padding-bottom:calc(48% + 16px)}
+ .cardbox{padding:58px 14px 18px 92px}
+ .tl{width:62px}.tl .im{width:42px;height:42px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  <filter id="deckle" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+  <filter id="wash" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.15" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="p"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="t"/><feDisplacementMap in="p" in2="t" scale="3"/></filter>
+ </defs>
+</svg>
+
+<header>
+ <a class="mark" href="#today" aria-label="Letterstage home">letterstage.</a>
+ <nav class="tabs" id="tabs" aria-label="Main"></nav>
+ <button class="me" id="me" aria-label="Your profile, 1 new"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg><i></i></button>
+</header>
+
+<main>
+ <section class="view" id="v-today" aria-label="Today">
+  <div class="hero">
+   <div>
+    <p class="eyebrow">The creative desk</p>
+    <h1>Make something personal.</h1>
+    <button class="cta" id="start">Start a new project <b aria-hidden="true">+</b></button>
+   </div>
+   <div class="art" id="heroArt"></div>
+  </div>
+  <div class="tiles">
+   <button class="tile" data-go="create"><svg viewBox="0 0 40 40"><circle cx="10" cy="30" r="5"/><circle cx="30" cy="30" r="5"/><path d="M13.5 26.5 31 6M26.5 26.5 9 6"/></svg><span class="eyebrow">Create</span><span>Cards, letters, invites &amp; more</span></button>
+   <button class="tile" data-go="explore"><svg viewBox="0 0 40 40"><path d="M6 17 21 9l13 6-15 8z"/><path d="M6 17v6l13 8 15-8v-8"/><path d="M14 21l6 3"/></svg><span class="eyebrow">Explore</span><span>Shapes, folds and templates</span></button>
+   <button class="tile" data-go="plan"><svg viewBox="0 0 40 40"><rect x="6" y="9" width="28" height="25" rx="4"/><path d="M6 17h28M13 5v7M27 5v7"/></svg><span class="eyebrow">Plan</span><span>Birthdays, events and reminders</span></button>
+  </div>
+
+  <div class="head"><h2>This month at Letterstage</h2>
+   <div class="row" style="align-items:center;gap:14px">
+    <div class="arrows"><button id="prev" aria-label="Previous"><svg viewBox="0 0 20 20"><path d="M12 4 6 10l6 6"/></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6"/></svg></button></div>
+    <button class="more" data-go="explore">See all <svg viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button>
+   </div>
+  </div>
+  <div class="rail" id="edits" tabindex="0" aria-label="This month's edits"></div>
+  <div class="dots" id="dots"></div>
+
+  <div class="head"><h2>Your desk</h2><button class="more" data-go="library">View all <svg viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button></div>
+  <div class="rail desk" id="desk"></div>
+  <p class="note">Drafts and dates on this page are sample content.</p>
+ </section>
+
+ <section class="view" id="v-studio" aria-label="Studio editor">
+  <div class="edbar">
+   <h1 id="stTitle">A card for someone</h1>
+   <button class="ib" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 20 20"><path d="M7 5 3 9l4 4"/><path d="M3 9h9a5 5 0 0 1 0 10h-2"/></svg></button>
+   <button class="ib" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 20 20"><path d="m13 5 4 4-4 4"/><path d="M17 9H8a5 5 0 0 0 0 10h2"/></svg></button>
+   <button class="ib" id="shuffle" aria-label="Surprise me"><svg viewBox="0 0 20 20"><path d="M3 6h3c4 0 6 8 10 8h1M14 11l3 3-3 3M3 14h3c1.4 0 2.5-1 3.4-2.3M12 7.3C12.9 6.6 14 6 15 6h2M14 3l3 3-3 3"/></svg></button>
+   <button class="save" id="save">Save to desk</button>
+  </div>
+  <div class="kinds" id="kinds" aria-label="What are you making?"></div>
+  <div class="edstage" id="edstage">
+   <svg class="back" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g filter="url(#rough)"><path d="M-40 120C30 60 120 100 110 210s-90 170-150 150z" fill="#2f45a6" opacity=".85"/><path d="M-30 420c60-40 140 0 120 80s-110 110-150 70z" fill="#d9583a" opacity=".7"/><circle cx="350" cy="80" r="46" fill="#eea138" opacity=".55"/><path d="M300 560c20-70 90-90 140-60v120H300z" fill="#4a5226" opacity=".55"/></g><rect width="400" height="600" fill="#f2a39a" opacity=".12" filter="url(#wash)"/></svg>
+   <div class="cardbox" id="stage"></div>
+   <nav class="gtool glassy" id="gtool" aria-label="Editing tools"></nav>
+   <div class="fly glassy" id="fly" role="dialog" aria-labelledby="flyH"></div>
+   <p class="hint glassy" id="hint" role="status"></p>
+  </div>
+  <p class="note">The tool you need next rises to the top of the glass toolbar. Tools you've used move below the line.</p>
+ </section>
+
+ <section class="view" id="v-moments" aria-label="Moments">
+  <div class="page-h"><p class="eyebrow">Moments</p><h1>Coming up</h1><p>Birthdays, events and reminders, soonest first. Tap the bell to be reminded a week ahead.</p></div>
+  <div class="mlist" id="mlist"></div>
+  <form class="addm" id="addm"><input type="text" id="mName" placeholder="Who or what?" aria-label="Who or what" required><input type="date" id="mDate" aria-label="Date" required><button class="cta" type="submit">Add <b aria-hidden="true">+</b></button></form>
+  <p class="note">Sample moments to show the idea.</p>
+ </section>
+
+ <section class="view" id="v-clubs" aria-label="Clubs">
+  <div class="page-h"><p class="eyebrow">Clubs</p><h1>Write along with others</h1><p>Small groups with a monthly prompt, a swap list and a shared wall of finished pieces.</p></div>
+  <div class="clubs" id="clubs"></div>
+  <p class="note">Sample clubs to show the idea.</p>
+ </section>
+
+ <section class="view" id="v-library" aria-label="Library">
+  <div class="page-h"><p class="eyebrow">Library</p><h1>Shapes, folds and templates</h1><p>Everything you can start from. Tap one to open it in the studio.</p></div>
+  <div class="chips" id="filters" style="margin-top:18px"></div>
+  <div class="lib" id="lib"></div>
+ </section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shH"><div class="bd" data-close></div><div class="panel"><div class="grab"></div><button class="close" data-close aria-label="Close"><svg viewBox="0 0 18 18"><path d="M4 4l10 10M14 4 4 14"/></svg></button><h2 id="shH"></h2><p class="sub" id="shP"></p><div id="shB"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PLACE_CARDS='../place-cards/';
+const track=(n,d)=>{try{window.umami?.track(n,d)}catch(e){}};
+const C={cobalt:'#2f45a6',coral:'#d9583a',pink:'#f2a39a',gold:'#eea138',olive:'#3b3f1e',leaf:'#4a5226',cream:'#f7eedf',paper:'#fbf3e4',ink:'#23261a',sky:'#cdd3e5',blush:'#efcab3'};
+const store={get(k,d){try{const v=localStorage.getItem('ls.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ls.'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- painted motifs (drawn in a 100x100 box) ---------- */
+function star(cx,cy,R,r,n){let p='';for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,q=i%2?r:R;p+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1)}return p+'Z'}
+const M={
+ hare:`<g filter="url(#rough)"><path d="M14 60c4-3 12-6 20-6 10-8 32-12 46-6 6 2 10 6 9 10-1 5-8 7-16 7-14 1-30 2-42-1-6 3-12 1-17-4z" fill="${C.coral}"/><path d="M76 46c4-5 11-6 15-3 3 2 3 6 0 8-4 3-11 2-15-1z" fill="${C.coral}"/><path d="M80 44c2-9 6-16 12-20-1 7-4 14-9 20zM84 45c4-8 9-13 15-15-3 7-7 12-12 16z" fill="${C.coral}"/><path d="M74 62c8 2 16 4 25 3l1 2c-9 2-18 1-27-2zM70 64c7 4 15 7 22 8l-1 2c-8-1-15-4-22-8z" fill="${C.coral}"/><path d="M20 58c-6-4-12-6-19-6l0-2c8 0 14 2 20 5zM24 62c-7 0-13 2-19 5l-1-2c6-3 12-5 19-5z" fill="${C.coral}"/><circle cx="17" cy="57" r="3.4" fill="${C.cream}"/><circle cx="87" cy="46" r="1.1" fill="${C.ink}"/><path d="M40 56c6-2 14-3 22-2M46 61c5-1 11-1 17 0M58 51c4-1 9 0 13 1" stroke="#a83a22" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7"/></g>`,
+ moon:`<g filter="url(#rough)"><path d="M58 12a38 38 0 1 0 30 58 32 32 0 1 1-30-58z" fill="${C.gold}"/><circle cx="50" cy="40" r="1.8" fill="#7a4c14"/><path d="M44 36q5-3 9 0" stroke="#7a4c14" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M47 54q4 3 8 0" stroke="#7a4c14" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M53 45q-2 3 1 4" stroke="#7a4c14" stroke-width="1.2" fill="none"/><circle cx="58" cy="52" r="3" fill="#e37a3a" opacity=".45"/></g>`,
+ star:`<g filter="url(#rough)"><path d="${star(50,50,44,9,8)}" fill="${C.cobalt}"/><path d="${star(50,50,22,5,8)}" fill="#4d63c4" opacity=".7"/></g>`,
+ cake:`<g filter="url(#rough)"><ellipse cx="50" cy="80" rx="44" ry="8" fill="#ece3d3"/><path d="M14 52h72v24c-10 4-62 4-72 0z" fill="${C.pink}"/><path d="M12 52c0-8 76-8 76 0 0 4-4 3-6 6-2 4-5-1-7 4-2 5-5-2-8 3-3 4-5-2-8 2-3 5-6-2-9 3-3 3-5-3-8 1-3 4-6-3-8 1-2 3-5-1-6-3-3-2-6 0-6-4z" fill="#fbd9d3"/><path d="M24 66v8M44 64v10M66 65v9" stroke="#e0705f" stroke-width="3" stroke-linecap="round"/><g fill="#c8231b"><circle cx="30" cy="40" r="6"/><circle cx="50" cy="36" r="6"/><circle cx="70" cy="40" r="6"/></g><path d="M30 34q2-10 6-14M50 30q1-10 4-14M70 34q-1-9 3-13" stroke="#5b4a1c" stroke-width="1.4" fill="none"/><circle cx="28" cy="38" r="1.5" fill="#fff" opacity=".7"/><circle cx="48" cy="34" r="1.5" fill="#fff" opacity=".7"/></g>`,
+ bow:`<g filter="url(#rough)" fill="none" stroke="${C.coral}" stroke-linecap="round" stroke-linejoin="round"><path d="M50 46C38 30 14 24 12 36s20 16 38 10z" stroke-width="7"/><path d="M50 46c12-16 36-22 38-10s-20 16-38 10z" stroke-width="7"/><path d="M46 50c-8 12-16 24-24 38M54 50c8 12 14 24 22 38" stroke-width="7"/><circle cx="50" cy="47" r="6" fill="${C.coral}" stroke-width="2"/></g>`,
+ cat:`<g filter="url(#rough)"><path d="M30 92c-6-16-4-34 8-44l2-14 8 9c4-1 8-1 12 0l8-9 2 14c12 10 14 28 8 44z" fill="${C.cobalt}"/><path d="M78 88c10-2 16-10 12-20" stroke="${C.cobalt}" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="${C.gold}"><ellipse cx="44" cy="52" rx="3" ry="3.6"/><ellipse cx="58" cy="52" rx="3" ry="3.6"/></g><path d="M48 60l3 2 3-2" stroke="${C.cream}" stroke-width="1.2" fill="none"/><path d="M36 60l-10-1M36 63l-9 2M66 60l10-1M66 63l9 2" stroke="${C.cream}" stroke-width=".9" opacity=".7"/></g>`,
+ holly:`<g filter="url(#rough)"><path d="M50 52C40 38 22 36 12 42c8 2 6 10 14 10-4 6 4 10 8 8 2 6 10 4 16-8z" fill="${C.leaf}"/><path d="M50 52c10-14 28-16 38-10-8 2-6 10-14 10 4 6-4 10-8 8-2 6-10 4-16-8z" fill="#5d6a2e"/><g fill="#c8231b"><circle cx="46" cy="56" r="6"/><circle cx="56" cy="58" r="6"/><circle cx="50" cy="66" r="6"/></g></g>`,
+ heart:`<g filter="url(#rough)"><path d="M50 86C22 64 10 48 14 32c4-14 24-18 36-2 12-16 32-12 36 2 4 16-8 32-36 54z" fill="${C.coral}"/><path d="M30 34q6-6 12 0" stroke="${C.cream}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/></g>`,
+ jug:`<g filter="url(#rough)"><path d="M38 20h24l-3 8c10 6 14 22 10 40-2 10-8 16-19 16S33 78 31 68c-4-18 0-34 10-40z" fill="${C.cream}"/><path d="M66 36c12-2 14 16 2 22" stroke="${C.cream}" stroke-width="5" fill="none"/></g>`,
+ envelope:`<g filter="url(#rough)"><rect x="10" y="26" width="80" height="54" rx="3" fill="${C.cobalt}"/><path d="M10 28l40 30 40-30" fill="#22388f"/><path d="M10 80l30-26M90 80 60 54" stroke="#4d63c4" stroke-width="2"/><circle cx="50" cy="58" r="7" fill="${C.coral}"/></g>`,
+ scallop:`<g filter="url(#rough)"><path d="${'M10 92 '+[...Array(8)].map((_,i)=>`A6 6 0 0 1 ${22+i*10} 92`).join(' ')}" fill="none"/><path d="M8 94c0-30 6-50 18-62 6-6 12-4 16-10 6-8 14-10 22-4 8 6 14 2 20 10 8 10 10 30 10 66z" fill="${C.leaf}"/></g>`,
+};
+const MOTIFS=[['hare','Hare'],['moon','Moon'],['star','Star'],['cake','Cake'],['bow','Bow'],['cat','Cat'],['holly','Holly'],['heart','Heart']];
+
+/* ---------- card shapes ---------- */
+function edgeArcs(x1,y1,x2,y2,r,sweep){const len=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.round(len/(2*r))),dx=(x2-x1)/n,dy=(y2-y1)/n,rr=(len/n/2).toFixed(2);let s='';for(let i=1;i<=n;i++)s+=`A${rr} ${rr} 0 0 ${sweep} ${(x1+dx*i).toFixed(2)} ${(y1+dy*i).toFixed(2)}`;return s}
+function shapePath(k,w,h,m){const a=m,b=w-m,c=m,d=h-m;
+ if(k==='scallop'||k==='stamp'){const r=k==='stamp'?7:12,s=k==='stamp'?0:1;return `M${a} ${c}`+edgeArcs(a,c,b,c,r,s)+edgeArcs(b,c,b,d,r,s)+edgeArcs(b,d,a,d,r,s)+edgeArcs(a,d,a,c,r,s)+'Z'}
+ if(k==='arch'){const rr=(b-a)/2;return `M${a} ${d}V${c+rr}A${rr} ${rr} 0 0 1 ${b} ${c+rr}V${d}Z`}
+ if(k==='ticket'){const n=16;return `M${a+n} ${c}H${b-n}A${n} ${n} 0 0 0 ${b} ${c+n}V${d-n}A${n} ${n} 0 0 0 ${b-n} ${d}H${a+n}A${n} ${n} 0 0 0 ${a} ${d-n}V${c+n}A${n} ${n} 0 0 0 ${a+n} ${c}Z`}
+ return `M${a} ${c}H${b}V${d}H${a}Z`}
+const FONTS=[['serif','Serif','Instrument Serif, Georgia, serif','italic'],['hand','Handwritten','Kalam, cursive','normal'],['sans','Clean','Inter, sans-serif','normal']];
+const SIZES=[['s','Small',.72],['m','Medium',1],['l','Large',1.22]];
+const SHAPES=[['deckle','Deckled'],['scallop','Scalloped'],['arch','Arch'],['ticket','Ticket'],['stamp','Stamp']];
+const PAPERS=[['cream','#f7eedf','#23261a'],['blush','#efcab3','#23261a'],['sky','#cdd3e5','#1e2a66'],['olive','#3b3f1e','#f7eedf'],['cobalt','#2f45a6','#f7eedf'],['coral','#d9583a','#fff6ea']];
+const KINDS=[['card','Card','Happy birthday, with love'],['letter','Letter','Dear friend, it has been too long'],['invite','Invite','Come for supper, Saturday at seven'],['place','Place card','Nora']];
+
+function cardSVG(o,{note=true,bg=null}={}){
+ const p=PAPERS.find(x=>x[0]===o.paper)||PAPERS[0];const W=300,H=o.kind==='place'?200:380;
+ const d=shapePath(o.shape,W,H,18);const filt=o.shape==='deckle'?' filter="url(#deckle)"':'';
+ const motif=M[o.motif]||'';const z=(SIZES.find(x=>x[0]===(o.size||'m'))||SIZES[1])[2];const f=FONTS.find(x=>x[0]===(o.font||'serif'))||FONTS[0];const fk=o.font==='hand'?.82:o.font==='sans'?.7:1;const base=o.kind==='place'?.9:o.kind==='letter'?1.05:1.9;const ms=base*z;const my=(o.kind==='place'?12:o.kind==='letter'?28:44)+(base-ms)*40;
+ const txt=note?`<text x="${W/2}" y="${H-(o.kind==='place'?40:64)}" text-anchor="middle" font-family="${f[2]}" font-style="${f[3]}" font-size="${(o.kind==='place'?34:27)*fk}" fill="${p[2]}">${esc((o.note||'').slice(0,40))}</text>`+(o.note&&o.note.length>40&&o.kind!=='place'?`<text x="${W/2}" y="${H-32}" text-anchor="middle" font-family="${f[2]}" font-style="${f[3]}" font-size="${27*fk}" fill="${p[2]}">${esc(o.note.slice(40,80))}</text>`:''):'';
+ return `<svg viewBox="-10 -10 ${W+20} ${H+20}" role="img" aria-label="${esc(o.kind)} preview">${bg?`<rect x="-10" y="-10" width="${W+20}" height="${H+20}" fill="${bg}"/>`:''}<path d="${d}" fill="${p[1]}"${filt}/>${o.kind==='letter'?[0,1,2,3,4,5].map(i=>`<path d="M50 ${160+i*22}H250" stroke="${p[2]}" stroke-opacity=".18" stroke-width="1.2"/>`).join(''):''}<g transform="translate(${W/2-50*ms} ${my}) scale(${ms})">${motif}</g>${txt}</svg>`}
+
+/* ---------- hero collage ---------- */
+$('#heroArt').innerHTML=`<svg viewBox="0 0 360 430" role="img" aria-label="A painted envelope with a card showing a leaping hare, a moon and a star, held by a gold clip, with a stamp">
+ <g filter="url(#rough)"><path d="M60 52 352 20 360 360 70 392z" fill="${C.cobalt}"/><path d="M60 52l150 120L352 20" fill="#26398f"/><path d="M60 52l150 120 142-152" fill="none" stroke="#1d2e7a" stroke-width="2" opacity=".5"/></g>
+ <g transform="rotate(7 190 210)"><rect x="70" y="70" width="230" height="290" fill="${C.cream}" filter="url(#deckle)"/>
+  <g transform="translate(176 92) scale(1.05)">${M.moon}</g>
+  <g transform="translate(104 128) scale(.9)">${M.star}</g>
+  <g transform="translate(60 160) scale(2.45)">${M.hare}</g>
+ </g>
+ <g filter="url(#rough)" transform="rotate(-8 120 350)"><rect x="70" y="330" width="96" height="36" fill="${C.pink}"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${76+i*13}" y="330" width="6" height="36" fill="${C.coral}" opacity=".75"/>`).join('')}</g>
+ <g transform="rotate(-6 268 352)"><path d="${shapePath('stamp',96,110,6)}" transform="translate(220 300)" fill="${C.cream}" filter="url(#rough)"/><rect x="236" y="316" width="64" height="78" fill="${C.cobalt}" filter="url(#rough)"/><g transform="translate(244 330) scale(.5)">${M.jug}</g></g>
+ <g transform="rotate(8 190 60)" fill="none" stroke-linecap="round"><path d="M164 30c-6-30 50-30 44 0" stroke="#b58a2e" stroke-width="5"/><path d="M168 32c-2-20 38-20 36 0" stroke="#e1b85a" stroke-width="2.5"/><path d="M160 54h62l-6 30h-50z" fill="#c99a3a" stroke="#9c7323" stroke-width="2"/><path d="M168 60h46" stroke="#f0cf7b" stroke-width="3"/></g>
+</svg>`;
+
+/* ---------- this month edits ---------- */
+const checks=[...Array(12)].map((_,i)=>`<rect x="${i*28}" y="150" width="14" height="14" fill="${C.cobalt}"/><rect x="${i*28+14}" y="164" width="14" height="14" fill="${C.cobalt}"/><rect x="${i*28+14}" y="150" width="14" height="14" fill="#dfe3f2"/><rect x="${i*28}" y="164" width="14" height="14" fill="#dfe3f2"/>`).join('');
+const EDITS=[
+ {id:'birthday',tag:'Birthday edit',go:()=>openStudio({kind:'card',shape:'scallop',paper:'blush',motif:'cake',note:'Happy birthday, with love'}),
+  svg:`<svg viewBox="0 0 520 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="520" height="200" fill="#4a4a22"/><rect width="520" height="200" fill="#3f4120" filter="url(#wash)" opacity=".7"/><g filter="url(#rough)">${checks}</g><g transform="translate(20 34) scale(2.25,1.6)">${M.cake}</g><text x="370" y="74" font-family="Kalam" font-weight="700" font-size="34" fill="${C.cream}" text-anchor="middle" transform="rotate(-6 370 100)">THE</text><text x="372" y="118" font-family="Kalam" font-weight="700" font-size="38" fill="${C.cream}" text-anchor="middle" transform="rotate(-6 370 100)" letter-spacing="3">BIRTHDAY</text><text x="388" y="160" font-family="Kalam" font-weight="700" font-size="38" fill="${C.cream}" text-anchor="middle" transform="rotate(-6 370 100)" letter-spacing="3">EDIT</text><path d="M330 182q60-18 140-24" stroke="${C.cream}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`},
+ {id:'holiday',tag:'Holiday table',href:PLACE_CARDS,
+  svg:`<svg viewBox="0 0 520 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="520" height="200" fill="#efc2b4"/><rect width="520" height="200" fill="#e8b3a2" filter="url(#wash)" opacity=".6"/><g transform="rotate(-8 120 110)">${['Nora','Theo','Mum'].map((n,i)=>`<g transform="translate(${30+i*70} ${60+i*14})"><path d="${shapePath(['scallop','arch','ticket'][i],110,80,6)}" fill="${[C.cream,'#cdd3e5','#fbf3e4'][i]}" filter="url(#rough)"/><text x="55" y="54" text-anchor="middle" font-family="Instrument Serif" font-style="italic" font-size="22" fill="${C.cobalt}">${n}</text></g>`).join('')}</g><g transform="translate(250 6) scale(.7)">${M.holly}</g><text x="360" y="92" font-family="Kalam" font-weight="700" font-size="36" fill="${C.cobalt}" text-anchor="middle" transform="rotate(-5 380 110)">SET THE</text><text x="380" y="138" font-family="Kalam" font-weight="700" font-size="36" fill="${C.cobalt}" text-anchor="middle" transform="rotate(-5 380 110)">HOLIDAY TABLE</text><path d="M300 162q70-14 170-16" stroke="${C.coral}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`},
+ {id:'thanks',tag:'Thank-you notes',go:()=>openStudio({kind:'letter',shape:'deckle',paper:'cream',motif:'heart',note:'Thank you, truly'}),
+  svg:`<svg viewBox="0 0 520 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="520" height="200" fill="${C.cobalt}"/><rect width="520" height="200" fill="#273c9a" filter="url(#wash)" opacity=".6"/><g transform="translate(36 30) rotate(-8) scale(1.5)">${M.envelope}</g><g transform="translate(150 70) rotate(10) scale(.8)">${M.heart}</g><text x="370" y="96" font-family="Kalam" font-weight="700" font-size="40" fill="${C.cream}" text-anchor="middle" transform="rotate(-5 370 110)">THANK-YOU</text><text x="370" y="142" font-family="Kalam" font-weight="700" font-size="40" fill="${C.cream}" text-anchor="middle" transform="rotate(-5 370 110)">SEASON</text><path d="M300 170q70-16 150-18" stroke="${C.gold}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`},
+];
+$('#edits').innerHTML=EDITS.map((e,i)=>e.href?`<a class="edit" href="${e.href}" data-i="${i}" aria-label="${e.tag}, opens the place card maker">${e.svg}<span class="tag">${e.tag}</span></a>`:`<button class="edit" data-i="${i}" aria-label="${e.tag}">${e.svg}<span class="tag">${e.tag}</span></button>`).join('');
+$('#dots').innerHTML=EDITS.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+$('#edits').addEventListener('click',ev=>{const b=ev.target.closest('button.edit');if(b)EDITS[b.dataset.i].go()});
+const rail=$('#edits');let cur=0;
+const slide=n=>{cur=(n+EDITS.length)%EDITS.length;rail.children[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'})};
+$('#prev').onclick=()=>slide(cur-1);$('#next').onclick=()=>slide(cur+1);
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();slide(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();slide(cur-1)}});
+rail.addEventListener('scroll',()=>{const w=rail.children[0].offsetWidth+14;cur=Math.round(rail.scrollLeft/w);[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i===cur))},{passive:true});
+
+/* ---------- desk ---------- */
+const SAMPLE_DESK=[
+ {id:'d1',title:'Cat stamp for Nora',when:'Edited yesterday',kind:'card',shape:'stamp',paper:'cream',motif:'cat',note:'Miss you, Nora',bg:'#7d7a4a'},
+ {id:'d2',title:'Ribbon thank-you',when:'Edited Tuesday',kind:'card',shape:'deckle',paper:'cream',motif:'bow',note:'Thank you',bg:'#f1e3cc'},
+ {id:'d3',title:'Garden party invite',when:'Edited last week',kind:'invite',shape:'arch',paper:'olive',motif:'moon',note:'Supper at seven',bg:'#e9dfcd'},
+];
+let desk=store.get('desk',SAMPLE_DESK);
+function renderDesk(){$('#desk').innerHTML=desk.map((d,i)=>`<button class="draft" data-i="${i}"><div class="pic" style="background:${esc(d.bg||'#ece0cc')}">${cardSVG(d,{note:false,bg:d.bg||'#ece0cc'})}</div><b>${esc(d.title)}</b><small>${esc(d.when)}</small></button>`).join('')+`<button class="draft new" id="newDraft"><div class="pic"><svg viewBox="0 0 34 34"><path d="M17 6v22M6 17h22"/></svg></div><b>New draft</b><small>Start from blank</small></button>`}
+$('#desk').addEventListener('click',e=>{const b=e.target.closest('.draft');if(!b)return;if(b.id==='newDraft')return openCreate();const d=desk[b.dataset.i];openStudio({...d,editing:d.id})});
+
+/* ---------- editor ---------- */
+const SUGGEST={card:['Happy birthday, with love','Thinking of you','Congratulations!','Thank you, truly'],letter:['Dear friend, it has been too long','I wanted to write you properly','Since we last spoke'],invite:['Come for supper, Saturday at seven','You are invited','Join us to celebrate'],place:['Nora','Theo','Mum','Grandpa']};
+let S={kind:'card',shape:'scallop',paper:'blush',motif:'hare',note:'Happy birthday, with love',font:'serif',size:'m',editing:null};
+let touched=new Set(),openTool=null,hist=[],fut=[];
+const ORDER={card:['shape','paper','paint','words','letters','size'],letter:['words','paper','paint','letters','shape','size'],invite:['words','paint','paper','shape','letters','size'],place:['words','paper','shape','letters','paint','size']};
+const KEYOF={shape:'shape',paper:'paper',paint:'motif',words:'note',letters:'font',size:'size'};
+const WHY={shape:'Pick the outline first; everything else sits inside it.',paper:'The paper colour sets the mood of the whole piece.',paint:'Choose a painted picture for the front.',words:{card:'A short note is what makes it personal.',letter:'Letters start with the words, so this comes first.',invite:'Invites start with the what and when.',place:'Place cards are all about the name.'},letters:'Choose how your words are lettered.',size:'Make the picture bigger or smaller.'};
+const sw=v=>(PAPERS.find(x=>x[0]===v)||PAPERS[0]);
+const chipsHTML=(list,key,cls='')=>`<div class="chips ${cls}">${list.map(([v,l,ff,fs])=>`<button aria-pressed="${S[key]===v}" data-k="${key}" data-v="${v}"${ff?` style="font-family:${ff};font-style:${fs}"`:''}>${l}</button>`).join('')}</div>`;
+const TOOLS={
+ shape:{name:'Shape',img:()=>`<svg viewBox="-6 -6 112 132"><path d="${shapePath(S.shape,100,120,8)}" fill="${sw(S.paper)[1]}" stroke="${C.ink}" stroke-width="3"/></svg>`,panel:()=>chipsHTML(SHAPES,'shape')},
+ paper:{name:'Paper',img:()=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="${sw(S.paper)[1]}" stroke="${C.ink}" stroke-opacity=".25" stroke-width="3" filter="url(#rough)"/></svg>`,panel:()=>`<div class="sw">${PAPERS.map(([v,c])=>`<button aria-pressed="${S.paper===v}" data-k="paper" data-v="${v}" style="background:${c}" aria-label="${v} paper"></button>`).join('')}</div>`},
+ paint:{name:'Paint',img:()=>`<svg viewBox="0 0 100 100">${M[S.motif]||''}</svg>`,panel:()=>`<div class="motifs">${MOTIFS.map(([v,l])=>`<button aria-pressed="${S.motif===v}" data-k="motif" data-v="${v}" aria-label="${l}"><svg viewBox="0 0 100 100">${M[v]}</svg></button>`).join('')}</div>`},
+ words:{name:'Words',img:()=>`<svg viewBox="0 0 100 100"><path d="M18 30h64M18 50h64M18 70h40" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" filter="url(#rough)"/></svg>`,panel:()=>`<label for="msg" class="eyebrow" style="display:block;margin-bottom:8px;letter-spacing:.12em">Your note</label><textarea id="msg" maxlength="80">${esc(S.note)}</textarea><div class="chips" style="margin-top:10px">${SUGGEST[S.kind].map(t=>`<button data-k="note" data-v="${esc(t)}" aria-pressed="${S.note===t}">${esc(t)}</button>`).join('')}</div>`},
+ letters:{name:'Lettering',img:()=>{const f=FONTS.find(x=>x[0]===S.font)||FONTS[0];return `<svg viewBox="0 0 100 100"><text x="50" y="66" text-anchor="middle" font-family="${f[2]}" font-style="${f[3]}" font-size="46" fill="${C.ink}">Aa</text></svg>`},panel:()=>chipsHTML(FONTS,'font','fontchips')},
+ size:{name:'Size',img:()=>{const z=(SIZES.find(x=>x[0]===S.size)||SIZES[1])[2];return `<svg viewBox="0 0 100 100"><g transform="translate(${50-40*z} ${50-40*z}) scale(${.8*z})">${M[S.motif]||''}</g></svg>`},panel:()=>chipsHTML(SIZES,'size')},
+};
+const ordered=()=>{const o=ORDER[S.kind]||ORDER.card;return [...o.filter(t=>!touched.has(t)),...o.filter(t=>touched.has(t))]};
+const nextTool=()=>ordered().find(t=>!touched.has(t));
+function renderTools(){
+ const box=$('#gtool');const before={};box.querySelectorAll('.tl').forEach(b=>before[b.dataset.t]=b.getBoundingClientRect().top);
+ const list=ordered(),nx=nextTool();let hr=false;
+ box.innerHTML=list.map(t=>{let pre='';if(touched.has(t)&&!hr){hr=true;if(list.some(x=>!touched.has(x)))pre='<hr>'}
+  return pre+`<button class="tl${t===nx?' next':''}${touched.has(t)?' done':''}" data-t="${t}" aria-expanded="${openTool===t}" aria-label="${TOOLS[t].name}${t===nx?', next':''}"><span class="im">${TOOLS[t].img()}</span><span class="n">${TOOLS[t].name}</span></button>`}).join('');
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)box.querySelectorAll('.tl').forEach(b=>{const o=before[b.dataset.t];if(o==null)return;const d=o-b.getBoundingClientRect().top;if(!d)return;b.style.transform=`translateY(${d}px)`;b.style.transition='none';requestAnimationFrame(()=>{b.style.transition='transform .35s cubic-bezier(.2,.8,.2,1)';b.style.transform=''})});
+ $('#hint').innerHTML=nx?`Next up: <b>${TOOLS[nx].name}</b>`:'Looks ready. <b>Save it</b> to your desk.';
+ $('#save').classList.toggle('ready',!nx);
+}
+function renderFly(){const f=$('#fly');$('#edstage').classList.toggle('open',!!openTool);f.classList.toggle('on',!!openTool);if(!openTool){f.innerHTML='';return}
+ const t=TOOLS[openTool],w=WHY[openTool];
+ f.innerHTML=`<button class="x" data-close-fly aria-label="Close ${t.name}"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3 3 13"/></svg></button><h3 id="flyH">${t.name}</h3><p class="why">${typeof w==='string'?w:w[S.kind]}</p>${t.panel()}`;
+ const m=$('#msg');if(m){m.addEventListener('focus',()=>snap(),{once:true});m.addEventListener('input',e=>{S.note=e.target.value;S.noteEdited=true;touched.add('words');drawStage();renderTools()})}}
+function renderStudio(){
+ $('#kinds').innerHTML=KINDS.map(([v,l])=>`<button aria-pressed="${S.kind===v}" data-v="${v}">${l}</button>`).join('');
+ $('#stTitle').textContent={card:'A card for someone',letter:'A letter worth keeping',invite:'An invitation',place:'A place card'}[S.kind];
+ $('#save').textContent=S.editing?'Update draft':'Save to desk';
+ drawStage();renderTools();renderFly();$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;
+}
+const drawStage=()=>{$('#stage').innerHTML=cardSVG(S)};
+const snapOf=()=>JSON.stringify({S,t:[...touched]});
+function snap(){hist.push(snapOf());if(hist.length>60)hist.shift();fut=[];$('#undo').disabled=false;$('#redo').disabled=true}
+function restore(j){const o=JSON.parse(j);S=o.S;touched=new Set(o.t);renderStudio()}
+$('#undo').onclick=()=>{if(!hist.length)return;fut.push(snapOf());restore(hist.pop())};
+$('#redo').onclick=()=>{if(!fut.length)return;hist.push(snapOf());restore(fut.pop())};
+$('#gtool').addEventListener('click',e=>{const b=e.target.closest('.tl');if(!b)return;openTool=openTool===b.dataset.t?null:b.dataset.t;renderTools();renderFly();const f=$('#fly');if(openTool){const first=f.querySelector('textarea,[aria-pressed=true],.chips button,.sw button,.motifs button');first&&first.focus({preventScroll:true})}});
+$('#fly').addEventListener('click',e=>{if(e.target.closest('[data-close-fly]')){const t=openTool;openTool=null;renderTools();renderFly();const b=$(`.tl[data-t="${t}"]`);b&&b.focus();return}
+ const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;if(S[k]===v&&k!=='note')return;snap();S[k]=v;if(k==='note')S.noteEdited=true;
+ touched.add(Object.keys(KEYOF).find(t=>KEYOF[t]===k));
+ // after a pick, move on to the next tool so the toolbar leads the way
+ const nx=nextTool();openTool=k==='note'?openTool:(nx||null);renderStudio()});
+$('#kinds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===S.kind)return;snap();S.kind=b.dataset.v;const k=KINDS.find(x=>x[0]===S.kind);if(!S.noteEdited)S.note=k[2];if(S.kind==='place'&&!touched.has('shape'))S.shape='ticket';renderStudio()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openTool&&!$('#sheet').classList.contains('on')){openTool=null;renderTools();renderFly()}
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&$('#v-studio').classList.contains('on')&&!/TEXTAREA|INPUT/.test(document.activeElement.tagName)){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}});
+$('#shuffle').onclick=()=>{snap();const r=a=>a[Math.floor(Math.random()*a.length)][0];Object.assign(S,{shape:r(SHAPES),paper:r(PAPERS),motif:r(MOTIFS)});['shape','paper','paint'].forEach(t=>touched.add(t));renderStudio()};
+$('#save').onclick=()=>{const label=KINDS.find(k=>k[0]===S.kind)[1];const title=(S.note||label).slice(0,28);
+ const item={id:S.editing||('d'+Date.now()),title,when:'Edited just now',kind:S.kind,shape:S.shape,paper:S.paper,motif:S.motif,note:S.note,font:S.font,size:S.size,bg:'#ece0cc'};
+ const i=desk.findIndex(d=>d.id===item.id);if(i>-1){item.bg=desk[i].bg;desk.splice(i,1)}desk.unshift(item);S.editing=item.id;store.set('desk',desk);renderDesk();renderStudio();toast('Saved to your desk')};
+function openStudio(o){const fresh=!!o.fresh;S={kind:'card',shape:'scallop',paper:'cream',motif:'hare',note:'',font:'serif',size:'m',editing:null,noteEdited:false,...o};delete S.fresh;
+ touched=new Set(o.editing?Object.keys(KEYOF):fresh?[]:['shape','paper','paint']);hist=[];fut=[];openTool=null;renderStudio();go('studio')}
+
+/* ---------- moments ---------- */
+const today=new Date();today.setHours(0,0,0,0);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const plus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return ymd(d)};
+let moments=store.get('moments',[
+ {id:'m1',name:"Mum's birthday",date:plus(6),kind:'card',motif:'cake',bell:true},
+ {id:'m2',name:'Holiday supper',date:plus(12),kind:'place',motif:'holly',bell:true},
+ {id:'m3',name:'New Year cards',date:plus(19),kind:'card',motif:'star',bell:false},
+ {id:'m4',name:'Theo turns 7',date:plus(25),kind:'invite',motif:'hare',bell:false},
+]);
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function renderMoments(){
+ const list=[...moments].sort((a,b)=>parse(a.date)-parse(b.date));
+ $('#mlist').innerHTML=list.map(m=>{const d=parse(m.date),n=Math.round((d-today)/864e5);const when=n<0?`${-n} day${n===-1?'':'s'} ago`:n===0?'Today':n===1?'Tomorrow':`In ${n} days`;
+  return `<div class="moment"><div class="cal"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b></div><div><h3>${esc(m.name)}</h3><p>${when}${m.bell?', reminder on':''}</p></div><div class="acts"><button class="bell" data-bell="${m.id}" aria-pressed="${!!m.bell}" aria-label="Remind me about ${esc(m.name)}"><svg viewBox="0 0 20 20"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13zM8 17.5a2 2 0 0 0 4 0"/></svg></button>${m.kind==='place'?`<a class="mk" href="${PLACE_CARDS}" style="text-decoration:none;display:inline-flex;align-items:center">Place cards</a>`:`<button class="mk" data-make="${m.id}">${m.kind==='invite'?'Make invite':'Make a card'}</button>`}</div></div>`}).join('');
+}
+$('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=moments.find(x=>x.id===(b.dataset.bell||b.dataset.make));if(!m)return;
+ if(b.dataset.bell){m.bell=!m.bell;store.set('moments',moments);renderMoments();toast(m.bell?'Reminder set for a week ahead':'Reminder off');return}
+ openStudio({kind:m.kind,motif:m.motif||'heart',shape:m.kind==='invite'?'arch':'scallop',paper:'cream',note:m.kind==='invite'?'Come and celebrate':`For ${m.name.replace(/'s birthday$/,'')}`})});
+$('#mDate').value=plus(14);
+$('#addm').addEventListener('submit',e=>{e.preventDefault();const name=$('#mName').value.trim(),date=$('#mDate').value;if(!name||!date)return;moments.push({id:'m'+Date.now(),name,date,kind:'card',motif:'heart',bell:true});store.set('moments',moments);$('#mName').value='';renderMoments();toast('Added to Moments')});
+
+/* ---------- clubs ---------- */
+const CLUBS=[
+ {id:'c1',name:'Sunday Letters',about:'One handwritten letter a week to someone you miss. This month: write to a teacher.',n:'214 writers',bg:C.sky,m:'envelope'},
+ {id:'c2',name:'Card Swap',about:'Make three cards, get three back from strangers. Swap closes on the 20th.',n:'86 swappers',bg:C.blush,m:'bow'},
+ {id:'c3',name:'Painted Post',about:'Weekly watercolour prompt for envelopes and stamps. This week: hares and moons.',n:'132 painters',bg:'#dfe0c4',m:'hare'},
+];
+let joined=store.get('joined',['c3']);
+function renderClubs(){$('#clubs').innerHTML=CLUBS.map(c=>{const j=joined.includes(c.id);return `<article class="club"><svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="${c.bg}"/><rect width="300" height="120" fill="${c.bg}" filter="url(#wash)" opacity=".6"/><g transform="translate(${c.m==='hare'?60:100} 10) scale(${c.m==='hare'?1.8:1})">${M[c.m]}</g></svg><div><h3>${c.name}</h3><p>${c.about}</p><p>${c.n}</p><button class="join" data-c="${c.id}" aria-pressed="${j}">${j?'Joined':'Join club'}</button></div></article>`}).join('')}
+$('#clubs').addEventListener('click',e=>{const b=e.target.closest('.join');if(!b)return;const id=b.dataset.c;joined=joined.includes(id)?joined.filter(x=>x!==id):[...joined,id];store.set('joined',joined);renderClubs();toast(joined.includes(id)?'You joined the club':'You left the club')});
+
+/* ---------- library ---------- */
+const LIB=[
+ ...SHAPES.map(([v,l])=>({cat:'Shapes',name:l+' card',sub:'Shape',o:{kind:'card',shape:v,paper:'cream',motif:'star',note:''}})),
+ {cat:'Folds',name:'Tent fold',sub:'Stands on a table',o:{kind:'place',shape:'ticket',paper:'sky',motif:'holly',note:'Nora'}},
+ {cat:'Folds',name:'Half fold',sub:'Classic greeting card',o:{kind:'card',shape:'deckle',paper:'blush',motif:'heart',note:''}},
+ {cat:'Folds',name:'Pocket letter',sub:'Letter that is its own envelope',o:{kind:'letter',shape:'deckle',paper:'cream',motif:'envelope',note:''}},
+ {cat:'Templates',name:'Birthday cake',sub:'Birthday edit',o:{kind:'card',shape:'scallop',paper:'blush',motif:'cake',note:'Happy birthday'}},
+ {cat:'Templates',name:'Leaping hare',sub:'Any occasion',o:{kind:'card',shape:'deckle',paper:'cream',motif:'hare',note:''}},
+ {cat:'Templates',name:'Moonlit invite',sub:'Evening events',o:{kind:'invite',shape:'arch',paper:'cobalt',motif:'moon',note:'An evening in'}},
+ {cat:'Templates',name:'Holiday place cards',sub:'Opens the place card maker',href:PLACE_CARDS,o:{kind:'place',shape:'ticket',paper:'cream',motif:'holly',note:'Mum'}},
+ {cat:'Templates',name:'Ribbon thanks',sub:'Thank-you notes',o:{kind:'card',shape:'stamp',paper:'cream',motif:'bow',note:'Thank you'}},
+];
+const FILTERS=['All','Shapes','Folds','Templates'];let filt='All';
+function renderLib(){
+ $('#filters').innerHTML=FILTERS.map(f=>`<button aria-pressed="${filt===f}" data-f="${f}">${f}</button>`).join('');
+ $('#lib').innerHTML=LIB.map((x,i)=>filt==='All'||x.cat===filt?(x.href?`<a class="item" href="${x.href}" style="text-decoration:none"><div class="pic">${cardSVG(x.o)}</div><b>${x.name}</b><small>${x.sub}</small></a>`:`<button class="item" data-i="${i}"><div class="pic">${cardSVG(x.o)}</div><b>${x.name}</b><small>${x.sub}</small></button>`):'').join('');
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;renderLib()});
+$('#lib').addEventListener('click',e=>{const b=e.target.closest('button.item');if(!b)return;const x=LIB[b.dataset.i];track('template_picked',{template:'app-'+x.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),from:'app-library'});openStudio({...x.o,note:x.o.note||KINDS.find(k=>k[0]===x.o.kind)[2]})});
+
+/* ---------- sheet ---------- */
+const sheet=$('#sheet');let lastFocus=null;
+function openSheet(h,p,body){lastFocus=document.activeElement;$('#shH').textContent=h;$('#shP').textContent=p;$('#shB').innerHTML=body;sheet.classList.add('on');sheet.querySelector('.close').focus()}
+function closeSheet(){sheet.classList.remove('on');if(lastFocus)lastFocus.focus()}
+sheet.addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeSheet();const b=e.target.closest('[data-kind]');if(b){closeSheet();const k=KINDS.find(x=>x[0]===b.dataset.kind);openStudio({fresh:true,kind:k[0],note:k[2],shape:{card:'scallop',letter:'deckle',invite:'arch'}[k[0]]||'scallop',motif:{card:'hare',letter:'heart',invite:'moon'}[k[0]]||'star',paper:'cream'})}const n=e.target.closest('[data-nav]');if(n){closeSheet();if(n.dataset.f){filt=n.dataset.f;renderLib()}go(n.dataset.nav)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
+const ic=m=>`<span class="ic"><svg viewBox="0 0 100 100">${M[m]}</svg></span>`;
+function openCreate(){openSheet('Start a new project','What would you like to make?',`<div class="opts">
+ <button class="opt" data-kind="card">${ic('hare')}<span><b>Card</b><small>Birthdays, thanks, just because</small></span></button>
+ <button class="opt" data-kind="letter">${ic('envelope')}<span><b>Letter</b><small>Lined paper with a painted head</small></span></button>
+ <button class="opt" data-kind="invite">${ic('moon')}<span><b>Invite</b><small>Suppers, parties, small events</small></span></button>
+ <a class="opt" href="${PLACE_CARDS}">${ic('holly')}<span><b>Holiday place cards</b><small>Opens the place card maker</small></span></a>
+</div>`)}
+$('#start').onclick=openCreate;
+$('#me').onclick=()=>{const nx=[...moments].filter(m=>parse(m.date)>=today).sort((a,b)=>parse(a.date)-parse(b.date))[0];const nd=nx?Math.round((parse(nx.date)-today)/864e5):0;openSheet('Your profile','1 new note from Letterstage',`<div class="opts" style="grid-template-columns:1fr">${nx?`<button class="opt" data-nav="moments">${ic('cake')}<span><b>Something is coming up</b><small>${esc(nx.name)} is ${nd===0?'today':nd===1?'tomorrow':'in '+nd+' days'}. Start now so your card arrives on time.</small></span></button>`:''}<button class="opt" data-nav="clubs">${ic('hare')}<span><b>Your clubs</b><small>See this week's prompt in Painted Post</small></span></button></div>`)};
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='create')openCreate();else if(g==='explore'){filt=b.classList.contains('more')?'Templates':'Shapes';renderLib();go('library')}else if(g==='plan')go('moments');else if(g==='library'){filt='All';renderLib();go('library')}}));
+
+/* ---------- tabs & routing ---------- */
+const TABS=[
+ ['today','Today','<path class="fillme" d="M4 11.5 12 4.5l8 7V20H15v-5.5h-6V20H4z"/>'],
+ ['studio','Studio','<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.7-.8 1.7-1.6 0-1.4-1.3-1.7-1.3-2.8 0-1 .8-1.6 1.8-1.6h2.1a3.5 3.5 0 0 0 3.5-3.5c0-4.2-3.5-7.5-7.8-7.5z"/><circle cx="7.6" cy="11.4" r="1.2"/><circle cx="10" cy="7.4" r="1.2"/><circle cx="14.6" cy="7.6" r="1.2"/>'],
+ ['moments','Moments','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+ ['clubs','Clubs','<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>'],
+ ['library','Library','<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>'],
+];
+$('#tabs').innerHTML=TABS.map(([id,l,p])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${l}</button>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)});
+function go(id,push=true){if(!TABS.some(t=>t[0]===id))id='today';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
+ document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.tab===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(push&&location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}
+ window.scrollTo({top:0});}
+addEventListener('hashchange',()=>go(location.hash.slice(1),false));
+
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1900)}
+
+renderDesk();renderStudio();renderMoments();renderClubs();renderLib();
+go(location.hash.slice(1)||'today',false);
+}
+</script>
+</body>
+</html>

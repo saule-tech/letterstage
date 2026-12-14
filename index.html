@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Letterstage Studio</title>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="47380b3a-e052-4aeb-97c6-b1e762969848"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="47380b3a-e052-4aeb-97c6-b1e762969848" data-domains="letterstage.com"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23183DA4%22/%3E%3Cpath d=%22M32 13l5 4 6-1 2 6 5 4-3 5 1 6-6 2-3 5-6-2-6 2-3-5-6-2 1-6-3-5 5-4 2-6 6 1z%22 fill=%22%23F5B52F%22/%3E%3Ctext x=%2232%22 y=%2241%22 font-family=%22Georgia%22 font-style=%22italic%22 font-size=%2222%22 text-anchor=%22middle%22 fill=%22%23183DA4%22%3EL%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -477,6 +477,12 @@
   .side-h { margin: 24px 12px 6px; font: 600 10px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
   .side-cats .side-link { font-weight: 400; padding: 7px 12px; }
   .side-foot { margin-top: auto; padding-top: 16px; }
+  .side-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 14px; font-size: 13px; }
+  .side-links a { color: var(--muted); text-decoration: none; } .side-links a:hover { color: var(--cobalt); text-decoration: underline; }
+  .beta-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; background: #FFF6DF; border: 1px solid #f0cf74; border-radius: 14px; padding: 10px 14px; margin: 0 0 18px; font-size: 14px; color: var(--ink); }
+  .beta-bar b { font-weight: 600; } .beta-bar span { flex: 1 1 260px; }
+  .beta-bar a { font-weight: 600; color: var(--cobalt); white-space: nowrap; }
+  .wel-beta { font-size: 14px; background: #FFF6DF; border-radius: 10px; padding: 8px 12px; }
   .plus-card { width: 100%; text-align: left; border: 0; border-radius: 14px; padding: 12px 14px; background: linear-gradient(140deg, var(--cobalt), #2a52c4); color: var(--paper); display: grid; gap: 2px; }
   .plus-card b { font: 400 18px var(--title); } .plus-card small { opacity: .8; font-size: 11.5px; line-height: 1.35; }
 
@@ -813,7 +819,6 @@
     .bottom-nav button svg { width: 24px; height: 24px; }
     .bottom-nav button.on { background: #F9DDD6; }
     body:not([data-view="home"]):not([data-view="ooh"]) .bottom-nav { display: none; }
-        .shell .page { padding-bottom: 96px; }body:not([data-view="home"]):not([data-view="new"]):not([data-view="ooh"]) .bottom-nav { display: none; }    .shell .page { padding-bottom: 96px; }
     .shell .page { padding-bottom: 96px; }
     body[data-view="new"] .shell .page { padding-bottom: 70px; }
   }
@@ -916,7 +921,8 @@
     <nav class="side-cats only-new" id="side-cats" aria-label="Start by format"></nav>
     <h6 class="side-h">From the book</h6>
     <button type="button" class="side-link" id="ooh-link" data-go="ooh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z M5 16.5a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Ooh Butter! table</button>
-    <div class="side-foot"><button type="button" class="plus-card" id="plus-link"><svg class="plus-ribbon" viewBox="0 0 120 60" aria-hidden="true"><path d="M60 22c-10-14-30-18-30-6s20 8 30 6zm0 0c10-14 30-18 30-6s-20 8-30 6z" fill="none" stroke="#3B5BC9" stroke-width="3.2" stroke-linejoin="round"/><path d="M60 22c-4 10-10 22-20 34M60 22c4 10 10 22 20 34" fill="none" stroke="#3B5BC9" stroke-width="3.2" stroke-linecap="round"/><circle cx="60" cy="22" r="4" fill="#3B5BC9"/></svg><b>Letterstage Plus</b><small>Die-cut shapes, foils and every premium template</small><span class="arrow" aria-hidden="true">→</span></button></div>
+    <div class="side-foot"><button type="button" class="plus-card" id="plus-link"><svg class="plus-ribbon" viewBox="0 0 120 60" aria-hidden="true"><path d="M60 22c-10-14-30-18-30-6s20 8 30 6zm0 0c10-14 30-18 30-6s-20 8-30 6z" fill="none" stroke="#3B5BC9" stroke-width="3.2" stroke-linejoin="round"/><path d="M60 22c-4 10-10 22-20 34M60 22c4 10 10 22 20 34" fill="none" stroke="#3B5BC9" stroke-width="3.2" stroke-linecap="round"/><circle cx="60" cy="22" r="4" fill="#3B5BC9"/></svg><b>Letterstage Plus</b><small>Die-cut shapes, foils and every premium template</small><span class="arrow" aria-hidden="true">→</span></button>
+      <nav class="side-links" aria-label="About this test version"><a href="testers/">Join the testers</a><a href="place-cards/">Place cards</a><a href="help/">Help &amp; contact</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a></nav></div>
     <img class="corner corner-poppies" src="assets/studio/corner-poppies.png" alt="" aria-hidden="true">
   </aside>
 
@@ -928,6 +934,7 @@
       <button class="round-btn" id="bell-btn" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
       <button class="avatar" id="acct-btn" type="button" aria-label="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </header>
+    <p class="beta-bar" role="note"><span><b>Free test version.</b> Letterstage is in testing: everything is free, nothing is charged, and projects save only in this browser.</span><a href="testers/">Join the testers →</a></p>
     <section class="continue hero" id="continue" tabindex="0" aria-label="Continue designing" hidden></section>
     <div class="fmt-row" id="home-cats" role="list" aria-label="Start by format"></div>
     <div class="section-head"><h2 class="proj-h" id="proj-h">Your projects</h2>
@@ -1054,7 +1061,7 @@
       <button type="button" class="plan" data-plan="one"><b>This design</b><span class="price">$4</span><small>Yours to print as often as you like</small></button>
       <button type="button" class="plan on" data-plan="plus"><i class="pill">Most popular</i><b>Plus</b><span class="price">$8<small>/month</small></span><small>Every premium template and format, new drops each season</small></button>
     </div>
-    <p class="proto-note">Prototype: no payment is taken. Choosing a plan just unlocks it in this browser so you can test the flow.</p>
+    <p class="proto-note"><b>Free test version:</b> no payment is taken and no card is asked for. Choosing a plan just unlocks it in this browser so you can try it.</p>
     <div class="row end"><button class="btn ghost" id="plus-close" type="button">Not now</button><button class="btn" id="plus-go" type="button">Unlock</button></div>
   </div>
 </dialog>
@@ -1064,6 +1071,7 @@
     <span class="logo" role="img" aria-label="Letterstage"></span>
     <h2 id="welcome-title">Welcome to your studio</h2>
     <p>Design invitations, menus, calendars and everything in between, then print them at home, send them or use them on screen.</p>
+    <p class="wel-beta"><b>This is a free test version.</b> Nothing is charged, and your projects are saved only in this browser.</p>
     <p class="wel-q">How would you like to begin?</p>
     <div class="wel-opts">
       <button type="button" class="wel-opt" id="wel-new"><b>Start a project</b><small>Pick your pieces and a look</small></button>
