@@ -2,7 +2,7 @@
    Paste a form link between the quotes (for example a Google Form "Send → link" URL).
    While a link is empty, its buttons say "Opens soon" and do nothing. */
 window.LETTERSTAGE_LINKS = {
-  signup: '',   // tester signup form
+  signup: 'https://docs.google.com/forms/d/e/1FAIpQLSeZSyad_4khhYCaP0Nss4-7Pqx1tCudY4_1sbTa74U89k6X9w/viewform',   // tester feedback form (Google Form, answers go to the "Tester feedback (responses)" sheet)
   contact: '',  // contact / feedback form (can be the same form as signup)
 };
 

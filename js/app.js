@@ -1736,6 +1736,9 @@ async function boot() {
   $$('[data-ps]').forEach(b => b.onclick = () => b.dataset.ps === 'send' ? openSend() : b.dataset.ps === 'use' ? openUse() : openPrint());
   $('#suite-spin').onchange = e => Stage.setAutoRotate(e.target.checked);
 
+  // the beta bar's "Join the testers" goes straight to the tester form once its link is set in js/site-config.js
+  const su = (window.LETTERSTAGE_LINKS?.signup || '').trim(); if (/^https:\/\//.test(su)) $('#beta-join').href = su;
+  $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   renderHome();
   document.body.classList.add('ready');
   route();
@@ -1767,7 +1770,7 @@ function accountMenu(anchor) {
     ['Ooh Butter! table settings', () => { location.hash = 'ooh-butter'; openOohButter(); }],
     ['Show the welcome again', () => { try { localStorage.removeItem('letterstage.welcomed'); } catch { } maybeWelcome(); }],
     ['Holiday place cards', () => { location.href = 'place-cards/'; }],
-    ['Join the testers', () => { location.href = 'testers/'; }],
+    ['Join the testers', () => { window.open(window.LETTERSTAGE_LINKS?.signup || 'testers/', '_blank', 'noopener'); }],
     ['Help and contact', () => { location.href = 'help/'; }],
     [Store.mode === 'cloud' ? 'Projects saved to your account' : 'Projects saved in this browser', () => { }],
   ]);
