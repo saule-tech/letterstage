@@ -3,6 +3,9 @@
 const TEX_PX_PER_MM = 8;
 // visitor stats: Umami custom events (template_picked, piece_downloaded). Never breaks the app.
 const track = (name, data) => { try { window.umami?.track(name, data); } catch { } };
+// editor choices: every event carries the piece's template and format so choices can be compared per template
+const colourName = c => { const k = typeof PAL !== 'undefined' && Object.entries(PAL).find(([, v]) => v.toLowerCase() === String(c).toLowerCase()); return k ? k[0] : String(c || 'none').toLowerCase(); };
+const trackEd = (name, data) => track(name, { template: App.piece?.styleKey || 'unknown', format: App.piece?.formatId || 'unknown', ...data });
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, attrs = {}, kids = []) => {
@@ -518,6 +521,7 @@ function editText() {
 }
 
 function setMode(m) {
+  if (m === '3d' && App.mode !== '3d' && App.view === 'editor') trackEd('view_3d_opened', {});
   App.mode = m;
   $$('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
   const f = F(), phone = f.digital && m === '3d';
@@ -796,6 +800,7 @@ function addItem(it, { toBack = false } = {}) {
   commit(); changed(true);
 }
 function addImage(key) {
+  trackEd('illustration_added', { illustration: VECTOR_ART_LABEL(key) || key });
   const c = centreOfSide(), a = ART[key], full = key.startsWith('painting') || a?.kind === 'background', framed = a?.kind === 'frame';
   // painted frames fit the panel; papers cover it; motifs sit at a comfortable size
   const w = full ? Math.max(c.w, c.h * (a?.aspect || 1.5)) + 2 * BLEED : framed ? Math.min(c.w * 0.94, c.h * 0.94 * a.aspect) : Math.min(c.w * 0.55, c.h * 0.55 * (a?.aspect || 1));
@@ -803,20 +808,22 @@ function addImage(key) {
   ensureArt(key).then(() => changed());
 }
 function addText(preset) {
+  trackEd('element_added', { element: 'words', style: preset.label || 'text' });
   const c = centreOfSide(), t = txt(preset.text, c.x, c.y, preset.font, preset.size, preset.color || bestInk(D()[App.side].bg), { ls: preset.ls || 0 });
   if (preset.curve) t.curve = preset.curve;
   addItem(t);
   setTimeout(() => { editText(); const ta = $('#insp-text'); ta && ta.select(); }, 60);
 }
 function addShape(kind) {
+  trackEd('element_added', { element: 'shape', style: kind });
   const c = centreOfSide(), col = isDark(D()[App.side].bg) ? PAL.paper : PAL.cobalt;
   if (kind === 'frame') { addItem(frame(c.x, c.y, c.w - 12, c.h - 12, col, 'double')); return; }
   const defs = { rect: [c.w * 0.6, c.w * 0.4, { radius: 2 }], circle: [c.w * 0.3, c.w * 0.3, {}], line: [c.w * 0.5, 0.3, {}], lines: [c.w * 0.6, 24, { n: 4 }], dots: [c.w * 0.4, 1.4, { fill: true }] };
   const [w, h, extra] = defs[kind];
   addItem(shape(kind, c.x, c.y, w, h, kind === 'rect' || kind === 'circle' ? PAL.coral : col, { fill: kind === 'rect' || kind === 'circle' || kind === 'dots', ...extra }));
 }
-function addStamp() { const c = centreOfSide(); addItem(stamp(STYLES[App.piece.styleKey]?.small && ART[STYLES[App.piece.styleKey].small] ? STYLES[App.piece.styleKey].small : 'cherries', c.x + c.w * 0.3, c.y - c.h * 0.25, Math.min(24, c.w * 0.22), PAL.cornflower)); }
-function addPostmark() { const c = centreOfSide(); addItem(postmark(c.x + c.w * 0.05, c.y - c.h * 0.25, Math.min(18, c.w * 0.16), PAL.ink)); }
+function addStamp() { trackEd('element_added', { element: 'stamp', style: 'stamp' }); const c = centreOfSide(); addItem(stamp(STYLES[App.piece.styleKey]?.small && ART[STYLES[App.piece.styleKey].small] ? STYLES[App.piece.styleKey].small : 'cherries', c.x + c.w * 0.3, c.y - c.h * 0.25, Math.min(24, c.w * 0.22), PAL.cornflower)); }
+function addPostmark() { trackEd('element_added', { element: 'postmark', style: 'postmark' }); const c = centreOfSide(); addItem(postmark(c.x + c.w * 0.05, c.y - c.h * 0.25, Math.min(18, c.w * 0.16), PAL.ink)); }
 async function addUpload(file) {
   if (!file) return;
   if (!/^image\//.test(file.type)) { toast('That file is not an image.'); return; }
@@ -898,7 +905,7 @@ function sampleAt(px, py) {
   return '#' + hex2(d[0]) + hex2(d[1]) + hex2(d[2]);
 }
 // Live colour drags update the sheet; the history entry is written when the picker closes.
-const pickColour = (obj, key, rebuild) => (c, live) => { obj[key] = c; if (live) changed(); else { commit(); changed(rebuild); } };
+const pickColour = (obj, key, rebuild) => (c, live) => { obj[key] = c; if (live) changed(); else { trackEd(obj.type === 'text' ? 'text_colour_picked' : 'colour_picked', { colour: colourName(c), on: obj.type === 'image' ? 'graphic' : obj.type || 'item' }); commit(); changed(rebuild); } };
 const field = (label, control) => el('label', { class: 'field' }, [el('span', { text: label }), control]);
 const searchBox = (value, ph, onInput) => el('label', { class: 'search' }, [svgIcon('<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'), el('input', { type: 'search', placeholder: ph, value, 'aria-label': ph, oninput: e => onInput(e.target.value) })]);
 
@@ -973,7 +980,7 @@ function buildLeft() {
     box.ondrop = e => { e.preventDefault(); addUpload(e.dataTransfer.files[0]); };
   } else if (tab === 'text') {
     box.append(el('h4', { text: 'Tap to add' }), el('div', { class: 'text-presets' }, TEXT_PRESETS.map(p => el('button', { type: 'button', class: 'text-preset ' + p.cls, onclick: () => addText(p), text: p.label }))),
-      el('h4', { text: 'Colour of all words' }), swatchRow('', c => setAllText(it => { it.color = c; }, n => `Recoloured ${n} text box${n === 1 ? '' : 'es'}`)),
+      el('h4', { text: 'Colour of all words' }), swatchRow('', (c, live) => !live && trackEd('text_colour_picked', { colour: colourName(c), on: 'all words' }) || setAllText(it => { it.color = c; }, n => `Recoloured ${n} text box${n === 1 ? '' : 'es'}`)),
       el('p', { class: 'field-note', text: 'Changes every text box on both sides at once.' }));
   } else if (tab === 'paper') {
     const nm = sideNames(f), split = !f.oneSided && (App.paperSplit === pc.id || d.inside.bg !== d.outside.bg);
@@ -981,6 +988,7 @@ function buildLeft() {
     const setBg = (sides, c, live) => {
       for (const s of sides) d[s].bg = c;
       if (live) { changed(); return; }
+      trackEd('paper_colour_picked', { colour: colourName(c) });
       commit();
       const n = fixContrast(d, sides);
       if (n) { commit(); toast(`Changed ${n} text colour${n === 1 ? '' : 's'} so ${n === 1 ? 'it stays' : 'they stay'} readable`, { label: 'Undo', fn: undo }); }
@@ -996,14 +1004,14 @@ function buildLeft() {
     box.append(el('p', { class: 'field-note', text: 'Words change colour on their own when they would get hard to read.' }));
     const ps = split ? [App.side] : sidesFor('outside'), sd = d[ps[0]];
     box.append(el('h4', {}, [el('span', { text: 'Pattern' }), split ? el('small', { text: nm[App.side] }) : null]),
-      el('div', { class: 'pattern-grid' }, Object.entries(PATTERNS).map(([k, v]) => el('button', { type: 'button', class: 'chip' + ((sd.pattern || 'none') === k ? ' on' : ''), onclick: () => { for (const s of ps) d[s].pattern = k; commit(); changed(); buildLeft(); }, text: v }))));
+      el('div', { class: 'pattern-grid' }, Object.entries(PATTERNS).map(([k, v]) => el('button', { type: 'button', class: 'chip' + ((sd.pattern || 'none') === k ? ' on' : ''), onclick: () => { for (const s of ps) d[s].pattern = k; trackEd('pattern_picked', { pattern: v }); commit(); changed(); buildLeft(); }, text: v }))));
     if (sd.pattern && !['none', 'wash'].includes(sd.pattern)) box.append(el('h4', { text: 'Pattern colour' }), swatchRow(sd.pc || '', (c, live) => { for (const s of ps) d[s].pc = c; if (live) changed(); else { commit(); changed(); buildLeft(); } }));
     box.append(el('h4', { text: 'Paper texture' }), el('div', { class: 'tex-grid' }, Object.entries(TEXTURES).map(([k, label]) => {
       const c = document.createElement('canvas'); c.width = 72; c.height = 96; const x = c.getContext('2d');
       x.fillStyle = d.outside.bg; x.fillRect(0, 0, 72, 96); x.scale(72 / 30, 72 / 30); drawTexture(x, k, 0, 0, 30, 40);
-      return el('button', { type: 'button', class: 'tex-opt' + ((d.texture || 'smooth') === k ? ' on' : ''), onclick: () => { d.texture = k; commit(); changed(true); buildLeft(); } }, [c, el('span', { text: label })]);
+      return el('button', { type: 'button', class: 'tex-opt' + ((d.texture || 'smooth') === k ? ' on' : ''), onclick: () => { d.texture = k; trackEd('paper_picked', { paper: label }); commit(); changed(true); buildLeft(); } }, [c, el('span', { text: label })]);
     })), el('p', { class: 'field-note', text: 'Shown on screen and in 3D. Print on that paper and it brings its own feel.' }));
-    box.append(el('h4', { text: 'Finish on all words' }), el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt', onclick: () => setAllText(it => { it.finish = k; }, n => `${label} on ${n} text box${n === 1 ? '' : 'es'}`) }, [el('i', { class: k }), el('span', { text: label })]))),
+    box.append(el('h4', { text: 'Finish on all words' }), el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt', onclick: () => trackEd('finish_picked', { finish: label, on: 'all words' }) || setAllText(it => { it.finish = k; }, n => `${label} on ${n} text box${n === 1 ? '' : 'es'}`) }, [el('i', { class: k }), el('span', { text: label })]))),
       el('p', { class: 'field-note', text: 'Or select one text box or graphic to give just that a finish.' }));
     const sel = el('select', { id: 'gsm', onchange: e => { pc.gsm = +e.target.value; Stage.setThickness(gsmToMm(pc.gsm)); touch(); buildLeft(); } });
     for (const v of [160, 200, 230, 250, 270, 300, 350, 400]) { const ok = v >= f.paper.min && v <= f.paper.max; sel.append(el('option', { value: v, text: `${v} gsm${v === f.paper.rec ? ' — recommended' : ok ? '' : ' — not ideal'}` })); }
@@ -1041,6 +1049,7 @@ function buildLeft() {
   }
 }
 function setShape(id) {
+  trackEd('shape_picked', { shape: id || 'original' });
   App.piece.shape = id || null; D().shape = id || null; App.sel = null;
   commit(); rebuildGeometry(); buildLeft(); buildInspector();
 }
@@ -1109,7 +1118,7 @@ function buildCtxBar(it) {
     btn('done', 'Done', () => { App.sel = null; closeSheets(); changed(true); }, 'done'));
 }
 function finishPicker(it) {
-  return el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt' + ((it.finish || 'none') === k ? ' on' : ''), onclick: () => { it.finish = k; commit(); changed(true); } }, [el('i', { class: k }), el('span', { text: label })])));
+  return el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt' + ((it.finish || 'none') === k ? ' on' : ''), onclick: () => { it.finish = k; trackEd('finish_picked', { finish: label, on: it.type === 'image' ? 'graphic' : it.type }); commit(); changed(true); } }, [el('i', { class: k }), el('span', { text: label })])));
 }
 
 function buildInspector() {
@@ -1135,7 +1144,7 @@ function buildInspector() {
       still ? '' : el('button', { type: 'button', class: 'btn wide', onclick: () => Stage.play(2600), text: F().kind === 'envelope' ? '▶  Open the flap' : '▶  Play opening' }),
       still ? '' : open,
       el('h4', { text: 'Setting' }),
-      el('div', { class: 'pattern-grid' }, Object.entries(Stage.SCENES).map(([k, sc]) => el('button', { type: 'button', class: 'chip' + (App.scene === k || (!App.scene && k === 'linen') ? ' on' : ''), onclick: () => { App.scene = k; Stage.setScene(k); buildInspector(); }, text: sc.label }))),
+      el('div', { class: 'pattern-grid' }, Object.entries(Stage.SCENES).map(([k, sc]) => el('button', { type: 'button', class: 'chip' + (App.scene === k || (!App.scene && k === 'linen') ? ' on' : ''), onclick: () => { App.scene = k; trackEd('setting_picked', { setting: Stage.SCENES[k]?.label || k }); Stage.setScene(k); buildInspector(); }, text: sc.label }))),
       el('h4', { text: 'Camera' }),
       el('div', { class: 'pattern-grid' }, [['three-quarter', '¾ view'], ['front', 'Front'], ['top', 'Top']].map(([k, l]) => el('button', { type: 'button', class: 'chip', onclick: () => Stage.frameCamera(k), text: l }))),
       el('label', { class: 'chk' }, [el('input', { type: 'checkbox', id: 'spin', checked: App.spin, onchange: e => { App.spin = e.target.checked; Stage.setAutoRotate(App.spin); } }), 'Turntable']),
@@ -1151,6 +1160,7 @@ function buildInspector() {
       field('Paper colour', swatchRow(sd.bg, (c, live) => {
         const sides = F().oneSided || App.paperSplit === App.piece.id || D().inside.bg !== D().outside.bg ? [App.side] : ['outside', 'inside'];
         for (const s of sides) D()[s].bg = c; if (live) { changed(); return; }
+        trackEd('paper_colour_picked', { colour: colourName(c) });
         commit(); const n = fixContrast(D(), sides); if (n) { commit(); toast(`Changed ${n} text colour${n === 1 ? '' : 's'} so ${n === 1 ? 'it stays' : 'they stay'} readable`, { label: 'Undo', fn: undo }); } changed(true); if (App.leftTab === 'paper') buildLeft();
       })),
       el('div', { class: 'quick-add' }, [
@@ -1193,7 +1203,7 @@ function buildInspector() {
     const ta = el('textarea', { id: 'insp-text', rows: 3, 'aria-label': 'Words', oninput: e => set('text', e.target.value || ' ') }); ta.value = it.text;
     sec('edit', 'Words', [ta]);
     sec('font', 'Typeface', [el('div', { class: 'font-list', role: 'listbox', 'aria-label': 'Typeface', id: 'insp-font' }, Object.entries(FONTS).map(([k, v]) => el('button', {
-      type: 'button', role: 'option', 'aria-selected': it.font === k ? 'true' : 'false', class: 'font-opt' + (it.font === k ? ' on' : ''), onclick: () => { it.font = k; commit(); changed(true); },
+      type: 'button', role: 'option', 'aria-selected': it.font === k ? 'true' : 'false', class: 'font-opt' + (it.font === k ? ' on' : ''), onclick: () => { it.font = k; trackEd('font_picked', { font: v.label }); commit(); changed(true); },
     }, [el('span', { class: 'aa', style: `font:${v.css(20)}`, text: 'Aa' }), el('span', { class: 'fname', style: `font:${v.css(k === 'caps' || k === 'sans' || k === 'geo' ? 14 : 19)}`, text: v.label })])))]);
     sec('size', '', [
       slider({ id: 'insp-size', label: 'Size', min: 4, max: 80, step: 0.5, value: it.size, unit: ' pt', decimals: 1, onInput: v => set('size', v) }),
@@ -1445,7 +1455,7 @@ function openSend() {
   let gifZoom = 0.86;
   const gifStill = async () => { const [c] = await Stage.record({ n: 1, w: 640, h: 480, zoom: gifZoom, swing: 0 }); prevBox.innerHTML = ''; prevBox.append(c); $$('button', chips).forEach(b => b.classList.remove('on')); cap.textContent = 'How the GIF will be framed'; };
   let stillT; const gifStillSoon = () => { clearTimeout(stillT); stillT = setTimeout(gifStill, 120); };
-  const sceneSeg = el('div', { class: 'pattern-grid' }, Object.entries(Stage.SCENES).map(([k, sc]) => el('button', { type: 'button', class: 'chip' + ((App.scene || 'linen') === k ? ' on' : ''), onclick: e => { App.scene = k; Stage.setScene(k); $$('.chip', sceneSeg).forEach(b => b.classList.toggle('on', b === e.currentTarget)); gifStillSoon(); }, text: sc.label })));
+  const sceneSeg = el('div', { class: 'pattern-grid' }, Object.entries(Stage.SCENES).map(([k, sc]) => el('button', { type: 'button', class: 'chip' + ((App.scene || 'linen') === k ? ' on' : ''), onclick: e => { App.scene = k; trackEd('setting_picked', { setting: Stage.SCENES[k]?.label || k }); Stage.setScene(k); $$('.chip', sceneSeg).forEach(b => b.classList.toggle('on', b === e.currentTarget)); gifStillSoon(); }, text: sc.label })));
   const zoomSl = slider({ id: 'gif-zoom', label: 'Zoom', min: 60, max: 150, step: 5, value: 100, unit: '%', onInput: v => { gifZoom = 0.86 * 100 / v; gifStillSoon(); } });
   const gifCtl = el('div', { class: 'gif-ctl' }, [field('Background', sceneSeg), zoomSl]);
   const gifBtn = el('button', { type: 'button', class: 'btn', text: 'Make the GIF' });
@@ -1656,7 +1666,7 @@ async function openSuite() {
   const sc = $('#suite-scenes'); sc.innerHTML = '';
   for (const [k, v] of Object.entries(Stage.SCENES)) {
     const b = el('button', { type: 'button', class: (App.scene || 'linen') === k ? 'on' : '', text: v.label });
-    b.onclick = () => { App.scene = k; Stage.setScene(k); $$('button', sc).forEach(x => x.classList.toggle('on', x === b)); };
+    b.onclick = () => { App.scene = k; trackEd('setting_picked', { setting: Stage.SCENES[k]?.label || k }); Stage.setScene(k); $$('button', sc).forEach(x => x.classList.toggle('on', x === b)); };
     sc.append(b);
   }
   const strip = $('#suite-list'); strip.innerHTML = '';
