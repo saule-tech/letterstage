@@ -453,7 +453,7 @@ function createFromNew() {
 
 /* ---------- open a project: straight into the editor ---------- */
 async function openProject(p) {
-  App.project = p; await loadUploads(p);
+  App.project = p; registerLooks(p); await loadUploads(p);
   if (!p.pieces.length) { openNew('add'); return; }
   openPiece(p.pieces.find(x => x.id === p.lastPiece) || p.pieces[0]);
 }
@@ -1080,6 +1080,7 @@ function buildLeft() {
     box.append(el('h4', { text: 'Weight' }), el('div', { class: 'select' }, [sel]), el('p', { class: 'field-note', text: `${gsmToLb(pc.gsm || f.paper.rec)} lb cover · ${gsmToMm(pc.gsm || f.paper.rec)} mm thick · ${f.paper.min}–${f.paper.max} gsm works best` }),
       field('Card edges in 3D', el('div', { class: 'select' }, [stock])));
   } else if (tab === 'templates') {
+    box.append(lookMakerPanel());
     const base = FORMAT[pc.formatId], opts = shapeOptions(base);
     if (opts.length) {
       const cur = pc.shape || null, shapes = [{ id: null, name: 'Original' }, ...opts.filter(s => s.id !== base.panels[0].shape)];
@@ -1093,19 +1094,23 @@ function buildLeft() {
     box.append(el('h4', { text: 'Look' }), el('p', { class: 'hint', style: 'margin-top:0', text: 'Your words and anything you added come with you. Undo brings the old look back.' }));
     if (many) box.append(el('label', { class: 'chk', style: 'margin:0 0 10px' }, [el('input', { type: 'checkbox', checked: !!App.lookAll, onchange: e => { App.lookAll = e.target.checked; } }), `Change all ${App.project.pieces.length} pieces in this project`]));
     const grid = el('div', { class: 'mini-tpls' });
-    for (const key of STYLE_ORDER) {
+    for (const key of [...projectLooks(App.project), ...STYLE_ORDER]) {
       const st = STYLES[key], dd = buildDesign(f, key, App.project.details);
-      grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: () => {
-        track('template_picked', { template: key, look: key, format: pc.formatId, from: 'editor', all: !!(many && App.lookAll) });
-        if (many && App.lookAll) return applyTheme(key);
-        const was = pc.styleKey; pc.styleKey = key; const tex = D().texture, sh = D().shape;
-        pc.design = carryOver(D(), buildDesign(f, key, App.project.details), was, key); pc.design.texture = tex; if (sh) pc.design.shape = sh;
-        App.sel = null; commit(); changed(true); buildLeft();
-        toast(`Applied ${st.name}. Your words came with you`, { label: 'Undo', fn: undo });
-      } }, [el('img', { src: thumbnail(f, dd, 'outside', 120).toDataURL(), alt: '' }), el('small', { text: st.name })]));
+      grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: () => pickLook(key) },
+        [el('img', { src: thumbnail(f, dd, 'outside', 120).toDataURL(), alt: '' }), el('small', {}, [st.name, st.custom ? el('span', { class: 'pill', text: 'Yours' }) : null])]));
     }
     box.append(grid);
   }
+}
+// Put a look on this piece, or on every piece when "Change all" is ticked.
+function pickLook(key) {
+  const pc = App.piece, f = F(), st = STYLES[key], many = App.project.pieces.length > 1;
+  track('template_picked', { template: st.custom ? 'described' : key, look: st.custom ? 'described' : key, format: pc.formatId, from: 'editor', all: !!(many && App.lookAll) });
+  if (many && App.lookAll) return applyTheme(key);
+  const was = pc.styleKey; pc.styleKey = key; const tex = D().texture, sh = D().shape;
+  pc.design = carryOver(D(), buildDesign(f, key, App.project.details), was, key); pc.design.texture = st.texture || tex; if (sh) pc.design.shape = sh;
+  App.sel = null; commit(); changed(true); buildLeft();
+  toast(`Applied ${st.name}. Your words came with you`, { label: 'Undo', fn: undo });
 }
 // One theme for the whole collection: every piece takes the new look and keeps your words,
 // the edge follows the theme unless you picked a shape yourself, and new pieces match.
@@ -1116,7 +1121,7 @@ function applyTheme(key) {
     if (!q.shape || q.shape === oldEdge) q.shape = themeEdge(base, key);
     const f2 = pieceFormat(q), old = q.design || buildDesign(f2, was, p.details), tex = old.texture;
     q.styleKey = key;
-    q.design = carryOver(old, buildDesign(f2, key, p.details), was, key); if (tex) q.design.texture = tex; q.design.shape = q.shape || null;
+    q.design = carryOver(old, buildDesign(f2, key, p.details), was, key); if (st.texture || tex) q.design.texture = st.texture || tex; q.design.shape = q.shape || null;
     q.rev = (q.rev || 0) + 1;
   }
   p.theme = key !== 'blank' ? key : undefined;
@@ -1744,6 +1749,7 @@ async function boot() {
   await Promise.all([Store.init(), loadFonts(), loadArt()]);
   App.projects = await Store.list();
   await Share.init(); App.projects.push(...await Share.projects());
+  App.projects.forEach(registerLooks);
   await Promise.all(App.projects.map(loadUploads));
   // the example suites: replace older placeholders once
   let ver = null; try { ver = localStorage.getItem('letterstage.examples'); } catch { }

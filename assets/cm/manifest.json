@@ -17,7 +17,17 @@
     "pack": "Small Floral",
     "w": 522,
     "h": 620,
-    "dominant": "#a3ccee"
+    "dominant": "#a3ccee",
+    "palette": [
+      [
+        "#a3cdef",
+        0.62
+      ],
+      [
+        "#4d743f",
+        0.38
+      ]
+    ]
   },
   {
     "id": "folk-dotted-red-flower",
@@ -36,7 +46,25 @@
     "pack": "Small Floral",
     "w": 524,
     "h": 620,
-    "dominant": "#faaecd"
+    "dominant": "#faaecd",
+    "palette": [
+      [
+        "#fcb1d1",
+        0.38
+      ],
+      [
+        "#838858",
+        0.24
+      ],
+      [
+        "#a71d1d",
+        0.23
+      ],
+      [
+        "#c75763",
+        0.14
+      ]
+    ]
   },
   {
     "id": "folk-cloud-flower-brown",
@@ -55,7 +83,29 @@
     "pack": "Small Floral",
     "w": 500,
     "h": 540,
-    "dominant": "#844410"
+    "dominant": "#844410",
+    "palette": [
+      [
+        "#844410",
+        0.39
+      ],
+      [
+        "#7e9073",
+        0.25
+      ],
+      [
+        "#f6eec4",
+        0.13
+      ],
+      [
+        "#d1b689",
+        0.13
+      ],
+      [
+        "#975f2c",
+        0.1
+      ]
+    ]
   },
   {
     "id": "folk-red-daisy-bunch",
@@ -73,7 +123,17 @@
     "pack": "Small Floral",
     "w": 585,
     "h": 900,
-    "dominant": "#838a58"
+    "dominant": "#838a58",
+    "palette": [
+      [
+        "#848b59",
+        0.51
+      ],
+      [
+        "#a81f1f",
+        0.49
+      ]
+    ]
   },
   {
     "id": "folk-pink-tulip-sprig",
@@ -92,7 +152,21 @@
     "pack": "Small Floral",
     "w": 511,
     "h": 900,
-    "dominant": "#f7abca"
+    "dominant": "#f7abca",
+    "palette": [
+      [
+        "#f8accb",
+        0.53
+      ],
+      [
+        "#4e7640",
+        0.41
+      ],
+      [
+        "#7d583d",
+        0.06
+      ]
+    ]
   },
   {
     "id": "folk-red-daisy-meadow",
@@ -111,7 +185,21 @@
     "pack": "Small Floral",
     "w": 384,
     "h": 540,
-    "dominant": "#798f74"
+    "dominant": "#798f74",
+    "palette": [
+      [
+        "#798f75",
+        0.5
+      ],
+      [
+        "#a71d1c",
+        0.33
+      ],
+      [
+        "#844211",
+        0.17
+      ]
+    ]
   },
   {
     "id": "gouache-red-poppy-fern",
@@ -130,7 +218,17 @@
     "pack": "Modern Folk Spring",
     "w": 454,
     "h": 900,
-    "dominant": "#337935"
+    "dominant": "#337935",
+    "palette": [
+      [
+        "#ec3d3d",
+        0.55
+      ],
+      [
+        "#347c37",
+        0.45
+      ]
+    ]
   },
   {
     "id": "gouache-pink-rose-stem",
@@ -148,7 +246,25 @@
     "pack": "Modern Folk Spring",
     "w": 387,
     "h": 900,
-    "dominant": "#fa93cc"
+    "dominant": "#fa93cc",
+    "palette": [
+      [
+        "#fb94cd",
+        0.48
+      ],
+      [
+        "#426f2c",
+        0.38
+      ],
+      [
+        "#a46958",
+        0.08
+      ],
+      [
+        "#a88987",
+        0.07
+      ]
+    ]
   },
   {
     "id": "gouache-orange-tubular-blooms",
@@ -167,7 +283,21 @@
     "pack": "Modern Folk Spring",
     "w": 644,
     "h": 900,
-    "dominant": "#426f2d"
+    "dominant": "#426f2d",
+    "palette": [
+      [
+        "#436f2d",
+        0.72
+      ],
+      [
+        "#ce4b2c",
+        0.19
+      ],
+      [
+        "#867d63",
+        0.09
+      ]
+    ]
   },
   {
     "id": "gouache-lily-stem",
@@ -186,7 +316,25 @@
     "pack": "Modern Folk Spring",
     "w": 338,
     "h": 900,
-    "dominant": "#fed4d4"
+    "dominant": "#fed4d4",
+    "palette": [
+      [
+        "#ffd5d5",
+        0.62
+      ],
+      [
+        "#ff9d4e",
+        0.19
+      ],
+      [
+        "#ecda60",
+        0.14
+      ],
+      [
+        "#f4d3a6",
+        0.05
+      ]
+    ]
   },
   {
     "id": "gouache-red-striped-flower",
@@ -205,7 +353,17 @@
     "pack": "Modern Folk Spring",
     "w": 619,
     "h": 900,
-    "dominant": "#318934"
+    "dominant": "#318934",
+    "palette": [
+      [
+        "#328a35",
+        0.58
+      ],
+      [
+        "#f1586a",
+        0.41
+      ]
+    ]
   },
   {
     "id": "gouache-red-fan-flower",
@@ -223,7 +381,17 @@
     "pack": "Modern Folk Spring",
     "w": 534,
     "h": 700,
-    "dominant": "#408140"
+    "dominant": "#408140",
+    "palette": [
+      [
+        "#408040",
+        0.63
+      ],
+      [
+        "#ea3c3c",
+        0.37
+      ]
+    ]
   },
   {
     "id": "poppy-orange-stem",
@@ -242,7 +410,21 @@
     "pack": "Icelandic Poppies",
     "w": 394,
     "h": 700,
-    "dominant": "#efb388"
+    "dominant": "#efb388",
+    "palette": [
+      [
+        "#ea9e70",
+        0.7
+      ],
+      [
+        "#ca855c",
+        0.19
+      ],
+      [
+        "#f3c39a",
+        0.12
+      ]
+    ]
   },
   {
     "id": "poppy-red-curved-stem",
@@ -260,7 +442,21 @@
     "pack": "Icelandic Poppies",
     "w": 542,
     "h": 700,
-    "dominant": "#b25249"
+    "dominant": "#b25249",
+    "palette": [
+      [
+        "#c7786a",
+        0.48
+      ],
+      [
+        "#a54439",
+        0.4
+      ],
+      [
+        "#d4ad77",
+        0.12
+      ]
+    ]
   },
   {
     "id": "poppy-peach-head",
@@ -279,7 +475,21 @@
     "pack": "Icelandic Poppies",
     "w": 540,
     "h": 487,
-    "dominant": "#f6ccaf"
+    "dominant": "#f6ccaf",
+    "palette": [
+      [
+        "#f6d0ae",
+        0.44
+      ],
+      [
+        "#fae8d7",
+        0.4
+      ],
+      [
+        "#e6b480",
+        0.17
+      ]
+    ]
   },
   {
     "id": "poppy-yellow-head",
@@ -296,7 +506,21 @@
     "pack": "Icelandic Poppies",
     "w": 460,
     "h": 442,
-    "dominant": "#f6e8ac"
+    "dominant": "#f6e8ac",
+    "palette": [
+      [
+        "#efdd90",
+        0.72
+      ],
+      [
+        "#d8be65",
+        0.16
+      ],
+      [
+        "#f8edbe",
+        0.12
+      ]
+    ]
   },
   {
     "id": "poppy-bud",
@@ -313,7 +537,25 @@
     "pack": "Icelandic Poppies",
     "w": 460,
     "h": 453,
-    "dominant": "#e5b08e"
+    "dominant": "#e5b08e",
+    "palette": [
+      [
+        "#dfbc91",
+        0.44
+      ],
+      [
+        "#dc987b",
+        0.2
+      ],
+      [
+        "#a49968",
+        0.19
+      ],
+      [
+        "#b17258",
+        0.16
+      ]
+    ]
   },
   {
     "id": "poppy-leaf",
@@ -330,7 +572,21 @@
     "pack": "Icelandic Poppies",
     "w": 368,
     "h": 700,
-    "dominant": "#ada574"
+    "dominant": "#ada574",
+    "palette": [
+      [
+        "#a39b6c",
+        0.74
+      ],
+      [
+        "#c0ba8f",
+        0.14
+      ],
+      [
+        "#d4d0ab",
+        0.12
+      ]
+    ]
   },
   {
     "id": "bow-gold-ribbon",
@@ -347,7 +603,17 @@
     "pack": "Icelandic Poppies",
     "w": 900,
     "h": 654,
-    "dominant": "#e5c952"
+    "dominant": "#e5c952",
+    "palette": [
+      [
+        "#ead05c",
+        0.54
+      ],
+      [
+        "#f7ebb7",
+        0.46
+      ]
+    ]
   },
   {
     "id": "bauble-pink-rays",
@@ -366,7 +632,29 @@
     "pack": "Christmas Bauble Frames",
     "w": 407,
     "h": 700,
-    "dominant": "#f7abca"
+    "dominant": "#f7abca",
+    "palette": [
+      [
+        "#8a3d14",
+        0.33
+      ],
+      [
+        "#d27682",
+        0.2
+      ],
+      [
+        "#c2535c",
+        0.19
+      ],
+      [
+        "#e494a7",
+        0.15
+      ],
+      [
+        "#f7abc8",
+        0.13
+      ]
+    ]
   },
   {
     "id": "bauble-pink-dots",
@@ -386,7 +674,21 @@
     "pack": "Christmas Bauble Frames",
     "w": 616,
     "h": 900,
-    "dominant": "#f7acca"
+    "dominant": "#f7acca",
+    "palette": [
+      [
+        "#f8accb",
+        0.69
+      ],
+      [
+        "#fbe3a2",
+        0.17
+      ],
+      [
+        "#d79491",
+        0.14
+      ]
+    ]
   },
   {
     "id": "bauble-red-swirl",
@@ -406,7 +708,25 @@
     "pack": "Christmas Bauble Frames",
     "w": 700,
     "h": 549,
-    "dominant": "#f7abc8"
+    "dominant": "#f7abc8",
+    "palette": [
+      [
+        "#f8b1ca",
+        0.49
+      ],
+      [
+        "#a61b1c",
+        0.27
+      ],
+      [
+        "#cd6f6b",
+        0.14
+      ],
+      [
+        "#b43838",
+        0.09
+      ]
+    ]
   },
   {
     "id": "bauble-blue-vine",
@@ -426,7 +746,25 @@
     "pack": "Christmas Bauble Frames",
     "w": 486,
     "h": 700,
-    "dominant": "#b3d7f3"
+    "dominant": "#b3d7f3",
+    "palette": [
+      [
+        "#b4d7f4",
+        0.6
+      ],
+      [
+        "#648965",
+        0.21
+      ],
+      [
+        "#98bcc3",
+        0.13
+      ],
+      [
+        "#d2c4d8",
+        0.07
+      ]
+    ]
   },
   {
     "id": "ornament-strawberry",
@@ -445,7 +783,21 @@
     "pack": "Christmas Bauble Frames",
     "w": 563,
     "h": 700,
-    "dominant": "#a71c1c"
+    "dominant": "#a71c1c",
+    "palette": [
+      [
+        "#a71c1c",
+        0.76
+      ],
+      [
+        "#c6aa7b",
+        0.17
+      ],
+      [
+        "#ad3d3c",
+        0.07
+      ]
+    ]
   },
   {
     "id": "ornament-pink-bird",
@@ -464,7 +816,21 @@
     "pack": "Christmas Bauble Frames",
     "w": 552,
     "h": 900,
-    "dominant": "#f8accb"
+    "dominant": "#f8accb",
+    "palette": [
+      [
+        "#f7acca",
+        0.44
+      ],
+      [
+        "#ffe9a3",
+        0.37
+      ],
+      [
+        "#b97761",
+        0.19
+      ]
+    ]
   },
   {
     "id": "moth-red-watercolour",
@@ -482,7 +848,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 540,
     "h": 450,
-    "dominant": "#e67469"
+    "dominant": "#e67469",
+    "palette": [
+      [
+        "#e4766a",
+        0.77
+      ],
+      [
+        "#e6402e",
+        0.13
+      ],
+      [
+        "#e99f93",
+        0.1
+      ]
+    ]
   },
   {
     "id": "butterfly-yellow-watercolour",
@@ -500,7 +880,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 440,
     "h": 523,
-    "dominant": "#f0b874"
+    "dominant": "#f0b874",
+    "palette": [
+      [
+        "#f1bb77",
+        1.0
+      ]
+    ]
   },
   {
     "id": "dopamine-cherries-bow",
@@ -518,7 +904,17 @@
     "pack": "Dopamine Folk Art",
     "w": 379,
     "h": 427,
-    "dominant": "#e7431d"
+    "dominant": "#e7431d",
+    "palette": [
+      [
+        "#e8431e",
+        0.6
+      ],
+      [
+        "#9c8252",
+        0.4
+      ]
+    ]
   },
   {
     "id": "dopamine-cherry-cluster",
@@ -536,7 +932,17 @@
     "pack": "Dopamine Folk Art",
     "w": 624,
     "h": 900,
-    "dominant": "#e30001"
+    "dominant": "#e30001",
+    "palette": [
+      [
+        "#e30001",
+        0.88
+      ],
+      [
+        "#7f5618",
+        0.12
+      ]
+    ]
   },
   {
     "id": "dopamine-lemon-branch",
@@ -555,7 +961,21 @@
     "pack": "Dopamine Folk Art",
     "w": 542,
     "h": 900,
-    "dominant": "#c69901"
+    "dominant": "#c69901",
+    "palette": [
+      [
+        "#c79a01",
+        0.58
+      ],
+      [
+        "#e6c67e",
+        0.22
+      ],
+      [
+        "#7b6815",
+        0.2
+      ]
+    ]
   },
   {
     "id": "dopamine-tomatoes",
@@ -574,7 +994,17 @@
     "pack": "Dopamine Folk Art",
     "w": 555,
     "h": 765,
-    "dominant": "#f13e1e"
+    "dominant": "#f13e1e",
+    "palette": [
+      [
+        "#f23e1e",
+        0.91
+      ],
+      [
+        "#8c5719",
+        0.09
+      ]
+    ]
   },
   {
     "id": "dopamine-red-gerbera",
@@ -593,7 +1023,17 @@
     "pack": "Dopamine Folk Art",
     "w": 509,
     "h": 803,
-    "dominant": "#f13d1d"
+    "dominant": "#f13d1d",
+    "palette": [
+      [
+        "#f23e1e",
+        0.72
+      ],
+      [
+        "#837334",
+        0.28
+      ]
+    ]
   },
   {
     "id": "dopamine-red-tulips",
@@ -611,7 +1051,17 @@
     "pack": "Dopamine Folk Art",
     "w": 432,
     "h": 642,
-    "dominant": "#f13d1d"
+    "dominant": "#f13d1d",
+    "palette": [
+      [
+        "#f23e1e",
+        0.61
+      ],
+      [
+        "#725f19",
+        0.39
+      ]
+    ]
   },
   {
     "id": "dopamine-pink-striped-flower",
@@ -630,7 +1080,21 @@
     "pack": "Dopamine Folk Art",
     "w": 551,
     "h": 561,
-    "dominant": "#eebec5"
+    "dominant": "#eebec5",
+    "palette": [
+      [
+        "#eebfc5",
+        0.63
+      ],
+      [
+        "#c35240",
+        0.25
+      ],
+      [
+        "#f0938c",
+        0.12
+      ]
+    ]
   },
   {
     "id": "dopamine-pink-daisy",
@@ -649,7 +1113,17 @@
     "pack": "Dopamine Folk Art",
     "w": 596,
     "h": 661,
-    "dominant": "#eebec4"
+    "dominant": "#eebec4",
+    "palette": [
+      [
+        "#eebfc5",
+        0.87
+      ],
+      [
+        "#8e8354",
+        0.13
+      ]
+    ]
   },
   {
     "id": "dopamine-mimosa-sprig",
@@ -668,7 +1142,25 @@
     "pack": "Dopamine Folk Art",
     "w": 371,
     "h": 635,
-    "dominant": "#c79901"
+    "dominant": "#c79901",
+    "palette": [
+      [
+        "#c79a01",
+        0.62
+      ],
+      [
+        "#31595d",
+        0.19
+      ],
+      [
+        "#dfc875",
+        0.09
+      ],
+      [
+        "#cd7117",
+        0.09
+      ]
+    ]
   },
   {
     "id": "dopamine-pink-flower-teal-leaves",
@@ -687,7 +1179,21 @@
     "pack": "Dopamine Folk Art",
     "w": 313,
     "h": 900,
-    "dominant": "#2a5553"
+    "dominant": "#2a5553",
+    "palette": [
+      [
+        "#2b5554",
+        0.52
+      ],
+      [
+        "#d38996",
+        0.42
+      ],
+      [
+        "#e54e31",
+        0.06
+      ]
+    ]
   },
   {
     "id": "frame-watercolour-butterflies",
@@ -709,7 +1215,29 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 515,
     "h": 700,
-    "dominant": "#d86249"
+    "dominant": "#d86249",
+    "palette": [
+      [
+        "#ecb283",
+        0.31
+      ],
+      [
+        "#d55041",
+        0.26
+      ],
+      [
+        "#92945c",
+        0.19
+      ],
+      [
+        "#a7ac79",
+        0.15
+      ],
+      [
+        "#e27e6a",
+        0.09
+      ]
+    ]
   },
   {
     "id": "frame-olive-petal-oval",
@@ -728,7 +1256,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 925,
     "h": 1200,
-    "dominant": "#ab9d10"
+    "dominant": "#ab9d10",
+    "palette": [
+      [
+        "#ab9e11",
+        0.81
+      ],
+      [
+        "#d35033",
+        0.19
+      ]
+    ]
   },
   {
     "id": "frame-olive-purple-petals",
@@ -747,7 +1285,21 @@
     "pack": "Whimsical Decorative Frames",
     "w": 935,
     "h": 1200,
-    "dominant": "#a99c0f"
+    "dominant": "#a99c0f",
+    "palette": [
+      [
+        "#a99c11",
+        0.43
+      ],
+      [
+        "#7d70a6",
+        0.35
+      ],
+      [
+        "#fdc3c8",
+        0.21
+      ]
+    ]
   },
   {
     "id": "frame-olive-bow-scroll",
@@ -764,7 +1316,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 916,
     "h": 1200,
-    "dominant": "#ab9e10"
+    "dominant": "#ab9e10",
+    "palette": [
+      [
+        "#ac9f13",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-red-wavy",
@@ -782,7 +1340,13 @@
     "pack": "Small Floral",
     "w": 1185,
     "h": 1200,
-    "dominant": "#a71d20"
+    "dominant": "#a71d20",
+    "palette": [
+      [
+        "#ab1f21",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-bluebell-corners",
@@ -802,7 +1366,25 @@
     "pack": "Small Floral",
     "w": 1200,
     "h": 849,
-    "dominant": "#a4cdef"
+    "dominant": "#a4cdef",
+    "palette": [
+      [
+        "#868d5a",
+        0.43
+      ],
+      [
+        "#487ba4",
+        0.24
+      ],
+      [
+        "#77a7cc",
+        0.18
+      ],
+      [
+        "#9dc8eb",
+        0.13
+      ]
+    ]
   },
   {
     "id": "frame-pink-bloom-corners",
@@ -823,7 +1405,29 @@
     "pack": "Small Floral",
     "w": 1200,
     "h": 866,
-    "dominant": "#7a9176"
+    "dominant": "#7a9176",
+    "palette": [
+      [
+        "#81947c",
+        0.34
+      ],
+      [
+        "#b8393f",
+        0.22
+      ],
+      [
+        "#c16f77",
+        0.21
+      ],
+      [
+        "#fbaece",
+        0.15
+      ],
+      [
+        "#aa9c96",
+        0.08
+      ]
+    ]
   },
   {
     "id": "bg-sage-pink-blossoms",
@@ -842,7 +1446,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 525,
     "h": 700,
-    "dominant": "#a4ae8f"
+    "dominant": "#a4ae8f",
+    "palette": [
+      [
+        "#a1ab8b",
+        0.85
+      ],
+      [
+        "#d8c7bf",
+        0.15
+      ]
+    ]
   },
   {
     "id": "bg-blue-wildflowers-cartouche",
@@ -861,7 +1475,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 525,
     "h": 700,
-    "dominant": "#c2d3da"
+    "dominant": "#c2d3da",
+    "palette": [
+      [
+        "#c2d5dc",
+        0.71
+      ],
+      [
+        "#f2f2f2",
+        0.29
+      ]
+    ]
   },
   {
     "id": "bg-blue-stripe-scallop",
@@ -880,7 +1504,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 525,
     "h": 700,
-    "dominant": "#b7d3e4"
+    "dominant": "#b7d3e4",
+    "palette": [
+      [
+        "#fcf8ec",
+        0.56
+      ],
+      [
+        "#d5e0e5",
+        0.22
+      ],
+      [
+        "#aea2ac",
+        0.22
+      ]
+    ]
   },
   {
     "id": "bg-sage-paper",
@@ -897,7 +1535,13 @@
     "pack": "Small Floral",
     "w": 453,
     "h": 460,
-    "dominant": "#788f74"
+    "dominant": "#788f74",
+    "palette": [
+      [
+        "#789074",
+        1.0
+      ]
+    ]
   },
   {
     "id": "stamp-nz-puarangi",
@@ -916,7 +1560,29 @@
     "pack": "Stamps Scan",
     "w": 372,
     "h": 460,
-    "dominant": "#5092a3"
+    "dominant": "#5092a3",
+    "palette": [
+      [
+        "#5094a1",
+        0.49
+      ],
+      [
+        "#4a8178",
+        0.15
+      ],
+      [
+        "#d0cd97",
+        0.14
+      ],
+      [
+        "#ebe7c1",
+        0.13
+      ],
+      [
+        "#7ca18a",
+        0.1
+      ]
+    ]
   },
   {
     "id": "stamp-nz-rata",
@@ -935,7 +1601,25 @@
     "pack": "Stamps Scan",
     "w": 405,
     "h": 460,
-    "dominant": "#b5b4a7"
+    "dominant": "#b5b4a7",
+    "palette": [
+      [
+        "#b29c88",
+        0.35
+      ],
+      [
+        "#c6bfae",
+        0.28
+      ],
+      [
+        "#ac7166",
+        0.24
+      ],
+      [
+        "#f0eedf",
+        0.13
+      ]
+    ]
   },
   {
     "id": "stamp-nz-manuka",
@@ -955,7 +1639,21 @@
     "pack": "Stamps Scan",
     "w": 378,
     "h": 460,
-    "dominant": "#b74667"
+    "dominant": "#b74667",
+    "palette": [
+      [
+        "#bf4166",
+        0.55
+      ],
+      [
+        "#f3ece7",
+        0.29
+      ],
+      [
+        "#bc8c93",
+        0.16
+      ]
+    ]
   },
   {
     "id": "ornament-red-ring",
@@ -974,7 +1672,17 @@
     "pack": "Christmas Bauble Frames",
     "w": 760,
     "h": 900,
-    "dominant": "#a71e1e"
+    "dominant": "#a71e1e",
+    "palette": [
+      [
+        "#a71e1e",
+        0.88
+      ],
+      [
+        "#ce865e",
+        0.12
+      ]
+    ]
   },
   {
     "id": "ornament-brown-wreath",
@@ -994,7 +1702,21 @@
     "pack": "Christmas Bauble Frames",
     "w": 845,
     "h": 900,
-    "dominant": "#854510"
+    "dominant": "#854510",
+    "palette": [
+      [
+        "#83410e",
+        0.53
+      ],
+      [
+        "#feeba4",
+        0.25
+      ],
+      [
+        "#db9b93",
+        0.21
+      ]
+    ]
   },
   {
     "id": "ornament-blue-daisy",
@@ -1014,7 +1736,25 @@
     "pack": "Christmas Bauble Frames",
     "w": 780,
     "h": 900,
-    "dominant": "#b5d9f2"
+    "dominant": "#b5d9f2",
+    "palette": [
+      [
+        "#b5d9f2",
+        0.5
+      ],
+      [
+        "#834411",
+        0.24
+      ],
+      [
+        "#fbefc7",
+        0.15
+      ],
+      [
+        "#aea99e",
+        0.12
+      ]
+    ]
   },
   {
     "id": "ornament-mittens",
@@ -1034,7 +1774,21 @@
     "pack": "Christmas Bauble Frames",
     "w": 900,
     "h": 725,
-    "dominant": "#84430f"
+    "dominant": "#84430f",
+    "palette": [
+      [
+        "#83410e",
+        0.54
+      ],
+      [
+        "#bdd9e9",
+        0.28
+      ],
+      [
+        "#d89fa1",
+        0.18
+      ]
+    ]
   },
   {
     "id": "ornament-pink-dove",
@@ -1053,7 +1807,25 @@
     "pack": "Christmas Bauble Frames",
     "w": 531,
     "h": 900,
-    "dominant": "#ad2827"
+    "dominant": "#ad2827",
+    "palette": [
+      [
+        "#a61d1e",
+        0.4
+      ],
+      [
+        "#f7b0c5",
+        0.36
+      ],
+      [
+        "#fbd9aa",
+        0.13
+      ],
+      [
+        "#c45a4e",
+        0.11
+      ]
+    ]
   },
   {
     "id": "ornament-red-star",
@@ -1071,7 +1843,17 @@
     "pack": "Christmas Bauble Frames",
     "w": 876,
     "h": 900,
-    "dominant": "#a71d1d"
+    "dominant": "#a71d1d",
+    "palette": [
+      [
+        "#a71e1e",
+        0.76
+      ],
+      [
+        "#d77d7b",
+        0.24
+      ]
+    ]
   },
   {
     "id": "ornament-gold-sun",
@@ -1089,7 +1871,17 @@
     "pack": "Christmas Bauble Frames",
     "w": 873,
     "h": 900,
-    "dominant": "#eab756"
+    "dominant": "#eab756",
+    "palette": [
+      [
+        "#eab856",
+        0.7
+      ],
+      [
+        "#cd8c6b",
+        0.3
+      ]
+    ]
   },
   {
     "id": "ornament-pink-heart",
@@ -1109,7 +1901,25 @@
     "pack": "Christmas Bauble Frames",
     "w": 682,
     "h": 900,
-    "dominant": "#f9adcc"
+    "dominant": "#f9adcc",
+    "palette": [
+      [
+        "#f6acca",
+        0.49
+      ],
+      [
+        "#834e38",
+        0.28
+      ],
+      [
+        "#959081",
+        0.17
+      ],
+      [
+        "#bcafbb",
+        0.07
+      ]
+    ]
   },
   {
     "id": "ornament-green-tree",
@@ -1127,7 +1937,17 @@
     "pack": "Christmas Bauble Frames",
     "w": 643,
     "h": 900,
-    "dominant": "#507741"
+    "dominant": "#507741",
+    "palette": [
+      [
+        "#4f7640",
+        0.83
+      ],
+      [
+        "#b2b49d",
+        0.17
+      ]
+    ]
   },
   {
     "id": "ornament-santa-beard",
@@ -1147,7 +1967,17 @@
     "pack": "Christmas Bauble Frames",
     "w": 638,
     "h": 900,
-    "dominant": "#f4f7f1"
+    "dominant": "#f4f7f1",
+    "palette": [
+      [
+        "#ebf2f0",
+        0.91
+      ],
+      [
+        "#bf9ea7",
+        0.09
+      ]
+    ]
   },
   {
     "id": "ornament-gingerbread-house",
@@ -1166,7 +1996,21 @@
     "pack": "Christmas Bauble Frames",
     "w": 748,
     "h": 900,
-    "dominant": "#83420e"
+    "dominant": "#83420e",
+    "palette": [
+      [
+        "#83410e",
+        0.55
+      ],
+      [
+        "#e8a6b1",
+        0.25
+      ],
+      [
+        "#ad6951",
+        0.2
+      ]
+    ]
   },
   {
     "id": "ornament-leopard-cat",
@@ -1185,7 +2029,17 @@
     "pack": "Christmas Bauble Frames",
     "w": 900,
     "h": 648,
-    "dominant": "#ebb857"
+    "dominant": "#ebb857",
+    "palette": [
+      [
+        "#eab856",
+        0.8
+      ],
+      [
+        "#ad7432",
+        0.2
+      ]
+    ]
   },
   {
     "id": "ornament-pink-gift",
@@ -1205,7 +2059,17 @@
     "pack": "Christmas Bauble Frames",
     "w": 649,
     "h": 900,
-    "dominant": "#f7acca"
+    "dominant": "#f7acca",
+    "palette": [
+      [
+        "#f6acca",
+        0.71
+      ],
+      [
+        "#919376",
+        0.24
+      ]
+    ]
   },
   {
     "id": "ornament-red-mushroom",
@@ -1224,7 +2088,17 @@
     "pack": "Christmas Bauble Frames",
     "w": 676,
     "h": 900,
-    "dominant": "#a71e1e"
+    "dominant": "#a71e1e",
+    "palette": [
+      [
+        "#a71e1e",
+        0.71
+      ],
+      [
+        "#edc8a5",
+        0.29
+      ]
+    ]
   },
   {
     "id": "ornament-blue-horse",
@@ -1244,7 +2118,21 @@
     "pack": "Christmas Bauble Frames",
     "w": 843,
     "h": 900,
-    "dominant": "#b5d8f5"
+    "dominant": "#b5d8f5",
+    "palette": [
+      [
+        "#b5d7f4",
+        0.6
+      ],
+      [
+        "#83410e",
+        0.32
+      ],
+      [
+        "#a48668",
+        0.07
+      ]
+    ]
   },
   {
     "id": "bow-pink-line",
@@ -1262,7 +2150,13 @@
     "pack": "Christmas Bauble Frames",
     "w": 900,
     "h": 529,
-    "dominant": "#f9aecd"
+    "dominant": "#f9aecd",
+    "palette": [
+      [
+        "#f7acca",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-red-line-scroll",
@@ -1280,7 +2174,13 @@
     "pack": "Dopamine Folk Art",
     "w": 1200,
     "h": 809,
-    "dominant": "#fe3e18"
+    "dominant": "#fe3e18",
+    "palette": [
+      [
+        "#ff3d16",
+        1.0
+      ]
+    ]
   },
   {
     "id": "vase-pink-amphora",
@@ -1299,7 +2199,17 @@
     "pack": "Dopamine Folk Art",
     "w": 760,
     "h": 900,
-    "dominant": "#d99c03"
+    "dominant": "#d99c03",
+    "palette": [
+      [
+        "#fd3914",
+        0.5
+      ],
+      [
+        "#d89b01",
+        0.5
+      ]
+    ]
   },
   {
     "id": "frame-red-line-label",
@@ -1316,7 +2226,13 @@
     "pack": "Dopamine Folk Art",
     "w": 1200,
     "h": 819,
-    "dominant": "#fe3e18"
+    "dominant": "#fe3e18",
+    "palette": [
+      [
+        "#fd3d17",
+        1.0
+      ]
+    ]
   },
   {
     "id": "leaves-ochre-sprigs",
@@ -1334,7 +2250,13 @@
     "pack": "Dopamine Folk Art",
     "w": 666,
     "h": 900,
-    "dominant": "#d89c00"
+    "dominant": "#d89c00",
+    "palette": [
+      [
+        "#d59900",
+        1.0
+      ]
+    ]
   },
   {
     "id": "lamp-flower-bowl",
@@ -1352,7 +2274,13 @@
     "pack": "Dopamine Folk Art",
     "w": 772,
     "h": 900,
-    "dominant": "#d89c00"
+    "dominant": "#d89c00",
+    "palette": [
+      [
+        "#d59900",
+        1.0
+      ]
+    ]
   },
   {
     "id": "berry-red-sprig",
@@ -1370,7 +2298,17 @@
     "pack": "Dopamine Folk Art",
     "w": 496,
     "h": 900,
-    "dominant": "#015759"
+    "dominant": "#015759",
+    "palette": [
+      [
+        "#015658",
+        0.73
+      ],
+      [
+        "#fc4115",
+        0.27
+      ]
+    ]
   },
   {
     "id": "vase-bluebells-yellow",
@@ -1387,7 +2325,25 @@
     "pack": "Floral Compositions",
     "w": 490,
     "h": 900,
-    "dominant": "#e1d156"
+    "dominant": "#e1d156",
+    "palette": [
+      [
+        "#e0d055",
+        0.44
+      ],
+      [
+        "#639237",
+        0.22
+      ],
+      [
+        "#fdfdfd",
+        0.2
+      ],
+      [
+        "#426c8f",
+        0.1
+      ]
+    ]
   },
   {
     "id": "vase-peach-daisies",
@@ -1405,7 +2361,25 @@
     "pack": "Floral Compositions",
     "w": 608,
     "h": 900,
-    "dominant": "#f6b5ab"
+    "dominant": "#f6b5ab",
+    "palette": [
+      [
+        "#f4b19f",
+        0.5
+      ],
+      [
+        "#bda05f",
+        0.25
+      ],
+      [
+        "#e5d26b",
+        0.13
+      ],
+      [
+        "#f7a26e",
+        0.13
+      ]
+    ]
   },
   {
     "id": "vase-pink-pompoms",
@@ -1424,7 +2398,17 @@
     "pack": "Floral Compositions",
     "w": 642,
     "h": 900,
-    "dominant": "#fdcdd3"
+    "dominant": "#fdcdd3",
+    "palette": [
+      [
+        "#fdd4d4",
+        0.59
+      ],
+      [
+        "#8c9a38",
+        0.4
+      ]
+    ]
   },
   {
     "id": "vase-red-bloom-glass",
@@ -1442,7 +2426,21 @@
     "pack": "Floral Compositions",
     "w": 602,
     "h": 900,
-    "dominant": "#42712f"
+    "dominant": "#42712f",
+    "palette": [
+      [
+        "#416d2c",
+        0.72
+      ],
+      [
+        "#bb4f38",
+        0.21
+      ],
+      [
+        "#7b7b5c",
+        0.07
+      ]
+    ]
   },
   {
     "id": "vase-coral-terracotta",
@@ -1460,7 +2458,25 @@
     "pack": "Floral Compositions",
     "w": 589,
     "h": 900,
-    "dominant": "#d76c47"
+    "dominant": "#d76c47",
+    "palette": [
+      [
+        "#fdd5d5",
+        0.4
+      ],
+      [
+        "#ef8a4a",
+        0.27
+      ],
+      [
+        "#ce552a",
+        0.22
+      ],
+      [
+        "#edd779",
+        0.1
+      ]
+    ]
   },
   {
     "id": "vase-forget-me-nots",
@@ -1477,7 +2493,17 @@
     "pack": "Floral Compositions",
     "w": 424,
     "h": 900,
-    "dominant": "#428c44"
+    "dominant": "#428c44",
+    "palette": [
+      [
+        "#a5d1e5",
+        0.55
+      ],
+      [
+        "#408842",
+        0.43
+      ]
+    ]
   },
   {
     "id": "vase-blue-tulip-yellow",
@@ -1494,7 +2520,25 @@
     "pack": "Floral Compositions",
     "w": 426,
     "h": 900,
-    "dominant": "#5467d2"
+    "dominant": "#5467d2",
+    "palette": [
+      [
+        "#e0d054",
+        0.35
+      ],
+      [
+        "#4c8885",
+        0.33
+      ],
+      [
+        "#5468d0",
+        0.26
+      ],
+      [
+        "#91bb71",
+        0.06
+      ]
+    ]
   },
   {
     "id": "vase-blue-bouquet-check",
@@ -1513,7 +2557,25 @@
     "pack": "Floral Compositions",
     "w": 599,
     "h": 900,
-    "dominant": "#56aed6"
+    "dominant": "#56aed6",
+    "palette": [
+      [
+        "#54abcd",
+        0.39
+      ],
+      [
+        "#459e49",
+        0.26
+      ],
+      [
+        "#eaf4f7",
+        0.25
+      ],
+      [
+        "#ced491",
+        0.1
+      ]
+    ]
   },
   {
     "id": "vase-red-fan-pink",
@@ -1532,7 +2594,21 @@
     "pack": "Floral Compositions",
     "w": 631,
     "h": 900,
-    "dominant": "#418643"
+    "dominant": "#418643",
+    "palette": [
+      [
+        "#408142",
+        0.52
+      ],
+      [
+        "#eb3e3e",
+        0.37
+      ],
+      [
+        "#f15170",
+        0.11
+      ]
+    ]
   },
   {
     "id": "vase-bellflower-star",
@@ -1550,7 +2626,25 @@
     "pack": "Floral Compositions",
     "w": 637,
     "h": 900,
-    "dominant": "#68b1d4"
+    "dominant": "#68b1d4",
+    "palette": [
+      [
+        "#6ab4d4",
+        0.45
+      ],
+      [
+        "#dfcf4e",
+        0.29
+      ],
+      [
+        "#5671d2",
+        0.2
+      ],
+      [
+        "#90c4c8",
+        0.06
+      ]
+    ]
   },
   {
     "id": "vase-pink-pansy-red",
@@ -1567,7 +2661,29 @@
     "pack": "Floral Compositions",
     "w": 519,
     "h": 900,
-    "dominant": "#ec3c3c"
+    "dominant": "#ec3c3c",
+    "palette": [
+      [
+        "#fdd4d4",
+        0.37
+      ],
+      [
+        "#ea3d3d",
+        0.33
+      ],
+      [
+        "#529b47",
+        0.15
+      ],
+      [
+        "#76ac87",
+        0.08
+      ],
+      [
+        "#ef6060",
+        0.07
+      ]
+    ]
   },
   {
     "id": "vase-red-poppies-glass",
@@ -1585,7 +2701,21 @@
     "pack": "Floral Compositions",
     "w": 634,
     "h": 900,
-    "dominant": "#ec474f"
+    "dominant": "#ec474f",
+    "palette": [
+      [
+        "#3c7f3c",
+        0.56
+      ],
+      [
+        "#ec4448",
+        0.36
+      ],
+      [
+        "#c66b6e",
+        0.08
+      ]
+    ]
   },
   {
     "id": "folk-red-blue-stems",
@@ -1603,7 +2733,29 @@
     "pack": "Floral Compositions",
     "w": 654,
     "h": 900,
-    "dominant": "#cd4819"
+    "dominant": "#cd4819",
+    "palette": [
+      [
+        "#d94329",
+        0.38
+      ],
+      [
+        "#89b9c2",
+        0.26
+      ],
+      [
+        "#5ab299",
+        0.17
+      ],
+      [
+        "#a18270",
+        0.11
+      ],
+      [
+        "#b0cb99",
+        0.08
+      ]
+    ]
   },
   {
     "id": "folk-green-leaf-wreath",
@@ -1621,7 +2773,17 @@
     "pack": "Floral Compositions",
     "w": 656,
     "h": 900,
-    "dominant": "#457133"
+    "dominant": "#457133",
+    "palette": [
+      [
+        "#44712d",
+        0.88
+      ],
+      [
+        "#8b615d",
+        0.12
+      ]
+    ]
   },
   {
     "id": "vase-orange-blooms-pink",
@@ -1639,7 +2801,29 @@
     "pack": "Floral Compositions",
     "w": 635,
     "h": 900,
-    "dominant": "#fca973"
+    "dominant": "#fca973",
+    "palette": [
+      [
+        "#f79390",
+        0.25
+      ],
+      [
+        "#4ba556",
+        0.22
+      ],
+      [
+        "#b97146",
+        0.18
+      ],
+      [
+        "#fcae60",
+        0.16
+      ],
+      [
+        "#54aaa6",
+        0.11
+      ]
+    ]
   },
   {
     "id": "frame-poppy-rect",
@@ -1659,7 +2843,25 @@
     "pack": "Icelandic Poppies",
     "w": 880,
     "h": 1200,
-    "dominant": "#f3d1af"
+    "dominant": "#f3d1af",
+    "palette": [
+      [
+        "#efd5a3",
+        0.5
+      ],
+      [
+        "#be715c",
+        0.2
+      ],
+      [
+        "#d0b261",
+        0.15
+      ],
+      [
+        "#f7eccc",
+        0.15
+      ]
+    ]
   },
   {
     "id": "frame-poppy-oval",
@@ -1678,7 +2880,25 @@
     "pack": "Icelandic Poppies",
     "w": 880,
     "h": 1200,
-    "dominant": "#f3e8ae"
+    "dominant": "#f3e8ae",
+    "palette": [
+      [
+        "#f2e2ac",
+        0.48
+      ],
+      [
+        "#c06d5c",
+        0.2
+      ],
+      [
+        "#eeb58e",
+        0.17
+      ],
+      [
+        "#cfae60",
+        0.15
+      ]
+    ]
   },
   {
     "id": "frame-poppy-blue-rect",
@@ -1698,7 +2918,21 @@
     "pack": "Icelandic Poppies",
     "w": 880,
     "h": 1200,
-    "dominant": "#f4e8ad"
+    "dominant": "#f4e8ad",
+    "palette": [
+      [
+        "#f1c29b",
+        0.35
+      ],
+      [
+        "#f2ecd4",
+        0.33
+      ],
+      [
+        "#cba371",
+        0.32
+      ]
+    ]
   },
   {
     "id": "frame-poppy-blue-oval",
@@ -1717,7 +2951,21 @@
     "pack": "Icelandic Poppies",
     "w": 880,
     "h": 1200,
-    "dominant": "#f4e7ae"
+    "dominant": "#f4e7ae",
+    "palette": [
+      [
+        "#f2c59e",
+        0.43
+      ],
+      [
+        "#f3edd6",
+        0.34
+      ],
+      [
+        "#d8a670",
+        0.22
+      ]
+    ]
   },
   {
     "id": "poppy-rust-head",
@@ -1736,7 +2984,25 @@
     "pack": "Icelandic Poppies",
     "w": 900,
     "h": 849,
-    "dominant": "#c9736c"
+    "dominant": "#c9736c",
+    "palette": [
+      [
+        "#cc8070",
+        0.35
+      ],
+      [
+        "#b35b50",
+        0.34
+      ],
+      [
+        "#9a3f39",
+        0.2
+      ],
+      [
+        "#dfbc77",
+        0.11
+      ]
+    ]
   },
   {
     "id": "poppy-peach-bud-stem",
@@ -1755,7 +3021,21 @@
     "pack": "Icelandic Poppies",
     "w": 211,
     "h": 900,
-    "dominant": "#eba776"
+    "dominant": "#eba776",
+    "palette": [
+      [
+        "#edc190",
+        0.48
+      ],
+      [
+        "#948a56",
+        0.28
+      ],
+      [
+        "#de8e60",
+        0.24
+      ]
+    ]
   },
   {
     "id": "poppy-pink-nodding",
@@ -1773,7 +3053,25 @@
     "pack": "Icelandic Poppies",
     "w": 780,
     "h": 900,
-    "dominant": "#f4cab1"
+    "dominant": "#f4cab1",
+    "palette": [
+      [
+        "#f0bfa4",
+        0.54
+      ],
+      [
+        "#d3826d",
+        0.19
+      ],
+      [
+        "#e0a286",
+        0.14
+      ],
+      [
+        "#f8e0ca",
+        0.12
+      ]
+    ]
   },
   {
     "id": "poppy-opening-bud",
@@ -1791,7 +3089,21 @@
     "pack": "Icelandic Poppies",
     "w": 622,
     "h": 900,
-    "dominant": "#afa972"
+    "dominant": "#afa972",
+    "palette": [
+      [
+        "#a7a16d",
+        0.74
+      ],
+      [
+        "#7d7851",
+        0.17
+      ],
+      [
+        "#bfbe97",
+        0.09
+      ]
+    ]
   },
   {
     "id": "bow-yellow-ribbon-long",
@@ -1808,7 +3120,21 @@
     "pack": "Icelandic Poppies",
     "w": 716,
     "h": 900,
-    "dominant": "#fcf2cd"
+    "dominant": "#fcf2cd",
+    "palette": [
+      [
+        "#faefcb",
+        0.51
+      ],
+      [
+        "#f2dd8b",
+        0.28
+      ],
+      [
+        "#e8cd65",
+        0.21
+      ]
+    ]
   },
   {
     "id": "poppy-white-head",
@@ -1827,7 +3153,21 @@
     "pack": "Icelandic Poppies",
     "w": 900,
     "h": 794,
-    "dominant": "#d8e5eb"
+    "dominant": "#d8e5eb",
+    "palette": [
+      [
+        "#c5d4db",
+        0.57
+      ],
+      [
+        "#ebf3f5",
+        0.26
+      ],
+      [
+        "#a9b2a5",
+        0.17
+      ]
+    ]
   },
   {
     "id": "bird-green-flowers",
@@ -1845,7 +3185,17 @@
     "pack": "Modern Folk Spring",
     "w": 622,
     "h": 900,
-    "dominant": "#428343"
+    "dominant": "#428343",
+    "palette": [
+      [
+        "#408142",
+        0.89
+      ],
+      [
+        "#718960",
+        0.11
+      ]
+    ]
   },
   {
     "id": "bird-pink-tulips",
@@ -1864,7 +3214,25 @@
     "pack": "Modern Folk Spring",
     "w": 591,
     "h": 900,
-    "dominant": "#f29798"
+    "dominant": "#f29798",
+    "palette": [
+      [
+        "#f09898",
+        0.56
+      ],
+      [
+        "#416d2c",
+        0.32
+      ],
+      [
+        "#a35d45",
+        0.06
+      ],
+      [
+        "#89845b",
+        0.06
+      ]
+    ]
   },
   {
     "id": "bird-pink-blue-flight",
@@ -1883,7 +3251,17 @@
     "pack": "Modern Folk Spring",
     "w": 819,
     "h": 900,
-    "dominant": "#fdd5d5"
+    "dominant": "#fdd5d5",
+    "palette": [
+      [
+        "#fdd4d4",
+        0.76
+      ],
+      [
+        "#b6b9ad",
+        0.24
+      ]
+    ]
   },
   {
     "id": "bird-green-poppy",
@@ -1901,7 +3279,17 @@
     "pack": "Modern Folk Spring",
     "w": 900,
     "h": 819,
-    "dominant": "#418343"
+    "dominant": "#418343",
+    "palette": [
+      [
+        "#3f8241",
+        0.77
+      ],
+      [
+        "#bea894",
+        0.23
+      ]
+    ]
   },
   {
     "id": "folk-red-poppy-bush",
@@ -1919,7 +3307,17 @@
     "pack": "Modern Folk Spring",
     "w": 664,
     "h": 900,
-    "dominant": "#e93939"
+    "dominant": "#e93939",
+    "palette": [
+      [
+        "#ea3b3b",
+        0.62
+      ],
+      [
+        "#317933",
+        0.35
+      ]
+    ]
   },
   {
     "id": "folk-orange-flower-blue-leaf",
@@ -1938,7 +3336,29 @@
     "pack": "Modern Folk Spring",
     "w": 323,
     "h": 900,
-    "dominant": "#56acd2"
+    "dominant": "#56acd2",
+    "palette": [
+      [
+        "#55aad3",
+        0.33
+      ],
+      [
+        "#f89d7f",
+        0.21
+      ],
+      [
+        "#5d9756",
+        0.21
+      ],
+      [
+        "#ec776f",
+        0.15
+      ],
+      [
+        "#4fa89b",
+        0.11
+      ]
+    ]
   },
   {
     "id": "folk-pink-pompom-stem",
@@ -1956,7 +3376,21 @@
     "pack": "Modern Folk Spring",
     "w": 421,
     "h": 900,
-    "dominant": "#e2d353"
+    "dominant": "#e2d353",
+    "palette": [
+      [
+        "#f6b5a5",
+        0.46
+      ],
+      [
+        "#dfd053",
+        0.41
+      ],
+      [
+        "#f2a081",
+        0.13
+      ]
+    ]
   },
   {
     "id": "folk-blue-tulip-leaves",
@@ -1973,7 +3407,25 @@
     "pack": "Modern Folk Spring",
     "w": 525,
     "h": 900,
-    "dominant": "#5468d2"
+    "dominant": "#5468d2",
+    "palette": [
+      [
+        "#5567d3",
+        0.36
+      ],
+      [
+        "#44a446",
+        0.32
+      ],
+      [
+        "#49936c",
+        0.17
+      ],
+      [
+        "#4f7d9f",
+        0.14
+      ]
+    ]
   },
   {
     "id": "folk-purple-trumpet",
@@ -1992,7 +3444,21 @@
     "pack": "Modern Folk Spring",
     "w": 655,
     "h": 900,
-    "dominant": "#5d6dd2"
+    "dominant": "#5d6dd2",
+    "palette": [
+      [
+        "#5e6ed2",
+        0.43
+      ],
+      [
+        "#488130",
+        0.37
+      ],
+      [
+        "#b3d8ea",
+        0.18
+      ]
+    ]
   },
   {
     "id": "folk-blue-bell-yellow",
@@ -2010,7 +3476,21 @@
     "pack": "Modern Folk Spring",
     "w": 720,
     "h": 900,
-    "dominant": "#e2d251"
+    "dominant": "#e2d251",
+    "palette": [
+      [
+        "#65b1d3",
+        0.51
+      ],
+      [
+        "#dfd151",
+        0.4
+      ],
+      [
+        "#b2cea4",
+        0.09
+      ]
+    ]
   },
   {
     "id": "folk-blue-trumpet-berries",
@@ -2028,7 +3508,25 @@
     "pack": "Modern Folk Spring",
     "w": 586,
     "h": 900,
-    "dominant": "#5d6ed4"
+    "dominant": "#5d6ed4",
+    "palette": [
+      [
+        "#4d833b",
+        0.35
+      ],
+      [
+        "#5f6fd4",
+        0.25
+      ],
+      [
+        "#b2d8e9",
+        0.23
+      ],
+      [
+        "#8775cb",
+        0.14
+      ]
+    ]
   },
   {
     "id": "folk-blue-bell-fern",
@@ -2046,7 +3544,21 @@
     "pack": "Modern Folk Spring",
     "w": 370,
     "h": 900,
-    "dominant": "#4a7433"
+    "dominant": "#4a7433",
+    "palette": [
+      [
+        "#4c7535",
+        0.76
+      ],
+      [
+        "#506c91",
+        0.14
+      ],
+      [
+        "#739f8e",
+        0.1
+      ]
+    ]
   },
   {
     "id": "folk-pink-peony-stem",
@@ -2064,7 +3576,21 @@
     "pack": "Modern Folk Spring",
     "w": 588,
     "h": 900,
-    "dominant": "#fb94cd"
+    "dominant": "#fb94cd",
+    "palette": [
+      [
+        "#f994cc",
+        0.49
+      ],
+      [
+        "#406e2a",
+        0.38
+      ],
+      [
+        "#a68d8d",
+        0.09
+      ]
+    ]
   },
   {
     "id": "hand-blue-flower",
@@ -2082,7 +3608,17 @@
     "pack": "Modern Folk Spring",
     "w": 378,
     "h": 900,
-    "dominant": "#f0d6b5"
+    "dominant": "#f0d6b5",
+    "palette": [
+      [
+        "#efd6b5",
+        0.76
+      ],
+      [
+        "#778ca2",
+        0.24
+      ]
+    ]
   },
   {
     "id": "hand-blue-bird",
@@ -2099,7 +3635,17 @@
     "pack": "Modern Folk Spring",
     "w": 441,
     "h": 900,
-    "dominant": "#f0d7b5"
+    "dominant": "#f0d7b5",
+    "palette": [
+      [
+        "#efd6b5",
+        0.91
+      ],
+      [
+        "#c2e4f3",
+        0.09
+      ]
+    ]
   },
   {
     "id": "folk-brown-cattails",
@@ -2118,7 +3664,21 @@
     "pack": "Small Floral",
     "w": 697,
     "h": 900,
-    "dominant": "#83410e"
+    "dominant": "#83410e",
+    "palette": [
+      [
+        "#83410d",
+        0.48
+      ],
+      [
+        "#7a9176",
+        0.43
+      ],
+      [
+        "#babf9d",
+        0.09
+      ]
+    ]
   },
   {
     "id": "folk-pink-lupins",
@@ -2136,7 +3696,17 @@
     "pack": "Small Floral",
     "w": 616,
     "h": 900,
-    "dominant": "#f8accb"
+    "dominant": "#f8accb",
+    "palette": [
+      [
+        "#f6acca",
+        0.74
+      ],
+      [
+        "#799076",
+        0.24
+      ]
+    ]
   },
   {
     "id": "folk-pink-hearts-stem",
@@ -2155,7 +3725,21 @@
     "pack": "Small Floral",
     "w": 900,
     "h": 645,
-    "dominant": "#83420e"
+    "dominant": "#83420e",
+    "palette": [
+      [
+        "#82400d",
+        0.59
+      ],
+      [
+        "#f4a8c4",
+        0.31
+      ],
+      [
+        "#855b32",
+        0.1
+      ]
+    ]
   },
   {
     "id": "frame-green-square",
@@ -2172,7 +3756,13 @@
     "pack": "Small Floral",
     "w": 1183,
     "h": 1200,
-    "dominant": "#4e753f"
+    "dominant": "#4e753f",
+    "palette": [
+      [
+        "#4e753f",
+        1.0
+      ]
+    ]
   },
   {
     "id": "bg-blue-paper",
@@ -2189,7 +3779,13 @@
     "pack": "Small Floral",
     "w": 1183,
     "h": 1200,
-    "dominant": "#a4cfef"
+    "dominant": "#a4cfef",
+    "palette": [
+      [
+        "#a4cfef",
+        1.0
+      ]
+    ]
   },
   {
     "id": "bg-green-paper",
@@ -2206,7 +3802,13 @@
     "pack": "Small Floral",
     "w": 1183,
     "h": 1200,
-    "dominant": "#4e7540"
+    "dominant": "#4e7540",
+    "palette": [
+      [
+        "#4e753f",
+        1.0
+      ]
+    ]
   },
   {
     "id": "folk-pink-carnations",
@@ -2223,7 +3825,17 @@
     "pack": "Small Floral",
     "w": 561,
     "h": 900,
-    "dominant": "#f8accb"
+    "dominant": "#f8accb",
+    "palette": [
+      [
+        "#f7acca",
+        0.73
+      ],
+      [
+        "#5c7a4b",
+        0.27
+      ]
+    ]
   },
   {
     "id": "folk-pink-speckled-tulips",
@@ -2241,7 +3853,21 @@
     "pack": "Small Floral",
     "w": 613,
     "h": 900,
-    "dominant": "#feb3d3"
+    "dominant": "#feb3d3",
+    "palette": [
+      [
+        "#fdb2d3",
+        0.63
+      ],
+      [
+        "#9d916c",
+        0.24
+      ],
+      [
+        "#ab5346",
+        0.13
+      ]
+    ]
   },
   {
     "id": "frame-teal-bow-corners",
@@ -2260,7 +3886,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 1150,
-    "dominant": "#b1a211"
+    "dominant": "#b1a211",
+    "palette": [
+      [
+        "#1e5256",
+        0.52
+      ],
+      [
+        "#ab9e11",
+        0.45
+      ]
+    ]
   },
   {
     "id": "frame-olive-bow-cartouche",
@@ -2278,7 +3914,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 1001,
-    "dominant": "#ada012"
+    "dominant": "#ada012",
+    "palette": [
+      [
+        "#ac9f12",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-olive-loop",
@@ -2295,7 +3937,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 957,
     "h": 1200,
-    "dominant": "#afa111"
+    "dominant": "#afa111",
+    "palette": [
+      [
+        "#b1a411",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-olive-bow-oval",
@@ -2313,7 +3961,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 931,
-    "dominant": "#ada012"
+    "dominant": "#ada012",
+    "palette": [
+      [
+        "#ab9e11",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-olive-pink-confetti",
@@ -2331,7 +3985,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 975,
     "h": 1200,
-    "dominant": "#ab9e10"
+    "dominant": "#ab9e10",
+    "palette": [
+      [
+        "#a99c10",
+        0.77
+      ],
+      [
+        "#e49792",
+        0.23
+      ]
+    ]
   },
   {
     "id": "frame-red-scallop-circle",
@@ -2349,7 +4013,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 1176,
-    "dominant": "#da4239"
+    "dominant": "#da4239",
+    "palette": [
+      [
+        "#d74138",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-sunburst-scallop",
@@ -2368,7 +4038,21 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1108,
     "h": 1200,
-    "dominant": "#dca600"
+    "dominant": "#dca600",
+    "palette": [
+      [
+        "#daa300",
+        0.59
+      ],
+      [
+        "#f9491c",
+        0.21
+      ],
+      [
+        "#c9b9e4",
+        0.2
+      ]
+    ]
   },
   {
     "id": "frame-olive-leaf-oval",
@@ -2387,7 +4071,21 @@
     "pack": "Whimsical Decorative Frames",
     "w": 855,
     "h": 1200,
-    "dominant": "#d49a03"
+    "dominant": "#d49a03",
+    "palette": [
+      [
+        "#d69900",
+        0.6
+      ],
+      [
+        "#5b6938",
+        0.24
+      ],
+      [
+        "#b38c10",
+        0.16
+      ]
+    ]
   },
   {
     "id": "frame-mustard-oval-hearts",
@@ -2407,7 +4105,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 763,
     "h": 1200,
-    "dominant": "#d99c01"
+    "dominant": "#d99c01",
+    "palette": [
+      [
+        "#d89b00",
+        0.81
+      ],
+      [
+        "#8b789f",
+        0.19
+      ]
+    ]
   },
   {
     "id": "frame-olive-stripe-red",
@@ -2426,7 +4134,21 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 1170,
-    "dominant": "#b0a218"
+    "dominant": "#b0a218",
+    "palette": [
+      [
+        "#a99d0f",
+        0.63
+      ],
+      [
+        "#c3b333",
+        0.21
+      ],
+      [
+        "#d74a36",
+        0.17
+      ]
+    ]
   },
   {
     "id": "frame-coral-oval-stitch",
@@ -2445,7 +4167,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 648,
     "h": 1200,
-    "dominant": "#fe3814"
+    "dominant": "#fe3814",
+    "palette": [
+      [
+        "#fd3914",
+        0.77
+      ],
+      [
+        "#e0ab00",
+        0.18
+      ]
+    ]
   },
   {
     "id": "frame-red-dotted",
@@ -2463,7 +4195,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 999,
     "h": 1200,
-    "dominant": "#fe3914"
+    "dominant": "#fe3914",
+    "palette": [
+      [
+        "#fd3914",
+        0.69
+      ],
+      [
+        "#af8916",
+        0.31
+      ]
+    ]
   },
   {
     "id": "frame-pink-rays-scallop",
@@ -2482,7 +4224,25 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1051,
     "h": 1200,
-    "dominant": "#fd684e"
+    "dominant": "#fd684e",
+    "palette": [
+      [
+        "#fe3c17",
+        0.59
+      ],
+      [
+        "#d99c09",
+        0.26
+      ],
+      [
+        "#98821d",
+        0.09
+      ],
+      [
+        "#f5602c",
+        0.07
+      ]
+    ]
   },
   {
     "id": "frame-coral-teal-stitch",
@@ -2501,7 +4261,21 @@
     "pack": "Whimsical Decorative Frames",
     "w": 994,
     "h": 1200,
-    "dominant": "#fe3a16"
+    "dominant": "#fe3a16",
+    "palette": [
+      [
+        "#fd3a15",
+        0.56
+      ],
+      [
+        "#e34638",
+        0.37
+      ],
+      [
+        "#928e82",
+        0.07
+      ]
+    ]
   },
   {
     "id": "frame-lilac-oval",
@@ -2519,7 +4293,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 754,
     "h": 1200,
-    "dominant": "#8775ac"
+    "dominant": "#8775ac",
+    "palette": [
+      [
+        "#8272a9",
+        0.74
+      ],
+      [
+        "#aea111",
+        0.26
+      ]
+    ]
   },
   {
     "id": "frame-lilac-petal-oval",
@@ -2539,7 +4323,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 911,
     "h": 1200,
-    "dominant": "#8573ab"
+    "dominant": "#8573ab",
+    "palette": [
+      [
+        "#8272a7",
+        0.73
+      ],
+      [
+        "#baa725",
+        0.27
+      ]
+    ]
   },
   {
     "id": "frame-red-petal-oval",
@@ -2558,7 +4352,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 748,
     "h": 1200,
-    "dominant": "#fe3a15"
+    "dominant": "#fe3a15",
+    "palette": [
+      [
+        "#fd3914",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-purple-fringe",
@@ -2576,7 +4376,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 873,
     "h": 1200,
-    "dominant": "#b0a20f"
+    "dominant": "#b0a20f",
+    "palette": [
+      [
+        "#a99c11",
+        0.52
+      ],
+      [
+        "#8473a9",
+        0.48
+      ]
+    ]
   },
   {
     "id": "frame-olive-red-bow",
@@ -2594,7 +4404,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 822,
     "h": 1200,
-    "dominant": "#ab9d10"
+    "dominant": "#ab9d10",
+    "palette": [
+      [
+        "#a99c10",
+        0.8
+      ],
+      [
+        "#f44714",
+        0.2
+      ]
+    ]
   },
   {
     "id": "frame-red-gold-oval",
@@ -2613,7 +4433,17 @@
     "pack": "Whimsical Decorative Frames",
     "w": 844,
     "h": 1200,
-    "dominant": "#fe3a15"
+    "dominant": "#fe3a15",
+    "palette": [
+      [
+        "#ff3a14",
+        0.66
+      ],
+      [
+        "#ddae0f",
+        0.34
+      ]
+    ]
   },
   {
     "id": "frame-olive-loop-oval",
@@ -2631,7 +4461,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 663,
-    "dominant": "#756006"
+    "dominant": "#756006",
+    "palette": [
+      [
+        "#735e05",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-olive-red-dots",
@@ -2649,7 +4485,21 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 1086,
-    "dominant": "#af9911"
+    "dominant": "#af9911",
+    "palette": [
+      [
+        "#aa9c10",
+        0.66
+      ],
+      [
+        "#fe3a14",
+        0.24
+      ],
+      [
+        "#b07c3f",
+        0.09
+      ]
+    ]
   },
   {
     "id": "frame-coral-line-scroll",
@@ -2667,7 +4517,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 945,
-    "dominant": "#fe4828"
+    "dominant": "#fe4828",
+    "palette": [
+      [
+        "#ff4a29",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-olive-beaded",
@@ -2685,7 +4541,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 993,
     "h": 1200,
-    "dominant": "#735e06"
+    "dominant": "#735e06",
+    "palette": [
+      [
+        "#745f05",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-coral-bow-corners",
@@ -2704,7 +4566,21 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 939,
-    "dominant": "#8d5a0c"
+    "dominant": "#8d5a0c",
+    "palette": [
+      [
+        "#756007",
+        0.51
+      ],
+      [
+        "#fe4a2a",
+        0.44
+      ],
+      [
+        "#ce501d",
+        0.05
+      ]
+    ]
   },
   {
     "id": "frame-olive-curl",
@@ -2721,7 +4597,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 1200,
     "h": 896,
-    "dominant": "#aea112"
+    "dominant": "#aea112",
+    "palette": [
+      [
+        "#ada013",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-olive-ribbon",
@@ -2738,7 +4620,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 881,
     "h": 1200,
-    "dominant": "#ab9e11"
+    "dominant": "#ab9e11",
+    "palette": [
+      [
+        "#ab9e11",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-olive-ribbon-oval",
@@ -2756,7 +4644,13 @@
     "pack": "Whimsical Decorative Frames",
     "w": 997,
     "h": 1200,
-    "dominant": "#aea112"
+    "dominant": "#aea112",
+    "palette": [
+      [
+        "#ac9f12",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-blue-cartouche",
@@ -2775,7 +4669,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 970,
     "h": 1200,
-    "dominant": "#a1bbc4"
+    "dominant": "#a1bbc4",
+    "palette": [
+      [
+        "#a2bcc5",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-red-double-rect",
@@ -2794,7 +4694,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 824,
     "h": 1200,
-    "dominant": "#de8286"
+    "dominant": "#de8286",
+    "palette": [
+      [
+        "#de8185",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-blue-rect",
@@ -2813,7 +4719,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 830,
     "h": 1200,
-    "dominant": "#b3d0d9"
+    "dominant": "#b3d0d9",
+    "palette": [
+      [
+        "#b4d0d9",
+        1.0
+      ]
+    ]
   },
   {
     "id": "bg-blue-wash-oval",
@@ -2831,7 +4743,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 862,
     "h": 1200,
-    "dominant": "#c2dde5"
+    "dominant": "#c2dde5",
+    "palette": [
+      [
+        "#bcd6de",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-red-oval",
@@ -2849,7 +4767,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 870,
     "h": 1200,
-    "dominant": "#d36469"
+    "dominant": "#d36469",
+    "palette": [
+      [
+        "#d36469",
+        1.0
+      ]
+    ]
   },
   {
     "id": "bg-lilac-wash-oval",
@@ -2868,7 +4792,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 965,
     "h": 1200,
-    "dominant": "#e6d4db"
+    "dominant": "#e6d4db",
+    "palette": [
+      [
+        "#e6d5da",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-red-bead-rect",
@@ -2886,7 +4816,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 885,
     "h": 1200,
-    "dominant": "#d06865"
+    "dominant": "#d06865",
+    "palette": [
+      [
+        "#cd6662",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-peach-rect",
@@ -2904,7 +4840,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 872,
     "h": 1200,
-    "dominant": "#f2d3b2"
+    "dominant": "#f2d3b2",
+    "palette": [
+      [
+        "#f3d3b2",
+        1.0
+      ]
+    ]
   },
   {
     "id": "bg-mauve-wash",
@@ -2922,7 +4864,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 870,
     "h": 1200,
-    "dominant": "#e2cecb"
+    "dominant": "#e2cecb",
+    "palette": [
+      [
+        "#e1cdca",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-red-stitch-rect",
@@ -2940,7 +4888,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 801,
     "h": 1200,
-    "dominant": "#d26368"
+    "dominant": "#d26368",
+    "palette": [
+      [
+        "#d36469",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-blue-cartouche-cream",
@@ -2958,7 +4912,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 969,
     "h": 1200,
-    "dominant": "#f3ece2"
+    "dominant": "#f3ece2",
+    "palette": [
+      [
+        "#f2ebe1",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-red-lace-oval",
@@ -2977,7 +4937,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 869,
     "h": 1200,
-    "dominant": "#f3ede2"
+    "dominant": "#f3ede2",
+    "palette": [
+      [
+        "#f2ece1",
+        0.89
+      ],
+      [
+        "#e19f9e",
+        0.11
+      ]
+    ]
   },
   {
     "id": "frame-red-cream-oval",
@@ -2995,7 +4965,13 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 869,
     "h": 1200,
-    "dominant": "#f3ede2"
+    "dominant": "#f3ede2",
+    "palette": [
+      [
+        "#f2ece1",
+        1.0
+      ]
+    ]
   },
   {
     "id": "frame-pink-cartouche",
@@ -3013,7 +4989,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 1200,
     "h": 986,
-    "dominant": "#f3ede2"
+    "dominant": "#f3ede2",
+    "palette": [
+      [
+        "#f2ece1",
+        0.87
+      ],
+      [
+        "#e2a5a4",
+        0.13
+      ]
+    ]
   },
   {
     "id": "frame-red-cream-rect",
@@ -3031,7 +5017,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 823,
     "h": 1200,
-    "dominant": "#f3ede2"
+    "dominant": "#f3ede2",
+    "palette": [
+      [
+        "#f3ece2",
+        0.9
+      ],
+      [
+        "#e9b9b6",
+        0.1
+      ]
+    ]
   },
   {
     "id": "frame-wildflower-berries",
@@ -3050,7 +5046,29 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 891,
     "h": 1200,
-    "dominant": "#ecca8f"
+    "dominant": "#ecca8f",
+    "palette": [
+      [
+        "#ebc88f",
+        0.37
+      ],
+      [
+        "#949766",
+        0.23
+      ],
+      [
+        "#b64334",
+        0.23
+      ],
+      [
+        "#d39078",
+        0.09
+      ],
+      [
+        "#c8b486",
+        0.08
+      ]
+    ]
   },
   {
     "id": "flower-red-tulip-wc",
@@ -3067,7 +5085,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 486,
     "h": 900,
-    "dominant": "#d03237"
+    "dominant": "#d03237",
+    "palette": [
+      [
+        "#d13337",
+        0.49
+      ],
+      [
+        "#9f9f5f",
+        0.44
+      ],
+      [
+        "#95a785",
+        0.07
+      ]
+    ]
   },
   {
     "id": "butterfly-peach-eyes",
@@ -3084,7 +5116,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 900,
     "h": 885,
-    "dominant": "#eecbab"
+    "dominant": "#eecbab",
+    "palette": [
+      [
+        "#e8c09d",
+        0.68
+      ],
+      [
+        "#a58365",
+        0.16
+      ],
+      [
+        "#e9d7c7",
+        0.16
+      ]
+    ]
   },
   {
     "id": "butterfly-teal-green",
@@ -3102,7 +5148,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 900,
     "h": 763,
-    "dominant": "#79aaad"
+    "dominant": "#79aaad",
+    "palette": [
+      [
+        "#78abad",
+        0.5
+      ],
+      [
+        "#a9b162",
+        0.32
+      ],
+      [
+        "#9a6756",
+        0.19
+      ]
+    ]
   },
   {
     "id": "butterfly-pink",
@@ -3118,7 +5178,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 744,
     "h": 900,
-    "dominant": "#ef8a98"
+    "dominant": "#ef8a98",
+    "palette": [
+      [
+        "#edacb5",
+        0.47
+      ],
+      [
+        "#f18b99",
+        0.44
+      ],
+      [
+        "#cd787e",
+        0.1
+      ]
+    ]
   },
   {
     "id": "fruit-blackberries",
@@ -3135,7 +5209,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 571,
     "h": 900,
-    "dominant": "#421d47"
+    "dominant": "#421d47",
+    "palette": [
+      [
+        "#401d46",
+        0.52
+      ],
+      [
+        "#5a4359",
+        0.38
+      ],
+      [
+        "#867637",
+        0.1
+      ]
+    ]
   },
   {
     "id": "fruit-cherry",
@@ -3152,7 +5240,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 461,
     "h": 900,
-    "dominant": "#c9282f"
+    "dominant": "#c9282f",
+    "palette": [
+      [
+        "#c8272f",
+        0.87
+      ],
+      [
+        "#a54d3b",
+        0.13
+      ]
+    ]
   },
   {
     "id": "fruit-strawberry",
@@ -3170,7 +5268,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 448,
     "h": 900,
-    "dominant": "#e66f52"
+    "dominant": "#e66f52",
+    "palette": [
+      [
+        "#e66f52",
+        0.8
+      ],
+      [
+        "#a25032",
+        0.15
+      ]
+    ]
   },
   {
     "id": "fruit-pear-pale",
@@ -3188,7 +5296,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 422,
     "h": 900,
-    "dominant": "#c7bc70"
+    "dominant": "#c7bc70",
+    "palette": [
+      [
+        "#c9be71",
+        0.87
+      ],
+      [
+        "#93924e",
+        0.13
+      ]
+    ]
   },
   {
     "id": "fruit-pear-green",
@@ -3205,7 +5323,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 466,
     "h": 900,
-    "dominant": "#949359"
+    "dominant": "#949359",
+    "palette": [
+      [
+        "#a19f61",
+        0.87
+      ],
+      [
+        "#717243",
+        0.13
+      ]
+    ]
   },
   {
     "id": "flower-yellow-sprig",
@@ -3222,7 +5350,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 507,
     "h": 900,
-    "dominant": "#f2c466"
+    "dominant": "#f2c466",
+    "palette": [
+      [
+        "#f0c065",
+        0.67
+      ],
+      [
+        "#a28644",
+        0.21
+      ],
+      [
+        "#beaa62",
+        0.12
+      ]
+    ]
   },
   {
     "id": "flower-pink-orchid",
@@ -3239,7 +5381,29 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 706,
     "h": 900,
-    "dominant": "#e686a5"
+    "dominant": "#e686a5",
+    "palette": [
+      [
+        "#dba696",
+        0.25
+      ],
+      [
+        "#d67493",
+        0.25
+      ],
+      [
+        "#888953",
+        0.22
+      ],
+      [
+        "#b6c387",
+        0.21
+      ],
+      [
+        "#ae8873",
+        0.07
+      ]
+    ]
   },
   {
     "id": "flower-coral-tulip",
@@ -3256,7 +5420,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 543,
     "h": 900,
-    "dominant": "#da6968"
+    "dominant": "#da6968",
+    "palette": [
+      [
+        "#db6869",
+        0.68
+      ],
+      [
+        "#58593e",
+        0.22
+      ],
+      [
+        "#b67764",
+        0.1
+      ]
+    ]
   },
   {
     "id": "flower-yellow-sunflower",
@@ -3273,7 +5451,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 496,
     "h": 900,
-    "dominant": "#eac678"
+    "dominant": "#eac678",
+    "palette": [
+      [
+        "#eac578",
+        0.76
+      ],
+      [
+        "#aeb282",
+        0.24
+      ]
+    ]
   },
   {
     "id": "flower-yellow-daisy",
@@ -3289,7 +5477,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 357,
     "h": 900,
-    "dominant": "#ecc36a"
+    "dominant": "#ecc36a",
+    "palette": [
+      [
+        "#e9be5f",
+        0.89
+      ],
+      [
+        "#ebd19a",
+        0.11
+      ]
+    ]
   },
   {
     "id": "flower-orange-poppy-small",
@@ -3305,7 +5503,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 384,
     "h": 900,
-    "dominant": "#e8ad74"
+    "dominant": "#e8ad74",
+    "palette": [
+      [
+        "#e9b079",
+        0.8
+      ],
+      [
+        "#d19550",
+        0.2
+      ]
+    ]
   },
   {
     "id": "flower-blue-hydrangea",
@@ -3322,7 +5530,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 809,
     "h": 900,
-    "dominant": "#9dbac2"
+    "dominant": "#9dbac2",
+    "palette": [
+      [
+        "#8da6ab",
+        0.59
+      ],
+      [
+        "#c4d5db",
+        0.25
+      ],
+      [
+        "#72816f",
+        0.16
+      ]
+    ]
   },
   {
     "id": "flower-pink-orchid-pot",
@@ -3339,7 +5561,25 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 473,
     "h": 900,
-    "dominant": "#e8b2cb"
+    "dominant": "#e8b2cb",
+    "palette": [
+      [
+        "#85935b",
+        0.41
+      ],
+      [
+        "#e8afc9",
+        0.4
+      ],
+      [
+        "#94645b",
+        0.11
+      ],
+      [
+        "#be9e92",
+        0.08
+      ]
+    ]
   },
   {
     "id": "flower-magenta-orchid",
@@ -3357,7 +5597,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 584,
     "h": 900,
-    "dominant": "#788451"
+    "dominant": "#788451",
+    "palette": [
+      [
+        "#788451",
+        0.54
+      ],
+      [
+        "#be4277",
+        0.42
+      ]
+    ]
   },
   {
     "id": "flower-blue-cornflowers",
@@ -3373,7 +5623,21 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 483,
     "h": 900,
-    "dominant": "#90b7d8"
+    "dominant": "#90b7d8",
+    "palette": [
+      [
+        "#93bddd",
+        0.57
+      ],
+      [
+        "#76a489",
+        0.31
+      ],
+      [
+        "#647f85",
+        0.13
+      ]
+    ]
   },
   {
     "id": "leaf-eucalyptus",
@@ -3391,7 +5655,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 672,
     "h": 900,
-    "dominant": "#9bab79"
+    "dominant": "#9bab79",
+    "palette": [
+      [
+        "#9dad79",
+        0.9
+      ],
+      [
+        "#c0b998",
+        0.1
+      ]
+    ]
   },
   {
     "id": "flower-pink-geranium",
@@ -3408,7 +5682,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 315,
     "h": 900,
-    "dominant": "#e9bac2"
+    "dominant": "#e9bac2",
+    "palette": [
+      [
+        "#e8b9c1",
+        0.52
+      ],
+      [
+        "#8e9763",
+        0.45
+      ]
+    ]
   },
   {
     "id": "bg-blue-silhouette-cartouche",
@@ -3427,7 +5711,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 900,
     "h": 1200,
-    "dominant": "#c3d5dd"
+    "dominant": "#c3d5dd",
+    "palette": [
+      [
+        "#c3d5dc",
+        0.65
+      ],
+      [
+        "#edeeef",
+        0.35
+      ]
+    ]
   },
   {
     "id": "bg-teal-waves-panel",
@@ -3445,7 +5739,17 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 900,
     "h": 1200,
-    "dominant": "#b7cdcd"
+    "dominant": "#b7cdcd",
+    "palette": [
+      [
+        "#b5cccc",
+        0.82
+      ],
+      [
+        "#e1e2e1",
+        0.18
+      ]
+    ]
   },
   {
     "id": "bg-blue-ladybird-oval",
@@ -3464,6 +5768,12 @@
     "pack": "Whimsical Floral Backgrounds & Frames",
     "w": 900,
     "h": 1200,
-    "dominant": "#c6d5d2"
+    "dominant": "#c6d5d2",
+    "palette": [
+      [
+        "#c4d4d1",
+        0.97
+      ]
+    ]
   }
 ]
