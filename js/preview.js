@@ -2,6 +2,7 @@
    The flat artwork always shows first. Pointing at a tile (or tapping its small photo button,
    or pressing Enter/Space on that button) crossfades to a photo of the finished piece.
    On a phone, picking a format also shows its photo, until it is unpicked.
+   Once a piece is in a project, the camera button in the editor's top bar opens its photo.
    Only the picture and the tile's outline change: the name, size and pick circle stay put,
    and looking at a photo never picks the format.
    A format with no photo yet, or a photo that fails to load, simply keeps its flat artwork. */
@@ -94,6 +95,27 @@ const Preview = (() => {
   }
   // the format was picked or unpicked (a tile without a photo ignores this)
   const picked = (tile, on) => tile.__pvPicked?.(on);
+
+  // After a piece is added: the editor's photo button opens the photo full size, over the page.
+  const has = (key, opts = {}) => !!sourceFor(key, opts);
+  function open(opts) {
+    const src = sourceFor(opts.key, opts); if (!src) return;
+    const back = document.activeElement;
+    const sheet = document.createElement('div');
+    sheet.className = 'pv-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', `Photo of the finished ${opts.name.toLowerCase()}`);
+    const fig = document.createElement('figure');
+    const img = document.createElement('img'); img.alt = `Photo of the finished ${opts.name.toLowerCase()}`;
+    const cap = document.createElement('figcaption'); cap.textContent = opts.name;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'pv-close'; x.textContent = 'Close';
+    fig.append(img, cap); sheet.append(fig, x); document.body.append(sheet);
+    const close = () => { sheet.remove(); removeEventListener('keydown', key, true); back?.focus?.(); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'Tab') { e.preventDefault(); x.focus(); } };
+    addEventListener('keydown', key, true);
+    sheet.addEventListener('click', e => { if (e.target === sheet || e.target === x) close(); });
+    x.focus();
+    load(src).then(ok => { if (ok) img.src = ok; else { cap.textContent = 'This photo could not load.'; img.remove(); } });
+    return sheet;
+  }
   const setStandin = on => { standinOn = !!on; };
-  return { attach, picked, setStandin, photos: PREVIEW_PHOTOS, hasPhoto: key => !!PREVIEW_PHOTOS[key] };
+  return { attach, picked, has, open, setStandin, photos: PREVIEW_PHOTOS, hasPhoto: key => !!PREVIEW_PHOTOS[key] };
 })();

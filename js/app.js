@@ -484,8 +484,10 @@ function renderComplete() {
   box.append(el('div', { class: 'cg-head' }, [el('h2', { class: 'new-h2 sm', text: 'Complete the gift' }), el('p', { class: 'new-sub', text: 'A few little finishing touches to make it yours.' })]),
     el('div', { class: 'cg-row' }, ideas.map(id => {
       const f = FORMAT[id], d = buildDesign(f, NP.style, NP.details);
-      return el('div', { class: 'cg-item' }, [el('img', { src: thumbnail(f, d, 'outside', 120).toDataURL(), alt: '' }), el('b', { text: f.name }), el('small', { text: f.size }),
+      const pic = el('span', { class: 'cg-pic' }, [el('img', { src: thumbnail(f, d, 'outside', 120).toDataURL(), alt: '' })]);
+      const item = el('div', { class: 'cg-item' }, [pic, el('b', { text: f.name }), el('small', { text: f.size }),
         el('button', { type: 'button', class: 'btn ghost sm', 'aria-label': `Add ${f.name}`, onclick: () => add([id]), text: 'Add' })]);
+      return Preview.attach(item, pic, { key: id, name: f.name, get flat() { return thumbnail(f, d, 'outside', 320); } });
     })),
     el('div', { class: 'row cg-foot' }, [
       ideas.length > 1 ? el('button', { type: 'button', class: 'btn sm', onclick: () => add(ideas), text: `Add all ${ideas.length}` }) : null,
@@ -584,6 +586,9 @@ function openEditor() {
   const nm = $('#ed-name'); nm.value = pc.name; nm.oninput = () => { pc.name = nm.value || FORMAT[pc.formatId].name; touch(); renderStrip(); };
   nm.onkeydown = e => { if (e.key === 'Enter') nm.blur(); };
   $('#ed-format').textContent = `${f.name} · ${f.size}`;
+  // the photo of the finished piece, once one exists for this format
+  const photoOpts = { key: pc.formatId, name: FORMAT[pc.formatId].name, get flat() { return thumbnail(F(), pc.design, 'outside', 320); } };
+  const pb = $('#ed-photo'); pb.hidden = !Preview.has(pc.formatId, photoOpts); pb.onclick = () => Preview.open(photoOpts);
   const names = sideNames(f);
   $$('[data-side]').forEach(b => { b.classList.toggle('on', b.dataset.side === 'outside'); b.textContent = names[b.dataset.side]; });
   $('[data-mode="3d"]').textContent = f.digital ? 'Phone' : '3D';
