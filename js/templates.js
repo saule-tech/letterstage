@@ -11,10 +11,10 @@ const STYLES = {
   evening: { name: 'Cobalt evening', bg: PAL.cobalt, inBg: PAL.paper, ink: PAL.paper, inInk: PAL.cobalt, art: 'bow-gold-ribbon', small: 'star', accent: PAL.marigold, title: 'serif-italic' },
   blossom: { name: 'Blush blossom', bg: PAL.blush, inBg: PAL.white, ink: PAL.cobalt, inInk: PAL.cobalt, art: 'flower', small: 'blossom', accent: PAL.coral, title: 'script' },
   picnic:  { name: 'Cherry picnic', bg: PAL.white, pattern: 'gingham', inBg: PAL.white, ink: PAL.cobalt, inInk: PAL.cobalt, art: 'cherries', small: 'lemon', accent: PAL.coral, title: 'hand' },
-  painted: { name: 'Painted garden', premium: true, bg: PAL.paper, inBg: PAL.paper, ink: PAL.cobalt, inInk: PAL.cobalt, full: 'painting-1', art: 'bouquet', small: 'bellflower', accent: PAL.coral, title: 'serif-italic' },
+  painted: { name: 'Painted garden', bg: PAL.paper, inBg: PAL.paper, ink: PAL.cobalt, inInk: PAL.cobalt, full: 'painting-1', art: 'bouquet', small: 'bellflower', accent: PAL.coral, title: 'serif-italic' },
   holiday: { name: 'Merry little', seasonal: true, bg: '#F6EEDF', inBg: PAL.white, ink: '#2F4A3A', inInk: '#2F4A3A', art: 'wreath', small: 'bow-red', accent: '#C0312F', title: 'serif-italic', greet: 'merry & bright' },
-  candy:   { name: 'Candy stripe', seasonal: true, premium: true, bg: '#F8E1E6', pattern: 'stripes', inBg: PAL.white, ink: '#B8302F', inInk: '#2F4A3A', art: 'bauble-pink', small: 'candy-cane', accent: '#2F4A3A', title: 'script', greet: 'Merry Christmas' },
-  meadow:  { name: 'Meadow ribbon', premium: true, bg: PAL.cornflower, inBg: PAL.blush, ink: PAL.white, inInk: PAL.cobalt, full: 'painting-2', art: 'bellflower', small: 'wave', accent: PAL.cobalt, title: 'script', pattern: 'none' },
+  candy:   { name: 'Candy stripe', seasonal: true, bg: '#F8E1E6', pattern: 'stripes', inBg: PAL.white, ink: '#B8302F', inInk: '#2F4A3A', art: 'bauble-pink', small: 'candy-cane', accent: '#2F4A3A', title: 'script', greet: 'Merry Christmas' },
+  meadow:  { name: 'Meadow ribbon', bg: PAL.cornflower, inBg: PAL.blush, ink: PAL.white, inInk: PAL.cobalt, full: 'painting-2', art: 'bellflower', small: 'wave', accent: PAL.cobalt, title: 'script', pattern: 'none' },
   // Suites where every piece is different but they still belong together: `vary` restyles a piece by its format, kind or category.
   fifty:    { name: 'Party fifty', bg: '#FFF8EE', inBg: '#FFF8EE', ink: '#E0452B', inInk: '#183DA4', art: 'cake', small: 'cherries', accent: '#F29AB4', title: 'didone',
     vary: { stack: { bg: '#E9DEF7', ink: '#183DA4', art: 'cherries', small: 'bow' }, menu: { ink: '#183DA4', art: 'dopamine-cherries-bow', small: 'fig' }, tag: { art: 'hydrangea', ink: '#183DA4' }, tent: { art: 'cherries' }, envelope: { bg: '#D9CCF2', ink: '#183DA4', inPattern: 'confetti' }, card: { art: 'bow' } } },
@@ -59,7 +59,7 @@ function blankDesign(st) {
   return { outside: { bg: st.bg, pattern: st.pattern || 'none', items: [] }, inside: { bg: st.inBg, pattern: st.inPattern || 'none', items: [] } };
 }
 
-// Artwork for a panel: a full-bleed painting (premium) or a vignette.
+// Artwork for a panel: a full-bleed painting or a vignette.
 function cover(st, r, fy = 0.4, scale = 0.86) {
   if (st.full) return [img(st.full, ...C(r, 0.5, 0.5), Math.max(r.w, r.h * 1.5) + 2 * BLEED)];
   return [img(st.art, ...C(r, 0.5, fy), r.w * scale)];

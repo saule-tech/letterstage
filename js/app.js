@@ -328,15 +328,14 @@ function openNew(mode = 'new', cat, coll = null) {
 
 function fmtTile(f) {
   const d = buildDesign(f, NP.style, NP.details), on = NP.picked.includes(f.id);
-  const tile = el('button', { type: 'button', class: 'fmt-tile' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: async () => {
+  const tile = el('button', { type: 'button', class: 'fmt-tile' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => {
     const has = NP.picked.includes(f.id);
-    if (!has && f.premium && !isUnlocked('fmt-' + f.id) && !(await paywall({ id: 'fmt-' + f.id, title: f.name, why: `${f.name} is a premium format: ${f.size}.`, art: () => foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 220, 160) }))) return;
     NP.picked = has ? NP.picked.filter(x => x !== f.id) : [...NP.picked, f.id];
     tile.classList.toggle('on', !has); tile.setAttribute('aria-pressed', String(!has));
     syncNewFoot(); if (NP.picked.length <= 1) renderLooks();
   } }, [
     foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 150, 108),
-    el('span', { class: 'fmt-txt' }, [el('b', {}, [f.name, f.premium ? el('i', { class: 'pill' + (isUnlocked('fmt-' + f.id) ? '' : ' lock'), text: '★' }) : null]), el('small', { text: f.size })]),
+    el('span', { class: 'fmt-txt' }, [el('b', { text: f.name }), el('small', { text: f.size })]),
     el('span', { class: 'tick', 'aria-hidden': 'true' }),
   ]);
   return tile;
@@ -375,10 +374,9 @@ function renderLooks() {
   sec.append(el('h2', { class: 'new-h2 sm', text: 'Pick a look' }), el('p', { class: 'new-sub', text: 'Every piece is designed to match, each in its own way. Change it any time.' }),
     el('div', { class: 'style-row' }, STYLE_ORDER.filter(k => k !== 'blank').map(key => {
       const st = STYLES[key];
-      return el('button', { type: 'button', class: 'mini-tpl' + (NP.style === key ? ' on' : ''), onclick: async () => {
-        if (st.premium && !isUnlocked('tpl-' + key) && !(await paywall({ id: 'tpl-' + key, title: st.name, why: `${st.name} is a premium template.`, art: () => el('img', { src: thumbnail(f, buildDesign(f, key), 'outside', 240).toDataURL(), alt: '' }) }))) return;
+      return el('button', { type: 'button', class: 'mini-tpl' + (NP.style === key ? ' on' : ''), onclick: () => {
         NP.style = key; renderNew();
-      } }, [el('img', { src: thumbnail(f, buildDesign(f, key, NP.details), 'outside', 110).toDataURL(), alt: '' }), el('small', {}, [st.name, st.premium && !isUnlocked('tpl-' + key) ? el('i', { class: 'pill lock', text: '★' }) : null])]);
+      } }, [el('img', { src: thumbnail(f, buildDesign(f, key, NP.details), 'outside', 110).toDataURL(), alt: '' }), el('small', { text: st.name })]);
     })));
   if (NP.details) {
     const form = el('div', { class: 'detail-form' });
@@ -1025,25 +1023,21 @@ function buildLeft() {
     if (opts.length) {
       const cur = pc.shape || null, shapes = [{ id: null, name: 'Original' }, ...opts.filter(s => s.id !== base.panels[0].shape)];
       box.append(el('h4', { text: 'Shape' }), el('div', { class: 'shape-tpls' }, shapes.map(s => {
-        const f2 = pieceFormat({ formatId: pc.formatId, shape: s.id }), locked = s.premium && !isUnlocked('shape-' + s.id);
-        return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: async () => {
-          if (locked && !(await paywall({ id: 'shape-' + s.id, title: `${s.name} die-cut`, why: `Custom die-cut shapes are part of Plus.`, art: () => el('img', { src: thumbnail(f2, d, 'outside', 260).toDataURL(), alt: '' }) }))) return;
-          setShape(s.id);
-        } }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name }), s.premium ? el('i', { class: 'pill' + (locked ? ' lock' : ''), text: '★' }) : null]);
+        const f2 = pieceFormat({ formatId: pc.formatId, shape: s.id });
+        return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: () => setShape(s.id) }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name })]);
       })));
     }
     box.append(el('h4', { text: 'Look' }), el('p', { class: 'hint', style: 'margin-top:0', text: 'Your words and anything you added come with you. Undo brings the old look back.' }));
     const grid = el('div', { class: 'mini-tpls' });
     for (const key of STYLE_ORDER) {
-      const st = STYLES[key], dd = buildDesign(f, key, App.project.details), locked = st.premium && !isUnlocked('tpl-' + key);
-      grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: async () => {
-        if (locked && !(await paywall({ id: 'tpl-' + key, title: st.name, why: `${st.name} is a premium template.`, art: () => el('img', { src: thumbnail(f, dd, 'outside', 260).toDataURL(), alt: '' }) }))) return;
+      const st = STYLES[key], dd = buildDesign(f, key, App.project.details);
+      grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: () => {
         const was = pc.styleKey; pc.styleKey = key; const tex = D().texture, sh = D().shape;
         track('template_picked', { template: key, look: key, format: pc.formatId, from: 'editor' });
         pc.design = carryOver(D(), buildDesign(f, key, App.project.details), was, key); pc.design.texture = tex; if (sh) pc.design.shape = sh;
         App.sel = null; commit(); changed(true); buildLeft();
         toast(`Applied ${st.name}. Your words came with you`, { label: 'Undo', fn: undo });
-      } }, [el('img', { src: thumbnail(f, dd, 'outside', 120).toDataURL(), alt: '' }), el('small', {}, [st.name, st.premium ? el('i', { class: 'pill' + (locked ? ' lock' : ''), text: locked ? '★ $4' : '★' }) : null])]));
+      } }, [el('img', { src: thumbnail(f, dd, 'outside', 120).toDataURL(), alt: '' }), el('small', { text: st.name })]));
     }
     box.append(grid);
   }
@@ -1621,32 +1615,6 @@ function openUse() {
   if (!dlg.open) dlg.showModal();
 }
 
-/* ---------- premium: a test of the paid flow (no payment in the prototype) ---------- */
-const Plus = {
-  get on() { try { return localStorage.getItem('letterstage.plus') === '1'; } catch { return false; } },
-  owned() { try { return new Set(JSON.parse(localStorage.getItem('letterstage.owned') || '[]')); } catch { return new Set(); } },
-  own(id) { const o = Plus.owned(); o.add(id); try { localStorage.setItem('letterstage.owned', JSON.stringify([...o])); } catch { } },
-  join() { try { localStorage.setItem('letterstage.plus', '1'); } catch { } },
-};
-const isUnlocked = id => Plus.on || Plus.owned().has(id);
-function paywall({ id, title, why, art }) {
-  const dlg = $('#plus');
-  return new Promise(resolve => {
-    let plan = 'plus', settled = false;
-    const done = ok => { if (settled) return; settled = true; if (dlg.open) dlg.close(); resolve(ok); };
-    $('#plus-title').textContent = `Unlock ${title}`;
-    $('#plus-why').textContent = why + ' Unlock it on its own, or join Plus for every premium design.';
-    const a = $('#plus-art'); a.innerHTML = ''; try { a.append(art()); } catch { }
-    const go = $('#plus-go');
-    $$('#plus .plan').forEach(b => { b.classList.toggle('on', b.dataset.plan === plan); b.onclick = () => { plan = b.dataset.plan; $$('#plus .plan').forEach(x => x.classList.toggle('on', x === b)); go.textContent = plan === 'one' ? 'Unlock for $4' : 'Start Plus'; }; });
-    go.textContent = 'Start Plus';
-    go.onclick = () => { plan === 'one' ? Plus.own(id) : Plus.join(); toast(plan === 'one' ? `${title} unlocked` : 'Welcome to Plus. Every premium design is open.'); done(true); };
-    $('#plus-close').onclick = () => done(false);
-    dlg.onclose = () => done(false);
-    dlg.showModal();
-  });
-}
-
 /* ---------- the whole suite on the table ---------- */
 async function openSuite() {
   const p = App.project, list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital);
@@ -1710,7 +1678,6 @@ async function boot() {
   $('#new-back').onclick = () => NP.mode === 'add' && App.piece ? openEditor() : renderHome();
   $('#np-create').onclick = createFromNew;
   $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };
-  $('#plus-link').onclick = () => paywall({ id: 'plus', title: 'Letterstage Plus', why: 'Die-cut shapes like the butterfly and pear, gold and rose foil, and every premium template.', art: () => el('img', { src: flatLay(App.projects.find(p => p.example) || App.projects[0] || { id: 'x', pieces: [] }, 420, 420), alt: '' }) });
   $('#bell-btn').onclick = () => toast('You’re all caught up. New templates arrive here.');
   $('#acct-btn').onclick = e => accountMenu(e.currentTarget);
   $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : accountMenu(b));
@@ -1776,7 +1743,6 @@ boot().catch(err => { console.error(err); $('#boot-msg').textContent = 'Could no
 
 function accountMenu(anchor) {
   popMenu(anchor, [
-    [Plus.on ? 'Letterstage Plus · on' : 'Try Letterstage Plus', () => $('#plus-link').click()],
     ['Ooh Butter! table settings', () => { location.hash = 'ooh-butter'; openOohButter(); }],
     ['Show the welcome again', () => { try { localStorage.removeItem('letterstage.welcomed'); } catch { } maybeWelcome(); }],
     ['Holiday place cards', () => { location.href = 'place-cards/'; }],
@@ -1798,31 +1764,28 @@ function route() {
 
 /* ---------- Ooh Butter! : table settings from the recipe book's photo shoot ----------
    Readers scan the QR code in the book (letterstage.com/#ooh-butter) and land here; anyone can
-   also find it in the sidebar. Free tables come with the book, exclusive ones need Plus or a one-off. */
+   also find it in the sidebar. Every table is free. */
 const OOH = {
-  free: [
+  tables: [
     { id: 'ooh-placecards', name: 'Sunday lunch place cards', blurb: 'The folded name cards from the lemon tart chapter', formats: ['placecard'], style: 'butter' },
     { id: 'ooh-menu', name: 'Butter-yellow menu', blurb: 'One card for the whole meal, as styled in the book', formats: ['menu'], style: 'butter' },
     { id: 'ooh-recipe', name: 'Recipe cards', blurb: 'Write down the ones you make again and again', formats: ['recipe'], style: 'butter' },
-  ],
-  exclusive: [
     { id: 'ooh-long-table', name: 'The long summer table', blurb: 'Invitation, menu, place cards, table numbers and envelope', formats: ['invite', 'menu', 'placecard', 'tablenumber', 'envelope'], style: 'butter' },
     { id: 'ooh-tomato', name: 'Tomato season supper', blurb: 'Menu, place cards, coasters and a thank-you card', formats: ['wavymenu', 'placecard', 'coaster', 'bifold'], style: 'tomato' },
     { id: 'ooh-christmas', name: 'Christmas at the big table', blurb: 'Menu, place cards, gift tags and crackers of wrap', formats: ['menu', 'placecard', 'tag', 'wrapping'], style: 'bauble' },
   ],
 };
-function oohCard(t, locked) {
+function oohCard(t) {
   const f0 = FORMAT[t.formats[0]];
   const art = el('div', { class: 'ooh-art' }, t.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], t.style), 'outside', 150).toDataURL(), alt: '' })));
-  const use = async () => {
-    if (locked && !isUnlocked(t.id) && !(await paywall({ id: t.id, title: t.name, why: `${t.name} is an exclusive table from Ooh Butter!: ${t.blurb.toLowerCase()}.`, art: () => art.cloneNode(true) }))) return;
+  const use = () => {
     track('template_picked', { template: t.id, look: t.style, pieces: t.formats.length, from: 'ooh-butter' });
     const p = { id: pid(), name: `Ooh Butter! ${t.name.replace(/^The /, '')}`, createdAt: Date.now(), updatedAt: Date.now(), source: 'ooh-butter', pieces: t.formats.map(id => newPiece(id, t.style)) };
     App.projects.push(p); Store.save(p); history.replaceState(null, '', location.pathname); openProject(p);
     toast('Made for you from the book. The Ooh Butter! mark on the back of the place card can stay or go.');
   };
-  return el('button', { type: 'button', class: 'ooh-card' + (locked ? ' locked' : ''), onclick: use }, [art,
-    el('span', { class: 'ooh-txt' }, [el('b', { text: t.name }), el('small', { text: t.blurb }), el('span', { class: 'ooh-go', text: locked ? (isUnlocked(t.id) ? 'Yours · use this →' : '★ Exclusive · unlock →') : 'Free with the book · use this →' })])]);
+  return el('button', { type: 'button', class: 'ooh-card', onclick: use }, [art,
+    el('span', { class: 'ooh-txt' }, [el('b', { text: t.name }), el('small', { text: t.blurb }), el('span', { class: 'ooh-go', text: 'Use this →' })])]);
 }
 function openOohButter() {
   show('ooh');
@@ -1832,12 +1795,10 @@ function openOohButter() {
     el('header', { class: 'ooh-head' }, [
       el('div', { class: 'ooh-mark', 'aria-label': 'Ooh Butter!' }, [el('span', { text: 'Ooh' }), el('span', { text: 'Butter!' })]),
       el('div', {}, [el('p', { class: 'ooh-kicker', text: 'Letterstage  ×  Ooh Butter!' }), el('h1', { class: 'title', text: 'Set the table from the book' }),
-        el('p', { class: 'ooh-lede', text: 'Every place card, menu and recipe card from the book’s photo shoot, ready to change and print at home. Scanned the code in your copy? The free tables are yours.' })]),
+        el('p', { class: 'ooh-lede', text: 'Every place card, menu and recipe card from the book’s photo shoot, ready to change and print at home. Every table is free to use.' })]),
     ]),
-    el('h2', { class: 'ooh-h', text: 'Free with the book' }),
-    el('div', { class: 'ooh-grid' }, OOH.free.map(t => oohCard(t, false))),
-    el('h2', { class: 'ooh-h', text: 'Exclusive tables' }),
-    el('p', { class: 'new-sub', text: 'Included in Letterstage Plus, or buy one table on its own.' }),
-    el('div', { class: 'ooh-grid' }, OOH.exclusive.map(t => oohCard(t, true))),
+    el('h2', { class: 'ooh-h', text: 'Tables from the book' }),
+    el('div', { class: 'ooh-grid' }, OOH.tables.map(oohCard)),
+    el('p', { class: 'field-note ooh-note', text: 'Placeholder wordmark: the real Ooh Butter! logo drops in here and on the back of each place card, where readers can keep it or delete it.' }),
   );
 }
