@@ -294,7 +294,7 @@ function shapePoly(shape, w, h, i = 0) {
   if (shape === 'deckle') return deckle(w, h, i);
   if (shape === 'cloud') return cloudPoly(w, h, i);
   if (shape === 'scalloptop' || shape === 'wavytop' || shape === 'cloudtop') return topPoly(shape, w, h, i);
-  if (shape === 'butterfly' || shape === 'pear' || shape === 'heart' || shape === 'lemonshape') return inset(splineShape(SPLINES[shape], w, h), i);
+  if (shape === 'butterfly' || shape === 'pear' || shape === 'heart' || shape === 'lemonshape') return inset(fitSpline(shape, w, h), i);
   if (shape === 'liner') { const k = Math.min(w * 0.42, h * 0.4); return [[i, h - i], [i, k + i * 0.5], [w / 2, i * 1.4 + 2], [w - i, k + i * 0.5], [w - i, h - i]]; }
   if (shape.startsWith('flap-')) return inset(flapPoly(shape, w, h), i);
   return [[i, i], [w - i, i], [w - i, h - i], [i, h - i]];
@@ -383,12 +383,18 @@ function topPoly(shape, w, h, i) {
 }
 // Figurative die-cuts drawn as smooth curves through points in a unit box (x right, y down).
 const SPLINES = {
-  butterfly: [[0.5, 0.2], [0.54, 0.1], [0.6, 0.02], [0.62, 0.05], [0.57, 0.16], [0.66, 0.08], [0.82, 0.02], [0.96, 0.08], [0.99, 0.24], [0.9, 0.42], [0.74, 0.52], [0.88, 0.62], [0.94, 0.8], [0.84, 0.96], [0.66, 0.96], [0.55, 0.82], [0.5, 0.86],
-    [0.45, 0.82], [0.34, 0.96], [0.16, 0.96], [0.06, 0.8], [0.12, 0.62], [0.26, 0.52], [0.1, 0.42], [0.01, 0.24], [0.04, 0.08], [0.18, 0.02], [0.34, 0.08], [0.43, 0.16], [0.38, 0.05], [0.4, 0.02], [0.46, 0.1]],
+  butterfly: [[0.5,0.2],[0.515,0.13],[0.55,0.04],[0.575,0.035],[0.545,0.15],[0.6,0.13],[0.72,0.04],[0.86,0.02],[0.96,0.08],[0.99,0.2],[0.95,0.36],[0.84,0.47],[0.7,0.53],[0.64,0.56],[0.74,0.62],[0.84,0.72],[0.85,0.85],[0.77,0.95],[0.65,0.96],[0.57,0.86],[0.535,0.8],[0.5,0.9],[0.465,0.8],[0.43,0.86],[0.35,0.96],[0.23,0.95],[0.15,0.85],[0.16,0.72],[0.26,0.62],[0.36,0.56],[0.3,0.53],[0.16,0.47],[0.05,0.36],[0.01,0.2],[0.04,0.08],[0.14,0.02],[0.28,0.04],[0.4,0.13],[0.455,0.15],[0.425,0.035],[0.45,0.04],[0.485,0.13]],
   pear: [[0.5, 0.11], [0.52, 0.02], [0.56, 0.0], [0.57, 0.04], [0.55, 0.12], [0.63, 0.15], [0.68, 0.27], [0.7, 0.4], [0.82, 0.53], [0.92, 0.69], [0.9, 0.86], [0.77, 0.97], [0.6, 1.0], [0.4, 1.0], [0.23, 0.97], [0.1, 0.86], [0.08, 0.69], [0.18, 0.53], [0.3, 0.4], [0.32, 0.27], [0.37, 0.15], [0.45, 0.12]],
   heart: [[0.5, 0.22], [0.62, 0.06], [0.8, 0.02], [0.96, 0.14], [0.98, 0.36], [0.86, 0.6], [0.66, 0.8], [0.5, 0.98], [0.34, 0.8], [0.14, 0.6], [0.02, 0.36], [0.04, 0.14], [0.2, 0.02], [0.38, 0.06]],
   lemonshape: [[0.03, 0.5], [0.1, 0.36], [0.24, 0.16], [0.5, 0.06], [0.76, 0.16], [0.9, 0.36], [0.97, 0.5], [0.9, 0.64], [0.76, 0.84], [0.5, 0.94], [0.24, 0.84], [0.1, 0.64]],
 };
+// Die-cut outlines keep (close to) their own proportions on any card, centred, instead of stretching to fill it.
+const SPLINE_ASPECT = { butterfly: 1.3, heart: 1.05, pear: 0.82, lemonshape: 1.35 };
+function fitSpline(shape, w, h) {
+  const nat = SPLINE_ASPECT[shape] || w / h, a = Math.min(nat * 1.08, Math.max(nat / 1.08, w / h));
+  const bw = Math.min(w, h * a), bh = bw / a, ox = (w - bw) / 2, oy = (h - bh) / 2;
+  return splineShape(SPLINES[shape], bw, bh).map(([x, y]) => [x + ox, y + oy]);
+}
 function splineShape(ctrl, w, h, seg = 10) {
   const n = ctrl.length, out = [];
   for (let k = 0; k < n; k++) {

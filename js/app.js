@@ -1000,6 +1000,11 @@ const TEXT_PRESETS = [
   { label: 'GEOMETRIC', text: 'MENU', font: 'geo', size: 10, ls: 0.3, cls: 'p-geo' },
   { label: 'SMALL CAPS LABEL', text: 'WITH LOVE', font: 'sans', size: 6, ls: 0.28, cls: 'p-l' },
   { label: 'Body text', text: 'Join us for supper,\nstories and lemon cake.', font: 'sans', size: 8, cls: 'p-b' },
+  // handwriting (kept after Body text: the quick-add buttons use the presets by position)
+  { label: 'Ink hand', text: 'see you soon', font: 'inkhand', size: 16, cls: 'p-ink' },
+  { label: 'Signature', text: 'with love, Sam', font: 'signature', size: 30, cls: 'p-sig' },
+  { label: 'Pencil note', text: 'bring a jumper!', font: 'pencil', size: 22, cls: 'p-pen' },
+  { label: 'Easy script', text: 'Thank you', font: 'easyscript', size: 26, cls: 'p-ds' },
 ];
 const SHAPES = [['rect', 'Block'], ['circle', 'Circle'], ['frame', 'Frame'], ['line', 'Rule'], ['lines', 'Writing lines'], ['dots', 'Dot row']];
 const SWATCHES = [PAL.paper, PAL.white, PAL.sunlight, PAL.blush, PAL.sage, PAL.coral, PAL.marigold, PAL.cornflower, PAL.cobalt];
@@ -1175,18 +1180,12 @@ function buildLeft() {
     sel.value = pc.gsm || f.paper.rec;
     const stock = el('select', { id: 'stock', onchange: e => { App.stock = e.target.value; Stage.setStock(App.stock); } }, Object.entries(STOCKS).map(([hex, n]) => el('option', { value: hex, text: n })));
     stock.value = App.stock || '#fbf4e6';
+    box.append(...shapePicker('Die-cut shape'));
     box.append(el('h4', { text: 'Weight' }), el('div', { class: 'select' }, [sel]), el('p', { class: 'field-note', text: `${gsmToLb(pc.gsm || f.paper.rec)} lb cover · ${gsmToMm(pc.gsm || f.paper.rec)} mm thick · ${f.paper.min}–${f.paper.max} gsm works best` }),
       field('Card edges in 3D', el('div', { class: 'select' }, [stock])));
   } else if (tab === 'templates') {
     box.append(lookMakerPanel());
-    const base = FORMAT[pc.formatId], opts = shapeOptions(base);
-    if (opts.length) {
-      const cur = pc.shape || null, shapes = [{ id: null, name: 'Original' }, ...opts.filter(s => s.id !== base.panels[0].shape)];
-      box.append(el('h4', { text: 'Shape' }), el('div', { class: 'shape-tpls' }, shapes.map(s => {
-        const f2 = pieceFormat({ formatId: pc.formatId, shape: s.id });
-        return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: () => setShape(s.id) }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name })]);
-      })));
-    }
+    box.append(...shapePicker('Shape'));
     const many = App.project.pieces.length > 1;
     if (App.lookAll == null) App.lookAll = many;
     box.append(el('h4', { text: 'Look' }), el('p', { class: 'hint', style: 'margin-top:0', text: 'Your words and anything you added come with you. Undo brings the old look back.' }));
@@ -1235,6 +1234,16 @@ function afterThemeChange() {
   App.sel = null;
   hist.past = []; hist.future = []; hist.cur = JSON.stringify(D()); updateHistUI();
   touch(); rebuildGeometry(); changed(true); buildLeft(); buildInspector(); refreshStripSoon();
+}
+// die-cut shapes for this piece; shown under Design and under Paper (testers look for them in both)
+function shapePicker(title) {
+  const pc = App.piece, d = D(), base = FORMAT[pc.formatId], opts = shapeOptions(base);
+  if (!opts.length) return [];
+  const cur = pc.shape || null, shapes = [{ id: null, name: 'Original' }, ...opts.filter(s => s.id !== base.panels[0].shape)];
+  return [el('h4', { text: title }), el('div', { class: 'shape-tpls' }, shapes.map(s => {
+    const f2 = pieceFormat({ formatId: pc.formatId, shape: s.id });
+    return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: () => setShape(s.id) }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name })]);
+  }))];
 }
 function setShape(id) {
   trackEd('shape_picked', { shape: id || 'original' }); trackPremium('shape', id, 'editor');
