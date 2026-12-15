@@ -262,7 +262,7 @@ function goHome() {
 }
 function buildSidebar() {
   const box = $('#side-cats'); box.innerHTML = '';
-  for (const c of CATEGORIES) box.append(el('button', { type: 'button', class: 'side-link', 'data-cat': c.id, onclick: () => App.view === 'new' && NP.mode === 'new' ? (NP.cat = c.id, renderNew()) : openNew('new', c.id) }, [catIcon(c.id), c.name]));
+  for (const c of CATEGORIES) box.append(el('button', { type: 'button', class: 'side-link', 'data-cat': c.id, onclick: () => App.view === 'new' && NP.mode === 'new' ? (NP.cat = c.id, NP.step = 'pieces', renderNew()) : openNew('new', c.id) }, [catIcon(c.id), c.name]));
   const cb = $('#side-colls'); cb.innerHTML = '';
   const n = id => App.projects.filter(p => id === 'fav' ? p.fav : p.coll === id).length;
   const link = (id, name, icon) => el('button', { type: 'button', class: 'side-link' + (App.view === 'home' && App.filter === id ? ' on' : ''), onclick: () => setFilter(App.filter === id ? null : id) }, [icon, name, n(id) ? el('span', { class: 'count', text: n(id) }) : null]);
@@ -314,7 +314,7 @@ function renderHome() {
     cont.onclick = () => openProject(top); cont.onkeydown = e => { if (e.key === 'Enter') openProject(top); };
     const lead = top.pieces.find(x => x.design);
     cont.append(el('div', { class: 'c-txt' }, [el('em', { text: top.example ? 'Start from an example' : 'Continue designing' }), el('h2', { text: top.name }), el('small', { text: meta(top) }), el('span', { class: 'link-arrow', text: 'Open project  →' })]),
-      el('div', { class: 'c-art' }, [el('img', { class: 'h-bells', src: 'assets/studio/hero-bluebells.png', alt: '' }), el('img', { class: 'h-env', src: 'assets/studio/hero-butterfly.png', alt: '' }),
+      el('div', { class: 'c-art' }, [el('img', { class: 'h-bells', src: 'assets/studio/hero-bluebells.webp', alt: '' }), el('img', { class: 'h-env', src: 'assets/studio/hero-butterfly.webp', alt: '' }),
         lead ? el('img', { class: 'h-proj', src: pieceThumb(lead, 220), alt: `${top.name}: ${lead.name}` }) : null]));
   }
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
@@ -372,7 +372,8 @@ const NP = { mode: 'new', picked: [], cat: 'popular', style: 'garden', set: null
 
 function openNew(mode = 'new', cat, coll = null) {
   NP.coll = coll;
-  Object.assign(NP, { mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
+  // choose a theme first, then what to make in it; coming from a format goes straight to the pieces
+  Object.assign(NP, { step: mode === 'new' && !cat ? 'theme' : 'pieces', themed: mode === 'add', mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
   show('new');
   $('#new-title').textContent = mode === 'new' ? 'New project' : 'Add pieces';
   $('#np-name-row').hidden = mode !== 'new';
@@ -381,13 +382,39 @@ function openNew(mode = 'new', cat, coll = null) {
   renderNew();
 }
 
+const isOb = key => String(key).startsWith('ob-');
+const obArt = () => Promise.all(Object.keys(ART).filter(k => k.startsWith('ob-')).map(ensureArt));
+const themePic = (id, key, px) => thumbnail(FORMAT[id], buildDesign(FORMAT[id], key), 'outside', px, false);
+function themeTile(key) {
+  const st = STYLES[key], main = isOb(key) ? obMenuFormat(key) : 'invite', full = themePic('placecard', key, 200), card = document.createElement('canvas');
+  card.width = full.width; card.height = full.height / 2; card.getContext('2d').drawImage(full, 0, -full.height / 2); // the front of the folded card
+  return el('button', { type: 'button', class: 'theme' + (NP.themed && NP.style === key ? ' on' : ''), onclick: () => {
+    NP.style = key; NP.themed = true; NP.step = 'pieces'; track('theme_picked', { theme: key }); renderNew(); window.scrollTo(0, 0);
+  } }, [el('span', { class: 'stand' }, [el('img', { class: 't1', src: themePic(main, key, 300).toDataURL(), alt: '' }), el('img', { class: 't2', src: card.toDataURL(), alt: '' })]), el('b', { text: st.name })]);
+}
+function renderThemes() {
+  const body = $('#new-body'); body.innerHTML = '';
+  const book = el('div', { class: 'theme-grid' });
+  body.append(el('h2', { class: 'new-h2', text: 'Choose a theme' }), el('p', { class: 'new-sub', text: 'Pick the one you like. Next you choose what to make, and every piece will match.' }),
+    el('div', { class: 'theme-grid' }, STYLE_ORDER.filter(k => k !== 'blank').map(themeTile)),
+    el('h3', { class: 'theme-h', text: 'From the Ooh Butter! book' }), book,
+    el('button', { type: 'button', class: 'btn ghost', onclick: () => { NP.style = 'blank'; NP.themed = true; NP.step = 'pieces'; renderNew(); window.scrollTo(0, 0); }, text: 'Start with blank paper instead' }));
+  obArt().then(() => { if (book.isConnected) book.append(...OB_ORDER.map(themeTile)); });
+}
+function themeStrip() {
+  const st = STYLES[NP.style] || STYLES.blank;
+  return el('div', { class: 'theme-now' }, [el('img', { src: themePic(isOb(NP.style) ? obMenuFormat(NP.style) : 'invite', NP.style, 160).toDataURL(), alt: '' }),
+    el('div', {}, [el('small', { text: 'Your theme' }), el('b', { text: st.name || 'Blank paper' })]),
+    el('button', { type: 'button', class: 'btn ghost sm', onclick: () => { NP.step = 'theme'; renderNew(); window.scrollTo(0, 0); }, text: 'Change' })]);
+}
+
 function fmtTile(f) {
   const d = buildDesign(f, NP.style, NP.details), on = NP.picked.includes(f.id);
   const tile = el('button', { type: 'button', class: 'fmt-tile' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => {
     const has = NP.picked.includes(f.id);
     NP.picked = has ? NP.picked.filter(x => x !== f.id) : [...NP.picked, f.id];
     tile.classList.toggle('on', !has); tile.setAttribute('aria-pressed', String(!has));
-    syncNewFoot(); if (NP.picked.length <= 1) renderLooks();
+    syncNewFoot(); 
   } }, [
     foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 150, 108),
     el('span', { class: 'fmt-txt' }, [el('b', { text: f.name }), el('small', { text: f.size })]),
@@ -398,10 +425,15 @@ function fmtTile(f) {
 
 function renderNew() {
   const body = $('#new-body'), add = NP.mode === 'add'; body.innerHTML = '';
+  $('#view-new').classList.toggle('pick-theme', NP.step === 'theme');
+  if (!add) $('#new-back').textContent = NP.step === 'pieces' && NP.themed ? '← Back to themes' : '← Back to studio';
+  if (NP.step === 'theme') { $$('#side-cats .side-link').forEach(b => b.classList.remove('on')); renderThemes(); return; }
+  // the book's paintings load when its themes are used, then the previews are drawn again
+  if (isOb(NP.style) && !NP.obReady) obArt().then(() => { NP.obReady = true; if (App.view === 'new' && NP.step === 'pieces') renderNew(); });
   const append = (...kids) => body.append(...kids.filter(Boolean));
   $$('#side-cats .side-link').forEach(b => b.classList.toggle('on', b.dataset.cat === NP.cat));
-  append(el('h2', { class: 'new-h2', text: add ? `What else does ${App.project.name} need?` : 'Choose your pieces' }),
-    el('p', { class: 'new-sub', text: 'Pick as many as you like, then create. You can add more any time.' }),
+  append(el('h2', { class: 'new-h2', text: add ? `What else does ${App.project.name} need?` : 'What do you want to make?' }),
+    el('p', { class: 'new-sub', text: 'Pick as many as you like, then create. You can add more any time.' }), themeStrip(),
     // on a phone, "Create" opens a grid of painted formats first (like the mockup), then the formats in one
     isPhone() && NP.cat === 'popular' && !add ? el('div', { class: 'cat-tiles' }, CATEGORIES.map(c => el('button', { type: 'button', class: 'cat-tile', onclick: () => { NP.cat = c.id; renderNew(); window.scrollTo(0, 0); } }, [el('img', { src: catArt(c.id), alt: '' }), el('span', { text: c.name })]))) : null,
     isPhone() && NP.cat !== 'popular' ? el('div', { class: 'cat-page' }, [el('button', { type: 'button', class: 'link back', onclick: () => { NP.cat = 'popular'; renderNew(); }, text: '← All formats' }), el('h2', { class: 'new-h2', text: CATEGORIES.find(c => c.id === NP.cat)?.name }), el('p', { class: 'new-sub cat-blurb', text: CATEGORIES.find(c => c.id === NP.cat)?.blurb + '.' })]) : null,
@@ -413,10 +445,10 @@ function renderNew() {
     el('h2', { class: 'new-h2 sm', text: 'Or start from a ready-made set' }),
     el('p', { class: 'new-sub', text: 'Every piece an occasion needs, picked for you.' }),
     el('div', { class: 'coll-grid' }, COLLECTIONS.map(c => el('button', { type: 'button', class: 'coll', onclick: () => {
-      NP.set = c; NP.picked = [...c.formats]; NP.details = c.details ? { ...DETAILS_DEFAULT } : null; NP.style = c.style || NP.style;
+      NP.set = c; NP.picked = [...c.formats]; NP.details = c.details ? { ...DETAILS_DEFAULT } : null; if (!NP.themed) NP.style = c.style || NP.style;
       renderNew(); $('#np-looks').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } }, [
-      el('div', { class: 'coll-art' }, c.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], c.style || 'garden'), 'outside', 90).toDataURL(), alt: '' }))),
+      el('div', { class: 'coll-art' }, c.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], NP.themed ? NP.style : c.style || 'garden'), 'outside', 90).toDataURL(), alt: '' }))),
       el('b', { text: c.name }), el('small', { text: c.blurb }),
     ]))),
   ]));
@@ -425,21 +457,13 @@ function renderNew() {
 
 function renderLooks() {
   const sec = $('#np-looks'); if (!sec) return; sec.innerHTML = '';
-  const f = FORMAT[NP.picked[0] || 'invite'];
-  sec.append(el('h2', { class: 'new-h2 sm', text: 'Pick a look' }), el('p', { class: 'new-sub', text: 'Every piece is designed to match, each in its own way. Change it any time.' }),
-    el('div', { class: 'style-row' }, STYLE_ORDER.filter(k => k !== 'blank').map(key => {
-      const st = STYLES[key];
-      return el('button', { type: 'button', class: 'mini-tpl' + (NP.style === key ? ' on' : ''), onclick: () => {
-        NP.style = key; renderNew();
-      } }, [el('img', { src: thumbnail(f, buildDesign(f, key, NP.details), 'outside', 110).toDataURL(), alt: '' }), el('small', { text: st.name })]);
-    })));
   if (!NP.details) {
     NP.event ||= {};
     const form = el('div', { class: 'detail-form' });
     for (const [k, label, ph] of EVENT_FIELDS)
       form.append(el('label', { class: 'field' }, [el('span', { text: label }), el('input', { type: k === 'email' ? 'email' : 'text', value: NP.event[k] || '', placeholder: ph, 'aria-label': label, oninput: e => { NP.event[k] = e.target.value; } })]));
-    sec.append(el('h3', { class: 'dlg-sub', text: 'Your event details, typed once for every piece (optional)' }),
-      el('p', { class: 'new-sub', text: 'Fill in what you know. Each piece starts with your date, place and names instead of sample words. Change them later from the Text tab.' }), form);
+    sec.append(el('h2', { class: 'new-h2 sm', text: 'Your event details (optional)' }),
+      el('p', { class: 'new-sub', text: 'Typed once for every piece. Each starts with your date, place and names instead of sample words. Change them later from the Text tab.' }), form);
   }
   if (NP.details) {
     const form = el('div', { class: 'detail-form' });
@@ -1191,7 +1215,7 @@ function buildLeft() {
     box.append(el('h4', { text: 'Look' }), el('p', { class: 'hint', style: 'margin-top:0', text: 'Your words and anything you added come with you. Undo brings the old look back.' }));
     if (many) box.append(el('label', { class: 'chk', style: 'margin:0 0 10px' }, [el('input', { type: 'checkbox', checked: !!App.lookAll, onchange: e => { App.lookAll = e.target.checked; } }), `Change all ${App.project.pieces.length} pieces in this project`]));
     const grid = el('div', { class: 'mini-tpls' });
-    for (const key of [...projectLooks(App.project), ...STYLE_ORDER]) {
+    for (const key of [...projectLooks(App.project), ...STYLE_ORDER, ...(App.project.pieces.some(x => isOb(x.styleKey)) ? OB_ORDER : [])]) {
       const st = STYLES[key], dd = buildDesign(f, key, App.project.details);
       grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: () => pickLook(key) },
         [el('img', { src: thumbnail(f, dd, 'outside', 120).toDataURL(), alt: '' }), el('small', {}, [st.name, st.custom ? el('span', { class: 'pill', text: 'Yours' }) : null])]));
@@ -1941,7 +1965,7 @@ async function boot() {
     try { localStorage.setItem('letterstage.examples', 'v9'); } catch { }
   }
   // painted art used by saved projects and by the templates loads before anything is drawn
-  const styleArt = Object.values(STYLES).flatMap(st => [st.art, st.small, st.full, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])]).filter(Boolean);
+  const styleArt = Object.values(STYLES).filter(st => st.brand !== 'oohbutter').flatMap(st => [st.art, st.small, st.full, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])]).filter(Boolean);
   await Promise.all([...App.projects.flatMap(p => p.pieces.map(pc => ensureDesignArt(pc.design))), ...styleArt.map(ensureArt)]);
   document.addEventListener('art-loaded', e => { delete artThumbs[e.detail]; if (App.view === 'editor') { changed(); refreshStripSoon(); } });
   initEditor(); buildSidebar();
@@ -1954,7 +1978,7 @@ async function boot() {
   window.addEventListener('popstate', e => { if (App.view === 'editor' && e.state?.ls !== 'editor') { App.sel = null; App.filter = null; renderHome(); } });
   $('#new-btn').onclick = () => openNew('new');
   $('#new-btn-2').onclick = () => openNew('new');
-  $('#new-back').onclick = () => NP.mode === 'add' && App.piece ? openEditor() : renderHome();
+  $('#new-back').onclick = () => NP.step === 'pieces' && NP.themed && NP.mode === 'new' ? (NP.step = 'theme', renderNew(), window.scrollTo(0, 0)) : NP.mode === 'add' && App.piece ? openEditor() : renderHome();
   $('#np-create').onclick = createFromNew;
   $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };
   $('#bell-btn').onclick = () => toast('You’re all caught up. New templates arrive here.');
@@ -2002,6 +2026,7 @@ async function boot() {
   const su = (window.LETTERSTAGE_LINKS?.signup || '').trim(); if (/^https:\/\//.test(su)) $('#beta-join').href = su;
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   renderHome();
+  await window.LS_DRAWN; // let the wordmark finish writing
   document.body.classList.add('ready');
   route();
   window.addEventListener('hashchange', route);
@@ -2053,40 +2078,49 @@ function route() {
 /* ---------- Ooh Butter! : table settings from the recipe book's photo shoot ----------
    Readers scan the QR code in the book (letterstage.com/#ooh-butter) and land here; anyone can
    also find it in the sidebar. Every table is free. */
-const OOH = {
-  tables: [
-    { id: 'ooh-placecards', name: 'Sunday lunch place cards', blurb: 'The folded name cards from the lemon tart chapter', formats: ['placecard'], style: 'butter' },
-    { id: 'ooh-menu', name: 'Butter-yellow menu', blurb: 'One card for the whole meal, as styled in the book', formats: ['menu'], style: 'butter' },
-    { id: 'ooh-recipe', name: 'Recipe cards', blurb: 'Write down the ones you make again and again', formats: ['recipe'], style: 'butter' },
-    { id: 'ooh-long-table', name: 'The long summer table', blurb: 'Invitation, menu, place cards, table numbers and envelope', formats: ['invite', 'menu', 'placecard', 'tablenumber', 'envelope'], style: 'butter' },
-    { id: 'ooh-tomato', name: 'Tomato season supper', blurb: 'Menu, place cards, coasters and a thank-you card', formats: ['wavymenu', 'placecard', 'coaster', 'bifold'], style: 'tomato' },
-    { id: 'ooh-christmas', name: 'Christmas at the big table', blurb: 'Menu, place cards, gift tags and crackers of wrap', formats: ['menu', 'placecard', 'tag', 'wrapping'], style: 'bauble' },
-  ],
+const OOH_WHOLE = key => ['invite', obMenuFormat(key), 'placecard', 'tablenumber', 'envelope'];
+const OOH_BLURB = {
+  'ob-stripes': 'Loose blue brush stripes down one side',
+  'ob-courses': 'Every course beside its own painting',
+  'ob-wavy': 'A red wavy border, gin fizz and berries',
+  'ob-stilllife': 'The whole dinner in a painted row',
+  'ob-ribbon': 'A looping pink ribbon and a full basket',
+  'ob-spritz': 'Pink stripes and a scalloped oval',
+  'ob-bloom': 'Flowers, olives and lemon at the corners',
+  'ob-ink': 'A blue ink frame with clinking glasses',
 };
-function oohCard(t) {
-  const f0 = FORMAT[t.formats[0]];
-  const art = el('div', { class: 'ooh-art' }, t.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], t.style), 'outside', 150).toDataURL(), alt: '' })));
-  const use = () => {
-    track('template_picked', { template: t.id, look: t.style, pieces: t.formats.length, from: 'ooh-butter' });
-    const p = { id: pid(), name: `Ooh Butter! ${t.name.replace(/^The /, '')}`, createdAt: Date.now(), updatedAt: Date.now(), source: 'ooh-butter', pieces: t.formats.map(id => newPiece(id, t.style)) };
-    App.projects.push(p); Store.save(p); history.replaceState(null, '', location.pathname); openProject(p);
-    toast('Made for you from the book. The Ooh Butter! mark on the back of the place card can stay or go.');
-  };
-  return el('button', { type: 'button', class: 'ooh-card', onclick: use }, [art,
-    el('span', { class: 'ooh-txt' }, [el('b', { text: t.name }), el('small', { text: t.blurb }), el('span', { class: 'ooh-go', text: 'Use this →' })])]);
+function oohUse(key, formats) {
+  const st = STYLES[key];
+  track('template_picked', { template: key, look: key, pieces: formats.length, from: 'ooh-butter' });
+  const p = { id: pid(), name: `Ooh Butter! ${st.name}`, createdAt: Date.now(), updatedAt: Date.now(), source: 'ooh-butter', theme: key, pieces: formats.map(id => newPiece(id, key)) };
+  App.projects.push(p); Store.save(p); history.replaceState(null, '', location.pathname); openProject(p);
+  toast('Yours to change. The Ooh Butter! mark on the back can stay or go.');
 }
-function openOohButter() {
+function oohCard(key) {
+  const st = STYLES[key], menu = FORMAT[obMenuFormat(key)], card = FORMAT.placecard, pair = [menu.id, 'placecard'];
+  // the card is shown folded: only its front half
+  const full = thumbnail(card, buildDesign(card, key), 'outside', 360, false), half = document.createElement('canvas');
+  half.width = full.width; half.height = full.height / 2; half.getContext('2d').drawImage(full, 0, -full.height / 2);
+  return el('article', { class: 'ooh-card' }, [
+    el('button', { type: 'button', class: 'ooh-art' + (menu.id === 'menu' ? ' tall' : ''), 'aria-label': `${st.name}: menu and name card`, onclick: () => oohUse(key, pair) }, [
+      el('img', { class: 'm', src: thumbnail(menu, buildDesign(menu, key), 'outside', 520, false).toDataURL(), alt: '' }), el('img', { class: 'c', src: half.toDataURL(), alt: '' })]),
+    el('div', { class: 'ooh-txt' }, [el('b', { text: st.name }), el('small', { text: OOH_BLURB[key] }),
+      el('div', { class: 'ooh-acts' }, [el('button', { type: 'button', class: 'ooh-btn', onclick: () => oohUse(key, pair), text: 'Menu & name cards' }), el('button', { type: 'button', class: 'ooh-btn ghost', onclick: () => oohUse(key, OOH_WHOLE(key)), text: 'Whole table' })])])]);
+}
+async function openOohButter() {
   show('ooh');
   const v = $('#view-ooh'); v.innerHTML = '';
+  const grid = el('div', { class: 'ooh-grid' });
   v.append(
     el('button', { type: 'button', class: 'link back', onclick: () => { history.replaceState(null, '', location.pathname); renderHome(); }, text: '← Back to studio' }),
     el('header', { class: 'ooh-head' }, [
-      el('div', { class: 'ooh-mark', 'aria-label': 'Ooh Butter!' }, [el('span', { text: 'Ooh' }), el('span', { text: 'Butter!' })]),
-      el('div', {}, [el('p', { class: 'ooh-kicker', text: 'Letterstage  ×  Ooh Butter!' }), el('h1', { class: 'title', text: 'Set the table from the book' }),
-        el('p', { class: 'ooh-lede', text: 'Every place card, menu and recipe card from the book’s photo shoot, ready to change and print at home. Every table is free to use.' })]),
+      el('img', { class: 'ooh-logo', src: 'assets/cm/ob-wordmark.svg', alt: 'Ooh Butter!' }),
+      el('div', {}, [el('p', { class: 'ooh-kicker', text: 'Good food. Brighter days.' }), el('h1', { class: 'ooh-title', text: 'Set the table from the book' }),
+        el('p', { class: 'ooh-lede', text: 'Eight menus with name cards to match, painted for Ooh Butter! Put in your own dishes and names, then print them at home. All free.' })]),
     ]),
-    el('h2', { class: 'ooh-h', text: 'Tables from the book' }),
-    el('div', { class: 'ooh-grid' }, OOH.tables.map(oohCard)),
-    el('p', { class: 'field-note ooh-note', text: 'Placeholder wordmark: the real Ooh Butter! logo drops in here and on the back of each place card, where readers can keep it or delete it.' }),
+    grid,
   );
+  // the paintings load first, so no card is drawn with gaps
+  await obArt();
+  if (App.view === 'ooh') grid.append(...OB_ORDER.map(oohCard));
 }

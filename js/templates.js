@@ -156,7 +156,7 @@ const LAYOUTS = {
   invite(f, st) {
     const d = blankDesign(st), fr = roleRect(f, 'front'), r = roleRect(f, 'rear');
     const arch = f.panels[0].shape === 'scallop';
-    d.outside.items.push(...(st.full ? cover(st, fr) : [img(st.art, ...C(fr, 0.5, 0.27), fr.w * 0.62)]), ...label(st, fr, 0.66, 74),
+    d.outside.items.push(...(st.full ? cover(st, fr) : [img(st.art, ...C(fr, 0.5, 0.27), fitW(st.art, fr.w * 0.62, fr.h * 0.4))]), ...label(st, fr, 0.66, 74),
       txt({ scallop: 'Supper in\nthe garden', wavyinvite: 'Join us\nfor supper' }[f.id] || 'You’re\ninvited', ...C(fr, 0.5, 0.56), st.title, 34, isFull(st) ? PAL.cobalt : st.ink),
       txt('in honour of June’s fortieth', ...C(fr, 0.5, 0.69), 'serif-italic', 14, isFull(st) ? PAL.cobalt : st.ink),
       txt('SATURDAY 14 JUNE · 7 PM\n12 LINDEN ROW, LONDON', ...C(fr, 0.5, 0.8), 'sans', 8, isFull(st) ? PAL.cobalt : st.ink, { ls: 0.18, lh: 1.5 }),
@@ -185,7 +185,7 @@ const LAYOUTS = {
   tent(f, st) {
     const d = blankDesign(st), fr = roleRect(f, 'front'), b = roleRect(f, 'back');
     d.outside.items.push(
-      img(st.full ? st.art : st.small === 'star' ? 'sprig' : st.art, ...C(fr, 0.2, 0.5), fr.h * 0.62),
+      img(st.full ? st.art : st.small === 'star' ? 'sprig' : st.art, ...C(fr, 0.2, 0.5), fitW(st.full ? st.art : st.small === 'star' ? 'sprig' : st.art, fr.h * 0.62, fr.h * 0.84)),
       txt('Maya', ...C(fr, 0.6, 0.5), st.title === 'hand' ? 'hand' : st.title, 30, st.ink),
       // the back panel prints upside down so it reads correctly from across the table
       txt('Maya', ...C(b, 0.5, 0.5), st.title === 'hand' ? 'hand' : st.title, 26, st.ink, { rot: 180 }),
@@ -380,13 +380,15 @@ function styleFor(f, styleKey) {
 }
 function buildDesign(f, styleKey, details) {
   const st = styleFor(f, styleKey);
-  const d = st.blank ? blankDesign(st) : (LAYOUTS[f.kind] || LAYOUTS.flat)(f, st);
+  const made = typeof obLayout === 'function' ? obLayout(f, styleKey, st) : null;
+  const d = made || (st.blank ? blankDesign(st) : (LAYOUTS[f.kind] || LAYOUTS.flat)(f, st));
   // remember each template slot and its original words, so switching templates can keep yours
-  if (!st.blank) for (const side of ['outside', 'inside']) declutter(f, side, d[side].items);
+  if (!st.blank && !made) for (const side of ['outside', 'inside']) declutter(f, side, d[side].items);
   for (const side of ['outside', 'inside']) d[side].items.forEach((it, k) => {
     it.slot = side[0] + k;
-    if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; it.text = fillDetails(it.text, details); if (details?.event) it.text = swapEvent(it.text, EVENT_SAMPLE, details.event); it.orig = it.text; readable(f, side, it); }
+    if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; if (st.body && /^(serif|serif-italic|sans)$/.test(it.font) && !it.text.includes('LETTERSTAGE')) { if (it.font !== 'sans') it.size *= 0.88; it.font = it.font === 'sans' ? 'poppins' : st.body; } if (st.body && it.font === 'script') it.font = st.title; it.text = fillDetails(it.text, details); if (details?.event) it.text = swapEvent(it.text, EVENT_SAMPLE, details.event); it.orig = it.text; if (!made) readable(f, side, it); }
   });
+  if (!made && typeof obBackdrop === 'function') obBackdrop(f, styleKey, d);
   return d;
 }
 // Print type that reads at arm's length: small capitals labels ≥ 7 pt, body ≥ 10 pt (less only on tiny pieces),

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Letterstage stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Reads visitor numbers live from Umami. The view-only key is never in this file: it is the part of the link after the #,
+     so only people who were sent the full link can see anything. -->
+<style>
+  :root { --ink: #183DA4; --text: #2A3150; --soft: #5F6788; --bg: #FCF4E8; --card: #FFFBF4; --line: #E9DCC6; --bar: #183DA4; --track: #F1E6D3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.45 Inter, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 640px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+  .logo { display: block; width: 150px; height: 50px; margin: 0 0 8px -6px; background: url(../assets/wordmark-cobalt.webp) left center / contain no-repeat; }
+  h1 { font: 400 36px/1.1 "EB Garamond", Georgia, serif; color: var(--ink); margin: 0; }
+  .when { color: var(--soft); font-size: 14px; margin: 6px 0 18px; }
+  .range { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--track); border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+  .range button { border: 0; background: none; border-radius: 9px; min-height: 44px; font: 500 15px Inter, sans-serif; color: var(--text); cursor: pointer; }
+  .range button[aria-pressed=true] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(60,40,10,.16); }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .num { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .num b { display: block; font: 400 42px/1 "EB Garamond", Georgia, serif; color: var(--ink); } .num span { font-size: 14px; color: var(--soft); }
+  section { margin-top: 34px; } h2 { font: 400 25px/1.2 "EB Garamond", Georgia, serif; color: var(--ink); margin: 0 0 12px; }
+  .chart { position: relative; } .cols { display: flex; align-items: flex-end; gap: 2px; height: 150px; border-bottom: 1px solid var(--line); }
+  .cols button { flex: 1; min-width: 0; height: 100%; border: 0; background: none; padding: 0; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+  .cols i { display: block; width: 100%; max-width: 34px; background: var(--bar); border-radius: 4px 4px 0 0; opacity: .8; } .cols button:is(:hover, :focus-visible, .on) i { opacity: 1; }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); margin-top: 6px; } .read { font-size: 15px; min-height: 24px; margin: 0 0 8px; } .read b { color: var(--ink); }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .rows div { display: flex; justify-content: space-between; gap: 12px; } .rows b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rows .track { display: block; height: 8px; border-radius: 4px; background: var(--track); margin-top: 5px; } .rows .fill { display: block; height: 100%; border-radius: 4px; background: var(--bar); min-width: 4px; }
+  .feed { list-style: none; margin: 0; padding: 0; } .feed li { padding: 12px 0; border-top: 1px solid var(--line); } .feed li:first-child { border-top: 0; padding-top: 0; }
+  .feed strong { font-weight: 600; color: var(--text); display: block; } .feed small { font-size: 14px; color: var(--soft); }
+  .none { color: var(--soft); margin: 0; } .msg { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .again { border: 1.5px solid var(--ink); background: none; color: var(--ink); border-radius: 99px; min-height: 44px; padding: 0 20px; font: 500 15px Inter, sans-serif; margin-top: 34px; cursor: pointer; }
+  main[aria-busy=true] #out { opacity: .5; } @media (min-width: 560px) { .nums { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <span class="logo" role="img" aria-label="Letterstage"></span>
+  <h1>How it’s going</h1>
+  <p class="when" id="when" role="status">Loading…</p>
+  <div class="range" id="range" role="group" aria-label="Dates"></div>
+  <div id="out"></div>
+  <button type="button" class="again" id="again">Refresh</button>
+</main>
+<script src="../js/formats.js"></script>
+<script src="../js/templates.js"></script>
+<script src="../js/oohbutter.js"></script>
+<script>
+const API = 'https://gateway-us.umami.is/api', KEY = 'letterstage.stats', $ = s => document.querySelector(s);
+let share = location.hash.slice(1); try { if (/^\w{8,40}$/.test(share)) localStorage.setItem(KEY, share); else share = localStorage.getItem(KEY) || ''; } catch { }
+const day = 864e5, RANGES = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['all', 'All']]; let range = '7', auth = null, turn = 0;
+// small helper: all text is set as text, never as markup
+const h = (tag, props = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) k === 'text' ? n.textContent = v : k === 'onclick' ? n.onclick = v : n.setAttribute(k, v); n.append(...[].concat(kids).filter(Boolean)); return n; };
+const plain = s => String(s || '').replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase());
+const themeName = k => (typeof STYLES !== 'undefined' && STYLES[k]?.name) || { described: 'Their own described look', blank: 'Blank paper' }[k] || plain(k);
+const formatName = k => (typeof FORMAT !== 'undefined' && FORMAT[k]?.name) || { 'place-card-sheet': 'Place card sheet', suite: 'Whole suite' }[k] || plain(k);
+const DID = { template_picked: 'Started with a template', theme_picked: 'Chose a theme', piece_downloaded: 'Downloaded a piece', finish_picked: 'Tried a finish', font_picked: 'Changed a font', illustration_added: 'Added an illustration', form_opened: 'Opened a form', multi_selected: 'Selected several things', group_moved: 'Moved several things', event_details_added: 'Filled in event details', mailclub_set_opened: 'Opened the mail club set', premium_design_used: 'Used a premium design', project_exported: 'Saved a project copy', other_side_clicked: 'Turned a piece over' };
+const countries = (() => { try { const d = new Intl.DisplayNames(['en'], { type: 'region' }); return c => { try { return d.of(c); } catch { return c; } }; } catch { return c => c; } })();
+const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+async function get(path, q = {}) {
+  const r = await fetch(`${API}/websites/${auth.websiteId}/${path}?${new URLSearchParams(q)}`, { headers: { 'x-umami-share-token': auth.token, 'x-umami-share-context': '1' } });
+  if (!r.ok) throw Object.assign(new Error('stats ' + r.status), { status: r.status }); return r.json();
+}
+const bars = (list, name) => { const top = Math.max(...list.map(x => x.n)); return h('ul', { class: 'rows' }, list.map(x => h('li', {}, [h('div', {}, [h('span', { text: name(x.k) }), h('b', { text: x.n })]), h('span', { class: 'track' }, h('span', { class: 'fill', style: `width:${100 * x.n / top}%` }))]))); };
+const sec = (title, body) => h('section', {}, [h('h2', { text: title }), body]);
+const none = t => h('p', { class: 'none', text: t });
+const vals = a => (a || []).map(x => ({ k: x.value, n: +x.total })).sort((a, b) => b.n - a.n).slice(0, 8);
+
+function daysChart(list, hourly) {
+  const top = Math.max(1, ...list.map(x => x.n)), read = h('p', { class: 'read' }), cols = h('div', { class: 'cols' });
+  const label = t => hourly ? t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const pick = i => { read.replaceChildren(h('b', { text: list[i].n }), ` ${list[i].n === 1 ? 'visit' : 'visits'} · ${label(list[i].t)}`); [...cols.children].forEach((c, k) => c.classList.toggle('on', k === i)); };
+  list.forEach((x, i) => { const b = h('button', { type: 'button', 'aria-label': `${label(x.t)}: ${x.n} visits` }, x.n ? h('i', { style: `height:${100 * x.n / top}%` }) : null); b.onclick = b.onfocus = b.onpointerenter = () => pick(i); cols.append(b); });
+  pick(list.length - 1);
+  return h('div', { class: 'chart' }, [read, cols, h('div', { class: 'ends' }, [h('span', { text: label(list[0].t) }), h('span', { text: hourly ? 'now' : 'today' })])]);
+}
+
+async function load() {
+  const me = ++turn, main = $('main'); main.setAttribute('aria-busy', 'true');
+  [...$('#range').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === range)));
+  try {
+    if (!share) throw Object.assign(new Error('no key'), { key: true });
+    if (!auth) { const r = await fetch(`${API}/share/${encodeURIComponent(share)}`); if (!r.ok) throw Object.assign(new Error('share'), { key: r.status === 404 }); auth = await r.json(); }
+    const end = Date.now(), sod = new Date(); sod.setHours(0, 0, 0, 0);
+    const first = range === 'all' ? +new Date((await get('daterange')).startDate || sod) : 0;
+    const from = range === 'all' ? new Date(first).setHours(0, 0, 0, 0) : range === '1' ? +sod : +sod - (+range - 1) * day;
+    const q = { startAt: Math.round(from), endAt: end }, hourly = range === '1', unit = hourly ? 'hour' : 'day', timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const val = (event, propertyName) => get('event-data/values', { ...q, event, propertyName }).catch(() => []);
+    const [stats, views, events, looks, files, refs, feed] = await Promise.all([get('stats', q), get('pageviews', { ...q, unit, timezone }), get('metrics', { ...q, type: 'event', limit: 60 }), val('template_picked', 'look'), val('piece_downloaded', 'format'), get('metrics', { ...q, type: 'referrer', limit: 8 }), get('events', { ...q, pageSize: 100 })]);
+    const acts = [];
+    // the same person doing the same thing again counts up on one line; template picks and downloads always get their own
+    for (const e of (feed.data || []).filter(e => e.eventName)) { const same = !/^(template_picked|theme_picked|piece_downloaded)$/.test(e.eventName) ? acts.find(x => x.eventName === e.eventName && x.visitId === e.visitId) : null; if (same) same.times++; else if (acts.length < 12) acts.push({ ...e, times: 1 }); }
+    // say which theme or piece, for the newest ones
+    await Promise.all(acts.map(async e => { if (!/^(template_picked|theme_picked|piece_downloaded)$/.test(e.eventName) || !e.hasData) return; try { const d = await get('event-data/' + e.id), g = k => { const x = (d || []).find(y => (y.dataKey || y.propertyName) === k); return x && (x.stringValue ?? x.propertyValue); }; e.what = e.eventName === 'piece_downloaded' ? g('format') && formatName(g('format')) : (g('look') || g('theme')) && themeName(g('look') || g('theme')); } catch { } }));
+    if (me !== turn) return;
+    const n = k => +(events.find(e => e.x === k)?.y || 0);
+    // every day gets a column, also the quiet ones
+    const pad = x => String(x).padStart(2, '0'), stampOf = t => `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}` + (hourly ? `T${pad(t.getHours())}` : ''), got = {};
+    for (const s of views.sessions || []) { const t = new Date(s.x); got[hourly || /Z$|[+-]\d\d:\d\d$/.test(s.x) ? stampOf(t) : s.x.slice(0, 10)] = +s.y; }
+    const list = []; for (let t = new Date(from); t <= end; hourly ? t.setHours(t.getHours() + 1) : t.setDate(t.getDate() + 1)) list.push({ t: new Date(t), n: got[stampOf(t)] || 0 });
+    const did = events.filter(e => !/premium/.test(e.x)).map(e => ({ k: e.x, n: +e.y })).sort((a, b) => b.n - a.n).slice(0, 8);
+    const ref = (refs || []).filter(r => r.x).map(r => ({ k: /instagram/.test(r.x) ? 'Instagram' : /facebook/.test(r.x) ? 'Facebook' : /google/.test(r.x) ? 'Google' : /pinterest/.test(r.x) ? 'Pinterest' : r.x, n: +r.y })).reduce((o, r) => { const f = o.find(x => x.k === r.k); f ? f.n += r.n : o.push(r); return o; }, []).sort((a, b) => b.n - a.n);
+    const L = vals(looks), P = vals(files);
+    $('#out').replaceChildren(
+      h('div', { class: 'nums' }, [['People', stats.visitors], ['Visits', stats.visits], ['Templates picked', n('template_picked')], ['Downloads', n('piece_downloaded')]].map(([t, v]) => h('div', { class: 'num' }, [h('b', { text: (+(v?.value ?? v) || 0).toLocaleString('en-GB') }), h('span', { text: t })]))),
+      sec(hourly ? 'Visits by hour' : 'Visits by day', daysChart(list, hourly)),
+      sec('Templates people picked', L.length ? bars(L, themeName) : none('Nobody has picked a template in these dates yet.')),
+      sec('Latest activity', acts.length ? h('ul', { class: 'feed' }, acts.map(e => h('li', {}, [h('strong', { text: (DID[e.eventName] || plain(e.eventName)) + (e.what ? ': ' + e.what : '') + (e.times > 1 ? ` (${e.times} times)` : '') }), h('small', { text: [ago(e.createdAt), e.device === 'mobile' ? 'phone' : e.device === 'tablet' ? 'tablet' : 'computer', e.country && countries(e.country)].filter(Boolean).join(' · ') })]))) : none('Nothing yet in these dates.')),
+      sec('Pieces downloaded', P.length ? bars(P, formatName) : none('No downloads in these dates yet.')),
+      sec('What people did', did.length ? bars(did, k => DID[k] || plain(k)) : none('Nothing yet in these dates.')),
+      sec('Where they came from', ref.length ? bars(ref, k => k) : none('Everyone came straight to the site.')));
+    $('#when').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '. Counts everyone, our own visits too.';
+  } catch (e) {
+    if (me !== turn) return; console.warn(e); if (e.status === 401) auth = null;
+    $('#when').textContent = ''; $('#out').replaceChildren(h('p', { class: 'msg', text: e.key ? 'This page needs its full private link. Open it from the message it was sent in.' : 'The numbers did not load. Check your connection, then tap Refresh.' }));
+  } finally { if (me === turn) main.removeAttribute('aria-busy'); }
+}
+$('#range').append(...RANGES.map(([r, t]) => h('button', { type: 'button', 'data-r': r, text: t, onclick: () => { range = r; load(); } })));
+$('#again').onclick = load; document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); window.addEventListener('hashchange', () => location.reload());
+load();
+</script>
+</body>
+</html>

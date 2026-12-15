@@ -6387,5 +6387,699 @@
         0.2
       ]
     ]
+  },
+  {
+    "id": "ob-pissa",
+    "file": "ob-pissa.webp",
+    "name": "Onion and anchovy tart",
+    "kind": "motif",
+    "tags": [
+      "food",
+      "tart",
+      "olive",
+      "savoury"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1000,
+    "h": 742,
+    "dominant": "#bb7142",
+    "palette": [
+      [
+        "#bb7142",
+        0.31
+      ],
+      [
+        "#e6cbae",
+        0.26
+      ],
+      [
+        "#d89d64",
+        0.22
+      ],
+      [
+        "#7e402b",
+        0.21
+      ]
+    ]
+  },
+  {
+    "id": "ob-olive",
+    "file": "ob-olive.webp",
+    "name": "Olive branch",
+    "kind": "motif",
+    "tags": [
+      "olive",
+      "green",
+      "branch",
+      "leaves"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1000,
+    "h": 955,
+    "dominant": "#5f6641",
+    "palette": [
+      [
+        "#5f6641",
+        0.31
+      ],
+      [
+        "#b2b087",
+        0.25
+      ],
+      [
+        "#7e804e",
+        0.24
+      ],
+      [
+        "#3e4232",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "ob-fizz",
+    "file": "ob-fizz.webp",
+    "name": "Blueberry gin fizz",
+    "kind": "motif",
+    "tags": [
+      "drink",
+      "cocktail",
+      "blueberry",
+      "mint",
+      "purple"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 705,
+    "h": 1000,
+    "dominant": "#dcc1b4",
+    "palette": [
+      [
+        "#dcc1b4",
+        0.29
+      ],
+      [
+        "#60314c",
+        0.27
+      ],
+      [
+        "#7a635a",
+        0.24
+      ],
+      [
+        "#a39077",
+        0.21
+      ]
+    ]
+  },
+  {
+    "id": "ob-moka",
+    "file": "ob-moka.webp",
+    "name": "Moka pot and coffee cups",
+    "kind": "motif",
+    "tags": [
+      "coffee",
+      "espresso",
+      "blue",
+      "cup"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 988,
+    "h": 1000,
+    "dominant": "#a18b7d",
+    "palette": [
+      [
+        "#a18b7d",
+        0.28
+      ],
+      [
+        "#e3c9ad",
+        0.26
+      ],
+      [
+        "#c3ab97",
+        0.24
+      ],
+      [
+        "#695b57",
+        0.22
+      ]
+    ]
+  },
+  {
+    "id": "ob-coupes",
+    "file": "ob-coupes.webp",
+    "name": "Berry coupes",
+    "kind": "motif",
+    "tags": [
+      "dessert",
+      "berries",
+      "strawberry",
+      "cream"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 971,
+    "h": 1000,
+    "dominant": "#e9cfad",
+    "palette": [
+      [
+        "#e9cfad",
+        0.28
+      ],
+      [
+        "#9b2b28",
+        0.26
+      ],
+      [
+        "#d4ae8d",
+        0.24
+      ],
+      [
+        "#ba6c62",
+        0.22
+      ]
+    ]
+  },
+  {
+    "id": "ob-garnish",
+    "file": "ob-garnish.webp",
+    "name": "Lemon and blueberry board",
+    "kind": "motif",
+    "tags": [
+      "lemon",
+      "blueberry",
+      "mint",
+      "board"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1000,
+    "h": 893,
+    "dominant": "#c89f52",
+    "palette": [
+      [
+        "#c89f52",
+        0.28
+      ],
+      [
+        "#8f7931",
+        0.26
+      ],
+      [
+        "#f2cd74",
+        0.24
+      ],
+      [
+        "#604534",
+        0.21
+      ]
+    ]
+  },
+  {
+    "id": "ob-basket",
+    "file": "ob-basket.webp",
+    "name": "Harvest basket",
+    "kind": "motif",
+    "tags": [
+      "basket",
+      "squash",
+      "onion",
+      "garlic",
+      "lemon"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 989,
+    "h": 1000,
+    "dominant": "#d09752",
+    "palette": [
+      [
+        "#d09752",
+        0.33
+      ],
+      [
+        "#ac7d41",
+        0.24
+      ],
+      [
+        "#7f5831",
+        0.22
+      ],
+      [
+        "#e7b771",
+        0.21
+      ]
+    ]
+  },
+  {
+    "id": "ob-squash",
+    "file": "ob-squash.webp",
+    "name": "Butternut squash",
+    "kind": "motif",
+    "tags": [
+      "squash",
+      "pumpkin",
+      "autumn",
+      "orange"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1000,
+    "h": 960,
+    "dominant": "#d98b33",
+    "palette": [
+      [
+        "#d98b33",
+        0.26
+      ],
+      [
+        "#d26d25",
+        0.26
+      ],
+      [
+        "#6e5534",
+        0.25
+      ],
+      [
+        "#eeac55",
+        0.23
+      ]
+    ]
+  },
+  {
+    "id": "ob-flowers",
+    "file": "ob-flowers.webp",
+    "name": "Anemones and sweet peas",
+    "kind": "motif",
+    "tags": [
+      "flowers",
+      "pink",
+      "white",
+      "anemone"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 862,
+    "h": 1000,
+    "dominant": "#dfcdc7",
+    "palette": [
+      [
+        "#dfcdc7",
+        0.33
+      ],
+      [
+        "#ede6dc",
+        0.25
+      ],
+      [
+        "#7f7555",
+        0.24
+      ],
+      [
+        "#cfa89e",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "ob-berries",
+    "file": "ob-berries.webp",
+    "name": "Berry zabaglione",
+    "kind": "motif",
+    "tags": [
+      "dessert",
+      "berries",
+      "strawberry",
+      "cream",
+      "glass"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 906,
+    "h": 1000,
+    "dominant": "#982c2f",
+    "palette": [
+      [
+        "#982c2f",
+        0.28
+      ],
+      [
+        "#ebcb9f",
+        0.28
+      ],
+      [
+        "#d6ab7c",
+        0.27
+      ],
+      [
+        "#b56d63",
+        0.17
+      ]
+    ]
+  },
+  {
+    "id": "ob-logo-butter",
+    "file": "ob-logo-butter.webp",
+    "name": "Ooh Butter! butter logo",
+    "kind": "motif",
+    "tags": [
+      "logo",
+      "butter"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 900,
+    "h": 682,
+    "dominant": "#fcf8d7",
+    "palette": [
+      [
+        "#fcf8d7",
+        0.31
+      ],
+      [
+        "#f3ce52",
+        0.29
+      ],
+      [
+        "#faeeb5",
+        0.24
+      ],
+      [
+        "#656293",
+        0.16
+      ]
+    ]
+  },
+  {
+    "id": "ob-brush-tall",
+    "file": "ob-brush-tall.webp",
+    "name": "Blue brush stripes, tall",
+    "kind": "motif",
+    "tags": [
+      "stripe",
+      "blue",
+      "brush"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 415,
+    "h": 1800,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        0.46
+      ],
+      [
+        "#7f98c2",
+        0.38
+      ],
+      [
+        "#7d97c0",
+        0.09
+      ],
+      [
+        "#7e96c0",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "ob-brush-card",
+    "file": "ob-brush-card.webp",
+    "name": "Blue brush stripes, short",
+    "kind": "motif",
+    "tags": [
+      "stripe",
+      "blue",
+      "brush"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 342,
+    "h": 825,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        0.44
+      ],
+      [
+        "#7d96bf",
+        0.34
+      ],
+      [
+        "#819bc5",
+        0.21
+      ],
+      [
+        "#7d96be",
+        0.0
+      ]
+    ]
+  },
+  {
+    "id": "ob-wavy-menu",
+    "file": "ob-wavy-menu.svg",
+    "name": "Red wavy border",
+    "kind": "frame",
+    "tags": [
+      "border",
+      "frame",
+      "hand drawn"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1800,
+    "h": 2550,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-wavy-card",
+    "file": "ob-wavy-card.svg",
+    "name": "Red wavy card border",
+    "kind": "frame",
+    "tags": [
+      "border",
+      "frame",
+      "hand drawn"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1350,
+    "h": 825,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-ribbon-menu",
+    "file": "ob-ribbon-menu.svg",
+    "name": "Pink ribbon border",
+    "kind": "frame",
+    "tags": [
+      "border",
+      "frame",
+      "hand drawn"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1800,
+    "h": 2550,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-ribbon-card",
+    "file": "ob-ribbon-card.svg",
+    "name": "Pink ribbon card border",
+    "kind": "frame",
+    "tags": [
+      "border",
+      "frame",
+      "hand drawn"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1350,
+    "h": 825,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-oval-menu",
+    "file": "ob-oval-menu.svg",
+    "name": "Green scalloped oval",
+    "kind": "frame",
+    "tags": [
+      "border",
+      "frame",
+      "hand drawn"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1800,
+    "h": 2550,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-oval-card",
+    "file": "ob-oval-card.svg",
+    "name": "Green scalloped card oval",
+    "kind": "frame",
+    "tags": [
+      "border",
+      "frame",
+      "hand drawn"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1350,
+    "h": 825,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-ink-menu",
+    "file": "ob-ink-menu.svg",
+    "name": "Blue ink border",
+    "kind": "frame",
+    "tags": [
+      "border",
+      "frame",
+      "hand drawn"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1200,
+    "h": 2550,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-ink-card",
+    "file": "ob-ink-card.svg",
+    "name": "Blue ink card border",
+    "kind": "frame",
+    "tags": [
+      "border",
+      "frame",
+      "hand drawn"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1350,
+    "h": 825,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-glass",
+    "file": "ob-glass.svg",
+    "name": "Blue ink glass",
+    "kind": "motif",
+    "tags": [
+      "glass",
+      "wine",
+      "blue"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 560,
+    "h": 656,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-wordmark",
+    "file": "ob-wordmark.svg",
+    "name": "Ooh Butter! wordmark",
+    "kind": "motif",
+    "tags": [
+      "logo"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 1278,
+    "h": 852,
+    "dominant": "#7e97c0",
+    "palette": [
+      [
+        "#7e97c0",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "ob-sparkle",
+    "file": "ob-sparkle.svg",
+    "name": "Red sparkle",
+    "kind": "motif",
+    "tags": [
+      "star",
+      "sparkle",
+      "red"
+    ],
+    "pack": "Ooh Butter! book",
+    "group": "Ooh Butter! book",
+    "w": 340,
+    "h": 340,
+    "dominant": "#cf3b37",
+    "palette": [
+      [
+        "#cf3b37",
+        1
+      ]
+    ]
   }
 ]

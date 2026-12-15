@@ -34,7 +34,7 @@ function openMailClubSet() {
   const set = COLLECTIONS.find(c => c.id === 'mail-club');
   history.replaceState(null, '', location.pathname + location.search);
   openNew('new');
-  Object.assign(NP, { set, cat: 'mailclub', picked: [...set.formats], style: set.style, details: null });
+  Object.assign(NP, { step: 'pieces', set, cat: 'mailclub', picked: [...set.formats], style: set.style, details: null });
   $('#new-title').textContent = 'Your mail club set';
   $('#np-name').value = 'My mail club · Issue 1';
   renderNew();

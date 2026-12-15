@@ -76,6 +76,8 @@ const FORMATS = [
 
   { id: 'menu', cat: 'table', kind: 'menu', name: 'Menu', size: 'DL · 99 × 210 mm', pose: 'lie',
     panels: FLAT(99, 210), hinges: [], roles: FR, paper: { min: 200, max: 300, rec: 250 } },
+  { id: 'menu57', cat: 'table', kind: 'menu', name: 'Menu, wide', size: '5 × 7 in · 127 × 178 mm', pose: 'lie',
+    panels: FLAT(127, 178), hinges: [], roles: FR, paper: { min: 200, max: 300, rec: 250 } },
   { id: 'archmenu', cat: 'table', kind: 'menu', name: 'Arch menu', size: 'Die-cut · 105 × 220 mm', pose: 'lie',
     panels: FLAT(105, 220, 'arch'), hinges: [], roles: FR, paper: { min: 250, max: 300, rec: 270 } },
   { id: 'placecard', cat: 'table', kind: 'tent', name: 'Place card', size: 'Tent · 90 × 50 mm folded', pose: 'tent',

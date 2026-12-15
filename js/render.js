@@ -74,7 +74,7 @@ async function loadPainted() {
   try { list = await (await fetch('assets/cm/manifest.json')).json(); } catch (e) { console.warn('painted library', e); return; }
   for (const e of list) {
     const ph = document.createElement('canvas'); ph.width = 2; ph.height = 2;
-    const a = ART[e.id] = { canvas: ph, aspect: e.w / e.h, label: e.name, group: e.group || PAINT_GROUP(e.id), painted: true, kind: e.kind, src: 'assets/cm/' + e.file, thumb: 'assets/cm/thumbs/' + e.id + '.webp', loaded: null };
+    const a = ART[e.id] = { canvas: ph, aspect: e.w / e.h, label: e.name, group: e.group || PAINT_GROUP(e.id), painted: true, kind: e.kind, src: 'assets/cm/' + e.file, thumb: /\.svg$/.test(e.file) ? 'assets/cm/' + e.file : 'assets/cm/thumbs/' + e.id + '.webp', loaded: null };
     PAINTED.push({ key: e.id, label: e.name, group: a.group, kind: e.kind, words: [e.name, a.group, ...(e.tags || [])].join(' ').toLowerCase() });
   }
   for (const [old, now] of Object.entries(RETIRED_ART)) if (ART[now] && !ART[old]) ART[old] = ART[now];
@@ -181,6 +181,10 @@ const FONTS = {
   quicknote:      { css: px => `400 ${px}px "Nothing You Could Do", cursive`, label: 'Quick Note' },
   easyscript:     { css: px => `500 ${px}px "Dancing Script", cursive`, label: 'Easy Script' },
   monoline:       { css: px => `400 ${px}px Sacramento, cursive`, label: 'Monoline Script' },
+  glory:          { css: px => `400 ${px}px "Give You Glory", cursive`, label: 'Ooh Butter! Hand' },
+  poppins:        { css: px => `400 ${px}px Poppins, system-ui, sans-serif`, label: 'Round Sans' },
+  'poppins-medium': { css: px => `500 ${px}px Poppins, system-ui, sans-serif`, label: 'Round Sans Medium' },
+  'poppins-light': { css: px => `300 ${px}px Poppins, system-ui, sans-serif`, label: 'Round Sans Light' },
   feltpen:        { css: px => `400 ${px}px Kalam, cursive`, label: 'Felt Pen' },
 };
 async function loadFonts() {
@@ -200,7 +204,7 @@ function textMetrics(it) {
   return { lines, mm, lh, w: Math.max(w, mm * 0.6), h: lh * lines.length };
 }
 function itemBounds(it) {
-  if (it.type === 'image') { const a = ART[it.key]?.aspect || 1; return { w: it.w, h: it.w / a }; }
+  if (it.type === 'image') { const a = ART[it.key]?.aspect || 1; return { w: it.w, h: it.w / a * (it.stretch || 1) }; }
   if (it.type === 'stamp') return { w: it.w, h: it.w * 1.22 };
   if (it.type === 'postmark') return { w: it.w * 1.9, h: it.w };
   if (it.type === 'text') { const m = textMetrics(it); if (!it.curve) return { w: m.w, h: m.h }; const R = curveRadius(it, m), sag = R - Math.sqrt(Math.max(0, R * R - (m.w / 2) ** 2)); return { w: m.w * 0.98, h: m.h + Math.min(sag, m.w / 2) * 2 }; }
@@ -211,13 +215,15 @@ function itemBounds(it) {
 
 function drawItem(ctx, it) {
   ctx.save();
+  // a picture that hangs off one panel of a folded piece stops at the fold (until it is moved off that panel)
+  const cl = it.clip; if (cl && it.x >= cl.x && it.x <= cl.x + cl.w && it.y >= cl.y && it.y <= cl.y + cl.h) { ctx.beginPath(); ctx.rect(cl.x, cl.y, cl.w, cl.h); ctx.clip(); }
   ctx.translate(it.x, it.y);
   if (it.rot) ctx.rotate(it.rot * Math.PI / 180);
   if (it.flip) ctx.scale(-1, 1);
   if (it.opacity != null && it.opacity < 1) ctx.globalAlpha = it.opacity;
   if (it.type === 'image') {
     const a = ART[it.key]; if (a?.painted && !a.loaded) ensureArt(it.key);
-    if (a) { const h = it.w / a.aspect; ctx.imageSmoothingQuality = 'high'; const src = it.finish ? finishedArt(it.key, it.finish, ctx.__bg) : a.canvas; withFinish(ctx, it, { w: it.w, h }, () => ctx.drawImage(src, -it.w / 2, -h / 2, it.w, h), true); }
+    if (a) { const h = it.w / a.aspect * (it.stretch || 1); ctx.imageSmoothingQuality = 'high'; const src = it.finish ? finishedArt(it.key, it.finish, ctx.__bg) : a.canvas; withFinish(ctx, it, { w: it.w, h }, () => ctx.drawImage(src, -it.w / 2, -h / 2, it.w, h), true); }
   } else if (it.type === 'stamp') {
     drawStamp(ctx, it);
   } else if (it.type === 'postmark') {
