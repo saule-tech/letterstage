@@ -27,7 +27,7 @@ const el = (tag, attrs = {}, kids = []) => {
 const clone = o => JSON.parse(JSON.stringify(o));
 const pid = () => Math.random().toString(36).slice(2, 10);
 
-const App = { projects: [], project: null, piece: null, view: 'home', side: 'outside', sel: null, mode: 'flat', guides: true, sheet: 'a4', leftTab: 'graphics', spin: true };
+const App = { projects: [], project: null, piece: null, view: 'home', side: 'outside', sel: null, mode: 'flat', guides: false, sheet: 'a4', leftTab: 'graphics', spin: true };
 
 /* ======================================================================
    Helpers: toast, thumbnails, fold previews
@@ -253,6 +253,13 @@ const Colls = {
 const heartSvg = () => svgIcon('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>');
 const folderSvg = () => svgIcon('<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>');
 function setFilter(f) { App.filter = f || null; renderHome(); }
+// logo, Your projects and the editor's back arrow: always the full studio home, never a collection or Ooh Butter
+function goHome() {
+  App.filter = null;
+  if (App.view === 'editor' && history.state?.ls === 'editor') { history.back(); return; } // popstate renders home
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  renderHome();
+}
 function buildSidebar() {
   const box = $('#side-cats'); box.innerHTML = '';
   for (const c of CATEGORIES) box.append(el('button', { type: 'button', class: 'side-link', 'data-cat': c.id, onclick: () => App.view === 'new' && NP.mode === 'new' ? (NP.cat = c.id, renderNew()) : openNew('new', c.id) }, [catIcon(c.id), c.name]));
@@ -482,6 +489,7 @@ const D = () => App.piece.design;
 
 function openEditor() {
   const was = App.view === 'editor';
+  if (history.state?.ls !== 'editor') history.pushState({ ls: 'editor' }, '');
   show('editor');
   const pc = App.piece, f = F();
   App.side = 'outside'; App.sel = null; App.inspGroup = null; ed.zoom = 1; ed.panX = 0; ed.panY = 0;
@@ -1046,8 +1054,8 @@ function buildLeft() {
     box.ondrop = e => { e.preventDefault(); addUpload(e.dataTransfer.files[0]); };
   } else if (tab === 'text') {
     box.append(el('h4', { text: 'Tap to add' }), el('div', { class: 'text-presets' }, TEXT_PRESETS.map(p => el('button', { type: 'button', class: 'text-preset ' + p.cls, onclick: () => addText(p), text: p.label }))),
-      el('h4', { text: 'Colour of all words' }), swatchRow('', (c, live) => !live && trackEd('text_colour_picked', { colour: colourName(c), on: 'all words' }) || setAllText(it => { it.color = c; }, n => `Recoloured ${n} text box${n === 1 ? '' : 'es'}`)),
-      el('p', { class: 'field-note', text: 'Changes every text box on both sides at once.' }));
+      el('h4', { text: 'Colour of words' }), swatchRow('', (c, live) => { const one = App.mode === 'flat' ? selItem() : null; if (one && one.type === 'text') { one.color = c; if (!live) { trackEd('text_colour_picked', { colour: colourName(c), on: 'one text box' }); commit(); } changed(true); return; } if (!live) trackEd('text_colour_picked', { colour: colourName(c), on: 'all words' }); setAllText(it => { it.color = c; }, n => `Recoloured ${n} text box${n === 1 ? '' : 'es'}`); }),
+      el('p', { class: 'field-note', text: 'Click a text box on the card to colour just those words, each in its own colour. With nothing selected, every text box on both sides changes.' }));
   } else if (tab === 'paper') {
     const nm = sideNames(f), split = !f.oneSided && (App.paperSplit === pc.id || d.inside.bg !== d.outside.bg);
     const sidesFor = s => split ? [s] : (f.oneSided ? ['outside'] : ['outside', 'inside']);
@@ -1077,8 +1085,8 @@ function buildLeft() {
       x.fillStyle = d.outside.bg; x.fillRect(0, 0, 72, 96); x.scale(72 / 30, 72 / 30); drawTexture(x, k, 0, 0, 30, 40);
       return el('button', { type: 'button', class: 'tex-opt' + ((d.texture || 'smooth') === k ? ' on' : ''), onclick: () => { d.texture = k; trackEd('paper_picked', { paper: label }); commit(); changed(true); buildLeft(); } }, [c, el('span', { text: label })]);
     })), el('p', { class: 'field-note', text: 'Shown on screen and in 3D. Print on that paper and it brings its own feel.' }));
-    box.append(el('h4', { text: 'Finish on all words' }), el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt', onclick: () => trackEd('finish_picked', { finish: label, on: 'all words' }) || setAllText(it => { it.finish = k; }, n => `${label} on ${n} text box${n === 1 ? '' : 'es'}`) }, [el('i', { class: k }), el('span', { text: label })]))),
-      el('p', { class: 'field-note', text: 'Or select one text box or graphic to give just that a finish.' }));
+    box.append(el('h4', { text: 'Finish' }), el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt', onclick: () => { const one = App.mode === 'flat' ? selItem() : null; if (one && (one.type === 'text' || one.type === 'image')) { one.finish = k; trackEd('finish_picked', { finish: label, on: one.type === 'image' ? 'graphic' : one.type }); commit(); changed(true); toast(`${label} on the selected ${one.type === 'image' ? 'graphic' : 'words'} only`); return; } trackEd('finish_picked', { finish: label, on: 'all words' }); setAllText(it => { it.finish = k; }, n => `${label} on ${n} text box${n === 1 ? '' : 'es'}`); } }, [el('i', { class: k }), el('span', { text: label })]))),
+      el('p', { class: 'field-note', text: 'With a text box or graphic selected, only that one changes. With nothing selected, every text box changes.' }));
     const sel = el('select', { id: 'gsm', onchange: e => { pc.gsm = +e.target.value; Stage.setThickness(gsmToMm(pc.gsm)); touch(); buildLeft(); } });
     for (const v of [160, 200, 230, 250, 270, 300, 350, 400]) { const ok = v >= f.paper.min && v <= f.paper.max; sel.append(el('option', { value: v, text: `${v} gsm${v === f.paper.rec ? ' — recommended' : ok ? '' : ' — not ideal'}` })); }
     sel.value = pc.gsm || f.paper.rec;
@@ -1775,9 +1783,11 @@ async function boot() {
   initEditor(); buildSidebar();
 
   // wiring
-  $('#home-link').onclick = e => { e.preventDefault(); renderHome(); };
-  $('#ed-home').onclick = () => { App.sel = null; renderHome(); };
-  $('#ed-logo').onclick = e => { e.preventDefault(); App.sel = null; renderHome(); };
+  $('#home-link').onclick = e => { e.preventDefault(); goHome(); };
+  $('#ed-home').onclick = () => { App.sel = null; goHome(); };
+  $('#ed-logo').onclick = e => { e.preventDefault(); App.sel = null; goHome(); };
+  // browser Back leaves the editor for the studio home
+  window.addEventListener('popstate', e => { if (App.view === 'editor' && e.state?.ls !== 'editor') { App.sel = null; App.filter = null; renderHome(); } });
   $('#new-btn').onclick = () => openNew('new');
   $('#new-btn-2').onclick = () => openNew('new');
   $('#new-back').onclick = () => NP.mode === 'add' && App.piece ? openEditor() : renderHome();
@@ -1788,7 +1798,7 @@ async function boot() {
   $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : accountMenu(b));
   $('#ooh-link').onclick = () => { location.hash = 'ooh-butter'; openOohButter(); };
   $('#proj-search').oninput = renderProjectGrid; $('#proj-sort').onchange = renderProjectGrid;
-  $$('[data-go="home"]').forEach(b => b.onclick = () => renderHome());
+  $$('[data-go="home"]').forEach(b => b.onclick = () => goHome());
   $$('[data-go="editor"]').forEach(b => b.onclick = () => App.piece ? openEditor() : renderHome());
   $('#undo').onclick = undo; $('#redo').onclick = redo;
   $$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));

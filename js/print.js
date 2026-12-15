@@ -64,6 +64,11 @@ function preflight(f, design) {
       }
     }
   }
+  // example words from the templates that a tester could print without noticing
+  const SAMPLE = /\b(Maya|Alex|June’s|Linden Row|Orchard Lane|example\.com)\b/;
+  for (const side of ['outside', 'inside']) for (const it of design[side].items) {
+    if (it.type === 'text' && SAMPLE.test(it.text || '')) warn.unshift(`“${it.text.split('\n')[0].slice(0, 24)}” (${side}) still has example words from the template. Change them before printing.`);
+  }
   return [...new Set(warn)];
 }
 
