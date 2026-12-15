@@ -5944,7 +5944,7 @@
     ],
     "pack": "Flourishes & Vignettes",
     "group": "Flourishes & vignettes",
-    "w": 689,
+    "w": 529,
     "h": 460,
     "dominant": "#eaaca5",
     "palette": [
@@ -5983,8 +5983,8 @@
     ],
     "pack": "Flourishes & Vignettes",
     "group": "Flourishes & vignettes",
-    "w": 721,
-    "h": 310,
+    "w": 751,
+    "h": 306,
     "dominant": "#858b4f",
     "palette": [
       [
@@ -6079,6 +6079,311 @@
       ],
       [
         "#f0ca7e",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "flourish-ink-cartouche",
+    "file": "flourish-ink-cartouche.png",
+    "name": "Ink cartouche",
+    "kind": "frame",
+    "tags": [
+      "blue",
+      "ink",
+      "cartouche",
+      "frame",
+      "flourish",
+      "traditional",
+      "vintage",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 649,
+    "h": 467,
+    "dominant": "#415789",
+    "palette": [
+      [
+        "#415789",
+        0.31
+      ],
+      [
+        "#3c5183",
+        0.25
+      ],
+      [
+        "#4c6294",
+        0.25
+      ],
+      [
+        "#364a7b",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "vignette-swallows-ribbon",
+    "file": "vignette-swallows-ribbon.png",
+    "name": "Swallows with ribbon",
+    "kind": "motif",
+    "tags": [
+      "blue",
+      "pink",
+      "swallow",
+      "bird",
+      "ribbon",
+      "wedding",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 764,
+    "h": 361,
+    "dominant": "#dab0a6",
+    "palette": [
+      [
+        "#dab0a6",
+        0.34
+      ],
+      [
+        "#565a74",
+        0.32
+      ],
+      [
+        "#3a4663",
+        0.24
+      ],
+      [
+        "#a7878c",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "wreath-berry-crescent",
+    "file": "wreath-berry-crescent.png",
+    "name": "Berry crescent wreath",
+    "kind": "frame",
+    "tags": [
+      "red",
+      "terracotta",
+      "green",
+      "berries",
+      "wreath",
+      "crescent",
+      "autumn",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 675,
+    "h": 478,
+    "dominant": "#837e48",
+    "palette": [
+      [
+        "#837e48",
+        0.32
+      ],
+      [
+        "#b76944",
+        0.29
+      ],
+      [
+        "#958a52",
+        0.21
+      ],
+      [
+        "#83713f",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "vignette-forget-me-not",
+    "file": "vignette-forget-me-not.png",
+    "name": "Forget-me-nots",
+    "kind": "motif",
+    "tags": [
+      "blue",
+      "forget-me-not",
+      "flower",
+      "sprig",
+      "small",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 670,
+    "h": 342,
+    "dominant": "#8093cc",
+    "palette": [
+      [
+        "#8093cc",
+        0.51
+      ],
+      [
+        "#7d7d59",
+        0.4
+      ]
+    ]
+  },
+  {
+    "id": "wash-butter",
+    "file": "wash-butter.png",
+    "name": "Butter colour wash",
+    "kind": "background",
+    "tags": [
+      "yellow",
+      "butter",
+      "wash",
+      "watercolour",
+      "paper",
+      "background",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Paper Washes",
+    "group": "Paper colour washes",
+    "w": 387,
+    "h": 504,
+    "dominant": "#fae29a",
+    "palette": [
+      [
+        "#fae29a",
+        0.29
+      ],
+      [
+        "#fadd89",
+        0.29
+      ],
+      [
+        "#fae7b0",
+        0.24
+      ],
+      [
+        "#fad772",
+        0.19
+      ]
+    ]
+  },
+  {
+    "id": "wash-blush",
+    "file": "wash-blush.png",
+    "name": "Blush colour wash",
+    "kind": "background",
+    "tags": [
+      "pink",
+      "blush",
+      "wash",
+      "watercolour",
+      "paper",
+      "background",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Paper Washes",
+    "group": "Paper colour washes",
+    "w": 405,
+    "h": 520,
+    "dominant": "#f7c8c5",
+    "palette": [
+      [
+        "#f7c8c5",
+        0.28
+      ],
+      [
+        "#f9d9d6",
+        0.28
+      ],
+      [
+        "#f8d1cd",
+        0.26
+      ],
+      [
+        "#f5bbb8",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "wash-cornflower",
+    "file": "wash-cornflower.png",
+    "name": "Cornflower colour wash",
+    "kind": "background",
+    "tags": [
+      "blue",
+      "cornflower",
+      "wash",
+      "watercolour",
+      "paper",
+      "background",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Paper Washes",
+    "group": "Paper colour washes",
+    "w": 397,
+    "h": 520,
+    "dominant": "#d1dbf4",
+    "palette": [
+      [
+        "#d1dbf4",
+        0.29
+      ],
+      [
+        "#beccf0",
+        0.28
+      ],
+      [
+        "#c7d3f2",
+        0.25
+      ],
+      [
+        "#a9beec",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "wash-sage",
+    "file": "wash-sage.png",
+    "name": "Sage colour wash",
+    "kind": "background",
+    "tags": [
+      "green",
+      "sage",
+      "wash",
+      "watercolour",
+      "paper",
+      "background",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Paper Washes",
+    "group": "Paper colour washes",
+    "w": 404,
+    "h": 526,
+    "dominant": "#d8dbbd",
+    "palette": [
+      [
+        "#d8dbbd",
+        0.29
+      ],
+      [
+        "#d2d6b3",
+        0.25
+      ],
+      [
+        "#dfe1c8",
+        0.25
+      ],
+      [
+        "#c8cda2",
         0.2
       ]
     ]
