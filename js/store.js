@@ -9,7 +9,7 @@ const Store = (() => {
   const queue = new Map(); // project id → { running, next }
 
   const lsRead = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
-  const lsWrite = list => { try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch { /* storage full or blocked */ } };
+  const lsWrite = list => { try { localStorage.setItem(LS_KEY, JSON.stringify(list)); return true; } catch { return false; /* storage full or blocked */ } };
 
   async function init() {
     if (!window.claude?.use) return mode;
@@ -34,27 +34,29 @@ const Store = (() => {
   async function write(p) {
     const body = JSON.parse(JSON.stringify(p));
     if (mode === 'cloud') {
-      try { await db.doc(`${base}/${p.id}`).set(body); return; }
+      try { await db.doc(`${base}/${p.id}`).set(body); return true; }
       catch { mode = 'local'; }
     }
-    const all = lsRead().filter(x => x.id !== p.id); all.unshift(body); lsWrite(all);
+    const all = lsRead().filter(x => x.id !== p.id); all.unshift(body); return lsWrite(all);
   }
 
   // One write at a time per project; the latest state always wins.
   function save(p) {
+    if (p.shared && typeof Share !== 'undefined') return Share.save(p); // shared projects live online, see js/share.js
     const q = queue.get(p.id) || { running: false, next: null };
     queue.set(p.id, q);
     q.next = p;
     if (q.running) return;
     const run = async () => {
       q.running = true;
-      while (q.next) { const cur = q.next; q.next = null; await write(cur); Store.onSaved && Store.onSaved(mode); }
+      while (q.next) { const cur = q.next; q.next = null; let ok = false; try { ok = await write(cur); } catch { ok = false; } Store.onSaved && Store.onSaved(mode, ok, cur); }
       q.running = false;
     };
     run();
   }
 
   async function remove(id) {
+    if (String(id).startsWith('sh-')) return; // shared projects are left or deleted through Share
     if (mode === 'cloud') { try { await db.doc(`${base}/${id}`).delete(); return; } catch { mode = 'local'; } }
     lsWrite(lsRead().filter(x => x.id !== id));
   }

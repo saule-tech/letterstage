@@ -18,6 +18,7 @@ const CATEGORIES = [
   { id: 'invites', name: 'Invitations', blurb: 'Invitations, RSVP and details cards' },
   { id: 'table', name: 'Table', blurb: 'Menus, place cards and table numbers' },
   { id: 'tags', name: 'Tags & labels', blurb: 'Gift tags, name tags, stickers and labels' },
+  { id: 'gifting', name: 'Food gifts', blurb: 'Jar lids and labels, bag toppers, fudge bands and ingredient cards', isNew: true },
   { id: 'planning', name: 'Paper & planning', blurb: 'Calendars, planners, notepads, journals, lists and habit trackers', isNew: true },
   { id: 'editorial', name: 'Editorial & booklets', blurb: 'Newsletters, programmes, recipe cards and folded guides', isNew: true },
   { id: 'wrap', name: 'Envelopes & wrapping', blurb: 'Envelopes, liners, ribbon and wrapping paper' },
@@ -50,7 +51,7 @@ const FORMATS = [
     panels: [R(100, 0, 100, 150, 'arch'), R(0, 0, 100, 150, 'arch')], hinges: [{ p: 0, c: 1, closed: 178, open: 48 }],
     roles: { cover: ['outside', 1], back: ['outside', 0], inL: ['inside', 1], inR: ['inside', 0] },
     paper: { min: 250, max: 300, rec: 270 } },
-  { id: 'gatefold', cat: 'cards', kind: 'gatefold', premium: true, name: 'Gatefold card', size: 'Opens from the middle · 100 × 150 mm', pose: 'stand',
+  { id: 'gatefold', cat: 'cards', kind: 'gatefold', name: 'Gatefold card', size: 'Opens from the middle · 100 × 150 mm', pose: 'stand',
     panels: [R(50, 0, 100, 150), R(0, 0, 50, 150), R(150, 0, 50, 150)],
     hinges: [{ p: 0, c: 1, closed: 178, open: 38, delay: 0 }, { p: 0, c: 2, closed: 176, open: 38, delay: 0.12 }],
     roles: { flapL: ['outside', 1], flapR: ['outside', 2], back: ['outside', 0], inL: ['inside', 1], inC: ['inside', 0], inR: ['inside', 2] },
@@ -66,7 +67,7 @@ const FORMATS = [
 
   { id: 'invite', cat: 'invites', kind: 'invite', name: 'Invitation', size: '5 × 7 in · 127 × 178 mm', pose: 'lie',
     panels: FLAT(127, 178), hinges: [], roles: FR, paper: { min: 250, max: 350, rec: 300 } },
-  { id: 'scallop', cat: 'invites', kind: 'invite', premium: true, name: 'Scalloped invitation', size: 'Die-cut · 127 × 178 mm', pose: 'lie',
+  { id: 'scallop', cat: 'invites', kind: 'invite', name: 'Scalloped invitation', size: 'Die-cut · 127 × 178 mm', pose: 'lie',
     panels: FLAT(127, 178, 'scallop'), hinges: [], roles: FR, paper: { min: 270, max: 350, rec: 300 } },
   { id: 'rsvp', cat: 'invites', kind: 'stack', name: 'RSVP card', size: 'A7 · 89 × 127 mm', pose: 'lie',
     panels: FLAT(89, 127), hinges: [], roles: FR, paper: { min: 250, max: 350, rec: 300 }, copy: 'rsvp' },
@@ -75,7 +76,7 @@ const FORMATS = [
 
   { id: 'menu', cat: 'table', kind: 'menu', name: 'Menu', size: 'DL · 99 × 210 mm', pose: 'lie',
     panels: FLAT(99, 210), hinges: [], roles: FR, paper: { min: 200, max: 300, rec: 250 } },
-  { id: 'archmenu', cat: 'table', kind: 'menu', premium: true, name: 'Arch menu', size: 'Die-cut · 105 × 220 mm', pose: 'lie',
+  { id: 'archmenu', cat: 'table', kind: 'menu', name: 'Arch menu', size: 'Die-cut · 105 × 220 mm', pose: 'lie',
     panels: FLAT(105, 220, 'arch'), hinges: [], roles: FR, paper: { min: 250, max: 300, rec: 270 } },
   { id: 'placecard', cat: 'table', kind: 'tent', name: 'Place card', size: 'Tent · 90 × 50 mm folded', pose: 'tent',
     panels: [R(0, 0, 90, 50), R(0, 50, 90, 50)], hinges: [{ p: 0, c: 1, closed: 178, open: 118 }],
@@ -96,7 +97,7 @@ const FORMATS = [
     roles: FR, paper: { min: 300, max: 400, rec: 350 } },
   { id: 'sticker', cat: 'tags', kind: 'stack', name: 'Round sticker', size: 'Die-cut · 60 mm', pose: 'lie', sticker: true, oneSided: true,
     panels: FLAT(60, 60, 'circle'), hinges: [], roles: FR, paper: { min: 80, max: 160, rec: 120 }, copy: 'sticker' },
-  { id: 'stampsticker', cat: 'tags', kind: 'stack', premium: true, name: 'Stamp sticker', size: 'Perforated · 50 × 62 mm', pose: 'lie', sticker: true, oneSided: true,
+  { id: 'stampsticker', cat: 'tags', kind: 'stack', name: 'Stamp sticker', size: 'Perforated · 50 × 62 mm', pose: 'lie', sticker: true, oneSided: true,
     panels: FLAT(50, 62, 'stamp'), hinges: [], roles: FR, paper: { min: 80, max: 160, rec: 120 }, copy: 'stampsticker' },
   { id: 'bottlelabel', cat: 'tags', kind: 'stack', name: 'Bottle label', size: 'Rounded · 90 × 110 mm', pose: 'lie', sticker: true, oneSided: true,
     panels: FLAT(90, 110, 'rounded'), hinges: [], roles: FR, paper: { min: 80, max: 160, rec: 120 }, copy: 'bottle' },
@@ -105,14 +106,14 @@ const FORMATS = [
     panels: FLAT(148, 210), hinges: [], roles: FR, paper: { min: 100, max: 160, rec: 120 }, copy: 'letter' },
   { id: 'notepad', cat: 'planning', also: ['business'], kind: 'stack', name: 'Notepad', size: 'A6 pad · 105 × 148 mm', pose: 'lie', stack: 9, oneSided: true,
     panels: FLAT(105, 148), hinges: [], roles: FR, paper: { min: 90, max: 120, rec: 100 }, copy: 'notepad' },
-  { id: 'scallopnote', cat: 'planning', kind: 'stack', premium: true, name: 'Scalloped notepad', size: 'Die-cut pad · 100 × 150 mm', pose: 'lie', stack: 9, oneSided: true,
+  { id: 'scallopnote', cat: 'planning', kind: 'stack', name: 'Scalloped notepad', size: 'Die-cut pad · 100 × 150 mm', pose: 'lie', stack: 9, oneSided: true,
     panels: FLAT(100, 150, 'bumps'), hinges: [], roles: FR, paper: { min: 90, max: 120, rec: 100 }, copy: 'notepad' },
   { id: 'bookmark', cat: 'planning', kind: 'stack', name: 'Bookmark', size: '50 × 170 mm', pose: 'lie',
     panels: FLAT(50, 170, 'tag'), hinges: [], holes: [{ x: 25, y: 9, r: 2.5 }], roles: FR, paper: { min: 300, max: 400, rec: 350 }, copy: 'bookmark' },
 
   { id: 'envelope', cat: 'wrap', kind: 'envelope', name: 'Envelope', size: 'C6 · fits A6 cards · 162 × 114 mm', pose: 'lie', extras: ['postal'],
     ...envelopeNet(162, 114, 24, 66, 56, 'point'), paper: { min: 90, max: 160, rec: 120 } },
-  { id: 'minienvelope', cat: 'wrap', kind: 'envelope', premium: true, name: 'Scalloped mini envelope', size: 'C7 · fits tags & notes · 114 × 81 mm', pose: 'lie', extras: ['postal'],
+  { id: 'minienvelope', cat: 'wrap', kind: 'envelope', name: 'Scalloped mini envelope', size: 'C7 · fits tags & notes · 114 × 81 mm', pose: 'lie', extras: ['postal'],
     ...envelopeNet(114, 81, 18, 48, 40, 'scallop'), paper: { min: 90, max: 160, rec: 120 } },
   { id: 'liner', cat: 'wrap', kind: 'stack', name: 'Envelope liner', size: 'For C6 envelopes · 150 × 150 mm', pose: 'lie', oneSided: true,
     panels: FLAT(150, 150, 'liner'), hinges: [], roles: FR, paper: { min: 80, max: 120, rec: 90 }, copy: 'liner' },
@@ -123,7 +124,7 @@ const FORMATS = [
 
   { id: 'bizcard', cat: 'business', kind: 'stack', copy: 'biz', name: 'Business card', size: '85 × 55 mm', pose: 'lie',
     panels: FLAT(85, 55), hinges: [], roles: FR, paper: { min: 300, max: 400, rec: 350 } },
-  { id: 'stampbiz', cat: 'business', kind: 'stack', copy: 'biz', premium: true, name: 'Stamp-edge business card', size: 'Perforated · 85 × 55 mm', pose: 'lie',
+  { id: 'stampbiz', cat: 'business', kind: 'stack', copy: 'biz', name: 'Stamp-edge business card', size: 'Perforated · 85 × 55 mm', pose: 'lie',
     panels: FLAT(85, 55, 'stamp'), hinges: [], roles: FR, paper: { min: 300, max: 400, rec: 350 } },
   { id: 'letterhead', cat: 'business', kind: 'stack', name: 'Letterhead', size: 'A5 · 148 × 210 mm', pose: 'lie', oneSided: true, also: ['planning'],
     panels: FLAT(148, 210), hinges: [], roles: FR, paper: { min: 100, max: 160, rec: 120 }, copy: 'letterhead' },
@@ -164,6 +165,26 @@ const FORMATS = [
   { id: 'evite', cat: 'digital', kind: 'stack', name: 'Digital invitation', size: 'Phone · 1080 × 1920 px', pose: 'lie', digital: true, oneSided: true,
     panels: FLAT(90, 160), hinges: [], roles: FR, paper: { min: 0, max: 0, rec: 0 }, copy: 'evite' },
 ];
+// Food gifts: everything to wrap and label a homemade present, from the jar to the ingredients.
+FORMATS.push(
+  { id: 'jarlid', cat: 'gifting', kind: 'stack', name: 'Jar lid label', size: 'Round sticker · 64 mm', pose: 'lie', sticker: true, oneSided: true,
+    panels: FLAT(64, 64, 'circle'), hinges: [], roles: FR, paper: { min: 80, max: 160, rec: 120 }, copy: 'jarlid',
+    guide: ['Smooth it onto a clean, dry lid from the middle out. For a fabric cover, cut a circle about 30 mm wider than the lid, tie it with twine and stick the label on top.'] },
+  { id: 'jarlabel', cat: 'gifting', kind: 'stack', name: 'Jar label', size: 'Sticker · 95 × 55 mm', pose: 'lie', sticker: true, oneSided: true,
+    panels: FLAT(95, 55, 'rounded'), hinges: [], roles: FR, paper: { min: 80, max: 160, rec: 120 }, copy: 'jarlabel',
+    guide: ['Stick it on once the jar has cooled, so the label stays flat.'] },
+  { id: 'bagtopper', cat: 'gifting', kind: 'topper', name: 'Bag topper', size: 'Folds over a bag · 100 × 65 mm folded', pose: 'tent', oneSided: true, noShapes: true,
+    panels: [R(0, 0, 100, 65), R(0, 65, 100, 65)], hinges: [{ p: 0, c: 1, closed: 178, open: 150 }],
+    holes: [{ x: 38, y: 55, r: 2.5 }, { x: 62, y: 55, r: 2.5 }, { x: 38, y: 75, r: 2.5 }, { x: 62, y: 75, r: 2.5 }],
+    roles: { front: ['outside', 1], back: ['outside', 0] }, paper: { min: 200, max: 300, rec: 250 },
+    guide: ['Fold the top of a paper bag over twice, slip the topper over it and staple through the holes, or thread twine through them and tie a bow.'] },
+  { id: 'fudgeband', cat: 'gifting', kind: 'stack', name: 'Fudge band', size: 'Wraps a box · 210 × 40 mm', pose: 'lie', oneSided: true, noShapes: true,
+    panels: FLAT(210, 40), hinges: [], roles: FR, paper: { min: 100, max: 160, rec: 120 }, copy: 'band',
+    guide: ['Wrap the band round the box or parcel and glue the plain end under the printed end.'] },
+  { id: 'ingredients', cat: 'gifting', kind: 'stack', name: 'Ingredients card', size: 'What’s inside · 85 × 55 mm', pose: 'lie',
+    panels: FLAT(85, 55), hinges: [], roles: FR, paper: { min: 250, max: 350, rec: 300 }, copy: 'ingredients',
+    guide: ['Check every ingredient and allergen against your own recipe before you give it.'] },
+);
 // Custom die-cut shapes: our difference from square-only stationery sites.
 FORMATS.push(
   { id: 'wavyinvite', cat: 'invites', kind: 'invite', name: 'Wavy invitation', size: 'Die-cut · 127 × 178 mm', pose: 'lie',
@@ -172,11 +193,11 @@ FORMATS.push(
     panels: FLAT(120, 88, 'cloud'), hinges: [], roles: FR, paper: { min: 250, max: 350, rec: 300 }, copy: 'rsvp' },
   { id: 'ticket', cat: 'invites', kind: 'stack', name: 'Ticket details card', size: 'Die-cut · 127 × 80 mm', pose: 'lie',
     panels: FLAT(127, 80, 'ticket'), hinges: [], roles: FR, paper: { min: 250, max: 350, rec: 300 }, copy: 'details' },
-  { id: 'butterfly', cat: 'cards', kind: 'stack', premium: true, name: 'Butterfly card', size: 'Die-cut · 150 × 112 mm', pose: 'lie',
+  { id: 'butterfly', cat: 'cards', kind: 'stack', name: 'Butterfly card', size: 'Die-cut · 150 × 112 mm', pose: 'lie',
     panels: FLAT(150, 112, 'butterfly'), hinges: [], roles: FR, paper: { min: 300, max: 400, rec: 350 }, copy: 'butterfly' },
-  { id: 'pear', cat: 'cards', kind: 'stack', premium: true, name: 'Pear card', size: 'Die-cut · 100 × 140 mm', pose: 'lie',
+  { id: 'pear', cat: 'cards', kind: 'stack', name: 'Pear card', size: 'Die-cut · 100 × 140 mm', pose: 'lie',
     panels: FLAT(100, 140, 'pear'), hinges: [], roles: FR, paper: { min: 300, max: 400, rec: 350 }, copy: 'pear' },
-  { id: 'tiered', cat: 'cards', kind: 'gatefold', premium: true, name: 'Arched gatefold', size: 'Stands open · 180 × 140 mm', pose: 'stand',
+  { id: 'tiered', cat: 'cards', kind: 'gatefold', name: 'Arched gatefold', size: 'Stands open · 180 × 140 mm', pose: 'stand',
     panels: [R(45, 0, 90, 140, 'arch'), R(0, 34, 45, 106, 'arch'), R(135, 34, 45, 106, 'arch')],
     hinges: [{ p: 0, c: 1, closed: 178, open: 34, delay: 0 }, { p: 0, c: 2, closed: 176, open: 34, delay: 0.12 }],
     roles: { flapL: ['outside', 1], flapR: ['outside', 2], back: ['outside', 0], inL: ['inside', 1], inC: ['inside', 0], inR: ['inside', 2] },
@@ -197,10 +218,10 @@ const SHAPE_LIB = [
   { id: 'cloud', name: 'Cloud' }, { id: 'ticket', name: 'Ticket' }, { id: 'deckle', name: 'Deckled edge' },
   { id: 'stamp', name: 'Stamp edge' }, { id: 'circle', name: 'Round' }, { id: 'tag', name: 'Tag' },
   { id: 'scalloptop', name: 'Scallop top', fold: true }, { id: 'wavytop', name: 'Wavy top', fold: true }, { id: 'cloudtop', name: 'Tiered top', fold: true },
-  { id: 'butterfly', name: 'Butterfly', premium: true }, { id: 'pear', name: 'Pear', premium: true }, { id: 'heart', name: 'Heart', premium: true }, { id: 'lemonshape', name: 'Lemon', premium: true },
+  { id: 'butterfly', name: 'Butterfly' }, { id: 'pear', name: 'Pear' }, { id: 'heart', name: 'Heart' }, { id: 'lemonshape', name: 'Lemon' },
 ];
 function shapeOptions(f) {
-  if (f.digital || ['envelope', 'ribbon', 'wrap', 'tent'].includes(f.kind) || f.id === 'liner') return [];
+  if (f.digital || f.noShapes || ['envelope', 'ribbon', 'wrap', 'tent'].includes(f.kind) || f.id === 'liner') return [];
   if (f.hinges.length) return SHAPE_LIB.filter(s => s.fold || s.id === 'rect');
   return SHAPE_LIB;
 }
@@ -216,6 +237,7 @@ function pieceFormat(pc) {
 
 // Ready-made sets: pick one style, fill in details once, get every piece.
 const COLLECTIONS = [
+  { id: 'giving', name: 'Homemade gifts', blurb: 'Jar lid, jar label, bag topper, fudge band, gift tag, ingredients card and recipe card', formats: ['jarlid', 'jarlabel', 'bagtopper', 'fudgeband', 'tag', 'ingredients', 'recipe'], style: 'folkmarket' },
   { id: 'business-set', name: 'Business set', blurb: 'Business card, notepad and letterhead that match', formats: ['bizcard', 'notepad', 'letterhead', 'compliment'], details: true, style: 'atelier' },
   { id: 'wedding-suite', name: 'Wedding suite', blurb: 'Invitation, RSVP, details card and envelope', formats: ['invite', 'rsvp', 'details', 'envelope'], style: 'poppy' },
   { id: 'dinner-party', name: 'Dinner party', blurb: 'Invitation, menu, place card and table number', formats: ['invite', 'menu', 'placecard', 'tablenumber'], style: 'tomato' },

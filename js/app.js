@@ -6,6 +6,12 @@ const track = (name, data) => { try { window.umami?.track(name, data); } catch {
 // editor choices: every event carries the piece's template and format so choices can be compared per template
 const colourName = c => { const k = typeof PAL !== 'undefined' && Object.entries(PAL).find(([, v]) => v.toLowerCase() === String(c).toLowerCase()); return k ? k[0] : String(c || 'none').toLowerCase(); };
 const trackEd = (name, data) => track(name, { template: App.piece?.styleKey || 'unknown', format: App.piece?.formatId || 'unknown', ...data });
+// designs that sat behind Plus / the $4 unlock before the free test version; still counted so we can see demand for them
+const PREMIUM = { formats: ['gatefold', 'scallop', 'archmenu', 'stampsticker', 'scallopnote', 'minienvelope', 'stampbiz', 'butterfly', 'pear', 'tiered'], shapes: ['butterfly', 'pear', 'heart', 'lemonshape'], looks: ['painted', 'candy', 'meadow'] };
+const trackPremium = (kind, name, from) => { if (PREMIUM[kind + 's']?.includes(name)) track('premium_design_used', { kind, name, from }); };
+const isPremiumPiece = pc => !!pc && (PREMIUM.formats.includes(pc.formatId) || PREMIUM.looks.includes(pc.styleKey));
+// Invite (shared projects) only shows once Supabase keys are in js/site-config.js, or with ?invite-preview in the address to try the one-browser preview
+const INVITE_ON = (() => { const c = window.LETTERSTAGE_SHARE || {}; return !!(c.url && c.anonKey) || /[?&]invite-preview\b/.test(location.search); })();
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, attrs = {}, kids = []) => {
@@ -101,10 +107,49 @@ function touch(project = App.project) {
   saveTimer = setTimeout(() => Store.save(project), 600);
   $('#save-state').textContent = 'Saving…';
 }
-Store.onSaved = () => { $('#save-state').textContent = '✓ Saved'; };
+// Only say "Saved" when the browser really kept it. If storage is full, say so and offer a copy to keep.
+let saveWarned = false;
+Store.onSaved = (mode, ok, p) => {
+  const st = $('#save-state');
+  if (ok !== false) { st.textContent = mode === 'shared' ? '✓ Saved for everyone' : '✓ Saved'; st.classList.remove('save-bad'); saveWarned = false; return; }
+  if (mode === 'shared') { st.textContent = 'Not saved'; st.classList.add('save-bad'); if (!saveWarned) { saveWarned = true; toast('Couldn’t save your change for everyone. Check your connection; it will try again with your next change.'); } return; }
+  st.textContent = 'Not saved'; st.classList.add('save-bad');
+  if (!saveWarned) { saveWarned = true; toast('Not saved: this browser is full', { label: 'Download a copy', fn: () => exportProject(p || App.project) }); }
+};
+// A project as one file you can keep, email to yourself or open on another device.
+function exportProject(p = App.project) {
+  if (!p) return;
+  const blob = new Blob([JSON.stringify({ letterstage: 1, project: p }, null, 1)], { type: 'application/json' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: `${(p.name || 'project').replace(/[^\w\- ]+/g, '').trim() || 'project'}.letterstage.json` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  track('project_exported', { pieces: p.pieces.length });
+}
+function importProject() {
+  const inp = el('input', { type: 'file', accept: '.json,application/json' });
+  inp.addEventListener('change', async () => {
+    const file = inp.files[0]; if (!file) return;
+    try {
+      const data = JSON.parse(await file.text()), src = data.project || data;
+      if (!src || !Array.isArray(src.pieces) || !src.pieces.every(pc => FORMAT[pc.formatId])) throw new Error('not a project');
+      const p = JSON.parse(JSON.stringify(src));
+      delete p.shared; p.id = pid(); p.name = (p.name || 'Imported project') + (App.projects.some(x => x.name === p.name) ? ' (copy)' : ''); p.createdAt = p.updatedAt = Date.now();
+      for (const pc of p.pieces) pc.id = pid();
+      App.projects.push(p); Store.save(p); await loadUploads(p);
+      track('project_imported', { pieces: p.pieces.length });
+      openProject(p);
+    } catch (e) { toast('That file isn’t a Letterstage project. Try a file you downloaded with “Download a copy”.'); }
+  });
+  inp.click();
+}
 
+// A theme's edge (Folk market's wavy cut, say) goes on pieces that would otherwise be plain rectangles.
+function themeEdge(f, styleKey) {
+  const e = STYLES[styleKey]?.edge;
+  return e && ['rect', 'rounded'].includes(f.panels[0].shape) && shapeOptions(f).some(s => s.id === e) ? e : null;
+}
 function newPiece(formatId, styleKey = 'garden', name, details, shape) {
   const f = FORMAT[formatId];
+  shape = shape || themeEdge(f, styleKey);
   const pc = { id: pid(), name: name || f.name, formatId, styleKey: styleKey || 'garden', shape: shape || null, design: null, rev: 0, gsm: f.paper.rec };
   pc.design = buildDesign(pieceFormat(pc), pc.styleKey, details);
   if (shape) pc.design.shape = shape;
@@ -112,6 +157,7 @@ function newPiece(formatId, styleKey = 'garden', name, details, shape) {
 }
 // The style most of a project's pieces use, so new pieces can match the suite.
 function suiteStyle(p) {
+  if (p.theme && STYLES[p.theme]) return p.theme;
   const n = {}; for (const pc of p.pieces) if (pc.styleKey && pc.styleKey !== 'blank') n[pc.styleKey] = (n[pc.styleKey] || 0) + 1;
   return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 }
@@ -193,7 +239,7 @@ const CAT_ICON = {
 const CAT_TINT = { cards: '#F9D7D2', invites: '#FBE3A0', table: '#D3DEF3', tags: '#E6DCF3', desk: '#DCE6CB', wrap: '#F9D3BC', business: '#E6E0D3', digital: '#CFE8E2' };
 const catIcon = id => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${CAT_ICON[id]}</g>`);
 
-const CAT_ART = { cards: 'cards', invites: 'invites', table: 'table', tags: 'tags', planning: 'planning', editorial: 'editorial', wrap: 'wrap', business: 'business', digital: 'digital' };
+const CAT_ART = { gifting: 'gifting', cards: 'cards', invites: 'invites', table: 'table', tags: 'tags', planning: 'planning', editorial: 'editorial', wrap: 'wrap', business: 'business', digital: 'digital' };
 const catArt = id => `assets/icons/cat-${CAT_ART[id] || 'desk'}.png`;
 
 /* collections: a shelf for projects (Weddings, Holidays…), plus favourites; kept in this browser */
@@ -224,7 +270,7 @@ function buildSidebar() {
 }
 
 const meta = p => p.example ? `Example suite · ${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} to change and make your own`
-  : `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} · edited ${ago(p.updatedAt)}`;
+  : `${p.shared ? `Shared with ${p.shared.members.length - 1 || 'nobody yet'} · ` : ''}${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} · edited ${ago(p.updatedAt)}`;
 
 // A flat-lay photo of a project: its pieces scattered on a linen tablecloth.
 const layCache = new Map();
@@ -296,8 +342,10 @@ function projectCard(p) {
       [p.fav ? 'Remove from favourites' : 'Add to favourites', () => { p.fav = !p.fav; Store.save(p); renderHome(); }],
       ...Colls.list().filter(c => c.id !== p.coll).map(c => [`Move to ${c.name}`, () => { p.coll = c.id; Store.save(p); renderHome(); toast(`Moved to ${c.name}`); }]),
       ...(p.coll ? [[`Take out of ${Colls.name(p.coll) || 'collection'}`, () => { delete p.coll; Store.save(p); renderHome(); }]] : []),
-      ['Duplicate', () => { const c = clone(p); c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now(); App.projects.push(c); Store.save(c); renderHome(); }],
-      ['Delete project', () => {
+      ...(p.shared || INVITE_ON ? [[p.shared ? 'People and invite links' : 'Invite people', () => Share.open(p)]] : []),
+      ['Duplicate', () => { const c = clone(p); delete c.shared; c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now(); App.projects.push(c); Store.save(c); renderHome(); }],
+      ['Download a copy', () => exportProject(p)],
+      p.shared ? [p.shared.role === 'owner' ? 'Delete for everyone' : 'Leave project', () => Share.leaveOrDelete(p), 'danger'] : ['Delete project', () => {
         App.projects = App.projects.filter(x => x !== p); renderHome();
         let undone = false; const t = setTimeout(() => { if (!undone) Store.remove(p.id); }, 6000);
         toast(`Deleted “${p.name}”`, { label: 'Undo', fn: () => { undone = true; clearTimeout(t); App.projects.push(p); renderHome(); } });
@@ -307,12 +355,12 @@ function projectCard(p) {
   return el('article', { class: 'proj', tabindex: 0, onclick: () => openProject(p), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openProject(p); } }, [heart,
     el('div', { class: 'sc-y' }, [el('div', { class: 'sc-x' }, [
       el('div', { class: 'proj-art' }, p.pieces.some(x => x.design) ? [el('img', { src: flatLay(p, 520, 390), alt: '' })] : [el('span', { class: 'proj-empty', text: 'No pieces yet' })]),
-      el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null]), el('small', { text: meta(p) })]), dots]),
+      el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null, p.shared ? el('i', { class: 'pill sh-pill', text: 'Shared' }) : null]), el('small', { text: meta(p) })]), p.shared ? Share.avatars(p) : null, dots]),
     ])])]);
 }
 
 /* ---------- new project / add pieces: one page, many pieces, straight into the editor ---------- */
-const POPULAR = ['cal-month', 'invite', 'bifold', 'menu', 'placecard', 'wavyinvite', 'cloudrsvp', 'envelope', 'archtag', 'butterfly', 'ticket'];
+const POPULAR = ['cal-month', 'invite', 'bifold', 'menu', 'placecard', 'jarlabel', 'bagtopper', 'wavyinvite', 'cloudrsvp', 'envelope', 'archtag', 'butterfly', 'ticket'];
 const NP = { mode: 'new', picked: [], cat: 'popular', style: 'garden', set: null, details: null };
 
 function openNew(mode = 'new', cat, coll = null) {
@@ -328,15 +376,14 @@ function openNew(mode = 'new', cat, coll = null) {
 
 function fmtTile(f) {
   const d = buildDesign(f, NP.style, NP.details), on = NP.picked.includes(f.id);
-  const tile = el('button', { type: 'button', class: 'fmt-tile' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: async () => {
+  const tile = el('button', { type: 'button', class: 'fmt-tile' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => {
     const has = NP.picked.includes(f.id);
-    if (!has && f.premium && !isUnlocked('fmt-' + f.id) && !(await paywall({ id: 'fmt-' + f.id, title: f.name, why: `${f.name} is a premium format: ${f.size}.`, art: () => foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 220, 160) }))) return;
     NP.picked = has ? NP.picked.filter(x => x !== f.id) : [...NP.picked, f.id];
     tile.classList.toggle('on', !has); tile.setAttribute('aria-pressed', String(!has));
     syncNewFoot(); if (NP.picked.length <= 1) renderLooks();
   } }, [
     foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 150, 108),
-    el('span', { class: 'fmt-txt' }, [el('b', {}, [f.name, f.premium ? el('i', { class: 'pill' + (isUnlocked('fmt-' + f.id) ? '' : ' lock'), text: '★' }) : null]), el('small', { text: f.size })]),
+    el('span', { class: 'fmt-txt' }, [el('b', { text: f.name }), el('small', { text: f.size })]),
     el('span', { class: 'tick', 'aria-hidden': 'true' }),
   ]);
   return tile;
@@ -375,10 +422,9 @@ function renderLooks() {
   sec.append(el('h2', { class: 'new-h2 sm', text: 'Pick a look' }), el('p', { class: 'new-sub', text: 'Every piece is designed to match, each in its own way. Change it any time.' }),
     el('div', { class: 'style-row' }, STYLE_ORDER.filter(k => k !== 'blank').map(key => {
       const st = STYLES[key];
-      return el('button', { type: 'button', class: 'mini-tpl' + (NP.style === key ? ' on' : ''), onclick: async () => {
-        if (st.premium && !isUnlocked('tpl-' + key) && !(await paywall({ id: 'tpl-' + key, title: st.name, why: `${st.name} is a premium template.`, art: () => el('img', { src: thumbnail(f, buildDesign(f, key), 'outside', 240).toDataURL(), alt: '' }) }))) return;
+      return el('button', { type: 'button', class: 'mini-tpl' + (NP.style === key ? ' on' : ''), onclick: () => {
         NP.style = key; renderNew();
-      } }, [el('img', { src: thumbnail(f, buildDesign(f, key, NP.details), 'outside', 110).toDataURL(), alt: '' }), el('small', {}, [st.name, st.premium && !isUnlocked('tpl-' + key) ? el('i', { class: 'pill lock', text: '★' }) : null])]);
+      } }, [el('img', { src: thumbnail(f, buildDesign(f, key, NP.details), 'outside', 110).toDataURL(), alt: '' }), el('small', { text: st.name })]);
     })));
   if (NP.details) {
     const form = el('div', { class: 'detail-form' });
@@ -400,9 +446,10 @@ function createFromNew() {
   if (!NP.picked.length) return;
   if (NP.mode === 'new') {
     const name = $('#np-name').value.trim() || NP.set?.name || 'Untitled project';
-    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)) };
+    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, theme: NP.style !== 'blank' ? NP.style : undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)) };
     App.projects.push(p); Store.save(p);
     track('template_picked', { template: NP.set?.id || NP.style, look: NP.style, pieces: NP.picked.length, from: NP.set ? 'ready-made set' : 'new project' });
+    NP.picked.forEach(f => trackPremium('format', f, 'new project')); trackPremium('look', NP.style, 'new project');
     openProject(p);
   } else {
     const added = NP.picked.map(id => newPiece(id, NP.style, undefined, App.project.details));
@@ -413,14 +460,14 @@ function createFromNew() {
 
 /* ---------- open a project: straight into the editor ---------- */
 async function openProject(p) {
-  App.project = p; await loadUploads(p);
+  App.project = p; registerLooks(p); await loadUploads(p);
   if (!p.pieces.length) { openNew('add'); return; }
   openPiece(p.pieces.find(x => x.id === p.lastPiece) || p.pieces[0]);
 }
 function openPiece(pc) {
   App.piece = pc; App.project.lastPiece = pc.id;
   if (!pc.design) { pc.styleKey ||= suiteStyle(App.project) || 'garden'; pc.design = buildDesign(pieceFormat(pc), pc.styleKey, App.project.details); touch(); }
-  openEditor();
+  openEditor(); Share.entered();
 }
 
 /* ======================================================================
@@ -478,6 +525,7 @@ function renderStrip() {
   s.append(el('button', { type: 'button', class: 'pc-chip tool', onclick: () => openNew('add') }, [el('b', { text: '+' }), el('span', { text: 'Add piece' })]),
     el('button', { type: 'button', class: 'pc-chip tool', onclick: openSuite }, [svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 15l9-4 9 4-9 4z"/><path d="M7 13V6l5-2v7M17 13V8l-5-4"/></g>'), el('span', { text: 'Suite in 3D' })]));
   requestAnimationFrame(() => s.querySelector('.pc-chip.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
+  Share.faces();
 }
 let stripTimer;
 const refreshStripSoon = () => { clearTimeout(stripTimer); stripTimer = setTimeout(() => { const img = $('#pieces-strip .pc-chip.on img'); if (img && App.piece) img.src = pieceThumb(App.piece, 120); }, 700); };
@@ -495,6 +543,7 @@ function popMenu(anchor, items) {
 function pieceMenu(anchor, pc) {
   const p = App.project;
   popMenu(anchor, [
+    ['Download a copy of this project', () => exportProject(p)],
     ['Duplicate piece', () => { const c = clone(pc); c.id = pid(); c.name = pc.name + ' (copy)'; p.pieces.splice(p.pieces.indexOf(pc) + 1, 0, c); touch(); openPiece(c); }],
     ['Delete piece', () => {
       const i = p.pieces.indexOf(pc); p.pieces.splice(i, 1); touch();
@@ -871,20 +920,27 @@ const TAB_TITLES = { templates: 'Design', graphics: 'Graphics', text: 'Text', pa
 const artThumbs = {};
 function artThumb(key) {
   if (artThumbs[key]) return artThumbs[key].cloneNode(true);
-  if (ART[key]?.painted) return el('img', { src: ART[key].src, alt: '', loading: 'lazy' });
+  if (ART[key]?.painted) { const im = el('img', { src: ART[key].thumb || ART[key].src, alt: '', loading: 'lazy', decoding: 'async' }); im.onerror = () => { if (im.src.indexOf(ART[key].src) < 0) im.src = ART[key].src; }; return im; }
   const a = ART[key], t = document.createElement('canvas'), s = 120 / Math.max(a.canvas.width, a.canvas.height);
   t.width = Math.max(1, Math.round(a.canvas.width * s)); t.height = Math.max(1, Math.round(a.canvas.height * s));
   t.getContext('2d').drawImage(a.canvas, 0, 0, t.width, t.height);
   const im = el('img', { src: t.toDataURL(), alt: '' }); artThumbs[key] = im; return im.cloneNode(true);
 }
+// The project's own theme colours come first, so every piece in a collection can share them.
+function themeSwatches() {
+  const st = STYLES[App.project?.theme || App.piece?.styleKey];
+  if (!st || st.blank) return [];
+  const own = st.swatches || [st.ink, st.accent, st.bg, st.inBg, st.inInk];
+  return [...new Set(own.map(c => c.toUpperCase()))].filter(c => !SWATCHES.some(x => x.toUpperCase() === c));
+}
 function swatchRow(current, onPick) {
-  const cur = (current || '').toLowerCase(), custom = cur && !SWATCHES.some(c => c.toLowerCase() === cur);
+  const theme = themeSwatches(), all = [...theme, ...SWATCHES];
+  const cur = (current || '').toLowerCase(), custom = cur && !all.some(c => c.toLowerCase() === cur);
   const picker = el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(current || '') ? current : '#183da4', 'aria-label': 'Custom colour' });
   picker.addEventListener('input', e => onPick(e.target.value, true));
   picker.addEventListener('change', e => onPick(e.target.value));
-  return el('div', { class: 'swatches' }, [...SWATCHES.map(c => el('button', {
-    type: 'button', class: 'sw' + (c.toLowerCase() === cur ? ' on' : ''), style: `--c:${c}`, title: SW_NAMES[c], 'aria-label': SW_NAMES[c], onclick: () => onPick(c),
-  })), el('label', { class: 'sw custom' + (custom ? ' on' : ''), style: custom ? `--c:${current}` : '', title: 'Pick any colour' }, [picker, el('span', { class: 'sr', text: 'Pick any colour' })]),
+  const swBtn = (c, name) => el('button', { type: 'button', class: 'sw' + (c.toLowerCase() === cur ? ' on' : ''), style: `--c:${c}`, title: name, 'aria-label': name, onclick: () => onPick(c) });
+  return el('div', { class: 'swatches' }, [...theme.map(c => swBtn(c, `${STYLES[App.project?.theme || App.piece?.styleKey]?.name || 'Theme'} colour`)), ...SWATCHES.map(c => swBtn(c, SW_NAMES[c])), el('label', { class: 'sw custom' + (custom ? ' on' : ''), style: custom ? `--c:${current}` : '', title: 'Pick any colour' }, [picker, el('span', { class: 'sr', text: 'Pick any colour' })]),
   el('button', { type: 'button', class: 'sw drop', title: 'Colour dropper: pick a colour from your design', 'aria-label': 'Pick a colour from the design', onclick: () => startDropper(c => onPick(c)) },
     svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4"/><path d="M16.8 3.2a2.1 2.1 0 0 1 3 3l-2.3 2.3-3-3z"/><path d="M15.5 8.5L7 17l-3 1 1-3 8.5-8.5"/></g>'))]);
 }
@@ -911,7 +967,9 @@ const searchBox = (value, ph, onInput) => el('label', { class: 'search' }, [svgI
 
 // Graphics: the vector library (sharp at any size), then shapes and postal marks.
 function artLibrary() {
-  const painted = PAINTED.filter(a => ART[a.key]);
+  const order = ['Painted florals', 'Watercolour florals', 'Flowers in vases', 'Folk birds & hands', 'Painted fruit', 'Butterflies & bows', 'Folk frames', 'Line frames', 'Painted frames & papers', 'Painted holiday', 'Vintage stamps'];
+  const rank = g => { const i = order.indexOf(g); return i < 0 ? order.length : i; };
+  const painted = PAINTED.filter(a => ART[a.key]).sort((a, b) => rank(a.group) - rank(b.group));
   if (typeof VECTOR_ART !== 'undefined') return [...painted, ...Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }))];
   if (typeof VECTOR_ART !== 'undefined') return Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }));
   return Object.entries(ASSET_DEFS).filter(([k]) => ART[k]).map(([k, d]) => ({ key: k, label: d.label, group: d.group }));
@@ -955,7 +1013,15 @@ function buildLeft() {
     const paint = () => {
       const q = (App.artQ || '').trim().toLowerCase(); list.innerHTML = '';
       const groups = {};
-      for (const a of artLibrary()) if (!q || a.label.toLowerCase().includes(q) || a.group.toLowerCase().includes(q)) (groups[a.group] ||= []).push(a);
+      const words = q.split(/\s+/).filter(Boolean), pick = App.artGroup;
+      const all = artLibrary(), names = [...new Set(all.map(a => a.group))];
+      list.append(el('div', { class: 'chips art-chips', role: 'group', 'aria-label': 'Kinds of graphics' }, ['All', ...names].map(g => el('button', { type: 'button', class: 'chip' + ((g === 'All' ? !pick : pick === g) ? ' on' : ''), 'aria-pressed': String(g === 'All' ? !pick : pick === g), onclick: () => { App.artGroup = g === 'All' ? null : g; paint(); }, text: g }))));
+      for (const a of all) {
+        if (pick && a.group !== pick) continue;
+        const hay = a.words || (a.label + ' ' + a.group).toLowerCase();
+        if (words.every(w => hay.includes(w))) (groups[a.group] ||= []).push(a);
+      }
+      if (q && !Object.keys(groups).length) list.append(el('p', { class: 'hint', text: 'No graphics match that. Try a colour, a flower or a word like frame.' }));
       for (const [g, items] of Object.entries(groups)) list.append(el('h4', { text: g }), el('div', { class: 'art-grid' }, items.map(a => el('button', { type: 'button', class: 'art', title: 'Add ' + a.label, onclick: () => addImage(a.key) }, [artThumb(a.key), el('span', { text: a.label })]))));
       const shapes = SHAPES.filter(([, l]) => !q || l.toLowerCase().includes(q) || 'shapes'.includes(q));
       if (shapes.length) list.append(el('h4', { text: 'Shapes & frames' }), el('div', { class: 'shape-grid' }, shapes.map(([k, label]) => el('button', { type: 'button', class: 'shape-btn', onclick: () => addShape(k) }, [el('span', { class: 'sh sh-' + k }), el('small', { text: label })]))));
@@ -1021,35 +1087,66 @@ function buildLeft() {
     box.append(el('h4', { text: 'Weight' }), el('div', { class: 'select' }, [sel]), el('p', { class: 'field-note', text: `${gsmToLb(pc.gsm || f.paper.rec)} lb cover · ${gsmToMm(pc.gsm || f.paper.rec)} mm thick · ${f.paper.min}–${f.paper.max} gsm works best` }),
       field('Card edges in 3D', el('div', { class: 'select' }, [stock])));
   } else if (tab === 'templates') {
+    box.append(lookMakerPanel());
     const base = FORMAT[pc.formatId], opts = shapeOptions(base);
     if (opts.length) {
       const cur = pc.shape || null, shapes = [{ id: null, name: 'Original' }, ...opts.filter(s => s.id !== base.panels[0].shape)];
       box.append(el('h4', { text: 'Shape' }), el('div', { class: 'shape-tpls' }, shapes.map(s => {
-        const f2 = pieceFormat({ formatId: pc.formatId, shape: s.id }), locked = s.premium && !isUnlocked('shape-' + s.id);
-        return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: async () => {
-          if (locked && !(await paywall({ id: 'shape-' + s.id, title: `${s.name} die-cut`, why: `Custom die-cut shapes are part of Plus.`, art: () => el('img', { src: thumbnail(f2, d, 'outside', 260).toDataURL(), alt: '' }) }))) return;
-          setShape(s.id);
-        } }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name }), s.premium ? el('i', { class: 'pill' + (locked ? ' lock' : ''), text: '★' }) : null]);
+        const f2 = pieceFormat({ formatId: pc.formatId, shape: s.id });
+        return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: () => setShape(s.id) }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name })]);
       })));
     }
+    const many = App.project.pieces.length > 1;
+    if (App.lookAll == null) App.lookAll = many;
     box.append(el('h4', { text: 'Look' }), el('p', { class: 'hint', style: 'margin-top:0', text: 'Your words and anything you added come with you. Undo brings the old look back.' }));
+    if (many) box.append(el('label', { class: 'chk', style: 'margin:0 0 10px' }, [el('input', { type: 'checkbox', checked: !!App.lookAll, onchange: e => { App.lookAll = e.target.checked; } }), `Change all ${App.project.pieces.length} pieces in this project`]));
     const grid = el('div', { class: 'mini-tpls' });
-    for (const key of STYLE_ORDER) {
-      const st = STYLES[key], dd = buildDesign(f, key, App.project.details), locked = st.premium && !isUnlocked('tpl-' + key);
-      grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: async () => {
-        if (locked && !(await paywall({ id: 'tpl-' + key, title: st.name, why: `${st.name} is a premium template.`, art: () => el('img', { src: thumbnail(f, dd, 'outside', 260).toDataURL(), alt: '' }) }))) return;
-        const was = pc.styleKey; pc.styleKey = key; const tex = D().texture, sh = D().shape;
-        track('template_picked', { template: key, look: key, format: pc.formatId, from: 'editor' });
-        pc.design = carryOver(D(), buildDesign(f, key, App.project.details), was, key); pc.design.texture = tex; if (sh) pc.design.shape = sh;
-        App.sel = null; commit(); changed(true); buildLeft();
-        toast(`Applied ${st.name}. Your words came with you`, { label: 'Undo', fn: undo });
-      } }, [el('img', { src: thumbnail(f, dd, 'outside', 120).toDataURL(), alt: '' }), el('small', {}, [st.name, st.premium ? el('i', { class: 'pill' + (locked ? ' lock' : ''), text: locked ? '★ $4' : '★' }) : null])]));
+    for (const key of [...projectLooks(App.project), ...STYLE_ORDER]) {
+      const st = STYLES[key], dd = buildDesign(f, key, App.project.details);
+      grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: () => pickLook(key) },
+        [el('img', { src: thumbnail(f, dd, 'outside', 120).toDataURL(), alt: '' }), el('small', {}, [st.name, st.custom ? el('span', { class: 'pill', text: 'Yours' }) : null])]));
     }
     box.append(grid);
   }
 }
+// Put a look on this piece, or on every piece when "Change all" is ticked.
+function pickLook(key) {
+  const pc = App.piece, f = F(), st = STYLES[key], many = App.project.pieces.length > 1;
+  track('template_picked', { template: st.custom ? 'described' : key, look: st.custom ? 'described' : key, format: pc.formatId, from: 'editor', all: !!(many && App.lookAll) });
+  if (!st.custom) trackPremium('look', key, 'editor');
+  if (many && App.lookAll) return applyTheme(key);
+  const was = pc.styleKey; pc.styleKey = key; const tex = D().texture, sh = D().shape;
+  pc.design = carryOver(D(), buildDesign(f, key, App.project.details), was, key); pc.design.texture = st.texture || tex; if (sh) pc.design.shape = sh;
+  App.sel = null; commit(); changed(true); buildLeft();
+  toast(`Applied ${st.name}. Your words came with you`, { label: 'Undo', fn: undo });
+}
+// One theme for the whole collection: every piece takes the new look and keeps your words,
+// the edge follows the theme unless you picked a shape yourself, and new pieces match.
+function applyTheme(key) {
+  const p = App.project, st = STYLES[key], snap = JSON.stringify({ theme: p.theme ?? null, pieces: p.pieces.map(q => ({ id: q.id, styleKey: q.styleKey, shape: q.shape, design: q.design })) });
+  for (const q of p.pieces) {
+    const base = FORMAT[q.formatId], was = q.styleKey, oldEdge = STYLES[was]?.edge;
+    if (!q.shape || q.shape === oldEdge) q.shape = themeEdge(base, key);
+    const f2 = pieceFormat(q), old = q.design || buildDesign(f2, was, p.details), tex = old.texture;
+    q.styleKey = key;
+    q.design = carryOver(old, buildDesign(f2, key, p.details), was, key); if (st.texture || tex) q.design.texture = st.texture || tex; q.design.shape = q.shape || null;
+    q.rev = (q.rev || 0) + 1;
+  }
+  p.theme = key !== 'blank' ? key : undefined;
+  afterThemeChange();
+  toast(`${st.name} is now on all ${p.pieces.length} pieces. Your words came with you`, { label: 'Undo', fn: () => {
+    const o = JSON.parse(snap); p.theme = o.theme || undefined;
+    for (const r of o.pieces) { const q = p.pieces.find(x => x.id === r.id); if (q) Object.assign(q, { styleKey: r.styleKey, shape: r.shape, design: r.design, rev: (q.rev || 0) + 1 }); }
+    afterThemeChange();
+  } });
+}
+function afterThemeChange() {
+  App.sel = null;
+  hist.past = []; hist.future = []; hist.cur = JSON.stringify(D()); updateHistUI();
+  touch(); rebuildGeometry(); changed(true); buildLeft(); buildInspector(); refreshStripSoon();
+}
 function setShape(id) {
-  trackEd('shape_picked', { shape: id || 'original' });
+  trackEd('shape_picked', { shape: id || 'original' }); trackPremium('shape', id, 'editor');
   App.piece.shape = id || null; D().shape = id || null; App.sel = null;
   commit(); rebuildGeometry(); buildLeft(); buildInspector();
 }
@@ -1322,7 +1419,7 @@ function downloadRunner(status) {
     let msg;
     try {
       const r = await fn();
-      if (r === 'saved' || r === 'shared') track('piece_downloaded', { template: App.piece?.styleKey || suiteStyle(App.project) || 'unknown', format: App.piece?.formatId || 'suite', file: t.trim() });
+      if (r === 'saved' || r === 'shared') track('piece_downloaded', { template: App.piece?.styleKey || suiteStyle(App.project) || 'unknown', format: App.piece?.formatId || 'suite', file: t.trim(), premium: isPremiumPiece(App.piece) });
       msg = {
         saved: inClaude() ? 'Done. Claude may ask you to confirm the download: look for the prompt at the top of the window.' : 'Saved to your downloads.',
         shared: 'Done.',
@@ -1621,32 +1718,6 @@ function openUse() {
   if (!dlg.open) dlg.showModal();
 }
 
-/* ---------- premium: a test of the paid flow (no payment in the prototype) ---------- */
-const Plus = {
-  get on() { try { return localStorage.getItem('letterstage.plus') === '1'; } catch { return false; } },
-  owned() { try { return new Set(JSON.parse(localStorage.getItem('letterstage.owned') || '[]')); } catch { return new Set(); } },
-  own(id) { const o = Plus.owned(); o.add(id); try { localStorage.setItem('letterstage.owned', JSON.stringify([...o])); } catch { } },
-  join() { try { localStorage.setItem('letterstage.plus', '1'); } catch { } },
-};
-const isUnlocked = id => Plus.on || Plus.owned().has(id);
-function paywall({ id, title, why, art }) {
-  const dlg = $('#plus');
-  return new Promise(resolve => {
-    let plan = 'plus', settled = false;
-    const done = ok => { if (settled) return; settled = true; if (dlg.open) dlg.close(); resolve(ok); };
-    $('#plus-title').textContent = `Unlock ${title}`;
-    $('#plus-why').textContent = why + ' Unlock it on its own, or join Plus for every premium design.';
-    const a = $('#plus-art'); a.innerHTML = ''; try { a.append(art()); } catch { }
-    const go = $('#plus-go');
-    $$('#plus .plan').forEach(b => { b.classList.toggle('on', b.dataset.plan === plan); b.onclick = () => { plan = b.dataset.plan; $$('#plus .plan').forEach(x => x.classList.toggle('on', x === b)); go.textContent = plan === 'one' ? 'Unlock for $4' : 'Start Plus'; }; });
-    go.textContent = 'Start Plus';
-    go.onclick = () => { plan === 'one' ? Plus.own(id) : Plus.join(); toast(plan === 'one' ? `${title} unlocked` : 'Welcome to Plus. Every premium design is open.'); done(true); };
-    $('#plus-close').onclick = () => done(false);
-    dlg.onclose = () => done(false);
-    dlg.showModal();
-  });
-}
-
 /* ---------- the whole suite on the table ---------- */
 async function openSuite() {
   const p = App.project, list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital);
@@ -1685,6 +1756,8 @@ async function boot() {
   Stage.init($('#stage'));
   await Promise.all([Store.init(), loadFonts(), loadArt()]);
   App.projects = await Store.list();
+  await Share.init(); App.projects.push(...await Share.projects());
+  App.projects.forEach(registerLooks);
   await Promise.all(App.projects.map(loadUploads));
   // the example suites: replace older placeholders once
   let ver = null; try { ver = localStorage.getItem('letterstage.examples'); } catch { }
@@ -1710,7 +1783,6 @@ async function boot() {
   $('#new-back').onclick = () => NP.mode === 'add' && App.piece ? openEditor() : renderHome();
   $('#np-create').onclick = createFromNew;
   $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };
-  $('#plus-link').onclick = () => paywall({ id: 'plus', title: 'Letterstage Plus', why: 'Die-cut shapes like the butterfly and pear, gold and rose foil, and every premium template.', art: () => el('img', { src: flatLay(App.projects.find(p => p.example) || App.projects[0] || { id: 'x', pieces: [] }, 420, 420), alt: '' }) });
   $('#bell-btn').onclick = () => toast('You’re all caught up. New templates arrive here.');
   $('#acct-btn').onclick = e => accountMenu(e.currentTarget);
   $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : accountMenu(b));
@@ -1742,6 +1814,9 @@ async function boot() {
   matchMedia('(max-width: 760px)').addEventListener('change', () => { if (App.view === 'editor') { closeSheets(); buildInspector(); $('#print-btn').textContent = isPhone() ? 'Share' : (F().digital ? 'Send & share' : 'Print · Send · Use'); } });
   $('#guides').onchange = e => { App.guides = e.target.checked; drawEditor(); };
   $('#print-btn').onclick = () => F().digital ? openSend() : openPrint();
+  $('#share-btn').onclick = () => Share.open(App.project);
+  if (!INVITE_ON) $('#share-btn').style.display = 'none';
+  $('#share-close').onclick = () => Share.close();
   $('#print-close').onclick = () => $('#print').close();
   $$('[data-ps]').forEach(b => b.onclick = () => b.dataset.ps === 'send' ? openSend() : b.dataset.ps === 'use' ? openUse() : openPrint());
   $('#suite-spin').onchange = e => Stage.setAutoRotate(e.target.checked);
@@ -1776,12 +1851,13 @@ boot().catch(err => { console.error(err); $('#boot-msg').textContent = 'Could no
 
 function accountMenu(anchor) {
   popMenu(anchor, [
-    [Plus.on ? 'Letterstage Plus · on' : 'Try Letterstage Plus', () => $('#plus-link').click()],
     ['Ooh Butter! table settings', () => { location.hash = 'ooh-butter'; openOohButter(); }],
     ['Show the welcome again', () => { try { localStorage.removeItem('letterstage.welcomed'); } catch { } maybeWelcome(); }],
     ['Holiday place cards', () => { location.href = 'place-cards/'; }],
     ['Join the testers', () => { window.open(window.LETTERSTAGE_LINKS?.signup || 'testers/', '_blank', 'noopener'); }],
     ['Help and contact', () => { location.href = 'help/'; }],
+    ['Open a downloaded project', importProject],
+    ...(Share.me ? [[`Sign out of shared projects (${Share.me.email})`, () => Share.signOut()]] : []),
     [Store.mode === 'cloud' ? 'Projects saved to your account' : 'Projects saved in this browser', () => { }],
   ]);
 }
@@ -1792,37 +1868,35 @@ function route() {
   if (!h) return;
   if (h === 'ooh-butter') { if (typeof openOohButter === 'function') openOohButter(); return; }
   if (h === 'new') { openNew('new'); return; }
+  if (h.startsWith('invite/')) { Share.openInvite(h.slice(7)); return; }
   const cat = CATEGORIES.find(c => c.id === h);
   if (cat) openNew('new', cat.id);
 }
 
 /* ---------- Ooh Butter! : table settings from the recipe book's photo shoot ----------
    Readers scan the QR code in the book (letterstage.com/#ooh-butter) and land here; anyone can
-   also find it in the sidebar. Free tables come with the book, exclusive ones need Plus or a one-off. */
+   also find it in the sidebar. Every table is free. */
 const OOH = {
-  free: [
+  tables: [
     { id: 'ooh-placecards', name: 'Sunday lunch place cards', blurb: 'The folded name cards from the lemon tart chapter', formats: ['placecard'], style: 'butter' },
     { id: 'ooh-menu', name: 'Butter-yellow menu', blurb: 'One card for the whole meal, as styled in the book', formats: ['menu'], style: 'butter' },
     { id: 'ooh-recipe', name: 'Recipe cards', blurb: 'Write down the ones you make again and again', formats: ['recipe'], style: 'butter' },
-  ],
-  exclusive: [
     { id: 'ooh-long-table', name: 'The long summer table', blurb: 'Invitation, menu, place cards, table numbers and envelope', formats: ['invite', 'menu', 'placecard', 'tablenumber', 'envelope'], style: 'butter' },
     { id: 'ooh-tomato', name: 'Tomato season supper', blurb: 'Menu, place cards, coasters and a thank-you card', formats: ['wavymenu', 'placecard', 'coaster', 'bifold'], style: 'tomato' },
     { id: 'ooh-christmas', name: 'Christmas at the big table', blurb: 'Menu, place cards, gift tags and crackers of wrap', formats: ['menu', 'placecard', 'tag', 'wrapping'], style: 'bauble' },
   ],
 };
-function oohCard(t, locked) {
+function oohCard(t) {
   const f0 = FORMAT[t.formats[0]];
   const art = el('div', { class: 'ooh-art' }, t.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], t.style), 'outside', 150).toDataURL(), alt: '' })));
-  const use = async () => {
-    if (locked && !isUnlocked(t.id) && !(await paywall({ id: t.id, title: t.name, why: `${t.name} is an exclusive table from Ooh Butter!: ${t.blurb.toLowerCase()}.`, art: () => art.cloneNode(true) }))) return;
+  const use = () => {
     track('template_picked', { template: t.id, look: t.style, pieces: t.formats.length, from: 'ooh-butter' });
     const p = { id: pid(), name: `Ooh Butter! ${t.name.replace(/^The /, '')}`, createdAt: Date.now(), updatedAt: Date.now(), source: 'ooh-butter', pieces: t.formats.map(id => newPiece(id, t.style)) };
     App.projects.push(p); Store.save(p); history.replaceState(null, '', location.pathname); openProject(p);
     toast('Made for you from the book. The Ooh Butter! mark on the back of the place card can stay or go.');
   };
-  return el('button', { type: 'button', class: 'ooh-card' + (locked ? ' locked' : ''), onclick: use }, [art,
-    el('span', { class: 'ooh-txt' }, [el('b', { text: t.name }), el('small', { text: t.blurb }), el('span', { class: 'ooh-go', text: locked ? (isUnlocked(t.id) ? 'Yours · use this →' : '★ Exclusive · unlock →') : 'Free with the book · use this →' })])]);
+  return el('button', { type: 'button', class: 'ooh-card', onclick: use }, [art,
+    el('span', { class: 'ooh-txt' }, [el('b', { text: t.name }), el('small', { text: t.blurb }), el('span', { class: 'ooh-go', text: 'Use this →' })])]);
 }
 function openOohButter() {
   show('ooh');
@@ -1832,12 +1906,10 @@ function openOohButter() {
     el('header', { class: 'ooh-head' }, [
       el('div', { class: 'ooh-mark', 'aria-label': 'Ooh Butter!' }, [el('span', { text: 'Ooh' }), el('span', { text: 'Butter!' })]),
       el('div', {}, [el('p', { class: 'ooh-kicker', text: 'Letterstage  ×  Ooh Butter!' }), el('h1', { class: 'title', text: 'Set the table from the book' }),
-        el('p', { class: 'ooh-lede', text: 'Every place card, menu and recipe card from the book’s photo shoot, ready to change and print at home. Scanned the code in your copy? The free tables are yours.' })]),
+        el('p', { class: 'ooh-lede', text: 'Every place card, menu and recipe card from the book’s photo shoot, ready to change and print at home. Every table is free to use.' })]),
     ]),
-    el('h2', { class: 'ooh-h', text: 'Free with the book' }),
-    el('div', { class: 'ooh-grid' }, OOH.free.map(t => oohCard(t, false))),
-    el('h2', { class: 'ooh-h', text: 'Exclusive tables' }),
-    el('p', { class: 'new-sub', text: 'Included in Letterstage Plus, or buy one table on its own.' }),
-    el('div', { class: 'ooh-grid' }, OOH.exclusive.map(t => oohCard(t, true))),
+    el('h2', { class: 'ooh-h', text: 'Tables from the book' }),
+    el('div', { class: 'ooh-grid' }, OOH.tables.map(oohCard)),
+    el('p', { class: 'field-note ooh-note', text: 'Placeholder wordmark: the real Ooh Butter! logo drops in here and on the back of each place card, where readers can keep it or delete it.' }),
   );
 }

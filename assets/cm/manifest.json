@@ -1,960 +1,5779 @@
 [
- {
-  "id": "bluebell-blue-stem",
-  "file": "bluebell-blue-stem.png",
-  "name": "Bluebell stem",
-  "kind": "motif",
-  "tags": [
-   "blue",
-   "green",
-   "bluebell",
-   "flower",
-   "stem",
-   "drooping",
-   "corner",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 522,
-  "h": 620,
-  "dominant": "#a3ccee"
- },
- {
-  "id": "folk-dotted-red-flower",
-  "file": "folk-dotted-red-flower.png",
-  "name": "Dotted red flower",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "pink",
-   "sage",
-   "flower",
-   "polka-dot",
-   "folk",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 524,
-  "h": 620,
-  "dominant": "#faaecd"
- },
- {
-  "id": "folk-cloud-flower-brown",
-  "file": "folk-cloud-flower-brown.png",
-  "name": "Cloud flower",
-  "kind": "motif",
-  "tags": [
-   "brown",
-   "cream",
-   "sage",
-   "flower",
-   "dotted",
-   "folk",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 500,
-  "h": 540,
-  "dominant": "#844410"
- },
- {
-  "id": "folk-red-daisy-bunch",
-  "file": "folk-red-daisy-bunch.png",
-  "name": "Red daisy bunch",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "green",
-   "daisy",
-   "bunch",
-   "flowers",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 585,
-  "h": 900,
-  "dominant": "#838a58"
- },
- {
-  "id": "folk-pink-tulip-sprig",
-  "file": "folk-pink-tulip-sprig.png",
-  "name": "Pink tulip sprig",
-  "kind": "motif",
-  "tags": [
-   "pink",
-   "green",
-   "tulip",
-   "bell",
-   "sprig",
-   "flower",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 511,
-  "h": 900,
-  "dominant": "#f7abca"
- },
- {
-  "id": "folk-red-daisy-meadow",
-  "file": "folk-red-daisy-meadow.png",
-  "name": "Red daisy meadow",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "sage",
-   "daisy",
-   "meadow",
-   "cluster",
-   "flowers",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 384,
-  "h": 540,
-  "dominant": "#798f74"
- },
- {
-  "id": "gouache-red-poppy-fern",
-  "file": "gouache-red-poppy-fern.png",
-  "name": "Red poppy with fern",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "green",
-   "poppy",
-   "fern",
-   "stem",
-   "flower",
-   "gouache"
-  ],
-  "pack": "Modern Folk Spring",
-  "w": 454,
-  "h": 900,
-  "dominant": "#337935"
- },
- {
-  "id": "gouache-pink-rose-stem",
-  "file": "gouache-pink-rose-stem.png",
-  "name": "Pink rose stem",
-  "kind": "motif",
-  "tags": [
-   "pink",
-   "green",
-   "rose",
-   "stem",
-   "flower",
-   "gouache"
-  ],
-  "pack": "Modern Folk Spring",
-  "w": 387,
-  "h": 900,
-  "dominant": "#fa93cc"
- },
- {
-  "id": "gouache-orange-tubular-blooms",
-  "file": "gouache-orange-tubular-blooms.png",
-  "name": "Orange tubular blooms",
-  "kind": "motif",
-  "tags": [
-   "orange",
-   "blue",
-   "green",
-   "blooms",
-   "stem",
-   "flower",
-   "gouache"
-  ],
-  "pack": "Modern Folk Spring",
-  "w": 644,
-  "h": 900,
-  "dominant": "#426f2d"
- },
- {
-  "id": "gouache-lily-stem",
-  "file": "gouache-lily-stem.png",
-  "name": "Lily stem",
-  "kind": "motif",
-  "tags": [
-   "peach",
-   "pink",
-   "yellow",
-   "lily",
-   "stem",
-   "flower",
-   "gouache"
-  ],
-  "pack": "Modern Folk Spring",
-  "w": 338,
-  "h": 900,
-  "dominant": "#fed4d4"
- },
- {
-  "id": "gouache-red-striped-flower",
-  "file": "gouache-red-striped-flower.png",
-  "name": "Red striped flower",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "pink",
-   "green",
-   "striped",
-   "flower",
-   "stem",
-   "gouache"
-  ],
-  "pack": "Modern Folk Spring",
-  "w": 619,
-  "h": 900,
-  "dominant": "#318934"
- },
- {
-  "id": "gouache-red-fan-flower",
-  "file": "gouache-red-fan-flower.png",
-  "name": "Red fan flower",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "green",
-   "fan",
-   "flower",
-   "leaves",
-   "gouache"
-  ],
-  "pack": "Modern Folk Spring",
-  "w": 534,
-  "h": 700,
-  "dominant": "#408140"
- },
- {
-  "id": "poppy-orange-stem",
-  "file": "poppy-orange-stem.png",
-  "name": "Orange poppy on stem",
-  "kind": "motif",
-  "tags": [
-   "orange",
-   "peach",
-   "poppy",
-   "stem",
-   "flower",
-   "corner",
-   "watercolour"
-  ],
-  "pack": "Icelandic Poppies",
-  "w": 394,
-  "h": 700,
-  "dominant": "#efb388"
- },
- {
-  "id": "poppy-red-curved-stem",
-  "file": "poppy-red-curved-stem.png",
-  "name": "Red poppy on curved stem",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "crimson",
-   "poppy",
-   "stem",
-   "flower",
-   "watercolour"
-  ],
-  "pack": "Icelandic Poppies",
-  "w": 542,
-  "h": 700,
-  "dominant": "#b25249"
- },
- {
-  "id": "poppy-peach-head",
-  "file": "poppy-peach-head.png",
-  "name": "Peach poppy head",
-  "kind": "motif",
-  "tags": [
-   "peach",
-   "pink",
-   "yellow",
-   "poppy",
-   "flower",
-   "head",
-   "watercolour"
-  ],
-  "pack": "Icelandic Poppies",
-  "w": 540,
-  "h": 487,
-  "dominant": "#f6ccaf"
- },
- {
-  "id": "poppy-yellow-head",
-  "file": "poppy-yellow-head.png",
-  "name": "Yellow poppy head",
-  "kind": "motif",
-  "tags": [
-   "yellow",
-   "poppy",
-   "flower",
-   "head",
-   "watercolour"
-  ],
-  "pack": "Icelandic Poppies",
-  "w": 460,
-  "h": 442,
-  "dominant": "#f6e8ac"
- },
- {
-  "id": "poppy-bud",
-  "file": "poppy-bud.png",
-  "name": "Poppy bud",
-  "kind": "motif",
-  "tags": [
-   "peach",
-   "olive",
-   "poppy",
-   "bud",
-   "watercolour"
-  ],
-  "pack": "Icelandic Poppies",
-  "w": 460,
-  "h": 453,
-  "dominant": "#e5b08e"
- },
- {
-  "id": "poppy-leaf",
-  "file": "poppy-leaf.png",
-  "name": "Poppy leaf",
-  "kind": "motif",
-  "tags": [
-   "olive",
-   "green",
-   "leaf",
-   "foliage",
-   "watercolour"
-  ],
-  "pack": "Icelandic Poppies",
-  "w": 368,
-  "h": 700,
-  "dominant": "#ada574"
- },
- {
-  "id": "bow-gold-ribbon",
-  "file": "bow-gold-ribbon.png",
-  "name": "Gold ribbon bow",
-  "kind": "motif",
-  "tags": [
-   "gold",
-   "yellow",
-   "bow",
-   "ribbon",
-   "watercolour"
-  ],
-  "pack": "Icelandic Poppies",
-  "w": 900,
-  "h": 654,
-  "dominant": "#e5c952"
- },
- {
-  "id": "bauble-pink-rays",
-  "file": "bauble-pink-rays.png",
-  "name": "Pink rayed bauble",
-  "kind": "motif",
-  "tags": [
-   "pink",
-   "red",
-   "brown",
-   "bauble",
-   "christmas",
-   "ornament",
-   "window"
-  ],
-  "pack": "Christmas Bauble Frames",
-  "w": 407,
-  "h": 700,
-  "dominant": "#f7abca"
- },
- {
-  "id": "bauble-pink-dots",
-  "file": "bauble-pink-dots.png",
-  "name": "Pink dotted bauble",
-  "kind": "motif",
-  "tags": [
-   "pink",
-   "cream",
-   "brown",
-   "bauble",
-   "christmas",
-   "ornament",
-   "dots",
-   "window"
-  ],
-  "pack": "Christmas Bauble Frames",
-  "w": 616,
-  "h": 900,
-  "dominant": "#f7acca"
- },
- {
-  "id": "bauble-red-swirl",
-  "file": "bauble-red-swirl.png",
-  "name": "Red swirl bauble",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "pink",
-   "cream",
-   "bauble",
-   "christmas",
-   "ornament",
-   "stripes",
-   "window"
-  ],
-  "pack": "Christmas Bauble Frames",
-  "w": 700,
-  "h": 549,
-  "dominant": "#f7abc8"
- },
- {
-  "id": "bauble-blue-vine",
-  "file": "bauble-blue-vine.png",
-  "name": "Blue vine bauble",
-  "kind": "motif",
-  "tags": [
-   "blue",
-   "green",
-   "pink",
-   "bauble",
-   "christmas",
-   "ornament",
-   "vine",
-   "window"
-  ],
-  "pack": "Christmas Bauble Frames",
-  "w": 486,
-  "h": 700,
-  "dominant": "#b3d7f3"
- },
- {
-  "id": "ornament-strawberry",
-  "file": "ornament-strawberry.png",
-  "name": "Strawberry ornament",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "pink",
-   "green",
-   "strawberry",
-   "fruit",
-   "ornament",
-   "window"
-  ],
-  "pack": "Christmas Bauble Frames",
-  "w": 563,
-  "h": 700,
-  "dominant": "#a71c1c"
- },
- {
-  "id": "ornament-pink-bird",
-  "file": "ornament-pink-bird.png",
-  "name": "Pink bird ornament",
-  "kind": "motif",
-  "tags": [
-   "pink",
-   "cream",
-   "brown",
-   "bird",
-   "ornament",
-   "creature",
-   "window"
-  ],
-  "pack": "Christmas Bauble Frames",
-  "w": 552,
-  "h": 900,
-  "dominant": "#f8accb"
- },
- {
-  "id": "moth-red-watercolour",
-  "file": "moth-red-watercolour.png",
-  "name": "Red moth",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "coral",
-   "moth",
-   "insect",
-   "creature",
-   "watercolour"
-  ],
-  "pack": "Whimsical Floral Backgrounds & Frames",
-  "w": 540,
-  "h": 450,
-  "dominant": "#e67469"
- },
- {
-  "id": "butterfly-yellow-watercolour",
-  "file": "butterfly-yellow-watercolour.png",
-  "name": "Yellow butterfly",
-  "kind": "motif",
-  "tags": [
-   "yellow",
-   "peach",
-   "butterfly",
-   "insect",
-   "creature",
-   "watercolour"
-  ],
-  "pack": "Whimsical Floral Backgrounds & Frames",
-  "w": 440,
-  "h": 523,
-  "dominant": "#f0b874"
- },
- {
-  "id": "dopamine-cherries-bow",
-  "file": "dopamine-cherries-bow.png",
-  "name": "Cherries with bow",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "olive",
-   "cherries",
-   "fruit",
-   "bow",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 379,
-  "h": 427,
-  "dominant": "#e7431d"
- },
- {
-  "id": "dopamine-cherry-cluster",
-  "file": "dopamine-cherry-cluster.png",
-  "name": "Cherry cluster",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "olive",
-   "cherries",
-   "fruit",
-   "cluster",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 624,
-  "h": 900,
-  "dominant": "#e30001"
- },
- {
-  "id": "dopamine-lemon-branch",
-  "file": "dopamine-lemon-branch.png",
-  "name": "Lemon branch",
-  "kind": "motif",
-  "tags": [
-   "yellow",
-   "mustard",
-   "olive",
-   "lemons",
-   "fruit",
-   "branch",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 542,
-  "h": 900,
-  "dominant": "#c69901"
- },
- {
-  "id": "dopamine-tomatoes",
-  "file": "dopamine-tomatoes.png",
-  "name": "Tomatoes",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "orange",
-   "green",
-   "tomatoes",
-   "fruit",
-   "vegetable",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 555,
-  "h": 765,
-  "dominant": "#f13e1e"
- },
- {
-  "id": "dopamine-red-gerbera",
-  "file": "dopamine-red-gerbera.png",
-  "name": "Red gerbera",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "olive",
-   "gerbera",
-   "daisy",
-   "flower",
-   "stem",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 509,
-  "h": 803,
-  "dominant": "#f13d1d"
- },
- {
-  "id": "dopamine-red-tulips",
-  "file": "dopamine-red-tulips.png",
-  "name": "Red tulips",
-  "kind": "motif",
-  "tags": [
-   "red",
-   "olive",
-   "tulips",
-   "flower",
-   "stems",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 432,
-  "h": 642,
-  "dominant": "#f13d1d"
- },
- {
-  "id": "dopamine-pink-striped-flower",
-  "file": "dopamine-pink-striped-flower.png",
-  "name": "Pink striped flower",
-  "kind": "motif",
-  "tags": [
-   "pink",
-   "red",
-   "teal",
-   "striped",
-   "flower",
-   "head",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 551,
-  "h": 561,
-  "dominant": "#eebec5"
- },
- {
-  "id": "dopamine-pink-daisy",
-  "file": "dopamine-pink-daisy.png",
-  "name": "Pink daisy",
-  "kind": "motif",
-  "tags": [
-   "pink",
-   "mustard",
-   "teal",
-   "daisy",
-   "flower",
-   "head",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 596,
-  "h": 661,
-  "dominant": "#eebec4"
- },
- {
-  "id": "dopamine-mimosa-sprig",
-  "file": "dopamine-mimosa-sprig.png",
-  "name": "Mimosa sprig",
-  "kind": "motif",
-  "tags": [
-   "yellow",
-   "mustard",
-   "teal",
-   "mimosa",
-   "sprig",
-   "flower",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 371,
-  "h": 635,
-  "dominant": "#c79901"
- },
- {
-  "id": "dopamine-pink-flower-teal-leaves",
-  "file": "dopamine-pink-flower-teal-leaves.png",
-  "name": "Pink flower with teal leaves",
-  "kind": "motif",
-  "tags": [
-   "pink",
-   "red",
-   "teal",
-   "flower",
-   "stem",
-   "leaves",
-   "flat"
-  ],
-  "pack": "Dopamine Folk Art",
-  "w": 313,
-  "h": 900,
-  "dominant": "#2a5553"
- },
- {
-  "id": "frame-watercolour-butterflies",
-  "file": "frame-watercolour-butterflies.png",
-  "name": "Butterfly garden frame",
-  "kind": "frame",
-  "tags": [
-   "coral",
-   "red",
-   "green",
-   "butterflies",
-   "moth",
-   "flowers",
-   "strawberries",
-   "ladybird",
-   "frame",
-   "watercolour"
-  ],
-  "pack": "Whimsical Floral Backgrounds & Frames",
-  "w": 515,
-  "h": 700,
-  "dominant": "#d86249"
- },
- {
-  "id": "frame-olive-petal-oval",
-  "file": "frame-olive-petal-oval.png",
-  "name": "Olive petal oval frame",
-  "kind": "frame",
-  "tags": [
-   "olive",
-   "red",
-   "oval",
-   "scalloped",
-   "frame",
-   "dots",
-   "flat"
-  ],
-  "pack": "Whimsical Decorative Frames",
-  "w": 925,
-  "h": 1200,
-  "dominant": "#ab9d10"
- },
- {
-  "id": "frame-olive-purple-petals",
-  "file": "frame-olive-purple-petals.png",
-  "name": "Olive & lilac petal frame",
-  "kind": "frame",
-  "tags": [
-   "olive",
-   "purple",
-   "pink",
-   "petals",
-   "rectangle",
-   "frame",
-   "flat"
-  ],
-  "pack": "Whimsical Decorative Frames",
-  "w": 935,
-  "h": 1200,
-  "dominant": "#a99c0f"
- },
- {
-  "id": "frame-olive-bow-scroll",
-  "file": "frame-olive-bow-scroll.png",
-  "name": "Bow scroll frame",
-  "kind": "frame",
-  "tags": [
-   "olive",
-   "bow",
-   "scroll",
-   "line",
-   "frame"
-  ],
-  "pack": "Whimsical Decorative Frames",
-  "w": 916,
-  "h": 1200,
-  "dominant": "#ab9e10"
- },
- {
-  "id": "frame-red-wavy",
-  "file": "frame-red-wavy.png",
-  "name": "Red wavy frame",
-  "kind": "frame",
-  "tags": [
-   "red",
-   "wavy",
-   "square",
-   "line",
-   "frame",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 1185,
-  "h": 1200,
-  "dominant": "#a71d20"
- },
- {
-  "id": "frame-bluebell-corners",
-  "file": "frame-bluebell-corners.png",
-  "name": "Bluebell corner frame",
-  "kind": "frame",
-  "tags": [
-   "blue",
-   "green",
-   "bluebell",
-   "corners",
-   "squiggle",
-   "landscape",
-   "frame",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 1200,
-  "h": 849,
-  "dominant": "#a4cdef"
- },
- {
-  "id": "frame-pink-bloom-corners",
-  "file": "frame-pink-bloom-corners.png",
-  "name": "Pink bloom corner frame",
-  "kind": "frame",
-  "tags": [
-   "pink",
-   "red",
-   "sage",
-   "blooms",
-   "hearts",
-   "dotted",
-   "landscape",
-   "frame",
-   "crayon"
-  ],
-  "pack": "Small Floral",
-  "w": 1200,
-  "h": 866,
-  "dominant": "#7a9176"
- },
- {
-  "id": "bg-sage-pink-blossoms",
-  "file": "bg-sage-pink-blossoms.png",
-  "name": "Sage blossom panel",
-  "kind": "background",
-  "tags": [
-   "sage",
-   "green",
-   "pink",
-   "blossoms",
-   "pattern",
-   "window",
-   "watercolour"
-  ],
-  "pack": "Whimsical Floral Backgrounds & Frames",
-  "w": 525,
-  "h": 700,
-  "dominant": "#a4ae8f"
- },
- {
-  "id": "bg-blue-wildflowers-cartouche",
-  "file": "bg-blue-wildflowers-cartouche.png",
-  "name": "Blue wildflower cartouche",
-  "kind": "background",
-  "tags": [
-   "blue",
-   "white",
-   "wildflowers",
-   "silhouette",
-   "pattern",
-   "window",
-   "watercolour"
-  ],
-  "pack": "Whimsical Floral Backgrounds & Frames",
-  "w": 525,
-  "h": 700,
-  "dominant": "#c2d3da"
- },
- {
-  "id": "bg-blue-stripe-scallop",
-  "file": "bg-blue-stripe-scallop.png",
-  "name": "Blue stripe scallop panel",
-  "kind": "background",
-  "tags": [
-   "blue",
-   "cream",
-   "red",
-   "stripes",
-   "scalloped",
-   "pattern",
-   "window"
-  ],
-  "pack": "Whimsical Floral Backgrounds & Frames",
-  "w": 525,
-  "h": 700,
-  "dominant": "#b7d3e4"
- },
- {
-  "id": "bg-sage-paper",
-  "file": "bg-sage-paper.png",
-  "name": "Sage paper swatch",
-  "kind": "background",
-  "tags": [
-   "sage",
-   "green",
-   "paper",
-   "texture",
-   "plain"
-  ],
-  "pack": "Small Floral",
-  "w": 453,
-  "h": 460,
-  "dominant": "#788f74"
- },
- {
-  "id": "stamp-nz-puarangi",
-  "file": "stamp-nz-puarangi.png",
-  "name": "Puarangi stamp",
-  "kind": "stamp",
-  "tags": [
-   "teal",
-   "yellow",
-   "hibiscus",
-   "flower",
-   "postage",
-   "stamp",
-   "vintage"
-  ],
-  "pack": "Stamps Scan",
-  "w": 372,
-  "h": 460,
-  "dominant": "#5092a3"
- },
- {
-  "id": "stamp-nz-rata",
-  "file": "stamp-nz-rata.png",
-  "name": "Rata stamp",
-  "kind": "stamp",
-  "tags": [
-   "grey",
-   "pink",
-   "rata",
-   "flower",
-   "postage",
-   "stamp",
-   "vintage"
-  ],
-  "pack": "Stamps Scan",
-  "w": 405,
-  "h": 460,
-  "dominant": "#b5b4a7"
- },
- {
-  "id": "stamp-nz-manuka",
-  "file": "stamp-nz-manuka.png",
-  "name": "Manuka stamp",
-  "kind": "stamp",
-  "tags": [
-   "magenta",
-   "white",
-   "manuka",
-   "flower",
-   "postage",
-   "stamp",
-   "vintage",
-   "postmark"
-  ],
-  "pack": "Stamps Scan",
-  "w": 378,
-  "h": 460,
-  "dominant": "#b74667"
- }
+  {
+    "id": "bluebell-blue-stem",
+    "file": "bluebell-blue-stem.png",
+    "name": "Bluebell stem",
+    "kind": "motif",
+    "tags": [
+      "blue",
+      "green",
+      "bluebell",
+      "flower",
+      "stem",
+      "drooping",
+      "corner",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 522,
+    "h": 620,
+    "dominant": "#a3ccee",
+    "palette": [
+      [
+        "#a3cdef",
+        0.62
+      ],
+      [
+        "#4d743f",
+        0.38
+      ]
+    ]
+  },
+  {
+    "id": "folk-dotted-red-flower",
+    "file": "folk-dotted-red-flower.png",
+    "name": "Dotted red flower",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "pink",
+      "sage",
+      "flower",
+      "polka-dot",
+      "folk",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 524,
+    "h": 620,
+    "dominant": "#faaecd",
+    "palette": [
+      [
+        "#fcb1d1",
+        0.38
+      ],
+      [
+        "#838858",
+        0.24
+      ],
+      [
+        "#a71d1d",
+        0.23
+      ],
+      [
+        "#c75763",
+        0.14
+      ]
+    ]
+  },
+  {
+    "id": "folk-cloud-flower-brown",
+    "file": "folk-cloud-flower-brown.png",
+    "name": "Cloud flower",
+    "kind": "motif",
+    "tags": [
+      "brown",
+      "cream",
+      "sage",
+      "flower",
+      "dotted",
+      "folk",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 500,
+    "h": 540,
+    "dominant": "#844410",
+    "palette": [
+      [
+        "#844410",
+        0.39
+      ],
+      [
+        "#7e9073",
+        0.25
+      ],
+      [
+        "#f6eec4",
+        0.13
+      ],
+      [
+        "#d1b689",
+        0.13
+      ],
+      [
+        "#975f2c",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "folk-red-daisy-bunch",
+    "file": "folk-red-daisy-bunch.png",
+    "name": "Red daisy bunch",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "green",
+      "daisy",
+      "bunch",
+      "flowers",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 585,
+    "h": 900,
+    "dominant": "#838a58",
+    "palette": [
+      [
+        "#848b59",
+        0.51
+      ],
+      [
+        "#a81f1f",
+        0.49
+      ]
+    ]
+  },
+  {
+    "id": "folk-pink-tulip-sprig",
+    "file": "folk-pink-tulip-sprig.png",
+    "name": "Pink tulip sprig",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "green",
+      "tulip",
+      "bell",
+      "sprig",
+      "flower",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 511,
+    "h": 900,
+    "dominant": "#f7abca",
+    "palette": [
+      [
+        "#f8accb",
+        0.53
+      ],
+      [
+        "#4e7640",
+        0.41
+      ],
+      [
+        "#7d583d",
+        0.06
+      ]
+    ]
+  },
+  {
+    "id": "folk-red-daisy-meadow",
+    "file": "folk-red-daisy-meadow.png",
+    "name": "Red daisy meadow",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "sage",
+      "daisy",
+      "meadow",
+      "cluster",
+      "flowers",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 384,
+    "h": 540,
+    "dominant": "#798f74",
+    "palette": [
+      [
+        "#798f75",
+        0.5
+      ],
+      [
+        "#a71d1c",
+        0.33
+      ],
+      [
+        "#844211",
+        0.17
+      ]
+    ]
+  },
+  {
+    "id": "gouache-red-poppy-fern",
+    "file": "gouache-red-poppy-fern.png",
+    "name": "Red poppy with fern",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "green",
+      "poppy",
+      "fern",
+      "stem",
+      "flower",
+      "gouache"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 454,
+    "h": 900,
+    "dominant": "#337935",
+    "palette": [
+      [
+        "#ec3d3d",
+        0.55
+      ],
+      [
+        "#347c37",
+        0.45
+      ]
+    ]
+  },
+  {
+    "id": "gouache-pink-rose-stem",
+    "file": "gouache-pink-rose-stem.png",
+    "name": "Pink rose stem",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "green",
+      "rose",
+      "stem",
+      "flower",
+      "gouache"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 387,
+    "h": 900,
+    "dominant": "#fa93cc",
+    "palette": [
+      [
+        "#fb94cd",
+        0.48
+      ],
+      [
+        "#426f2c",
+        0.38
+      ],
+      [
+        "#a46958",
+        0.08
+      ],
+      [
+        "#a88987",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "gouache-orange-tubular-blooms",
+    "file": "gouache-orange-tubular-blooms.png",
+    "name": "Orange tubular blooms",
+    "kind": "motif",
+    "tags": [
+      "orange",
+      "blue",
+      "green",
+      "blooms",
+      "stem",
+      "flower",
+      "gouache"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 644,
+    "h": 900,
+    "dominant": "#426f2d",
+    "palette": [
+      [
+        "#436f2d",
+        0.72
+      ],
+      [
+        "#ce4b2c",
+        0.19
+      ],
+      [
+        "#867d63",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "gouache-lily-stem",
+    "file": "gouache-lily-stem.png",
+    "name": "Lily stem",
+    "kind": "motif",
+    "tags": [
+      "peach",
+      "pink",
+      "yellow",
+      "lily",
+      "stem",
+      "flower",
+      "gouache"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 338,
+    "h": 900,
+    "dominant": "#fed4d4",
+    "palette": [
+      [
+        "#ffd5d5",
+        0.62
+      ],
+      [
+        "#ff9d4e",
+        0.19
+      ],
+      [
+        "#ecda60",
+        0.14
+      ],
+      [
+        "#f4d3a6",
+        0.05
+      ]
+    ]
+  },
+  {
+    "id": "gouache-red-striped-flower",
+    "file": "gouache-red-striped-flower.png",
+    "name": "Red striped flower",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "pink",
+      "green",
+      "striped",
+      "flower",
+      "stem",
+      "gouache"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 619,
+    "h": 900,
+    "dominant": "#318934",
+    "palette": [
+      [
+        "#328a35",
+        0.58
+      ],
+      [
+        "#f1586a",
+        0.41
+      ]
+    ]
+  },
+  {
+    "id": "gouache-red-fan-flower",
+    "file": "gouache-red-fan-flower.png",
+    "name": "Red fan flower",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "green",
+      "fan",
+      "flower",
+      "leaves",
+      "gouache"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 534,
+    "h": 700,
+    "dominant": "#408140",
+    "palette": [
+      [
+        "#408040",
+        0.63
+      ],
+      [
+        "#ea3c3c",
+        0.37
+      ]
+    ]
+  },
+  {
+    "id": "poppy-orange-stem",
+    "file": "poppy-orange-stem.png",
+    "name": "Orange poppy on stem",
+    "kind": "motif",
+    "tags": [
+      "orange",
+      "peach",
+      "poppy",
+      "stem",
+      "flower",
+      "corner",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 394,
+    "h": 700,
+    "dominant": "#efb388",
+    "palette": [
+      [
+        "#ea9e70",
+        0.7
+      ],
+      [
+        "#ca855c",
+        0.19
+      ],
+      [
+        "#f3c39a",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "poppy-red-curved-stem",
+    "file": "poppy-red-curved-stem.png",
+    "name": "Red poppy on curved stem",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "crimson",
+      "poppy",
+      "stem",
+      "flower",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 542,
+    "h": 700,
+    "dominant": "#b25249",
+    "palette": [
+      [
+        "#c7786a",
+        0.48
+      ],
+      [
+        "#a54439",
+        0.4
+      ],
+      [
+        "#d4ad77",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "poppy-peach-head",
+    "file": "poppy-peach-head.png",
+    "name": "Peach poppy head",
+    "kind": "motif",
+    "tags": [
+      "peach",
+      "pink",
+      "yellow",
+      "poppy",
+      "flower",
+      "head",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 540,
+    "h": 487,
+    "dominant": "#f6ccaf",
+    "palette": [
+      [
+        "#f6d0ae",
+        0.44
+      ],
+      [
+        "#fae8d7",
+        0.4
+      ],
+      [
+        "#e6b480",
+        0.17
+      ]
+    ]
+  },
+  {
+    "id": "poppy-yellow-head",
+    "file": "poppy-yellow-head.png",
+    "name": "Yellow poppy head",
+    "kind": "motif",
+    "tags": [
+      "yellow",
+      "poppy",
+      "flower",
+      "head",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 460,
+    "h": 442,
+    "dominant": "#f6e8ac",
+    "palette": [
+      [
+        "#efdd90",
+        0.72
+      ],
+      [
+        "#d8be65",
+        0.16
+      ],
+      [
+        "#f8edbe",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "poppy-bud",
+    "file": "poppy-bud.png",
+    "name": "Poppy bud",
+    "kind": "motif",
+    "tags": [
+      "peach",
+      "olive",
+      "poppy",
+      "bud",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 460,
+    "h": 453,
+    "dominant": "#e5b08e",
+    "palette": [
+      [
+        "#dfbc91",
+        0.44
+      ],
+      [
+        "#dc987b",
+        0.2
+      ],
+      [
+        "#a49968",
+        0.19
+      ],
+      [
+        "#b17258",
+        0.16
+      ]
+    ]
+  },
+  {
+    "id": "poppy-leaf",
+    "file": "poppy-leaf.png",
+    "name": "Poppy leaf",
+    "kind": "motif",
+    "tags": [
+      "olive",
+      "green",
+      "leaf",
+      "foliage",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 368,
+    "h": 700,
+    "dominant": "#ada574",
+    "palette": [
+      [
+        "#a39b6c",
+        0.74
+      ],
+      [
+        "#c0ba8f",
+        0.14
+      ],
+      [
+        "#d4d0ab",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "bow-gold-ribbon",
+    "file": "bow-gold-ribbon.png",
+    "name": "Gold ribbon bow",
+    "kind": "motif",
+    "tags": [
+      "gold",
+      "yellow",
+      "bow",
+      "ribbon",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 900,
+    "h": 654,
+    "dominant": "#e5c952",
+    "palette": [
+      [
+        "#ead05c",
+        0.54
+      ],
+      [
+        "#f7ebb7",
+        0.46
+      ]
+    ]
+  },
+  {
+    "id": "bauble-pink-rays",
+    "file": "bauble-pink-rays.png",
+    "name": "Pink rayed bauble",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "red",
+      "brown",
+      "bauble",
+      "christmas",
+      "ornament",
+      "window"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 407,
+    "h": 700,
+    "dominant": "#f7abca",
+    "palette": [
+      [
+        "#8a3d14",
+        0.33
+      ],
+      [
+        "#d27682",
+        0.2
+      ],
+      [
+        "#c2535c",
+        0.19
+      ],
+      [
+        "#e494a7",
+        0.15
+      ],
+      [
+        "#f7abc8",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "bauble-pink-dots",
+    "file": "bauble-pink-dots.png",
+    "name": "Pink dotted bauble",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "cream",
+      "brown",
+      "bauble",
+      "christmas",
+      "ornament",
+      "dots",
+      "window"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 616,
+    "h": 900,
+    "dominant": "#f7acca",
+    "palette": [
+      [
+        "#f8accb",
+        0.69
+      ],
+      [
+        "#fbe3a2",
+        0.17
+      ],
+      [
+        "#d79491",
+        0.14
+      ]
+    ]
+  },
+  {
+    "id": "bauble-red-swirl",
+    "file": "bauble-red-swirl.png",
+    "name": "Red swirl bauble",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "pink",
+      "cream",
+      "bauble",
+      "christmas",
+      "ornament",
+      "stripes",
+      "window"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 700,
+    "h": 549,
+    "dominant": "#f7abc8",
+    "palette": [
+      [
+        "#f8b1ca",
+        0.49
+      ],
+      [
+        "#a61b1c",
+        0.27
+      ],
+      [
+        "#cd6f6b",
+        0.14
+      ],
+      [
+        "#b43838",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "bauble-blue-vine",
+    "file": "bauble-blue-vine.png",
+    "name": "Blue vine bauble",
+    "kind": "motif",
+    "tags": [
+      "blue",
+      "green",
+      "pink",
+      "bauble",
+      "christmas",
+      "ornament",
+      "vine",
+      "window"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 486,
+    "h": 700,
+    "dominant": "#b3d7f3",
+    "palette": [
+      [
+        "#b4d7f4",
+        0.6
+      ],
+      [
+        "#648965",
+        0.21
+      ],
+      [
+        "#98bcc3",
+        0.13
+      ],
+      [
+        "#d2c4d8",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "ornament-strawberry",
+    "file": "ornament-strawberry.png",
+    "name": "Strawberry ornament",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "pink",
+      "green",
+      "strawberry",
+      "fruit",
+      "ornament",
+      "window"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 563,
+    "h": 700,
+    "dominant": "#a71c1c",
+    "palette": [
+      [
+        "#a71c1c",
+        0.76
+      ],
+      [
+        "#c6aa7b",
+        0.17
+      ],
+      [
+        "#ad3d3c",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "ornament-pink-bird",
+    "file": "ornament-pink-bird.png",
+    "name": "Pink bird ornament",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "cream",
+      "brown",
+      "bird",
+      "ornament",
+      "creature",
+      "window"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 552,
+    "h": 900,
+    "dominant": "#f8accb",
+    "palette": [
+      [
+        "#f7acca",
+        0.44
+      ],
+      [
+        "#ffe9a3",
+        0.37
+      ],
+      [
+        "#b97761",
+        0.19
+      ]
+    ]
+  },
+  {
+    "id": "moth-red-watercolour",
+    "file": "moth-red-watercolour.png",
+    "name": "Red moth",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "coral",
+      "moth",
+      "insect",
+      "creature",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 540,
+    "h": 450,
+    "dominant": "#e67469",
+    "palette": [
+      [
+        "#e4766a",
+        0.77
+      ],
+      [
+        "#e6402e",
+        0.13
+      ],
+      [
+        "#e99f93",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "butterfly-yellow-watercolour",
+    "file": "butterfly-yellow-watercolour.png",
+    "name": "Yellow butterfly",
+    "kind": "motif",
+    "tags": [
+      "yellow",
+      "peach",
+      "butterfly",
+      "insect",
+      "creature",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 440,
+    "h": 523,
+    "dominant": "#f0b874",
+    "palette": [
+      [
+        "#f1bb77",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-cherries-bow",
+    "file": "dopamine-cherries-bow.png",
+    "name": "Cherries with bow",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "olive",
+      "cherries",
+      "fruit",
+      "bow",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 379,
+    "h": 427,
+    "dominant": "#e7431d",
+    "palette": [
+      [
+        "#e8431e",
+        0.6
+      ],
+      [
+        "#9c8252",
+        0.4
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-cherry-cluster",
+    "file": "dopamine-cherry-cluster.png",
+    "name": "Cherry cluster",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "olive",
+      "cherries",
+      "fruit",
+      "cluster",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 624,
+    "h": 900,
+    "dominant": "#e30001",
+    "palette": [
+      [
+        "#e30001",
+        0.88
+      ],
+      [
+        "#7f5618",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-lemon-branch",
+    "file": "dopamine-lemon-branch.png",
+    "name": "Lemon branch",
+    "kind": "motif",
+    "tags": [
+      "yellow",
+      "mustard",
+      "olive",
+      "lemons",
+      "fruit",
+      "branch",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 542,
+    "h": 900,
+    "dominant": "#c69901",
+    "palette": [
+      [
+        "#c79a01",
+        0.58
+      ],
+      [
+        "#e6c67e",
+        0.22
+      ],
+      [
+        "#7b6815",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-tomatoes",
+    "file": "dopamine-tomatoes.png",
+    "name": "Tomatoes",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "orange",
+      "green",
+      "tomatoes",
+      "fruit",
+      "vegetable",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 555,
+    "h": 765,
+    "dominant": "#f13e1e",
+    "palette": [
+      [
+        "#f23e1e",
+        0.91
+      ],
+      [
+        "#8c5719",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-red-gerbera",
+    "file": "dopamine-red-gerbera.png",
+    "name": "Red gerbera",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "olive",
+      "gerbera",
+      "daisy",
+      "flower",
+      "stem",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 509,
+    "h": 803,
+    "dominant": "#f13d1d",
+    "palette": [
+      [
+        "#f23e1e",
+        0.72
+      ],
+      [
+        "#837334",
+        0.28
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-red-tulips",
+    "file": "dopamine-red-tulips.png",
+    "name": "Red tulips",
+    "kind": "motif",
+    "tags": [
+      "red",
+      "olive",
+      "tulips",
+      "flower",
+      "stems",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 432,
+    "h": 642,
+    "dominant": "#f13d1d",
+    "palette": [
+      [
+        "#f23e1e",
+        0.61
+      ],
+      [
+        "#725f19",
+        0.39
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-pink-striped-flower",
+    "file": "dopamine-pink-striped-flower.png",
+    "name": "Pink striped flower",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "red",
+      "teal",
+      "striped",
+      "flower",
+      "head",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 551,
+    "h": 561,
+    "dominant": "#eebec5",
+    "palette": [
+      [
+        "#eebfc5",
+        0.63
+      ],
+      [
+        "#c35240",
+        0.25
+      ],
+      [
+        "#f0938c",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-pink-daisy",
+    "file": "dopamine-pink-daisy.png",
+    "name": "Pink daisy",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "mustard",
+      "teal",
+      "daisy",
+      "flower",
+      "head",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 596,
+    "h": 661,
+    "dominant": "#eebec4",
+    "palette": [
+      [
+        "#eebfc5",
+        0.87
+      ],
+      [
+        "#8e8354",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-mimosa-sprig",
+    "file": "dopamine-mimosa-sprig.png",
+    "name": "Mimosa sprig",
+    "kind": "motif",
+    "tags": [
+      "yellow",
+      "mustard",
+      "teal",
+      "mimosa",
+      "sprig",
+      "flower",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 371,
+    "h": 635,
+    "dominant": "#c79901",
+    "palette": [
+      [
+        "#c79a01",
+        0.62
+      ],
+      [
+        "#31595d",
+        0.19
+      ],
+      [
+        "#dfc875",
+        0.09
+      ],
+      [
+        "#cd7117",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "dopamine-pink-flower-teal-leaves",
+    "file": "dopamine-pink-flower-teal-leaves.png",
+    "name": "Pink flower with teal leaves",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "red",
+      "teal",
+      "flower",
+      "stem",
+      "leaves",
+      "flat"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 313,
+    "h": 900,
+    "dominant": "#2a5553",
+    "palette": [
+      [
+        "#2b5554",
+        0.52
+      ],
+      [
+        "#d38996",
+        0.42
+      ],
+      [
+        "#e54e31",
+        0.06
+      ]
+    ]
+  },
+  {
+    "id": "frame-watercolour-butterflies",
+    "file": "frame-watercolour-butterflies.png",
+    "name": "Butterfly garden frame",
+    "kind": "frame",
+    "tags": [
+      "coral",
+      "red",
+      "green",
+      "butterflies",
+      "moth",
+      "flowers",
+      "strawberries",
+      "ladybird",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 515,
+    "h": 700,
+    "dominant": "#d86249",
+    "palette": [
+      [
+        "#ecb283",
+        0.31
+      ],
+      [
+        "#d55041",
+        0.26
+      ],
+      [
+        "#92945c",
+        0.19
+      ],
+      [
+        "#a7ac79",
+        0.15
+      ],
+      [
+        "#e27e6a",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-petal-oval",
+    "file": "frame-olive-petal-oval.png",
+    "name": "Olive petal oval frame",
+    "kind": "frame",
+    "tags": [
+      "olive",
+      "red",
+      "oval",
+      "scalloped",
+      "frame",
+      "dots",
+      "flat"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 925,
+    "h": 1200,
+    "dominant": "#ab9d10",
+    "palette": [
+      [
+        "#ab9e11",
+        0.81
+      ],
+      [
+        "#d35033",
+        0.19
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-purple-petals",
+    "file": "frame-olive-purple-petals.png",
+    "name": "Olive & lilac petal frame",
+    "kind": "frame",
+    "tags": [
+      "olive",
+      "purple",
+      "pink",
+      "petals",
+      "rectangle",
+      "frame",
+      "flat"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 935,
+    "h": 1200,
+    "dominant": "#a99c0f",
+    "palette": [
+      [
+        "#a99c11",
+        0.43
+      ],
+      [
+        "#7d70a6",
+        0.35
+      ],
+      [
+        "#fdc3c8",
+        0.21
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-bow-scroll",
+    "file": "frame-olive-bow-scroll.png",
+    "name": "Bow scroll frame",
+    "kind": "frame",
+    "tags": [
+      "olive",
+      "bow",
+      "scroll",
+      "line",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 916,
+    "h": 1200,
+    "dominant": "#ab9e10",
+    "palette": [
+      [
+        "#ac9f13",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-wavy",
+    "file": "frame-red-wavy.png",
+    "name": "Red wavy frame",
+    "kind": "frame",
+    "tags": [
+      "red",
+      "wavy",
+      "square",
+      "line",
+      "frame",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 1185,
+    "h": 1200,
+    "dominant": "#a71d20",
+    "palette": [
+      [
+        "#ab1f21",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-bluebell-corners",
+    "file": "frame-bluebell-corners.png",
+    "name": "Bluebell corner frame",
+    "kind": "frame",
+    "tags": [
+      "blue",
+      "green",
+      "bluebell",
+      "corners",
+      "squiggle",
+      "landscape",
+      "frame",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 1200,
+    "h": 849,
+    "dominant": "#a4cdef",
+    "palette": [
+      [
+        "#868d5a",
+        0.43
+      ],
+      [
+        "#487ba4",
+        0.24
+      ],
+      [
+        "#77a7cc",
+        0.18
+      ],
+      [
+        "#9dc8eb",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "frame-pink-bloom-corners",
+    "file": "frame-pink-bloom-corners.png",
+    "name": "Pink bloom corner frame",
+    "kind": "frame",
+    "tags": [
+      "pink",
+      "red",
+      "sage",
+      "blooms",
+      "hearts",
+      "dotted",
+      "landscape",
+      "frame",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 1200,
+    "h": 866,
+    "dominant": "#7a9176",
+    "palette": [
+      [
+        "#81947c",
+        0.34
+      ],
+      [
+        "#b8393f",
+        0.22
+      ],
+      [
+        "#c16f77",
+        0.21
+      ],
+      [
+        "#fbaece",
+        0.15
+      ],
+      [
+        "#aa9c96",
+        0.08
+      ]
+    ]
+  },
+  {
+    "id": "bg-sage-pink-blossoms",
+    "file": "bg-sage-pink-blossoms.png",
+    "name": "Sage blossom panel",
+    "kind": "background",
+    "tags": [
+      "sage",
+      "green",
+      "pink",
+      "blossoms",
+      "pattern",
+      "window",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 525,
+    "h": 700,
+    "dominant": "#a4ae8f",
+    "palette": [
+      [
+        "#a1ab8b",
+        0.85
+      ],
+      [
+        "#d8c7bf",
+        0.15
+      ]
+    ]
+  },
+  {
+    "id": "bg-blue-wildflowers-cartouche",
+    "file": "bg-blue-wildflowers-cartouche.png",
+    "name": "Blue wildflower cartouche",
+    "kind": "background",
+    "tags": [
+      "blue",
+      "white",
+      "wildflowers",
+      "silhouette",
+      "pattern",
+      "window",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 525,
+    "h": 700,
+    "dominant": "#c2d3da",
+    "palette": [
+      [
+        "#c2d5dc",
+        0.71
+      ],
+      [
+        "#f2f2f2",
+        0.29
+      ]
+    ]
+  },
+  {
+    "id": "bg-blue-stripe-scallop",
+    "file": "bg-blue-stripe-scallop.png",
+    "name": "Blue stripe scallop panel",
+    "kind": "background",
+    "tags": [
+      "blue",
+      "cream",
+      "red",
+      "stripes",
+      "scalloped",
+      "pattern",
+      "window"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 525,
+    "h": 700,
+    "dominant": "#b7d3e4",
+    "palette": [
+      [
+        "#fcf8ec",
+        0.56
+      ],
+      [
+        "#d5e0e5",
+        0.22
+      ],
+      [
+        "#aea2ac",
+        0.22
+      ]
+    ]
+  },
+  {
+    "id": "bg-sage-paper",
+    "file": "bg-sage-paper.png",
+    "name": "Sage paper swatch",
+    "kind": "background",
+    "tags": [
+      "sage",
+      "green",
+      "paper",
+      "texture",
+      "plain"
+    ],
+    "pack": "Small Floral",
+    "w": 453,
+    "h": 460,
+    "dominant": "#788f74",
+    "palette": [
+      [
+        "#789074",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "stamp-nz-puarangi",
+    "file": "stamp-nz-puarangi.png",
+    "name": "Puarangi stamp",
+    "kind": "stamp",
+    "tags": [
+      "teal",
+      "yellow",
+      "hibiscus",
+      "flower",
+      "postage",
+      "stamp",
+      "vintage"
+    ],
+    "pack": "Stamps Scan",
+    "w": 372,
+    "h": 460,
+    "dominant": "#5092a3",
+    "palette": [
+      [
+        "#5094a1",
+        0.49
+      ],
+      [
+        "#4a8178",
+        0.15
+      ],
+      [
+        "#d0cd97",
+        0.14
+      ],
+      [
+        "#ebe7c1",
+        0.13
+      ],
+      [
+        "#7ca18a",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "stamp-nz-rata",
+    "file": "stamp-nz-rata.png",
+    "name": "Rata stamp",
+    "kind": "stamp",
+    "tags": [
+      "grey",
+      "pink",
+      "rata",
+      "flower",
+      "postage",
+      "stamp",
+      "vintage"
+    ],
+    "pack": "Stamps Scan",
+    "w": 405,
+    "h": 460,
+    "dominant": "#b5b4a7",
+    "palette": [
+      [
+        "#b29c88",
+        0.35
+      ],
+      [
+        "#c6bfae",
+        0.28
+      ],
+      [
+        "#ac7166",
+        0.24
+      ],
+      [
+        "#f0eedf",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "stamp-nz-manuka",
+    "file": "stamp-nz-manuka.png",
+    "name": "Manuka stamp",
+    "kind": "stamp",
+    "tags": [
+      "magenta",
+      "white",
+      "manuka",
+      "flower",
+      "postage",
+      "stamp",
+      "vintage",
+      "postmark"
+    ],
+    "pack": "Stamps Scan",
+    "w": 378,
+    "h": 460,
+    "dominant": "#b74667",
+    "palette": [
+      [
+        "#bf4166",
+        0.55
+      ],
+      [
+        "#f3ece7",
+        0.29
+      ],
+      [
+        "#bc8c93",
+        0.16
+      ]
+    ]
+  },
+  {
+    "id": "ornament-red-ring",
+    "file": "ornament-red-ring.png",
+    "name": "Red flower ring ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "red",
+      "christmas",
+      "bauble",
+      "ring",
+      "frame",
+      "flowers"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 760,
+    "h": 900,
+    "dominant": "#a71e1e",
+    "palette": [
+      [
+        "#a71e1e",
+        0.88
+      ],
+      [
+        "#ce865e",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "ornament-brown-wreath",
+    "file": "ornament-brown-wreath.png",
+    "name": "Brown wreath ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "brown",
+      "pink",
+      "gold",
+      "christmas",
+      "wreath",
+      "frame",
+      "leaves"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 845,
+    "h": 900,
+    "dominant": "#854510",
+    "palette": [
+      [
+        "#83410e",
+        0.53
+      ],
+      [
+        "#feeba4",
+        0.25
+      ],
+      [
+        "#db9b93",
+        0.21
+      ]
+    ]
+  },
+  {
+    "id": "ornament-blue-daisy",
+    "file": "ornament-blue-daisy.png",
+    "name": "Blue daisy ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "blue",
+      "cream",
+      "christmas",
+      "bauble",
+      "frame",
+      "daisies",
+      "stars"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 780,
+    "h": 900,
+    "dominant": "#b5d9f2",
+    "palette": [
+      [
+        "#b5d9f2",
+        0.5
+      ],
+      [
+        "#834411",
+        0.24
+      ],
+      [
+        "#fbefc7",
+        0.15
+      ],
+      [
+        "#aea99e",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "ornament-mittens",
+    "file": "ornament-mittens.png",
+    "name": "Mittens ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "brown",
+      "blue",
+      "pink",
+      "christmas",
+      "mittens",
+      "winter",
+      "frame"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 900,
+    "h": 725,
+    "dominant": "#84430f",
+    "palette": [
+      [
+        "#83410e",
+        0.54
+      ],
+      [
+        "#bdd9e9",
+        0.28
+      ],
+      [
+        "#d89fa1",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "ornament-pink-dove",
+    "file": "ornament-pink-dove.png",
+    "name": "Pink dove ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "pink",
+      "red",
+      "christmas",
+      "bird",
+      "dove",
+      "frame"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 531,
+    "h": 900,
+    "dominant": "#ad2827",
+    "palette": [
+      [
+        "#a61d1e",
+        0.4
+      ],
+      [
+        "#f7b0c5",
+        0.36
+      ],
+      [
+        "#fbd9aa",
+        0.13
+      ],
+      [
+        "#c45a4e",
+        0.11
+      ]
+    ]
+  },
+  {
+    "id": "ornament-red-star",
+    "file": "ornament-red-star.png",
+    "name": "Red star ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "red",
+      "christmas",
+      "star",
+      "frame",
+      "tulips"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 876,
+    "h": 900,
+    "dominant": "#a71d1d",
+    "palette": [
+      [
+        "#a71e1e",
+        0.76
+      ],
+      [
+        "#d77d7b",
+        0.24
+      ]
+    ]
+  },
+  {
+    "id": "ornament-gold-sun",
+    "file": "ornament-gold-sun.png",
+    "name": "Gold sun ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "yellow",
+      "gold",
+      "sun",
+      "christmas",
+      "frame"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 873,
+    "h": 900,
+    "dominant": "#eab756",
+    "palette": [
+      [
+        "#eab856",
+        0.7
+      ],
+      [
+        "#cd8c6b",
+        0.3
+      ]
+    ]
+  },
+  {
+    "id": "ornament-pink-heart",
+    "file": "ornament-pink-heart.png",
+    "name": "Pink heart ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "pink",
+      "red",
+      "heart",
+      "christmas",
+      "valentine",
+      "frame",
+      "flowers"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 682,
+    "h": 900,
+    "dominant": "#f9adcc",
+    "palette": [
+      [
+        "#f6acca",
+        0.49
+      ],
+      [
+        "#834e38",
+        0.28
+      ],
+      [
+        "#959081",
+        0.17
+      ],
+      [
+        "#bcafbb",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "ornament-green-tree",
+    "file": "ornament-green-tree.png",
+    "name": "Green tree ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "green",
+      "christmas",
+      "tree",
+      "stars",
+      "frame"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 643,
+    "h": 900,
+    "dominant": "#507741",
+    "palette": [
+      [
+        "#4f7640",
+        0.83
+      ],
+      [
+        "#b2b49d",
+        0.17
+      ]
+    ]
+  },
+  {
+    "id": "ornament-santa-beard",
+    "file": "ornament-santa-beard.png",
+    "name": "Santa beard",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "red",
+      "white",
+      "christmas",
+      "santa",
+      "beard",
+      "hat",
+      "funny"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 638,
+    "h": 900,
+    "dominant": "#f4f7f1",
+    "palette": [
+      [
+        "#ebf2f0",
+        0.91
+      ],
+      [
+        "#bf9ea7",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "ornament-gingerbread-house",
+    "file": "ornament-gingerbread-house.png",
+    "name": "Gingerbread house",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "brown",
+      "pink",
+      "christmas",
+      "house",
+      "gingerbread",
+      "home"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 748,
+    "h": 900,
+    "dominant": "#83420e",
+    "palette": [
+      [
+        "#83410e",
+        0.55
+      ],
+      [
+        "#e8a6b1",
+        0.25
+      ],
+      [
+        "#ad6951",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "ornament-leopard-cat",
+    "file": "ornament-leopard-cat.png",
+    "name": "Leopard cat ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "yellow",
+      "brown",
+      "christmas",
+      "cat",
+      "leopard",
+      "frame"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 900,
+    "h": 648,
+    "dominant": "#ebb857",
+    "palette": [
+      [
+        "#eab856",
+        0.8
+      ],
+      [
+        "#ad7432",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "ornament-pink-gift",
+    "file": "ornament-pink-gift.png",
+    "name": "Pink gift ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "pink",
+      "green",
+      "christmas",
+      "present",
+      "gift",
+      "bow",
+      "frame"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 649,
+    "h": 900,
+    "dominant": "#f7acca",
+    "palette": [
+      [
+        "#f6acca",
+        0.71
+      ],
+      [
+        "#919376",
+        0.24
+      ]
+    ]
+  },
+  {
+    "id": "ornament-red-mushroom",
+    "file": "ornament-red-mushroom.png",
+    "name": "Red mushroom ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "red",
+      "cream",
+      "christmas",
+      "mushroom",
+      "toadstool",
+      "frame"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 676,
+    "h": 900,
+    "dominant": "#a71e1e",
+    "palette": [
+      [
+        "#a71e1e",
+        0.71
+      ],
+      [
+        "#edc8a5",
+        0.29
+      ]
+    ]
+  },
+  {
+    "id": "ornament-blue-horse",
+    "file": "ornament-blue-horse.png",
+    "name": "Blue horse ornament",
+    "kind": "motif",
+    "group": "Painted holiday",
+    "tags": [
+      "blue",
+      "brown",
+      "christmas",
+      "horse",
+      "pony",
+      "frame",
+      "folk"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 843,
+    "h": 900,
+    "dominant": "#b5d8f5",
+    "palette": [
+      [
+        "#b5d7f4",
+        0.6
+      ],
+      [
+        "#83410e",
+        0.32
+      ],
+      [
+        "#a48668",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "bow-pink-line",
+    "file": "bow-pink-line.png",
+    "name": "Pink line bow",
+    "kind": "motif",
+    "group": "Butterflies & bows",
+    "tags": [
+      "pink",
+      "bow",
+      "ribbon",
+      "line",
+      "drawing"
+    ],
+    "pack": "Christmas Bauble Frames",
+    "w": 900,
+    "h": 529,
+    "dominant": "#f9aecd",
+    "palette": [
+      [
+        "#f7acca",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-line-scroll",
+    "file": "frame-red-line-scroll.png",
+    "name": "Red scroll label",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "red",
+      "line",
+      "label",
+      "cartouche",
+      "scroll"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 1200,
+    "h": 809,
+    "dominant": "#fe3e18",
+    "palette": [
+      [
+        "#ff3d16",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "vase-pink-amphora",
+    "file": "vase-pink-amphora.png",
+    "name": "Pink amphora vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "pink",
+      "red",
+      "gold",
+      "vase",
+      "urn",
+      "folk"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 760,
+    "h": 900,
+    "dominant": "#d99c03",
+    "palette": [
+      [
+        "#fd3914",
+        0.5
+      ],
+      [
+        "#d89b01",
+        0.5
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-line-label",
+    "file": "frame-red-line-label.png",
+    "name": "Red line label",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "red",
+      "line",
+      "label",
+      "cartouche"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 1200,
+    "h": 819,
+    "dominant": "#fe3e18",
+    "palette": [
+      [
+        "#fd3d17",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "leaves-ochre-sprigs",
+    "file": "leaves-ochre-sprigs.png",
+    "name": "Ochre leaf sprigs",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "yellow",
+      "ochre",
+      "leaves",
+      "sprig",
+      "branch"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 666,
+    "h": 900,
+    "dominant": "#d89c00",
+    "palette": [
+      [
+        "#d59900",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "lamp-flower-bowl",
+    "file": "lamp-flower-bowl.png",
+    "name": "Flower glass bowl",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "yellow",
+      "pink",
+      "bowl",
+      "lamp",
+      "flowers"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 772,
+    "h": 900,
+    "dominant": "#d89c00",
+    "palette": [
+      [
+        "#d59900",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "berry-red-sprig",
+    "file": "berry-red-sprig.png",
+    "name": "Red berry sprig",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "red",
+      "green",
+      "berries",
+      "sprig",
+      "branch"
+    ],
+    "pack": "Dopamine Folk Art",
+    "w": 496,
+    "h": 900,
+    "dominant": "#015759",
+    "palette": [
+      [
+        "#015658",
+        0.73
+      ],
+      [
+        "#fc4115",
+        0.27
+      ]
+    ]
+  },
+  {
+    "id": "vase-bluebells-yellow",
+    "file": "vase-bluebells-yellow.png",
+    "name": "Bluebells in a yellow vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "blue",
+      "yellow",
+      "bluebells",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 490,
+    "h": 900,
+    "dominant": "#e1d156",
+    "palette": [
+      [
+        "#e0d055",
+        0.44
+      ],
+      [
+        "#639237",
+        0.22
+      ],
+      [
+        "#fdfdfd",
+        0.2
+      ],
+      [
+        "#426c8f",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "vase-peach-daisies",
+    "file": "vase-peach-daisies.png",
+    "name": "Peach daisies in a glass",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "peach",
+      "orange",
+      "daisies",
+      "glass",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 608,
+    "h": 900,
+    "dominant": "#f6b5ab",
+    "palette": [
+      [
+        "#f4b19f",
+        0.5
+      ],
+      [
+        "#bda05f",
+        0.25
+      ],
+      [
+        "#e5d26b",
+        0.13
+      ],
+      [
+        "#f7a26e",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "vase-pink-pompoms",
+    "file": "vase-pink-pompoms.png",
+    "name": "Pink pom flowers",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "pink",
+      "green",
+      "pompom",
+      "flowers",
+      "glass",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 642,
+    "h": 900,
+    "dominant": "#fdcdd3",
+    "palette": [
+      [
+        "#fdd4d4",
+        0.59
+      ],
+      [
+        "#8c9a38",
+        0.4
+      ]
+    ]
+  },
+  {
+    "id": "vase-red-bloom-glass",
+    "file": "vase-red-bloom-glass.png",
+    "name": "Red bloom in a glass vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "red",
+      "green",
+      "bloom",
+      "glass",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 602,
+    "h": 900,
+    "dominant": "#42712f",
+    "palette": [
+      [
+        "#416d2c",
+        0.72
+      ],
+      [
+        "#bb4f38",
+        0.21
+      ],
+      [
+        "#7b7b5c",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "vase-coral-terracotta",
+    "file": "vase-coral-terracotta.png",
+    "name": "Coral flowers in terracotta",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "coral",
+      "orange",
+      "pink",
+      "terracotta",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 589,
+    "h": 900,
+    "dominant": "#d76c47",
+    "palette": [
+      [
+        "#fdd5d5",
+        0.4
+      ],
+      [
+        "#ef8a4a",
+        0.27
+      ],
+      [
+        "#ce552a",
+        0.22
+      ],
+      [
+        "#edd779",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "vase-forget-me-nots",
+    "file": "vase-forget-me-nots.png",
+    "name": "Forget-me-nots in a glass",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "blue",
+      "forget-me-not",
+      "glass",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 424,
+    "h": 900,
+    "dominant": "#428c44",
+    "palette": [
+      [
+        "#a5d1e5",
+        0.55
+      ],
+      [
+        "#408842",
+        0.43
+      ]
+    ]
+  },
+  {
+    "id": "vase-blue-tulip-yellow",
+    "file": "vase-blue-tulip-yellow.png",
+    "name": "Blue tulip in a yellow vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "blue",
+      "yellow",
+      "tulip",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 426,
+    "h": 900,
+    "dominant": "#5467d2",
+    "palette": [
+      [
+        "#e0d054",
+        0.35
+      ],
+      [
+        "#4c8885",
+        0.33
+      ],
+      [
+        "#5468d0",
+        0.26
+      ],
+      [
+        "#91bb71",
+        0.06
+      ]
+    ]
+  },
+  {
+    "id": "vase-blue-bouquet-check",
+    "file": "vase-blue-bouquet-check.png",
+    "name": "Blue bouquet in a checked vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "blue",
+      "green",
+      "bouquet",
+      "checked",
+      "gingham",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 599,
+    "h": 900,
+    "dominant": "#56aed6",
+    "palette": [
+      [
+        "#54abcd",
+        0.39
+      ],
+      [
+        "#459e49",
+        0.26
+      ],
+      [
+        "#eaf4f7",
+        0.25
+      ],
+      [
+        "#ced491",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "vase-red-fan-pink",
+    "file": "vase-red-fan-pink.png",
+    "name": "Red fan flower in a pink vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "red",
+      "pink",
+      "green",
+      "fan",
+      "flower",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 631,
+    "h": 900,
+    "dominant": "#418643",
+    "palette": [
+      [
+        "#408142",
+        0.52
+      ],
+      [
+        "#eb3e3e",
+        0.37
+      ],
+      [
+        "#f15170",
+        0.11
+      ]
+    ]
+  },
+  {
+    "id": "vase-bellflower-star",
+    "file": "vase-bellflower-star.png",
+    "name": "Bellflower in a star vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "blue",
+      "yellow",
+      "bellflower",
+      "star",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 637,
+    "h": 900,
+    "dominant": "#68b1d4",
+    "palette": [
+      [
+        "#6ab4d4",
+        0.45
+      ],
+      [
+        "#dfcf4e",
+        0.29
+      ],
+      [
+        "#5671d2",
+        0.2
+      ],
+      [
+        "#90c4c8",
+        0.06
+      ]
+    ]
+  },
+  {
+    "id": "vase-pink-pansy-red",
+    "file": "vase-pink-pansy-red.png",
+    "name": "Pink pansy in a red vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "pink",
+      "red",
+      "pansy",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 519,
+    "h": 900,
+    "dominant": "#ec3c3c",
+    "palette": [
+      [
+        "#fdd4d4",
+        0.37
+      ],
+      [
+        "#ea3d3d",
+        0.33
+      ],
+      [
+        "#529b47",
+        0.15
+      ],
+      [
+        "#76ac87",
+        0.08
+      ],
+      [
+        "#ef6060",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "vase-red-poppies-glass",
+    "file": "vase-red-poppies-glass.png",
+    "name": "Red poppies in a glass",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "red",
+      "green",
+      "poppies",
+      "glass",
+      "vase"
+    ],
+    "pack": "Floral Compositions",
+    "w": 634,
+    "h": 900,
+    "dominant": "#ec474f",
+    "palette": [
+      [
+        "#3c7f3c",
+        0.56
+      ],
+      [
+        "#ec4448",
+        0.36
+      ],
+      [
+        "#c66b6e",
+        0.08
+      ]
+    ]
+  },
+  {
+    "id": "folk-red-blue-stems",
+    "file": "folk-red-blue-stems.png",
+    "name": "Red and blue stems",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "red",
+      "blue",
+      "folk",
+      "flowers",
+      "stems"
+    ],
+    "pack": "Floral Compositions",
+    "w": 654,
+    "h": 900,
+    "dominant": "#cd4819",
+    "palette": [
+      [
+        "#d94329",
+        0.38
+      ],
+      [
+        "#89b9c2",
+        0.26
+      ],
+      [
+        "#5ab299",
+        0.17
+      ],
+      [
+        "#a18270",
+        0.11
+      ],
+      [
+        "#b0cb99",
+        0.08
+      ]
+    ]
+  },
+  {
+    "id": "folk-green-leaf-wreath",
+    "file": "folk-green-leaf-wreath.png",
+    "name": "Green leaf wreath",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "green",
+      "pink",
+      "wreath",
+      "leaves",
+      "folk"
+    ],
+    "pack": "Floral Compositions",
+    "w": 656,
+    "h": 900,
+    "dominant": "#457133",
+    "palette": [
+      [
+        "#44712d",
+        0.88
+      ],
+      [
+        "#8b615d",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "vase-orange-blooms-pink",
+    "file": "vase-orange-blooms-pink.png",
+    "name": "Orange blooms in a line vase",
+    "kind": "motif",
+    "group": "Flowers in vases",
+    "tags": [
+      "orange",
+      "pink",
+      "blooms",
+      "vase",
+      "line"
+    ],
+    "pack": "Floral Compositions",
+    "w": 635,
+    "h": 900,
+    "dominant": "#fca973",
+    "palette": [
+      [
+        "#f79390",
+        0.25
+      ],
+      [
+        "#4ba556",
+        0.22
+      ],
+      [
+        "#b97146",
+        0.18
+      ],
+      [
+        "#fcae60",
+        0.16
+      ],
+      [
+        "#54aaa6",
+        0.11
+      ]
+    ]
+  },
+  {
+    "id": "frame-poppy-rect",
+    "file": "frame-poppy-rect.png",
+    "name": "Poppy border",
+    "kind": "frame",
+    "group": "Watercolour florals",
+    "tags": [
+      "peach",
+      "yellow",
+      "red",
+      "poppies",
+      "border",
+      "rectangle",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 880,
+    "h": 1200,
+    "dominant": "#f3d1af",
+    "palette": [
+      [
+        "#efd5a3",
+        0.5
+      ],
+      [
+        "#be715c",
+        0.2
+      ],
+      [
+        "#d0b261",
+        0.15
+      ],
+      [
+        "#f7eccc",
+        0.15
+      ]
+    ]
+  },
+  {
+    "id": "frame-poppy-oval",
+    "file": "frame-poppy-oval.png",
+    "name": "Poppy oval border",
+    "kind": "frame",
+    "group": "Watercolour florals",
+    "tags": [
+      "peach",
+      "red",
+      "poppies",
+      "border",
+      "oval",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 880,
+    "h": 1200,
+    "dominant": "#f3e8ae",
+    "palette": [
+      [
+        "#f2e2ac",
+        0.48
+      ],
+      [
+        "#c06d5c",
+        0.2
+      ],
+      [
+        "#eeb58e",
+        0.17
+      ],
+      [
+        "#cfae60",
+        0.15
+      ]
+    ]
+  },
+  {
+    "id": "frame-poppy-blue-rect",
+    "file": "frame-poppy-blue-rect.png",
+    "name": "Blue poppy border",
+    "kind": "frame",
+    "group": "Watercolour florals",
+    "tags": [
+      "blue",
+      "yellow",
+      "peach",
+      "poppies",
+      "border",
+      "rectangle",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 880,
+    "h": 1200,
+    "dominant": "#f4e8ad",
+    "palette": [
+      [
+        "#f1c29b",
+        0.35
+      ],
+      [
+        "#f2ecd4",
+        0.33
+      ],
+      [
+        "#cba371",
+        0.32
+      ]
+    ]
+  },
+  {
+    "id": "frame-poppy-blue-oval",
+    "file": "frame-poppy-blue-oval.png",
+    "name": "Blue poppy oval border",
+    "kind": "frame",
+    "group": "Watercolour florals",
+    "tags": [
+      "blue",
+      "peach",
+      "poppies",
+      "border",
+      "oval",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 880,
+    "h": 1200,
+    "dominant": "#f4e7ae",
+    "palette": [
+      [
+        "#f2c59e",
+        0.43
+      ],
+      [
+        "#f3edd6",
+        0.34
+      ],
+      [
+        "#d8a670",
+        0.22
+      ]
+    ]
+  },
+  {
+    "id": "poppy-rust-head",
+    "file": "poppy-rust-head.png",
+    "name": "Rust poppy head",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "red",
+      "rust",
+      "poppy",
+      "flower",
+      "head",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 900,
+    "h": 849,
+    "dominant": "#c9736c",
+    "palette": [
+      [
+        "#cc8070",
+        0.35
+      ],
+      [
+        "#b35b50",
+        0.34
+      ],
+      [
+        "#9a3f39",
+        0.2
+      ],
+      [
+        "#dfbc77",
+        0.11
+      ]
+    ]
+  },
+  {
+    "id": "poppy-peach-bud-stem",
+    "file": "poppy-peach-bud-stem.png",
+    "name": "Peach bud on stem",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "peach",
+      "orange",
+      "bud",
+      "stem",
+      "poppy",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 211,
+    "h": 900,
+    "dominant": "#eba776",
+    "palette": [
+      [
+        "#edc190",
+        0.48
+      ],
+      [
+        "#948a56",
+        0.28
+      ],
+      [
+        "#de8e60",
+        0.24
+      ]
+    ]
+  },
+  {
+    "id": "poppy-pink-nodding",
+    "file": "poppy-pink-nodding.png",
+    "name": "Nodding pink poppy",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "pink",
+      "peach",
+      "poppy",
+      "drooping",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 780,
+    "h": 900,
+    "dominant": "#f4cab1",
+    "palette": [
+      [
+        "#f0bfa4",
+        0.54
+      ],
+      [
+        "#d3826d",
+        0.19
+      ],
+      [
+        "#e0a286",
+        0.14
+      ],
+      [
+        "#f8e0ca",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "poppy-opening-bud",
+    "file": "poppy-opening-bud.png",
+    "name": "Opening poppy bud",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "peach",
+      "green",
+      "bud",
+      "poppy",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 622,
+    "h": 900,
+    "dominant": "#afa972",
+    "palette": [
+      [
+        "#a7a16d",
+        0.74
+      ],
+      [
+        "#7d7851",
+        0.17
+      ],
+      [
+        "#bfbe97",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "bow-yellow-ribbon-long",
+    "file": "bow-yellow-ribbon-long.png",
+    "name": "Long yellow ribbon",
+    "kind": "motif",
+    "group": "Butterflies & bows",
+    "tags": [
+      "yellow",
+      "ribbon",
+      "bow",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 716,
+    "h": 900,
+    "dominant": "#fcf2cd",
+    "palette": [
+      [
+        "#faefcb",
+        0.51
+      ],
+      [
+        "#f2dd8b",
+        0.28
+      ],
+      [
+        "#e8cd65",
+        0.21
+      ]
+    ]
+  },
+  {
+    "id": "poppy-white-head",
+    "file": "poppy-white-head.png",
+    "name": "White poppy head",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "white",
+      "blue",
+      "poppy",
+      "flower",
+      "head",
+      "watercolour"
+    ],
+    "pack": "Icelandic Poppies",
+    "w": 900,
+    "h": 794,
+    "dominant": "#d8e5eb",
+    "palette": [
+      [
+        "#c5d4db",
+        0.57
+      ],
+      [
+        "#ebf3f5",
+        0.26
+      ],
+      [
+        "#a9b2a5",
+        0.17
+      ]
+    ]
+  },
+  {
+    "id": "bird-green-flowers",
+    "file": "bird-green-flowers.png",
+    "name": "Green bird with flowers",
+    "kind": "motif",
+    "group": "Folk birds & hands",
+    "tags": [
+      "green",
+      "pink",
+      "bird",
+      "folk",
+      "flowers"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 622,
+    "h": 900,
+    "dominant": "#428343",
+    "palette": [
+      [
+        "#408142",
+        0.89
+      ],
+      [
+        "#718960",
+        0.11
+      ]
+    ]
+  },
+  {
+    "id": "bird-pink-tulips",
+    "file": "bird-pink-tulips.png",
+    "name": "Pink bird with tulips",
+    "kind": "motif",
+    "group": "Folk birds & hands",
+    "tags": [
+      "pink",
+      "green",
+      "red",
+      "bird",
+      "folk",
+      "tulips"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 591,
+    "h": 900,
+    "dominant": "#f29798",
+    "palette": [
+      [
+        "#f09898",
+        0.56
+      ],
+      [
+        "#416d2c",
+        0.32
+      ],
+      [
+        "#a35d45",
+        0.06
+      ],
+      [
+        "#89845b",
+        0.06
+      ]
+    ]
+  },
+  {
+    "id": "bird-pink-blue-flight",
+    "file": "bird-pink-blue-flight.png",
+    "name": "Pink and blue bird",
+    "kind": "motif",
+    "group": "Folk birds & hands",
+    "tags": [
+      "pink",
+      "blue",
+      "yellow",
+      "bird",
+      "folk",
+      "flying"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 819,
+    "h": 900,
+    "dominant": "#fdd5d5",
+    "palette": [
+      [
+        "#fdd4d4",
+        0.76
+      ],
+      [
+        "#b6b9ad",
+        0.24
+      ]
+    ]
+  },
+  {
+    "id": "bird-green-poppy",
+    "file": "bird-green-poppy.png",
+    "name": "Green bird with poppy",
+    "kind": "motif",
+    "group": "Folk birds & hands",
+    "tags": [
+      "green",
+      "pink",
+      "bird",
+      "folk",
+      "poppy"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 900,
+    "h": 819,
+    "dominant": "#418343",
+    "palette": [
+      [
+        "#3f8241",
+        0.77
+      ],
+      [
+        "#bea894",
+        0.23
+      ]
+    ]
+  },
+  {
+    "id": "folk-red-poppy-bush",
+    "file": "folk-red-poppy-bush.png",
+    "name": "Red poppy bush",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "red",
+      "green",
+      "poppies",
+      "bush",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 664,
+    "h": 900,
+    "dominant": "#e93939",
+    "palette": [
+      [
+        "#ea3b3b",
+        0.62
+      ],
+      [
+        "#317933",
+        0.35
+      ]
+    ]
+  },
+  {
+    "id": "folk-orange-flower-blue-leaf",
+    "file": "folk-orange-flower-blue-leaf.png",
+    "name": "Orange flower, blue leaf",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "orange",
+      "blue",
+      "green",
+      "flower",
+      "stem",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 323,
+    "h": 900,
+    "dominant": "#56acd2",
+    "palette": [
+      [
+        "#55aad3",
+        0.33
+      ],
+      [
+        "#f89d7f",
+        0.21
+      ],
+      [
+        "#5d9756",
+        0.21
+      ],
+      [
+        "#ec776f",
+        0.15
+      ],
+      [
+        "#4fa89b",
+        0.11
+      ]
+    ]
+  },
+  {
+    "id": "folk-pink-pompom-stem",
+    "file": "folk-pink-pompom-stem.png",
+    "name": "Pink pom flower",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "pink",
+      "yellow",
+      "flower",
+      "stem",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 421,
+    "h": 900,
+    "dominant": "#e2d353",
+    "palette": [
+      [
+        "#f6b5a5",
+        0.46
+      ],
+      [
+        "#dfd053",
+        0.41
+      ],
+      [
+        "#f2a081",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "folk-blue-tulip-leaves",
+    "file": "folk-blue-tulip-leaves.png",
+    "name": "Blue tulip with leaves",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "blue",
+      "green",
+      "tulip",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 525,
+    "h": 900,
+    "dominant": "#5468d2",
+    "palette": [
+      [
+        "#5567d3",
+        0.36
+      ],
+      [
+        "#44a446",
+        0.32
+      ],
+      [
+        "#49936c",
+        0.17
+      ],
+      [
+        "#4f7d9f",
+        0.14
+      ]
+    ]
+  },
+  {
+    "id": "folk-purple-trumpet",
+    "file": "folk-purple-trumpet.png",
+    "name": "Purple trumpet flower",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "purple",
+      "blue",
+      "green",
+      "trumpet",
+      "flower",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 655,
+    "h": 900,
+    "dominant": "#5d6dd2",
+    "palette": [
+      [
+        "#5e6ed2",
+        0.43
+      ],
+      [
+        "#488130",
+        0.37
+      ],
+      [
+        "#b3d8ea",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "folk-blue-bell-yellow",
+    "file": "folk-blue-bell-yellow.png",
+    "name": "Blue bell on yellow stem",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "blue",
+      "yellow",
+      "bell",
+      "flower",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 720,
+    "h": 900,
+    "dominant": "#e2d251",
+    "palette": [
+      [
+        "#65b1d3",
+        0.51
+      ],
+      [
+        "#dfd151",
+        0.4
+      ],
+      [
+        "#b2cea4",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "folk-blue-trumpet-berries",
+    "file": "folk-blue-trumpet-berries.png",
+    "name": "Blue trumpet with berries",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "blue",
+      "green",
+      "trumpet",
+      "berries",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 586,
+    "h": 900,
+    "dominant": "#5d6ed4",
+    "palette": [
+      [
+        "#4d833b",
+        0.35
+      ],
+      [
+        "#5f6fd4",
+        0.25
+      ],
+      [
+        "#b2d8e9",
+        0.23
+      ],
+      [
+        "#8775cb",
+        0.14
+      ]
+    ]
+  },
+  {
+    "id": "folk-blue-bell-fern",
+    "file": "folk-blue-bell-fern.png",
+    "name": "Bluebell and fern",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "blue",
+      "green",
+      "bluebell",
+      "fern",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 370,
+    "h": 900,
+    "dominant": "#4a7433",
+    "palette": [
+      [
+        "#4c7535",
+        0.76
+      ],
+      [
+        "#506c91",
+        0.14
+      ],
+      [
+        "#739f8e",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "folk-pink-peony-stem",
+    "file": "folk-pink-peony-stem.png",
+    "name": "Pink peony stem",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "pink",
+      "green",
+      "peony",
+      "rose",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 588,
+    "h": 900,
+    "dominant": "#fb94cd",
+    "palette": [
+      [
+        "#f994cc",
+        0.49
+      ],
+      [
+        "#406e2a",
+        0.38
+      ],
+      [
+        "#a68d8d",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "hand-blue-flower",
+    "file": "hand-blue-flower.png",
+    "name": "Hand holding a flower",
+    "kind": "motif",
+    "group": "Folk birds & hands",
+    "tags": [
+      "hand",
+      "blue",
+      "flower",
+      "giving",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 378,
+    "h": 900,
+    "dominant": "#f0d6b5",
+    "palette": [
+      [
+        "#efd6b5",
+        0.76
+      ],
+      [
+        "#778ca2",
+        0.24
+      ]
+    ]
+  },
+  {
+    "id": "hand-blue-bird",
+    "file": "hand-blue-bird.png",
+    "name": "Hand with a little bird",
+    "kind": "motif",
+    "group": "Folk birds & hands",
+    "tags": [
+      "hand",
+      "blue",
+      "bird",
+      "folk"
+    ],
+    "pack": "Modern Folk Spring",
+    "w": 441,
+    "h": 900,
+    "dominant": "#f0d7b5",
+    "palette": [
+      [
+        "#efd6b5",
+        0.91
+      ],
+      [
+        "#c2e4f3",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "folk-brown-cattails",
+    "file": "folk-brown-cattails.png",
+    "name": "Brown bell flowers",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "brown",
+      "cream",
+      "sage",
+      "flowers",
+      "folk",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 697,
+    "h": 900,
+    "dominant": "#83410e",
+    "palette": [
+      [
+        "#83410d",
+        0.48
+      ],
+      [
+        "#7a9176",
+        0.43
+      ],
+      [
+        "#babf9d",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "folk-pink-lupins",
+    "file": "folk-pink-lupins.png",
+    "name": "Pink lupins",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "pink",
+      "sage",
+      "lupin",
+      "flowers",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 616,
+    "h": 900,
+    "dominant": "#f8accb",
+    "palette": [
+      [
+        "#f6acca",
+        0.74
+      ],
+      [
+        "#799076",
+        0.24
+      ]
+    ]
+  },
+  {
+    "id": "folk-pink-hearts-stem",
+    "file": "folk-pink-hearts-stem.png",
+    "name": "Pink heart buds",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "pink",
+      "brown",
+      "red",
+      "heart",
+      "buds",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 900,
+    "h": 645,
+    "dominant": "#83420e",
+    "palette": [
+      [
+        "#82400d",
+        0.59
+      ],
+      [
+        "#f4a8c4",
+        0.31
+      ],
+      [
+        "#855b32",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "frame-green-square",
+    "file": "frame-green-square.png",
+    "name": "Green crayon square",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "green",
+      "square",
+      "frame",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 1183,
+    "h": 1200,
+    "dominant": "#4e753f",
+    "palette": [
+      [
+        "#4e753f",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "bg-blue-paper",
+    "file": "bg-blue-paper.png",
+    "name": "Blue paper swatch",
+    "kind": "background",
+    "group": "Painted frames & papers",
+    "tags": [
+      "blue",
+      "paper",
+      "swatch",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 1183,
+    "h": 1200,
+    "dominant": "#a4cfef",
+    "palette": [
+      [
+        "#a4cfef",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "bg-green-paper",
+    "file": "bg-green-paper.png",
+    "name": "Green paper swatch",
+    "kind": "background",
+    "group": "Painted frames & papers",
+    "tags": [
+      "green",
+      "paper",
+      "swatch",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 1183,
+    "h": 1200,
+    "dominant": "#4e7540",
+    "palette": [
+      [
+        "#4e753f",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "folk-pink-carnations",
+    "file": "folk-pink-carnations.png",
+    "name": "Pink carnations",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "pink",
+      "green",
+      "carnation",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 561,
+    "h": 900,
+    "dominant": "#f8accb",
+    "palette": [
+      [
+        "#f7acca",
+        0.73
+      ],
+      [
+        "#5c7a4b",
+        0.27
+      ]
+    ]
+  },
+  {
+    "id": "folk-pink-speckled-tulips",
+    "file": "folk-pink-speckled-tulips.png",
+    "name": "Speckled pink tulips",
+    "kind": "motif",
+    "group": "Painted florals",
+    "tags": [
+      "pink",
+      "red",
+      "sage",
+      "tulips",
+      "crayon"
+    ],
+    "pack": "Small Floral",
+    "w": 613,
+    "h": 900,
+    "dominant": "#feb3d3",
+    "palette": [
+      [
+        "#fdb2d3",
+        0.63
+      ],
+      [
+        "#9d916c",
+        0.24
+      ],
+      [
+        "#ab5346",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "frame-teal-bow-corners",
+    "file": "frame-teal-bow-corners.png",
+    "name": "Teal bow-corner frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "teal",
+      "olive",
+      "line",
+      "bows",
+      "corners",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 1150,
+    "dominant": "#b1a211",
+    "palette": [
+      [
+        "#1e5256",
+        0.52
+      ],
+      [
+        "#ab9e11",
+        0.45
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-bow-cartouche",
+    "file": "frame-olive-bow-cartouche.png",
+    "name": "Olive bow cartouche",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "olive",
+      "line",
+      "bow",
+      "cartouche",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 1001,
+    "dominant": "#ada012",
+    "palette": [
+      [
+        "#ac9f12",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-loop",
+    "file": "frame-olive-loop.png",
+    "name": "Olive loop frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "olive",
+      "line",
+      "loops",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 957,
+    "h": 1200,
+    "dominant": "#afa111",
+    "palette": [
+      [
+        "#b1a411",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-bow-oval",
+    "file": "frame-olive-bow-oval.png",
+    "name": "Olive bow oval",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "olive",
+      "line",
+      "bow",
+      "oval",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 931,
+    "dominant": "#ada012",
+    "palette": [
+      [
+        "#ab9e11",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-pink-confetti",
+    "file": "frame-olive-pink-confetti.png",
+    "name": "Olive confetti frame",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "olive",
+      "pink",
+      "confetti",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 975,
+    "h": 1200,
+    "dominant": "#ab9e10",
+    "palette": [
+      [
+        "#a99c10",
+        0.77
+      ],
+      [
+        "#e49792",
+        0.23
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-scallop-circle",
+    "file": "frame-red-scallop-circle.png",
+    "name": "Red scallop circle",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "red",
+      "scallop",
+      "circle",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 1176,
+    "dominant": "#da4239",
+    "palette": [
+      [
+        "#d74138",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-sunburst-scallop",
+    "file": "frame-sunburst-scallop.png",
+    "name": "Sunburst scallop frame",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "yellow",
+      "red",
+      "lilac",
+      "scallop",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1108,
+    "h": 1200,
+    "dominant": "#dca600",
+    "palette": [
+      [
+        "#daa300",
+        0.59
+      ],
+      [
+        "#f9491c",
+        0.21
+      ],
+      [
+        "#c9b9e4",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-leaf-oval",
+    "file": "frame-olive-leaf-oval.png",
+    "name": "Olive leaf oval",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "olive",
+      "gold",
+      "leaves",
+      "oval",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 855,
+    "h": 1200,
+    "dominant": "#d49a03",
+    "palette": [
+      [
+        "#d69900",
+        0.6
+      ],
+      [
+        "#5b6938",
+        0.24
+      ],
+      [
+        "#b38c10",
+        0.16
+      ]
+    ]
+  },
+  {
+    "id": "frame-mustard-oval-hearts",
+    "file": "frame-mustard-oval-hearts.png",
+    "name": "Mustard oval with hearts",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "mustard",
+      "pink",
+      "purple",
+      "oval",
+      "hearts",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 763,
+    "h": 1200,
+    "dominant": "#d99c01",
+    "palette": [
+      [
+        "#d89b00",
+        0.81
+      ],
+      [
+        "#8b789f",
+        0.19
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-stripe-red",
+    "file": "frame-olive-stripe-red.png",
+    "name": "Olive stripe panel",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "olive",
+      "red",
+      "stripes",
+      "panel",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 1170,
+    "dominant": "#b0a218",
+    "palette": [
+      [
+        "#a99d0f",
+        0.63
+      ],
+      [
+        "#c3b333",
+        0.21
+      ],
+      [
+        "#d74a36",
+        0.17
+      ]
+    ]
+  },
+  {
+    "id": "frame-coral-oval-stitch",
+    "file": "frame-coral-oval-stitch.png",
+    "name": "Coral stitched oval",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "coral",
+      "red",
+      "oval",
+      "stitched",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 648,
+    "h": 1200,
+    "dominant": "#fe3814",
+    "palette": [
+      [
+        "#fd3914",
+        0.77
+      ],
+      [
+        "#e0ab00",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-dotted",
+    "file": "frame-red-dotted.png",
+    "name": "Red dotted frame",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "red",
+      "olive",
+      "dots",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 999,
+    "h": 1200,
+    "dominant": "#fe3914",
+    "palette": [
+      [
+        "#fd3914",
+        0.69
+      ],
+      [
+        "#af8916",
+        0.31
+      ]
+    ]
+  },
+  {
+    "id": "frame-pink-rays-scallop",
+    "file": "frame-pink-rays-scallop.png",
+    "name": "Pink rays scallop frame",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "pink",
+      "red",
+      "rays",
+      "scallop",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1051,
+    "h": 1200,
+    "dominant": "#fd684e",
+    "palette": [
+      [
+        "#fe3c17",
+        0.59
+      ],
+      [
+        "#d99c09",
+        0.26
+      ],
+      [
+        "#98821d",
+        0.09
+      ],
+      [
+        "#f5602c",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "frame-coral-teal-stitch",
+    "file": "frame-coral-teal-stitch.png",
+    "name": "Coral and teal stitch frame",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "coral",
+      "red",
+      "teal",
+      "stitched",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 994,
+    "h": 1200,
+    "dominant": "#fe3a16",
+    "palette": [
+      [
+        "#fd3a15",
+        0.56
+      ],
+      [
+        "#e34638",
+        0.37
+      ],
+      [
+        "#928e82",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "frame-lilac-oval",
+    "file": "frame-lilac-oval.png",
+    "name": "Lilac oval",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "lilac",
+      "pink",
+      "oval",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 754,
+    "h": 1200,
+    "dominant": "#8775ac",
+    "palette": [
+      [
+        "#8272a9",
+        0.74
+      ],
+      [
+        "#aea111",
+        0.26
+      ]
+    ]
+  },
+  {
+    "id": "frame-lilac-petal-oval",
+    "file": "frame-lilac-petal-oval.png",
+    "name": "Lilac petal oval",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "lilac",
+      "purple",
+      "olive",
+      "petals",
+      "oval",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 911,
+    "h": 1200,
+    "dominant": "#8573ab",
+    "palette": [
+      [
+        "#8272a7",
+        0.73
+      ],
+      [
+        "#baa725",
+        0.27
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-petal-oval",
+    "file": "frame-red-petal-oval.png",
+    "name": "Red petal oval",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "red",
+      "pink",
+      "petals",
+      "oval",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 748,
+    "h": 1200,
+    "dominant": "#fe3a15",
+    "palette": [
+      [
+        "#fd3914",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-purple-fringe",
+    "file": "frame-purple-fringe.png",
+    "name": "Purple fringe frame",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "purple",
+      "olive",
+      "fringe",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 873,
+    "h": 1200,
+    "dominant": "#b0a20f",
+    "palette": [
+      [
+        "#a99c11",
+        0.52
+      ],
+      [
+        "#8473a9",
+        0.48
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-red-bow",
+    "file": "frame-olive-red-bow.png",
+    "name": "Olive frame with red bow",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "olive",
+      "red",
+      "bow",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 822,
+    "h": 1200,
+    "dominant": "#ab9d10",
+    "palette": [
+      [
+        "#a99c10",
+        0.8
+      ],
+      [
+        "#f44714",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-gold-oval",
+    "file": "frame-red-gold-oval.png",
+    "name": "Red and gold oval",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "red",
+      "gold",
+      "scallop",
+      "oval",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 844,
+    "h": 1200,
+    "dominant": "#fe3a15",
+    "palette": [
+      [
+        "#ff3a14",
+        0.66
+      ],
+      [
+        "#ddae0f",
+        0.34
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-loop-oval",
+    "file": "frame-olive-loop-oval.png",
+    "name": "Loopy oval",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "olive",
+      "line",
+      "loops",
+      "oval",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 663,
+    "dominant": "#756006",
+    "palette": [
+      [
+        "#735e05",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-red-dots",
+    "file": "frame-olive-red-dots.png",
+    "name": "Olive frame with dots",
+    "kind": "frame",
+    "group": "Folk frames",
+    "tags": [
+      "olive",
+      "red",
+      "dots",
+      "frame",
+      "folk"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 1086,
+    "dominant": "#af9911",
+    "palette": [
+      [
+        "#aa9c10",
+        0.66
+      ],
+      [
+        "#fe3a14",
+        0.24
+      ],
+      [
+        "#b07c3f",
+        0.09
+      ]
+    ]
+  },
+  {
+    "id": "frame-coral-line-scroll",
+    "file": "frame-coral-line-scroll.png",
+    "name": "Coral scroll frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "coral",
+      "line",
+      "scroll",
+      "bows",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 945,
+    "dominant": "#fe4828",
+    "palette": [
+      [
+        "#ff4a29",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-beaded",
+    "file": "frame-olive-beaded.png",
+    "name": "Olive beaded frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "olive",
+      "brown",
+      "beaded",
+      "line",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 993,
+    "h": 1200,
+    "dominant": "#735e06",
+    "palette": [
+      [
+        "#745f05",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-coral-bow-corners",
+    "file": "frame-coral-bow-corners.png",
+    "name": "Coral bow-corner frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "coral",
+      "olive",
+      "line",
+      "bows",
+      "corners",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 939,
+    "dominant": "#8d5a0c",
+    "palette": [
+      [
+        "#756007",
+        0.51
+      ],
+      [
+        "#fe4a2a",
+        0.44
+      ],
+      [
+        "#ce501d",
+        0.05
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-curl",
+    "file": "frame-olive-curl.png",
+    "name": "Olive curl frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "olive",
+      "line",
+      "curls",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 1200,
+    "h": 896,
+    "dominant": "#aea112",
+    "palette": [
+      [
+        "#ada013",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-ribbon",
+    "file": "frame-olive-ribbon.png",
+    "name": "Olive ribbon frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "olive",
+      "line",
+      "ribbon",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 881,
+    "h": 1200,
+    "dominant": "#ab9e11",
+    "palette": [
+      [
+        "#ab9e11",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-olive-ribbon-oval",
+    "file": "frame-olive-ribbon-oval.png",
+    "name": "Olive ribbon oval",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "olive",
+      "line",
+      "ribbon",
+      "oval",
+      "frame"
+    ],
+    "pack": "Whimsical Decorative Frames",
+    "w": 997,
+    "h": 1200,
+    "dominant": "#aea112",
+    "palette": [
+      [
+        "#ac9f12",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-blue-cartouche",
+    "file": "frame-blue-cartouche.png",
+    "name": "Blue cartouche",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "blue",
+      "pale",
+      "line",
+      "cartouche",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 970,
+    "h": 1200,
+    "dominant": "#a1bbc4",
+    "palette": [
+      [
+        "#a2bcc5",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-double-rect",
+    "file": "frame-red-double-rect.png",
+    "name": "Red double rule",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "red",
+      "line",
+      "double",
+      "rectangle",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 824,
+    "h": 1200,
+    "dominant": "#de8286",
+    "palette": [
+      [
+        "#de8185",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-blue-rect",
+    "file": "frame-blue-rect.png",
+    "name": "Pale blue rule",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "blue",
+      "pale",
+      "line",
+      "rectangle",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 830,
+    "h": 1200,
+    "dominant": "#b3d0d9",
+    "palette": [
+      [
+        "#b4d0d9",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "bg-blue-wash-oval",
+    "file": "bg-blue-wash-oval.png",
+    "name": "Blue wash oval",
+    "kind": "background",
+    "group": "Painted frames & papers",
+    "tags": [
+      "blue",
+      "watercolour",
+      "wash",
+      "oval",
+      "paper"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 862,
+    "h": 1200,
+    "dominant": "#c2dde5",
+    "palette": [
+      [
+        "#bcd6de",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-oval",
+    "file": "frame-red-oval.png",
+    "name": "Red oval rule",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "red",
+      "line",
+      "oval",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 870,
+    "h": 1200,
+    "dominant": "#d36469",
+    "palette": [
+      [
+        "#d36469",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "bg-lilac-wash-oval",
+    "file": "bg-lilac-wash-oval.png",
+    "name": "Lilac wash oval",
+    "kind": "background",
+    "group": "Painted frames & papers",
+    "tags": [
+      "lilac",
+      "purple",
+      "watercolour",
+      "wash",
+      "oval",
+      "paper"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 965,
+    "h": 1200,
+    "dominant": "#e6d4db",
+    "palette": [
+      [
+        "#e6d5da",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-bead-rect",
+    "file": "frame-red-bead-rect.png",
+    "name": "Red beaded frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "red",
+      "beaded",
+      "rectangle",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 885,
+    "h": 1200,
+    "dominant": "#d06865",
+    "palette": [
+      [
+        "#cd6662",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-peach-rect",
+    "file": "frame-peach-rect.png",
+    "name": "Peach rule",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "peach",
+      "line",
+      "rectangle",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 872,
+    "h": 1200,
+    "dominant": "#f2d3b2",
+    "palette": [
+      [
+        "#f3d3b2",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "bg-mauve-wash",
+    "file": "bg-mauve-wash.png",
+    "name": "Mauve wash",
+    "kind": "background",
+    "group": "Painted frames & papers",
+    "tags": [
+      "mauve",
+      "pink",
+      "watercolour",
+      "wash",
+      "paper"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 870,
+    "h": 1200,
+    "dominant": "#e2cecb",
+    "palette": [
+      [
+        "#e1cdca",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-stitch-rect",
+    "file": "frame-red-stitch-rect.png",
+    "name": "Red stitched frame",
+    "kind": "frame",
+    "group": "Line frames",
+    "tags": [
+      "red",
+      "stitched",
+      "rectangle",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 801,
+    "h": 1200,
+    "dominant": "#d26368",
+    "palette": [
+      [
+        "#d36469",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-blue-cartouche-cream",
+    "file": "frame-blue-cartouche-cream.png",
+    "name": "Cream cartouche label",
+    "kind": "frame",
+    "group": "Painted frames & papers",
+    "tags": [
+      "blue",
+      "cream",
+      "cartouche",
+      "label",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 969,
+    "h": 1200,
+    "dominant": "#f3ece2",
+    "palette": [
+      [
+        "#f2ebe1",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-lace-oval",
+    "file": "frame-red-lace-oval.png",
+    "name": "Red lace oval label",
+    "kind": "frame",
+    "group": "Painted frames & papers",
+    "tags": [
+      "red",
+      "cream",
+      "lace",
+      "oval",
+      "label",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 869,
+    "h": 1200,
+    "dominant": "#f3ede2",
+    "palette": [
+      [
+        "#f2ece1",
+        0.89
+      ],
+      [
+        "#e19f9e",
+        0.11
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-cream-oval",
+    "file": "frame-red-cream-oval.png",
+    "name": "Cream oval label",
+    "kind": "frame",
+    "group": "Painted frames & papers",
+    "tags": [
+      "red",
+      "cream",
+      "oval",
+      "label",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 869,
+    "h": 1200,
+    "dominant": "#f3ede2",
+    "palette": [
+      [
+        "#f2ece1",
+        1.0
+      ]
+    ]
+  },
+  {
+    "id": "frame-pink-cartouche",
+    "file": "frame-pink-cartouche.png",
+    "name": "Pink cartouche label",
+    "kind": "frame",
+    "group": "Painted frames & papers",
+    "tags": [
+      "pink",
+      "cream",
+      "cartouche",
+      "label",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 1200,
+    "h": 986,
+    "dominant": "#f3ede2",
+    "palette": [
+      [
+        "#f2ece1",
+        0.87
+      ],
+      [
+        "#e2a5a4",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "frame-red-cream-rect",
+    "file": "frame-red-cream-rect.png",
+    "name": "Cream rectangle label",
+    "kind": "frame",
+    "group": "Painted frames & papers",
+    "tags": [
+      "red",
+      "cream",
+      "rectangle",
+      "label",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 823,
+    "h": 1200,
+    "dominant": "#f3ede2",
+    "palette": [
+      [
+        "#f3ece2",
+        0.9
+      ],
+      [
+        "#e9b9b6",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "frame-wildflower-berries",
+    "file": "frame-wildflower-berries.png",
+    "name": "Wildflower berry frame",
+    "kind": "frame",
+    "group": "Painted frames & papers",
+    "tags": [
+      "red",
+      "pink",
+      "wildflowers",
+      "berries",
+      "frame",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 891,
+    "h": 1200,
+    "dominant": "#ecca8f",
+    "palette": [
+      [
+        "#ebc88f",
+        0.37
+      ],
+      [
+        "#949766",
+        0.23
+      ],
+      [
+        "#b64334",
+        0.23
+      ],
+      [
+        "#d39078",
+        0.09
+      ],
+      [
+        "#c8b486",
+        0.08
+      ]
+    ]
+  },
+  {
+    "id": "flower-red-tulip-wc",
+    "file": "flower-red-tulip-wc.png",
+    "name": "Red tulip",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "red",
+      "green",
+      "tulip",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 486,
+    "h": 900,
+    "dominant": "#d03237",
+    "palette": [
+      [
+        "#d13337",
+        0.49
+      ],
+      [
+        "#9f9f5f",
+        0.44
+      ],
+      [
+        "#95a785",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "butterfly-peach-eyes",
+    "file": "butterfly-peach-eyes.png",
+    "name": "Peach butterfly",
+    "kind": "motif",
+    "group": "Butterflies & bows",
+    "tags": [
+      "peach",
+      "brown",
+      "butterfly",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 900,
+    "h": 885,
+    "dominant": "#eecbab",
+    "palette": [
+      [
+        "#e8c09d",
+        0.68
+      ],
+      [
+        "#a58365",
+        0.16
+      ],
+      [
+        "#e9d7c7",
+        0.16
+      ]
+    ]
+  },
+  {
+    "id": "butterfly-teal-green",
+    "file": "butterfly-teal-green.png",
+    "name": "Teal butterfly",
+    "kind": "motif",
+    "group": "Butterflies & bows",
+    "tags": [
+      "teal",
+      "green",
+      "red",
+      "butterfly",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 900,
+    "h": 763,
+    "dominant": "#79aaad",
+    "palette": [
+      [
+        "#78abad",
+        0.5
+      ],
+      [
+        "#a9b162",
+        0.32
+      ],
+      [
+        "#9a6756",
+        0.19
+      ]
+    ]
+  },
+  {
+    "id": "butterfly-pink",
+    "file": "butterfly-pink.png",
+    "name": "Pink butterfly",
+    "kind": "motif",
+    "group": "Butterflies & bows",
+    "tags": [
+      "pink",
+      "butterfly",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 744,
+    "h": 900,
+    "dominant": "#ef8a98",
+    "palette": [
+      [
+        "#edacb5",
+        0.47
+      ],
+      [
+        "#f18b99",
+        0.44
+      ],
+      [
+        "#cd787e",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "fruit-blackberries",
+    "file": "fruit-blackberries.png",
+    "name": "Blackberries",
+    "kind": "motif",
+    "group": "Painted fruit",
+    "tags": [
+      "purple",
+      "blackberries",
+      "fruit",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 571,
+    "h": 900,
+    "dominant": "#421d47",
+    "palette": [
+      [
+        "#401d46",
+        0.52
+      ],
+      [
+        "#5a4359",
+        0.38
+      ],
+      [
+        "#867637",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "fruit-cherry",
+    "file": "fruit-cherry.png",
+    "name": "Single cherry",
+    "kind": "motif",
+    "group": "Painted fruit",
+    "tags": [
+      "red",
+      "cherry",
+      "fruit",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 461,
+    "h": 900,
+    "dominant": "#c9282f",
+    "palette": [
+      [
+        "#c8272f",
+        0.87
+      ],
+      [
+        "#a54d3b",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "fruit-strawberry",
+    "file": "fruit-strawberry.png",
+    "name": "Strawberry",
+    "kind": "motif",
+    "group": "Painted fruit",
+    "tags": [
+      "red",
+      "green",
+      "strawberry",
+      "fruit",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 448,
+    "h": 900,
+    "dominant": "#e66f52",
+    "palette": [
+      [
+        "#e66f52",
+        0.8
+      ],
+      [
+        "#a25032",
+        0.15
+      ]
+    ]
+  },
+  {
+    "id": "fruit-pear-pale",
+    "file": "fruit-pear-pale.png",
+    "name": "Pale pear",
+    "kind": "motif",
+    "group": "Painted fruit",
+    "tags": [
+      "green",
+      "yellow",
+      "pear",
+      "fruit",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 422,
+    "h": 900,
+    "dominant": "#c7bc70",
+    "palette": [
+      [
+        "#c9be71",
+        0.87
+      ],
+      [
+        "#93924e",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "fruit-pear-green",
+    "file": "fruit-pear-green.png",
+    "name": "Green pear",
+    "kind": "motif",
+    "group": "Painted fruit",
+    "tags": [
+      "green",
+      "pear",
+      "fruit",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 466,
+    "h": 900,
+    "dominant": "#949359",
+    "palette": [
+      [
+        "#a19f61",
+        0.87
+      ],
+      [
+        "#717243",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "flower-yellow-sprig",
+    "file": "flower-yellow-sprig.png",
+    "name": "Yellow flower sprig",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "yellow",
+      "wildflower",
+      "sprig",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 507,
+    "h": 900,
+    "dominant": "#f2c466",
+    "palette": [
+      [
+        "#f0c065",
+        0.67
+      ],
+      [
+        "#a28644",
+        0.21
+      ],
+      [
+        "#beaa62",
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "flower-pink-orchid",
+    "file": "flower-pink-orchid.png",
+    "name": "Pink orchid sprig",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "pink",
+      "orchid",
+      "sprig",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 706,
+    "h": 900,
+    "dominant": "#e686a5",
+    "palette": [
+      [
+        "#dba696",
+        0.25
+      ],
+      [
+        "#d67493",
+        0.25
+      ],
+      [
+        "#888953",
+        0.22
+      ],
+      [
+        "#b6c387",
+        0.21
+      ],
+      [
+        "#ae8873",
+        0.07
+      ]
+    ]
+  },
+  {
+    "id": "flower-coral-tulip",
+    "file": "flower-coral-tulip.png",
+    "name": "Coral tulip",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "coral",
+      "pink",
+      "tulip",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 543,
+    "h": 900,
+    "dominant": "#da6968",
+    "palette": [
+      [
+        "#db6869",
+        0.68
+      ],
+      [
+        "#58593e",
+        0.22
+      ],
+      [
+        "#b67764",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "flower-yellow-sunflower",
+    "file": "flower-yellow-sunflower.png",
+    "name": "Yellow sunflower",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "yellow",
+      "sunflower",
+      "daisy",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 496,
+    "h": 900,
+    "dominant": "#eac678",
+    "palette": [
+      [
+        "#eac578",
+        0.76
+      ],
+      [
+        "#aeb282",
+        0.24
+      ]
+    ]
+  },
+  {
+    "id": "flower-yellow-daisy",
+    "file": "flower-yellow-daisy.png",
+    "name": "Yellow daisy",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "yellow",
+      "daisy",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 357,
+    "h": 900,
+    "dominant": "#ecc36a",
+    "palette": [
+      [
+        "#e9be5f",
+        0.89
+      ],
+      [
+        "#ebd19a",
+        0.11
+      ]
+    ]
+  },
+  {
+    "id": "flower-orange-poppy-small",
+    "file": "flower-orange-poppy-small.png",
+    "name": "Little orange poppy",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "orange",
+      "poppy",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 384,
+    "h": 900,
+    "dominant": "#e8ad74",
+    "palette": [
+      [
+        "#e9b079",
+        0.8
+      ],
+      [
+        "#d19550",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "flower-blue-hydrangea",
+    "file": "flower-blue-hydrangea.png",
+    "name": "Blue hydrangea",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "blue",
+      "hydrangea",
+      "flowers",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 809,
+    "h": 900,
+    "dominant": "#9dbac2",
+    "palette": [
+      [
+        "#8da6ab",
+        0.59
+      ],
+      [
+        "#c4d5db",
+        0.25
+      ],
+      [
+        "#72816f",
+        0.16
+      ]
+    ]
+  },
+  {
+    "id": "flower-pink-orchid-pot",
+    "file": "flower-pink-orchid-pot.png",
+    "name": "Pink orchids",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "pink",
+      "orchid",
+      "flowers",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 473,
+    "h": 900,
+    "dominant": "#e8b2cb",
+    "palette": [
+      [
+        "#85935b",
+        0.41
+      ],
+      [
+        "#e8afc9",
+        0.4
+      ],
+      [
+        "#94645b",
+        0.11
+      ],
+      [
+        "#be9e92",
+        0.08
+      ]
+    ]
+  },
+  {
+    "id": "flower-magenta-orchid",
+    "file": "flower-magenta-orchid.png",
+    "name": "Magenta orchids",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "magenta",
+      "pink",
+      "orchid",
+      "flowers",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 584,
+    "h": 900,
+    "dominant": "#788451",
+    "palette": [
+      [
+        "#788451",
+        0.54
+      ],
+      [
+        "#be4277",
+        0.42
+      ]
+    ]
+  },
+  {
+    "id": "flower-blue-cornflowers",
+    "file": "flower-blue-cornflowers.png",
+    "name": "Blue cornflowers",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "blue",
+      "cornflowers",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 483,
+    "h": 900,
+    "dominant": "#90b7d8",
+    "palette": [
+      [
+        "#93bddd",
+        0.57
+      ],
+      [
+        "#76a489",
+        0.31
+      ],
+      [
+        "#647f85",
+        0.13
+      ]
+    ]
+  },
+  {
+    "id": "leaf-eucalyptus",
+    "file": "leaf-eucalyptus.png",
+    "name": "Eucalyptus sprig",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "green",
+      "pink",
+      "eucalyptus",
+      "leaves",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 672,
+    "h": 900,
+    "dominant": "#9bab79",
+    "palette": [
+      [
+        "#9dad79",
+        0.9
+      ],
+      [
+        "#c0b998",
+        0.1
+      ]
+    ]
+  },
+  {
+    "id": "flower-pink-geranium",
+    "file": "flower-pink-geranium.png",
+    "name": "Pink geranium stem",
+    "kind": "motif",
+    "group": "Watercolour florals",
+    "tags": [
+      "pink",
+      "green",
+      "geranium",
+      "watercolour"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 315,
+    "h": 900,
+    "dominant": "#e9bac2",
+    "palette": [
+      [
+        "#e8b9c1",
+        0.52
+      ],
+      [
+        "#8e9763",
+        0.45
+      ]
+    ]
+  },
+  {
+    "id": "bg-blue-silhouette-cartouche",
+    "file": "bg-blue-silhouette-cartouche.png",
+    "name": "Blue silhouette panel",
+    "kind": "background",
+    "group": "Painted frames & papers",
+    "tags": [
+      "blue",
+      "white",
+      "floral",
+      "silhouette",
+      "panel",
+      "cartouche"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 900,
+    "h": 1200,
+    "dominant": "#c3d5dd",
+    "palette": [
+      [
+        "#c3d5dc",
+        0.65
+      ],
+      [
+        "#edeeef",
+        0.35
+      ]
+    ]
+  },
+  {
+    "id": "bg-teal-waves-panel",
+    "file": "bg-teal-waves-panel.png",
+    "name": "Teal waves panel",
+    "kind": "background",
+    "group": "Painted frames & papers",
+    "tags": [
+      "teal",
+      "blue",
+      "waves",
+      "panel",
+      "frame"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 900,
+    "h": 1200,
+    "dominant": "#b7cdcd",
+    "palette": [
+      [
+        "#b5cccc",
+        0.82
+      ],
+      [
+        "#e1e2e1",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "bg-blue-ladybird-oval",
+    "file": "bg-blue-ladybird-oval.png",
+    "name": "Ladybird oval panel",
+    "kind": "background",
+    "group": "Painted frames & papers",
+    "tags": [
+      "blue",
+      "white",
+      "red",
+      "ladybird",
+      "oval",
+      "panel"
+    ],
+    "pack": "Whimsical Floral Backgrounds & Frames",
+    "w": 900,
+    "h": 1200,
+    "dominant": "#c6d5d2",
+    "palette": [
+      [
+        "#c4d4d1",
+        0.97
+      ]
+    ]
+  }
 ]

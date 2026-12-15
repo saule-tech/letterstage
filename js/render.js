@@ -74,8 +74,8 @@ async function loadPainted() {
   try { list = await (await fetch('assets/cm/manifest.json')).json(); } catch (e) { console.warn('painted library', e); return; }
   for (const e of list) {
     const ph = document.createElement('canvas'); ph.width = 2; ph.height = 2;
-    const a = ART[e.id] = { canvas: ph, aspect: e.w / e.h, label: e.name, group: PAINT_GROUP(e.id), painted: true, kind: e.kind, src: 'assets/cm/' + e.file, loaded: null };
-    PAINTED.push({ key: e.id, label: e.name, group: a.group, kind: e.kind });
+    const a = ART[e.id] = { canvas: ph, aspect: e.w / e.h, label: e.name, group: e.group || PAINT_GROUP(e.id), painted: true, kind: e.kind, src: 'assets/cm/' + e.file, thumb: 'assets/cm/thumbs/' + e.id + '.webp', loaded: null };
+    PAINTED.push({ key: e.id, label: e.name, group: a.group, kind: e.kind, words: [e.name, a.group, ...(e.tags || [])].join(' ').toLowerCase() });
   }
   for (const [old, now] of Object.entries(RETIRED_ART)) if (ART[now] && !ART[old]) ART[old] = ART[now];
 }
@@ -171,6 +171,8 @@ const FONTS = {
   vibes:          { css: px => `400 ${px}px "Great Vibes", cursive`, label: 'Flowing Script' },
   geo:            { css: px => `400 ${px}px "Josefin Sans", system-ui, sans-serif`, label: 'Geometric Sans' },
   marker:         { css: px => `400 ${px}px "Gochi Hand", cursive`, label: 'Hand Lettered' },
+  youngserif:     { css: px => `400 ${px}px "Young Serif", Georgia, serif`, label: 'Folk Serif' },
+  grapenuts:      { css: px => `400 ${px}px "Grape Nuts", cursive`, label: 'Market Hand' },
 };
 async function loadFonts() {
   await Promise.all(Object.values(FONTS).map(f => document.fonts.load(f.css(40), 'Aa')));
