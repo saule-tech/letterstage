@@ -725,6 +725,10 @@
   }
   .suite { height: 100vh; height: 100svh; }
   .suite { grid-template-columns: minmax(0, 1fr); }
+  .event-box { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .event-box summary { cursor: pointer; font-weight: 500; color: var(--cobalt); }
+  .event-form { display: grid; gap: 6px; margin: 8px 0 10px; }
+  .event-form .field span { font-size: 11.5px; }
   @media (max-width: 760px) {
     .suite .ed-bar { flex-wrap: wrap; row-gap: 8px; }
     .suite .ed-bar .ed-title { min-width: 0; flex: 1; }
@@ -1062,6 +1066,7 @@
     <div class="seg" id="suite-scenes" role="group" aria-label="Setting"></div>
     <label class="chk"><input type="checkbox" id="suite-spin" checked> Turntable</label>
     <button type="button" class="btn ghost sm" id="suite-flip">Turn them all over</button>
+    <button type="button" class="btn sm" id="suite-dl">Download the suite</button>
   </div>
   <div class="suite-stage"><div id="suite-host"></div><span class="stage-badge" style="top:12px">Drag to look around · scroll to zoom · click a piece to turn it over</span><div class="suite-list" id="suite-list"></div></div>
 </section>

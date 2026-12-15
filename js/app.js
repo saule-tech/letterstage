@@ -372,7 +372,7 @@ const NP = { mode: 'new', picked: [], cat: 'popular', style: 'garden', set: null
 
 function openNew(mode = 'new', cat, coll = null) {
   NP.coll = coll;
-  Object.assign(NP, { mode, picked: [], cat: cat || 'popular', set: null, details: null, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
+  Object.assign(NP, { mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
   show('new');
   $('#new-title').textContent = mode === 'new' ? 'New project' : 'Add pieces';
   $('#np-name-row').hidden = mode !== 'new';
@@ -433,6 +433,14 @@ function renderLooks() {
         NP.style = key; renderNew();
       } }, [el('img', { src: thumbnail(f, buildDesign(f, key, NP.details), 'outside', 110).toDataURL(), alt: '' }), el('small', { text: st.name })]);
     })));
+  if (!NP.details) {
+    NP.event ||= {};
+    const form = el('div', { class: 'detail-form' });
+    for (const [k, label, ph] of EVENT_FIELDS)
+      form.append(el('label', { class: 'field' }, [el('span', { text: label }), el('input', { type: k === 'email' ? 'email' : 'text', value: NP.event[k] || '', placeholder: ph, 'aria-label': label, oninput: e => { NP.event[k] = e.target.value; } })]));
+    sec.append(el('h3', { class: 'dlg-sub', text: 'Your event details, typed once for every piece (optional)' }),
+      el('p', { class: 'new-sub', text: 'Fill in what you know. Each piece starts with your date, place and names instead of sample words. Change them later from the Text tab.' }), form);
+  }
   if (NP.details) {
     const form = el('div', { class: 'detail-form' });
     for (const [k, label] of [['company', 'Business name'], ['name', 'Your name'], ['title', 'Role'], ['email', 'Email'], ['web', 'Website'], ['phone', 'Phone']])
@@ -452,7 +460,9 @@ function syncNewFoot() {
 function createFromNew() {
   if (!NP.picked.length) return;
   if (NP.mode === 'new') {
-    const name = $('#np-name').value.trim() || NP.set?.name || 'Untitled project';
+    const ev = Object.fromEntries(Object.entries(NP.event || {}).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+    if (Object.keys(ev).length) { NP.details = { ...(NP.details || {}), event: ev }; trackEd('event_details_added', { fields: Object.keys(ev).length }); }
+    const name = $('#np-name').value.trim() || (ev.occasion ? ev.occasion[0].toUpperCase() + ev.occasion.slice(1) : '') || NP.set?.name || 'Untitled project';
     const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, theme: NP.style !== 'blank' ? NP.style : undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)) };
     App.projects.push(p); Store.save(p);
     track('template_picked', { template: NP.set?.id || NP.style, look: NP.style, pieces: NP.picked.length, from: NP.set ? 'ready-made set' : 'new project' });
@@ -1127,7 +1137,8 @@ function buildLeft() {
   } else if (tab === 'text') {
     box.append(el('h4', { text: 'Tap to add' }), el('div', { class: 'text-presets' }, TEXT_PRESETS.map(p => el('button', { type: 'button', class: 'text-preset ' + p.cls, onclick: () => addText(p), text: p.label }))),
       el('h4', { text: 'Colour of words' }), swatchRow('', (c, live) => { const one = App.mode === 'flat' ? selItem() : null; if (one && one.type === 'text') { one.color = c; if (!live) { trackEd('text_colour_picked', { colour: colourName(c), on: 'one text box' }); commit(); } changed(true); return; } if (!live) trackEd('text_colour_picked', { colour: colourName(c), on: 'all words' }); setAllText(it => { it.color = c; }, n => `Recoloured ${n} text box${n === 1 ? '' : 'es'}`); }),
-      el('p', { class: 'field-note', text: 'Click a text box on the card to colour just those words, each in its own colour. With nothing selected, every text box on both sides changes.' }));
+      el('p', { class: 'field-note', text: 'Click a text box on the card to colour just those words, each in its own colour. With nothing selected, every text box on both sides changes.' }),
+      eventPanel());
   } else if (tab === 'paper') {
     const nm = sideNames(f), split = !f.oneSided && (App.paperSplit === pc.id || d.inside.bg !== d.outside.bg);
     const sidesFor = s => split ? [s] : (f.oneSided ? ['outside'] : ['outside', 'inside']);
@@ -1502,6 +1513,9 @@ function openPrint() {
   const dl = downloadRunner(status);
   const pdfBtn = el('button', { type: 'button', class: 'btn', text: 'Download print PDF' }); pdfBtn.onclick = () => dl(() => exportPDF(f, D(), App.sheet, gsm, pc.name, fill), pdfBtn, 'Preparing…');
   const svgBtn = el('button', { type: 'button', class: 'btn ghost', text: 'Cut file (SVG)' }); svgBtn.onclick = () => dl(() => exportSVG(f, pc.name), svgBtn, 'Preparing…');
+  const suiteN = suitePrintables().length;
+  const suiteBtn = suiteN > 1 ? el('button', { type: 'button', class: 'btn ghost', text: `Whole suite · ${suiteN} pieces` }) : null;
+  if (suiteBtn) suiteBtn.onclick = () => dl(() => downloadSuite(fill), suiteBtn, 'Preparing…');
   dlNote(status);
   body.append(previews, el('div', { class: 'print-side' }, [
     field('Sheet', el('div', { class: 'seg wrap' }, Object.entries(SHEETS).map(([k, s]) => el('button', { type: 'button', class: App.sheet === k ? 'on' : '', disabled: !sheetFit(f, k), title: sheetFit(f, k) ? '' : `${f.name} is too big for ${s.label}`, onclick: () => { App.sheet = k; openPrint(); }, text: s.label })))),
@@ -1514,9 +1528,39 @@ function openPrint() {
     ]),
     warn.length ? el('div', { class: 'warn' }, [el('b', { text: 'Check before printing' }), el('ul', {}, warn.slice(0, 4).map(w => el('li', { text: w })))]) : el('div', { class: 'ok', text: '✓ Nothing sits too close to a cut or fold.' }),
     el('ol', { class: 'steps' }, guideSteps(f, gsm).map(s => el('li', { text: s }))),
-    el('div', { class: 'row end' }, [svgBtn, pdfBtn]), status,
+    el('div', { class: 'row end' }, [svgBtn, suiteBtn, pdfBtn]), status,
+    suiteBtn ? el('p', { class: 'field-note', text: `“Whole suite” puts every printed piece of ${App.project.name} in one PDF, each on ${SHEETS[App.sheet].label} where it fits.` }) : null,
   ]));
   if (!dlg.open) dlg.showModal();
+}
+
+// Event details in the Text tab: change them once, every piece of the project follows.
+function eventPanel() {
+  const p = App.project, cur = p.details?.event || {}, next = { ...cur };
+  const form = el('div', { class: 'event-form' });
+  for (const [k, label, ph] of EVENT_FIELDS)
+    form.append(el('label', { class: 'field' }, [el('span', { text: label }), el('input', { type: 'text', value: cur[k] || '', placeholder: ph, oninput: e => { next[k] = e.target.value; } })]));
+  const go = el('button', { type: 'button', class: 'btn wide', text: 'Fill in every piece', onclick: () => {
+    const to = Object.fromEntries(Object.entries(next).map(([k, v]) => [k, (v || '').trim()]).filter(([, v]) => v));
+    let n = 0;
+    for (const pc of p.pieces) if (pc.design) for (const s of ['outside', 'inside']) for (const it of pc.design[s].items) if (it.type === 'text') {
+      const t = swapEvent(it.text, cur, to); if (t !== it.text) { it.text = t; n++; } if (it.orig != null) it.orig = swapEvent(it.orig, cur, to);
+    }
+    p.details = { ...(p.details || {}), event: { ...cur, ...to } };
+    commit(); changed(true); touch(); renderStrip();
+    trackEd('event_details_applied', { fields: Object.keys(to).length, changed: n });
+    toast(n ? `Updated ${n} line${n === 1 ? '' : 's'} across ${p.name}` : 'Nothing to change: no piece uses those words yet');
+  } });
+  return el('details', { class: 'event-box', open: !p.details?.event }, [el('summary', { text: 'Event details for every piece' }),
+    el('p', { class: 'field-note', text: 'Swaps the date, place and names on every piece in this project. Words you typed yourself stay as they are.' }), form, go]);
+}
+
+// every printed (not digital, not calendar) piece in the project that has a design
+const suitePrintables = () => (App.project?.pieces || []).filter(pc => pc.design && !FORMAT[pc.formatId]?.digital && !pc.design.cal);
+function downloadSuite(fill = true) {
+  const list = suitePrintables().map(pc => { const f = pieceFormat(pc); return { f, design: pc.design, gsm: pc.gsm || f.paper.rec, name: pc.name }; });
+  trackEd('suite_downloaded', { pieces: list.length });
+  return exportSuitePDF(App.project.name, list, App.sheet || 'a4', fill);
 }
 
 // Shared download handling: shows what happened, including when the viewer can't download here.
@@ -1856,6 +1900,9 @@ async function openSuite() {
   host.onpointerup = e => { if (Math.hypot(e.clientX - host.dataset.px, e.clientY - host.dataset.py) < 5 && Stage.flipAt(e.clientX, e.clientY) != null) trackEd('suite_piece_flipped', {}); };
   $('#suite-flip').onclick = () => { const back = Stage.flipAll(); $('#suite-flip').textContent = back ? 'Show the fronts' : 'Turn them all over'; trackEd('suite_piece_flipped', { all: true }); };
   $('#suite-flip').textContent = 'Turn them all over';
+  const sdl = $('#suite-dl'), sst = el('span');
+  sdl.hidden = suitePrintables().length < 2;
+  sdl.onclick = () => downloadRunner(sst)(() => downloadSuite(), sdl, 'Preparing…');
   const strip = $('#suite-list'); strip.innerHTML = '';
   for (const pc of p.pieces.filter(x => x.design)) strip.append(el('button', { type: 'button', class: 'suite-chip', title: 'Edit ' + pc.name, onclick: () => openPiece(pc) }, [el('img', { src: pieceThumb(pc, 120), alt: '' }), el('span', { text: pc.name })]));
 }

@@ -50,6 +50,29 @@ const STYLE_ORDER = ['folkmarket', 'garden', 'poppy', 'tomato', 'atelier', 'fift
 
 const DETAILS_DEFAULT = { name: 'Ada Linden', title: 'Florist & stylist', company: 'Linden & Bloom', email: 'hello@lindenbloom.com', web: 'lindenbloom.com', phone: '+44 20 7946 0958', address: '12 Linden Row, London' };
 
+// Event details: the sample words the templates start with, and how to swap them for the host's own.
+const EVENT_SAMPLE = { occasion: 'June’s fortieth', host: 'June', date: 'Saturday 14 June', time: '7 PM', venue: '12 Linden Row, London', rsvp: '1 June', email: 'june@example.com' };
+const EVENT_FIELDS = [['occasion', 'What it’s for', 'Sam’s thirtieth'], ['host', 'Host’s name', 'Sam'], ['date', 'Date', 'Saturday 14 June'], ['time', 'Time', '7 PM'],
+  ['venue', 'Where', '12 Linden Row, London'], ['rsvp', 'Reply by', '1 June'], ['email', 'Replies to', 'sam@email.com']];
+const shortDay = s => s.replace(/^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b/i, m => m.slice(0, 3));
+function swapEvent(text, from, to) {
+  if (!text || !to) return text;
+  const rep = (a, b) => { if (!a || !b || a === b) return; text = text.split(a).join(b); const A = a.toUpperCase(), B = b.toUpperCase(); if (A !== a) text = text.split(A).join(B); };
+  const pairs = (k, a, b) => {
+    if (k === 'venue') return [[a, b], [a.split(',')[0], b.split(',')[0]]];
+    if (k === 'date') return [[a, b], [shortDay(a), shortDay(b)]];
+    if (k === 'rsvp') return [['by ' + a, 'by ' + b], ...(a === EVENT_SAMPLE.rsvp ? [['by the first of June', 'by ' + b]] : [])];
+    if (k === 'host') return [['by ' + a + '\u0000', 'by ' + b + '\u0000'], [',\n' + a, ',\n' + b], [a + '’s kitchen', b + '’s kitchen'], ['from ' + a + ' ·', 'from ' + b + ' ·']];
+    return [[a, b]];
+  };
+  text += '\u0000'; // marks the end, so "by June" at the very end can be told from "by 1 June"
+  for (const k of ['occasion', 'venue', 'date', 'time', 'rsvp', 'email', 'host']) {
+    const a = (from && from[k]) || EVENT_SAMPLE[k], b = (to[k] || '').trim();
+    if (b) for (const [x, y] of pairs(k, a, b)) rep(x, y);
+  }
+  return text.slice(0, -1);
+}
+
 /* ---------- item helpers ---------- */
 const img = (key, x, y, w, extra = {}) => ({ id: uid(), type: 'image', key, x, y, w, rot: 0, ...extra });
 const txt = (text, x, y, font, size, color, extra = {}) => ({ id: uid(), type: 'text', text, x, y, font, size, color, align: 'center', ls: 0, rot: 0, ...extra });
@@ -134,7 +157,7 @@ const LAYOUTS = {
     const d = blankDesign(st), fr = roleRect(f, 'front'), r = roleRect(f, 'rear');
     const arch = f.panels[0].shape === 'scallop';
     d.outside.items.push(...(st.full ? cover(st, fr) : [img(st.art, ...C(fr, 0.5, 0.27), fr.w * 0.62)]), ...label(st, fr, 0.66, 74),
-      txt('Come to\nsupper', ...C(fr, 0.5, 0.56), st.title, 34, isFull(st) ? PAL.cobalt : st.ink),
+      txt({ scallop: 'Supper in\nthe garden', wavyinvite: 'Join us\nfor supper' }[f.id] || 'You’re\ninvited', ...C(fr, 0.5, 0.56), st.title, 34, isFull(st) ? PAL.cobalt : st.ink),
       txt('in honour of June’s fortieth', ...C(fr, 0.5, 0.69), 'serif-italic', 14, isFull(st) ? PAL.cobalt : st.ink),
       txt('SATURDAY 14 JUNE · 7 PM\n12 LINDEN ROW, LONDON', ...C(fr, 0.5, 0.8), 'sans', 8, isFull(st) ? PAL.cobalt : st.ink, { ls: 0.18, lh: 1.5 }),
       ...(arch ? [] : []));
@@ -361,7 +384,7 @@ function buildDesign(f, styleKey, details) {
   // remember each template slot and its original words, so switching templates can keep yours
   for (const side of ['outside', 'inside']) d[side].items.forEach((it, k) => {
     it.slot = side[0] + k;
-    if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; it.text = fillDetails(it.text, details); it.orig = it.text; readable(f, side, it); }
+    if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; it.text = fillDetails(it.text, details); if (details?.event) it.text = swapEvent(it.text, EVENT_SAMPLE, details.event); it.orig = it.text; readable(f, side, it); }
   });
   return d;
 }
