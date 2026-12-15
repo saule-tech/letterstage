@@ -17,16 +17,18 @@ const PACKS = [
 const DEFAULT = { theme: 'paint', night: '', host: '', date: '', guests: 8, names: '', sheets: ['colour', 'wordsearch', 'crossword', 'bingo'], opt: {}, paper: 'a4', ink: false, answers: true, vary: false, seed: 1, words: '' };
 let S = { ...DEFAULT };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { }
-if (!localStorage.getItem(KEY) && /^en-(US|CA)|^es-(MX|US)/.test(navigator.language || '')) S.paper = 'letter';
+let firstVisit = true; try { firstVisit = !localStorage.getItem(KEY); } catch { }
+if (firstVisit && /^en-(US|CA)|^es-(MX|US)/.test(navigator.language || '')) S.paper = 'letter';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
 const theme = () => HOBBY_THEMES.find(t => t.id === S.theme) || HOBBY_THEMES[0];
 const opt = id => (S.opt[id] ||= {});
 
 /* ---------- downloads: the artifact's save capability, or an ordinary download on the site ---------- */
-let DL = null, inClaude = !!(window.claude && typeof window.claude.use === 'function');
-if (inClaude) window.claude.use('downloads').then(d => { DL = d; }).catch(() => { });
+const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+const dlReady = inClaude ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
 async function saveFile(name, blob) {
   if (inClaude) {
+    const DL = await dlReady;
     if (!DL) { note('Downloads are not available in this view.'); return false; }
     try { await DL.save({ filename: name, data: blob }); return true; }
     catch (e) { note(e?.code === 'declined' ? 'Download cancelled.' : e?.code === 'host_unavailable' ? 'Open this page in a browser to save the file.' : 'The file could not be saved here.'); return false; }
