@@ -417,6 +417,7 @@ function fmtTile(f) {
     const has = NP.picked.includes(f.id);
     NP.picked = has ? NP.picked.filter(x => x !== f.id) : [...NP.picked, f.id];
     tile.classList.toggle('on', !has); pick.setAttribute('aria-pressed', String(!has));
+    Preview.picked(tile, !has);
     syncNewFoot();
   } }, [
     media,
@@ -424,7 +425,7 @@ function fmtTile(f) {
     el('span', { class: 'tick', 'aria-hidden': 'true' }),
   ]);
   tile.append(pick);
-  return Preview.attach(tile, media, { key: f.id, name: f.name, get flat() { return thumbnail(f, d, 'outside', 320); } });
+  return Preview.attach(tile, media, { key: f.id, name: f.name, picked: on, get flat() { return thumbnail(f, d, 'outside', 320); } });
 }
 
 function renderNew() {

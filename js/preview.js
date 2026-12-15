@@ -1,6 +1,7 @@
 /* Letterstage Studio — photographic previews on format and set tiles.
    The flat artwork always shows first. Pointing at a tile (or tapping its small photo button,
    or pressing Enter/Space on that button) crossfades to a photo of the finished piece.
+   On a phone, picking a format also shows its photo, until it is unpicked.
    Only the picture and the tile's outline change: the name, size and pick circle stay put,
    and looking at a photo never picks the format.
    A format with no photo yet, or a photo that fails to load, simply keeps its flat artwork. */
@@ -15,7 +16,13 @@ const Preview = (() => {
   const WAIT = 100, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Stand-in photos let the interaction be tried before the real photos exist (?photos=standin).
   // They are labelled on the image itself and never ship as product photos.
-  const standin = () => { if (/[?&]photos=standin\b/.test(location.search)) return true; try { return localStorage.getItem('ls-photo-standin') === '1'; } catch { return false; } };
+  let standinOn = null; // set by setStandin(); otherwise read from the address or this browser's storage
+  const standin = () => { if (standinOn !== null) return standinOn; if (/[?&]photos=standin\b/.test(location.search)) return true; try { return localStorage.getItem('ls-photo-standin') === '1'; } catch { return false; } };
+  // Phones have no hover, so there a picked format shows its photo. The last pointer used decides;
+  // before any tap or click, a device that can't hover counts as touch.
+  let lastPointer = null;
+  addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, { capture: true, passive: true });
+  const touchy = () => lastPointer ? lastPointer === 'touch' : matchMedia('(hover: none)').matches;
   const cache = new Map(); // src → Promise<url|null>
   const load = src => {
     if (typeof src === 'function') { try { src = src(); } catch (e) { return Promise.resolve(null); } }
@@ -57,7 +64,7 @@ const Preview = (() => {
     const photo = document.createElement('img');
     photo.className = 'pv-photo'; photo.alt = ''; photo.decoding = 'async'; photo.draggable = false; photo.setAttribute('aria-hidden', 'true');
     media.append(photo);
-    let ready = false, failed = false, timer = 0, pinned = false;
+    let ready = false, failed = false, timer = 0, pinned = false, pickShown = false;
     // touch and keyboard: the small photo button shows the photo, and again returns to the artwork
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'pv-btn'; btn.setAttribute('aria-pressed', 'false');
@@ -75,9 +82,18 @@ const Preview = (() => {
     // pointer (mouse or pen): wait 100 ms so passing over the grid doesn't flicker, then crossfade
     tile.addEventListener('pointerenter', e => { if (e.pointerType === 'touch' || pinned) return; clearTimeout(timer); preload(); timer = setTimeout(() => show(true), still() ? 0 : WAIT); });
     tile.addEventListener('pointerleave', e => { if (e.pointerType === 'touch' || pinned) return; clearTimeout(timer); show(false); });
-    btn.addEventListener('click', e => { e.stopPropagation(); clearTimeout(timer); preload(); pinned = btn.getAttribute('aria-pressed') !== 'true'; show(pinned); });
+    btn.addEventListener('click', e => { e.stopPropagation(); clearTimeout(timer); preload(); pinned = btn.getAttribute('aria-pressed') !== 'true'; pickShown = false; show(pinned); });
+    // picking on a phone: show the photo while the format is picked, the artwork again when it's unpicked
+    tile.__pvPicked = on => {
+      if (on && touchy()) { clearTimeout(timer); preload(); pinned = pickShown = true; show(true); }
+      else if (!on && pickShown) { pinned = pickShown = false; show(false); }
+    };
+    if (opts.picked && touchy()) tile.__pvPicked(true);
     tile.append(btn);
     return tile;
   }
-  return { attach, photos: PREVIEW_PHOTOS, hasPhoto: key => !!PREVIEW_PHOTOS[key] };
+  // the format was picked or unpicked (a tile without a photo ignores this)
+  const picked = (tile, on) => tile.__pvPicked?.(on);
+  const setStandin = on => { standinOn = !!on; };
+  return { attach, picked, setStandin, photos: PREVIEW_PHOTOS, hasPhoto: key => !!PREVIEW_PHOTOS[key] };
 })();
