@@ -15,7 +15,7 @@ const Preview = (() => {
   const WAIT = 100, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Stand-in photos let the interaction be tried before the real photos exist (?photos=standin).
   // They are labelled on the image itself and never ship as product photos.
-  const standin = () => /[?&]photos=standin\b/.test(location.search) || localStorage.getItem('ls-photo-standin') === '1';
+  const standin = () => { if (/[?&]photos=standin\b/.test(location.search)) return true; try { return localStorage.getItem('ls-photo-standin') === '1'; } catch { return false; } };
   const cache = new Map(); // src → Promise<url|null>
   const load = src => {
     if (typeof src === 'function') { try { src = src(); } catch (e) { return Promise.resolve(null); } }
