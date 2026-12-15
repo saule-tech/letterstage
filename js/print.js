@@ -13,7 +13,7 @@ function sheetFit(f, key) {
 
 // Copies per sheet: as many as fit with room for bleed and trim marks (a notepad page fits twice on A4).
 function sheetLayout(f, key, fill = true) {
-  const sheet = sheetFit(f, key); if (!sheet) return null;
+  const sheet = sheetFit(f, key); if (!sheet) return tileLayout(f, key);
   const g = geom(f), cw = g.W + 2 * BLEED + 8, ch = g.H + 2 * BLEED + 8, mx = 10, top = 14, bot = 22;
   const fit = (W, H) => ({ cols: Math.max(1, Math.floor((W - 2 * mx + 8) / cw)), rows: Math.max(1, Math.floor((H - top - bot + 8) / ch)) });
   let best = { ...sheet, ...fit(sheet.w, sheet.h) };
@@ -24,6 +24,55 @@ function sheetLayout(f, key, fill = true) {
   for (let r = 0; r < best.rows; r++) for (let c = 0; c < best.cols; c++) copies.push({ x: x0 + c * cw, y: y0 + r * ch });
   return { sheet: best, copies, n: copies.length };
 }
+
+// Pieces longer than the sheet (a loaf wrap, a long box band) print across several sheets
+// that overlap by TILE_OVERLAP mm: matching crosses on both sheets show where to tape them together.
+const TILE_OVERLAP = 12;
+function tileLayout(f, key) {
+  const s = SHEETS[key], g = geom(f), PW = g.W + 2 * BLEED, PH = g.H + 2 * BLEED, mx = 10, top = 16, bot = 24;
+  const plan = (w, h, orient) => {
+    const tw = w - 2 * mx, th = h - top - bot;
+    const cols = PW <= tw ? 1 : Math.ceil((PW - TILE_OVERLAP) / (tw - TILE_OVERLAP)), rows = PH <= th ? 1 : Math.ceil((PH - TILE_OVERLAP) / (th - TILE_OVERLAP));
+    return { w, h, orient, label: s.label, tw, th, cols, rows };
+  };
+  const a = plan(s.w, s.h, 'landscape'), b = plan(s.h, s.w, 'portrait'), best = b.cols * b.rows < a.cols * a.rows ? b : a;
+  const stepX = best.cols > 1 ? (PW - best.tw) / (best.cols - 1) : 0, stepY = best.rows > 1 ? (PH - best.th) / (best.rows - 1) : 0;
+  const tiles = [];
+  for (let r = 0; r < best.rows; r++) for (let c = 0; c < best.cols; c++) {
+    const w = Math.min(best.tw, PW), h = Math.min(best.th, PH);
+    tiles.push({ c, r, name: String.fromCharCode(65 + r) + (c + 1), x: c * stepX, y: r * stepY, w, h }); // piece coords, bleed included
+  }
+  return { sheet: best, tiled: true, tiles, copies: [], n: 1, x0: mx, y0: top };
+}
+// Crosses along each overlap, at the same spot of the piece on both sheets.
+function tileCrosses(lay) {
+  const out = [], { tiles } = lay, xs = new Set(), ys = new Set();
+  for (const t of tiles) { if (t.c > 0) xs.add(t.x + TILE_OVERLAP / 2); if (t.r > 0) ys.add(t.y + TILE_OVERLAP / 2); }
+  const W = Math.max(...tiles.map(t => t.x + t.w)), H = Math.max(...tiles.map(t => t.y + t.h));
+  for (const x of xs) for (let y = 12; y < H - 6; y += 36) out.push([x, y]);
+  for (const y of ys) for (let x = 12; x < W - 6; x += 36) out.push([x, y]);
+  return out;
+}
+
+// Glue areas: hatched on the printed side so it is clear where the glue goes.
+function glueAreas(f, side) {
+  return (f.glue || []).map(gl => typeof gl === 'number' ? sidePanelPoly(f, side, gl) : gl.map(([x, y]) => [mx(f, side, x), y]));
+}
+function drawGlue(ctx, f, side) {
+  for (const poly of glueAreas(f, side)) {
+    ctx.save(); ctx.beginPath(); poly.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.clip();
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.strokeStyle = 'rgba(24,61,164,.35)'; ctx.lineWidth = 0.25; ctx.beginPath();
+    for (let k = x0 - (y1 - y0); k < x1; k += 2.5) { ctx.moveTo(k, y1); ctx.lineTo(k + (y1 - y0), y0); }
+    ctx.stroke();
+    const tall = y1 - y0 > x1 - x0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, room = Math.min(x1 - x0, y1 - y0);
+    if (room > 5) { ctx.translate(cx, cy); if (tall) ctx.rotate(-Math.PI / 2); ctx.fillStyle = 'rgba(24,61,164,.8)'; ctx.font = FONTS.sans.css(Math.min(3, room * 0.4)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('GLUE', 0, 0); }
+    ctx.restore();
+  }
+}
+// Curved scores (pillow box ends) as fine dashed lines on the unprinted side.
+function sideScores(f, side) { return (f.scores || []).map(line => line.map(([x, y]) => [mx(f, side, x), y])); }
 
 // Side artwork clipped to cut shape + bleed, with a hairline cut guide on the outside.
 function printSideCanvas(f, design, side, s = PRINT_PX_PER_MM) {
@@ -44,6 +93,13 @@ function printSideCanvas(f, design, side, s = PRINT_PX_PER_MM) {
   // punched holes stay white
   ctx.beginPath(); for (const h of sideHoles(f, side)) holePath(ctx, h); ctx.fillStyle = '#fff'; ctx.fill();
   if (side === 'outside') { cutPath(ctx, f, side); ctx.lineWidth = 0.12; ctx.strokeStyle = 'rgba(40,40,60,.55)'; ctx.stroke(); }
+  if (side === 'outside' || f.oneSided) drawGlue(ctx, f, side);
+  const scores = sideScores(f, f.oneSided ? 'outside' : 'inside');
+  if (scores.length && (side === 'inside' || f.oneSided)) {
+    ctx.strokeStyle = 'rgba(245,117,121,.9)'; ctx.lineWidth = 0.25; ctx.setLineDash([1.2, 0.9]); ctx.beginPath();
+    for (const l of scores) l.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.stroke(); ctx.setLineDash([]);
+  }
   return out;
 }
 
@@ -90,7 +146,9 @@ function guideSteps(f, gsm) {
   if (f.slots) steps.push('Cut the clip slot with a craft knife, or use a slot punch.');
   if (hasFold) {
     steps.push('Score each fold before folding: line a ruler up with the coral tick marks outside the card and run a bone folder (or an empty ballpoint) along it.');
-    steps.push(f.kind === 'accordion' ? 'Fold back and forth like a fan, then press flat under a book for an hour.'
+    if (f.scores) steps.push('Score the curved lines on the plain side too: they are the fine coral dashes. Go slowly and keep the tool upright.');
+    if (f.assembly) steps.push(...f.assembly);
+    else steps.push(f.kind === 'accordion' ? 'Fold back and forth like a fan, then press flat under a book for an hour.'
       : f.kind === 'tent' ? 'Fold with the printed side out so the card stands as a tent.'
       : f.kind === 'topper' ? 'Fold along the score with the printed side out.'
       : f.kind === 'gatefold' ? 'Fold both side flaps in to meet in the middle, then press the creases.'
@@ -98,6 +156,7 @@ function guideSteps(f, gsm) {
       : 'Fold along the score, inside faces together, and press the crease with the bone folder.');
   }
   if (f.guide) steps.push(...f.guide);
+  if (f.glue && !f.assembly) steps.push('Glue only the hatched areas marked GLUE. A glue stick or double-sided tape keeps the paper flat.');
   steps.push('Let inkjet prints dry for 10 minutes before cutting or folding.');
   return steps;
 }
@@ -113,8 +172,7 @@ async function exportPDF(f, design, sheetKey, gsm, pieceName, fill = true) {
 async function exportSuitePDF(projectName, pieces, sheetKey, fill = true) {
   let doc = null; const done = [];
   for (const { f, design, gsm, name } of pieces) {
-    const key = sheetFit(f, sheetKey) ? sheetKey : Object.keys(SHEETS).find(k => sheetFit(f, k));
-    if (!key) continue;
+    const key = sheetKey; // pieces bigger than the sheet print across several sheets
     doc = piecePages(doc, f, design, key, gsm, name, fill);
     done.push({ f, gsm, name, key });
     await new Promise(r => setTimeout(r, 0)); // keep the page responsive between pieces
@@ -145,6 +203,7 @@ function piecePages(doc, f, design, sheetKey, gsm, pieceName, fill = true) {
   const { jsPDF } = window.jspdf;
   const lay = sheetLayout(f, sheetKey, fill), g = geom(f);
   if (!lay) throw new Error(`${f.name} does not fit on ${SHEETS[sheetKey].label}.`);
+  if (lay.tiled) return tiledPages(doc, f, design, sheetKey, lay, pieceName);
   const sheet = lay.sheet, fmt = [SHEETS[sheetKey].w, SHEETS[sheetKey].h];
   if (doc) doc.addPage(fmt, sheet.orient); else doc = new jsPDF({ orientation: sheet.orient, unit: 'mm', format: fmt });
   let ox = 0, oy = 0;
@@ -182,6 +241,41 @@ function piecePages(doc, f, design, sheetKey, gsm, pieceName, fill = true) {
   return doc;
 }
 
+// One sheet per tile; the back of each tile lands behind its front when the sheet is turned over on the long edge.
+function tiledPages(doc, f, design, sheetKey, lay, pieceName) {
+  const { jsPDF } = window.jspdf, sheet = lay.sheet, fmt = [SHEETS[sheetKey].w, SHEETS[sheetKey].h], s = PRINT_PX_PER_MM;
+  const cobalt = [24, 61, 164], crosses = tileCrosses(lay), sides = f.oneSided ? ['outside'] : ['outside', 'inside'];
+  const art = Object.fromEntries(sides.map(side => [side, printSideCanvas(f, design, side)]));
+  const PW = geom(f).W + 2 * BLEED;
+  for (const t of lay.tiles) for (const side of sides) {
+    if (doc) doc.addPage(fmt, sheet.orient); else doc = new jsPDF({ orientation: sheet.orient, unit: 'mm', format: fmt });
+    // the inside canvas is mirrored left to right, so the same strip of the piece sits at the mirrored x
+    const px = side === 'inside' ? PW - t.x - t.w : t.x, ox = side === 'inside' ? sheet.w - lay.x0 - t.w : lay.x0, oy = lay.y0;
+    const crop = document.createElement('canvas'); crop.width = Math.round(t.w * s); crop.height = Math.round(t.h * s);
+    crop.getContext('2d').drawImage(art[side], -px * s, -t.y * s);
+    doc.addImage(crop.toDataURL('image/jpeg', 0.93), 'JPEG', ox, oy, t.w, t.h);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...cobalt);
+    doc.text(`LETTERSTAGE STUDIO  ·  ${(pieceName || f.name).toUpperCase()}  ·  SHEET ${t.name} OF ${lay.tiles.length}${side === 'inside' ? '  ·  BACK (print on the reverse)' : ''}`, 10, 9);
+    doc.setTextColor(120); doc.text('Print at 100 % / Actual size', sheet.w - 10, 9, { align: 'right' });
+    doc.setDrawColor(...cobalt); doc.setLineWidth(0.2);
+    for (const [cx, cy] of crosses) {
+      const lx = (side === 'inside' ? PW - cx : cx) - px, ly = cy - t.y;
+      if (lx < 0 || lx > t.w || ly < 0 || ly > t.h) continue;
+      doc.line(ox + lx - 2.5, oy + ly, ox + lx + 2.5, oy + ly); doc.line(ox + lx, oy + ly - 2.5, ox + lx, oy + ly + 2.5);
+    }
+    if (side === 'outside') {
+      doc.setFontSize(6.5); doc.setTextColor(...cobalt);
+      const notes = [];
+      if (t.c > 0) notes.push(`Trim this sheet along its left edge and lay it over sheet ${String.fromCharCode(65 + t.r)}${t.c}, crosses on crosses.`);
+      if (t.r > 0) notes.push(`Trim this sheet along its top edge and lay it over sheet ${String.fromCharCode(64 + t.r)}${t.c + 1}, crosses on crosses.`);
+      notes.push('Tape the join on the back, then cut the outline.');
+      doc.text(notes.join('  '), 23, sheet.h - 9, { maxWidth: sheet.w - 33 });
+      doc.setDrawColor(...cobalt); doc.rect(10, sheet.h - 20, 10, 10); doc.text('10 mm — check scale', 23, sheet.h - 14);
+    }
+  }
+  return doc;
+}
+
 function makingPage(doc, f, gsm, sheet, withShot) {
   const cobalt = [24, 61, 164];
   doc.addPage();
@@ -190,7 +284,10 @@ function makingPage(doc, f, gsm, sheet, withShot) {
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(60);
   doc.text(`${f.size}  ·  ${gsm} gsm (${gsmToMm(gsm)} mm thick)  ·  ${sheet.label}, ${sheet.orient}`, 18, 37);
   let y = 50; const textW = sheet.orient === 'landscape' ? sheet.w - 140 : sheet.w - 40;
-  guideSteps(f, gsm).forEach((s, i) => {
+  const tiles = sheetFit(f, Object.keys(SHEETS).find(k => SHEETS[k].label === sheet.label)) ? 0 : (sheet.cols || 1) * (sheet.rows || 1);
+  const steps = guideSteps(f, gsm);
+  if (tiles > 1) steps.splice(2, 0, `This piece is bigger than one sheet, so it prints across ${tiles} sheets (A1, A2…). Trim each sheet on the side that says so, lay it over the one before with the blue crosses on top of each other, and tape the join on the back before you cut the outline.`);
+  steps.forEach((s, i) => {
     doc.setFont('helvetica', 'bold'); doc.setTextColor(...cobalt); doc.text(String(i + 1).padStart(2, '0'), 18, y);
     doc.setFont('helvetica', 'normal'); doc.setTextColor(40);
     const wrapped = doc.splitTextToSize(s, textW); doc.text(wrapped, 30, y); y += wrapped.length * 4.6 + 4;
@@ -207,7 +304,8 @@ function exportSVG(f, pieceName) {
   const g = geom(f), pad = 10, side = 'outside';
   const cut = cutSegments(f, side).map(([a, b]) => `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`).join('');
   const holes = sideHoles(f, side).map(h => h.type === 'circle' ? `<circle cx="${h.x}" cy="${h.y}" r="${h.r}"/>` : `<rect x="${h.x - h.w / 2}" y="${h.y - h.h / 2}" width="${h.w}" height="${h.h}" rx="${h.h / 2}"/>`).join('');
-  const folds = sideFolds(f, side).map(l => `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}"/>`).join('');
+  const folds = sideFolds(f, side).map(l => `<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}"/>`).join('')
+    + sideScores(f, side).map(l => `<polyline points="${l.map(p => p.map(v => v.toFixed(2)).join(',')).join(' ')}"/>`).join('');
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${g.W + 2 * pad}mm" height="${g.H + 2 * pad}mm" viewBox="${-pad} ${-pad} ${g.W + 2 * pad} ${g.H + 2 * pad}">
   <title>Letterstage ${f.name} — cut file (outside view, mm)</title>

@@ -413,7 +413,7 @@ function lmResults(res) {
 function lmCard(key, st) {
   const p = App.project, pc = App.piece, base = FORMAT[pc.formatId];
   const preview = q => {
-    const b = FORMAT[q.formatId], f2 = pieceFormat({ formatId: q.formatId, shape: themeEdge(b, key) || q.shape });
+    const b = FORMAT[q.formatId], f2 = pieceFormat({ formatId: q.formatId, dims: q.dims, shape: themeEdge(b, key) || q.shape });
     const d = carryOver(q.design, buildDesign(f2, key, p.details), q.styleKey, key);
     return [f2, d];
   };

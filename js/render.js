@@ -210,6 +210,7 @@ function itemBounds(it) {
   if (it.type === 'text') { const m = textMetrics(it); if (!it.curve) return { w: m.w, h: m.h }; const R = curveRadius(it, m), sag = R - Math.sqrt(Math.max(0, R * R - (m.w / 2) ** 2)); return { w: m.w * 0.98, h: m.h + Math.min(sag, m.w / 2) * 2 }; }
   if (it.kind === 'circle') return { w: it.w, h: it.w };
   if (it.type === 'calgrid') return { w: it.w, h: it.h };
+  if (it.type === 'wordgrid') { const c = Math.min(it.w, it.h); return { w: c, h: c }; }
   return { w: Math.max(it.w, 1.5), h: Math.max(it.h, 1.5) };
 }
 
@@ -230,6 +231,8 @@ function drawItem(ctx, it) {
     drawPostmark(ctx, it);
   } else if (it.type === 'calgrid') {
     drawCalGrid(ctx, it);
+  } else if (it.type === 'wordgrid') {
+    if (typeof drawWordGrid === 'function') drawWordGrid(ctx, it);
   } else if (it.type === 'text') {
     const m = textMetrics(it);
     ctx.font = (FONTS[it.font] || FONTS.serif).css(m.mm);
