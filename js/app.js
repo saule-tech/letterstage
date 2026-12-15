@@ -232,7 +232,7 @@ const CAT_ICON = {
 const CAT_TINT = { cards: '#F9D7D2', invites: '#FBE3A0', table: '#D3DEF3', tags: '#E6DCF3', desk: '#DCE6CB', wrap: '#F9D3BC', business: '#E6E0D3', digital: '#CFE8E2' };
 const catIcon = id => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${CAT_ICON[id]}</g>`);
 
-const CAT_ART = { gifting: 'tags', cards: 'cards', invites: 'invites', table: 'table', tags: 'tags', planning: 'planning', editorial: 'editorial', wrap: 'wrap', business: 'business', digital: 'digital' };
+const CAT_ART = { gifting: 'gifting', cards: 'cards', invites: 'invites', table: 'table', tags: 'tags', planning: 'planning', editorial: 'editorial', wrap: 'wrap', business: 'business', digital: 'digital' };
 const catArt = id => `assets/icons/cat-${CAT_ART[id] || 'desk'}.png`;
 
 /* collections: a shelf for projects (Weddings, Holidays…), plus favourites; kept in this browser */
