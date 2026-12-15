@@ -50,6 +50,29 @@ const STYLE_ORDER = ['folkmarket', 'garden', 'poppy', 'tomato', 'atelier', 'fift
 
 const DETAILS_DEFAULT = { name: 'Ada Linden', title: 'Florist & stylist', company: 'Linden & Bloom', email: 'hello@lindenbloom.com', web: 'lindenbloom.com', phone: '+44 20 7946 0958', address: '12 Linden Row, London' };
 
+// Event details: the sample words the templates start with, and how to swap them for the host's own.
+const EVENT_SAMPLE = { occasion: 'June’s fortieth', host: 'June', date: 'Saturday 14 June', time: '7 PM', venue: '12 Linden Row, London', rsvp: '1 June', email: 'june@example.com' };
+const EVENT_FIELDS = [['occasion', 'What it’s for', 'Sam’s thirtieth'], ['host', 'Host’s name', 'Sam'], ['date', 'Date', 'Saturday 14 June'], ['time', 'Time', '7 PM'],
+  ['venue', 'Where', '12 Linden Row, London'], ['rsvp', 'Reply by', '1 June'], ['email', 'Replies to', 'sam@email.com']];
+const shortDay = s => s.replace(/^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b/i, m => m.slice(0, 3));
+function swapEvent(text, from, to) {
+  if (!text || !to) return text;
+  const rep = (a, b) => { if (!a || !b || a === b) return; text = text.split(a).join(b); const A = a.toUpperCase(), B = b.toUpperCase(); if (A !== a) text = text.split(A).join(B); };
+  const pairs = (k, a, b) => {
+    if (k === 'venue') return [[a, b], [a.split(',')[0], b.split(',')[0]]];
+    if (k === 'date') return [[a, b], [shortDay(a), shortDay(b)]];
+    if (k === 'rsvp') return [['by ' + a, 'by ' + b], ...(a === EVENT_SAMPLE.rsvp ? [['by the first of June', 'by ' + b]] : [])];
+    if (k === 'host') return [['by ' + a + '\u0000', 'by ' + b + '\u0000'], [',\n' + a, ',\n' + b], [a + '’s kitchen', b + '’s kitchen'], ['from ' + a + ' ·', 'from ' + b + ' ·']];
+    return [[a, b]];
+  };
+  text += '\u0000'; // marks the end, so "by June" at the very end can be told from "by 1 June"
+  for (const k of ['occasion', 'venue', 'date', 'time', 'rsvp', 'email', 'host']) {
+    const a = (from && from[k]) || EVENT_SAMPLE[k], b = (to[k] || '').trim();
+    if (b) for (const [x, y] of pairs(k, a, b)) rep(x, y);
+  }
+  return text.slice(0, -1);
+}
+
 /* ---------- item helpers ---------- */
 const img = (key, x, y, w, extra = {}) => ({ id: uid(), type: 'image', key, x, y, w, rot: 0, ...extra });
 const txt = (text, x, y, font, size, color, extra = {}) => ({ id: uid(), type: 'text', text, x, y, font, size, color, align: 'center', ls: 0, rot: 0, ...extra });
@@ -134,7 +157,7 @@ const LAYOUTS = {
     const d = blankDesign(st), fr = roleRect(f, 'front'), r = roleRect(f, 'rear');
     const arch = f.panels[0].shape === 'scallop';
     d.outside.items.push(...(st.full ? cover(st, fr) : [img(st.art, ...C(fr, 0.5, 0.27), fr.w * 0.62)]), ...label(st, fr, 0.66, 74),
-      txt('Come to\nsupper', ...C(fr, 0.5, 0.56), st.title, 34, isFull(st) ? PAL.cobalt : st.ink),
+      txt({ scallop: 'Supper in\nthe garden', wavyinvite: 'Join us\nfor supper' }[f.id] || 'You’re\ninvited', ...C(fr, 0.5, 0.56), st.title, 34, isFull(st) ? PAL.cobalt : st.ink),
       txt('in honour of June’s fortieth', ...C(fr, 0.5, 0.69), 'serif-italic', 14, isFull(st) ? PAL.cobalt : st.ink),
       txt('SATURDAY 14 JUNE · 7 PM\n12 LINDEN ROW, LONDON', ...C(fr, 0.5, 0.8), 'sans', 8, isFull(st) ? PAL.cobalt : st.ink, { ls: 0.18, lh: 1.5 }),
       ...(arch ? [] : []));
@@ -288,7 +311,7 @@ const LAYOUTS = {
         else if (type === 'frame') { if (fancy) continue; /* the die-cut edge is the frame */ const ins = e[1]; out.push(frame(r.x + r.w / 2, r.y + r.h / 2, r.w - 2 * ins, r.h - 2 * ins, o.accent ? st.accent : tint, e[2])); }
         else if (type === 'band') out.push(shape('rect', ...C(r, 0.5, e[1]), r.w + 2 * BLEED, r.h * e[2], st.accent, { fill: true }));
         // a call to action people can tap: at least 12 mm tall with 9 pt words (email best practice ~44 px)
-        else if (type === 'button') out.push(shape('rect', ...C(r, fx, e[2]), r.w * 0.5, 13, st.ink, { fill: true, radius: 6.5 }), txt(e[1], ...C(r, fx, e[2]), 'sans', 9.5, isDark(st.ink) ? PAL.paper : PAL.ink, { ls: 0.2 }));
+        else if (type === 'button') out.push(shape('rect', ...C(r, fx, e[2]), r.w * 0.6, 17, st.ink, { fill: true, radius: 8.5 }), txt(e[1], ...C(r, fx, e[2]), 'sans', 13, isDark(st.ink) ? PAL.paper : PAL.ink, { ls: 0.16 })); // big enough to tap on a phone
       }
     }
     return d;
@@ -359,9 +382,10 @@ function buildDesign(f, styleKey, details) {
   const st = styleFor(f, styleKey);
   const d = st.blank ? blankDesign(st) : (LAYOUTS[f.kind] || LAYOUTS.flat)(f, st);
   // remember each template slot and its original words, so switching templates can keep yours
+  if (!st.blank) for (const side of ['outside', 'inside']) declutter(f, side, d[side].items);
   for (const side of ['outside', 'inside']) d[side].items.forEach((it, k) => {
     it.slot = side[0] + k;
-    if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; it.text = fillDetails(it.text, details); it.orig = it.text; readable(f, side, it); }
+    if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; it.text = fillDetails(it.text, details); if (details?.event) it.text = swapEvent(it.text, EVENT_SAMPLE, details.event); it.orig = it.text; readable(f, side, it); }
   });
   return d;
 }
@@ -376,6 +400,28 @@ function readable(f, side, it) {
   if (floor && !String(it.text).includes('LETTERSTAGE')) it.size = Math.max(it.size, Math.min(floor, short / 8));
   const room = r.w - 2 * (SAFE + 1), m = textMetrics(it);
   if (m.w > room) it.size = Math.max(4, it.size * room / m.w);
+}
+// Keep pictures off the words: a picture that covers a line of text is shrunk towards its far side until
+// it clears (down to 60 %). Full-bleed covers and pictures meant to sit behind the words are left alone.
+function declutter(f, side, items) {
+  if (typeof itemBounds !== 'function' || typeof sidePanelRect !== 'function') return;
+  const box = i => { const b = itemBounds(i); return { x0: i.x - b.w / 2, x1: i.x + b.w / 2, y0: i.y - b.h / 2, y1: i.y + b.h / 2 }; };
+  const over = (A, B) => Math.max(0, Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0)) * Math.max(0, Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0));
+  const texts = items.filter(i => i.type === 'text' && String(i.text).trim());
+  for (const im of items) {
+    if (im.type !== 'image' || im.rot || im.behind) continue;
+    let panel = null;
+    for (let k = 0; k < f.panels.length; k++) { const q = sidePanelRect(f, side, k); if (im.x >= q.x && im.x <= q.x + q.w && im.y >= q.y && im.y <= q.y + q.h) { panel = q; break; } }
+    if (!panel || im.w > panel.w * 0.92) continue;
+    const hits = () => texts.filter(t => { const T = box(t); return over(box(im), T) > (T.x1 - T.x0) * (T.y1 - T.y0) * 0.06; });
+    let h = hits(); if (!h.length) continue;
+    // move away from the words: up if they sit below the picture's centre, down if above
+    const ty = h.reduce((a, t) => a + t.y, 0) / h.length, dir = ty >= im.y ? -1 : 1;
+    const w0 = im.w, b0 = box(im), edge = dir < 0 ? b0.y0 : b0.y1;
+    for (let k = 0.95; k >= 0.55 && h.length; k -= 0.05) {
+      im.w = w0 * k; const b = box(im), hh = b.y1 - b.y0; im.y = dir < 0 ? edge + hh / 2 : edge - hh / 2; h = hits();
+    }
+  }
 }
 function fillDetails(text, details) {
   const D = { ...DETAILS_DEFAULT, ...(details || {}) };

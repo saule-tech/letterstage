@@ -103,11 +103,50 @@ function guideSteps(f, gsm) {
 }
 
 async function exportPDF(f, design, sheetKey, gsm, pieceName, fill = true) {
+  const doc = piecePages(null, f, design, sheetKey, gsm, pieceName, fill);
+  makingPage(doc, f, gsm, sheetLayout(f, sheetKey, fill).sheet, true);
+  return saveFile(`letterstage-${(pieceName || f.id).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${sheetKey}.pdf`, doc.output('blob'));
+}
+
+// The whole project in one PDF: every printable piece (front, then back), then one page of making notes.
+// Each piece goes on the chosen sheet if it fits there, otherwise on the next size up.
+async function exportSuitePDF(projectName, pieces, sheetKey, fill = true) {
+  let doc = null; const done = [];
+  for (const { f, design, gsm, name } of pieces) {
+    const key = sheetFit(f, sheetKey) ? sheetKey : Object.keys(SHEETS).find(k => sheetFit(f, k));
+    if (!key) continue;
+    doc = piecePages(doc, f, design, key, gsm, name, fill);
+    done.push({ f, gsm, name, key });
+    await new Promise(r => setTimeout(r, 0)); // keep the page responsive between pieces
+  }
+  if (!doc) throw new Error('None of these pieces fit on a printable sheet.');
+  const cobalt = [24, 61, 164];
+  doc.addPage([SHEETS.a4.w, SHEETS.a4.h], 'portrait');
+  const W = SHEETS.a4.h, H = SHEETS.a4.w;
+  doc.setFont('times', 'italic'); doc.setFontSize(26); doc.setTextColor(...cobalt);
+  doc.text(`Making ${projectName || 'your suite'}`, 18, 28);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(60);
+  doc.text(`${done.length} piece${done.length === 1 ? '' : 's'} in this file. Print each piece's back on the reverse of its front (flip on the long edge).`, 18, 37);
+  let y = 50;
+  for (const d of done) {
+    if (y > H - 40) { doc.addPage([SHEETS.a4.w, SHEETS.a4.h], 'portrait'); y = 24; }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...cobalt); doc.text(d.name || d.f.name, 18, y);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90);
+    doc.text(`${d.f.name} · ${d.f.size} · ${d.gsm} gsm · ${SHEETS[d.key].label}`, 18, y + 5); y += 11;
+    doc.setTextColor(40);
+    for (const s of guideSteps(d.f, d.gsm)) { const w = doc.splitTextToSize('·  ' + s, W - 40); if (y + w.length * 4.2 > H - 16) { doc.addPage([SHEETS.a4.w, SHEETS.a4.h], 'portrait'); y = 24; } doc.text(w, 22, y); y += w.length * 4.2 + 1.5; }
+    y += 6;
+  }
+  return saveFile(`letterstage-${(projectName || 'suite').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-whole-suite.pdf`, doc.output('blob'));
+}
+
+// Adds one piece's printed pages to doc (a new doc when null) and returns it.
+function piecePages(doc, f, design, sheetKey, gsm, pieceName, fill = true) {
   const { jsPDF } = window.jspdf;
   const lay = sheetLayout(f, sheetKey, fill), g = geom(f);
   if (!lay) throw new Error(`${f.name} does not fit on ${SHEETS[sheetKey].label}.`);
-  const sheet = lay.sheet;
-  const doc = new jsPDF({ orientation: sheet.orient, unit: 'mm', format: [SHEETS[sheetKey].w, SHEETS[sheetKey].h] });
+  const sheet = lay.sheet, fmt = [SHEETS[sheetKey].w, SHEETS[sheetKey].h];
+  if (doc) doc.addPage(fmt, sheet.orient); else doc = new jsPDF({ orientation: sheet.orient, unit: 'mm', format: fmt });
   let ox = 0, oy = 0;
   const cobalt = [24, 61, 164];
 
@@ -139,8 +178,12 @@ async function exportPDF(f, design, sheetKey, gsm, pieceName, fill = true) {
   doc.setDrawColor(...cobalt); doc.setLineWidth(0.2); doc.rect(10, sheet.h - 20, 10, 10);
   doc.setFontSize(6.5); doc.setTextColor(...cobalt); doc.text('10 mm — check scale', 23, sheet.h - 14);
 
-  if (!f.oneSided) { doc.addPage(); header(`PAGE 2 — ${sideNames(f).inside.toUpperCase()} (print on the back of page 1)`); place('inside'); }
+  if (!f.oneSided) { doc.addPage(fmt, sheet.orient); header(`PAGE 2 — ${sideNames(f).inside.toUpperCase()} (print on the back of page 1)`); place('inside'); }
+  return doc;
+}
 
+function makingPage(doc, f, gsm, sheet, withShot) {
+  const cobalt = [24, 61, 164];
   doc.addPage();
   doc.setFont('times', 'italic'); doc.setFontSize(26); doc.setTextColor(...cobalt);
   doc.text(`Making your ${f.name.toLowerCase()}`, 18, 28);
@@ -154,12 +197,10 @@ async function exportPDF(f, design, sheetKey, gsm, pieceName, fill = true) {
   });
   y += 4; doc.setFontSize(8); doc.setTextColor(120);
   doc.text(doc.splitTextToSize('Fine grey outline = cut  ·  coral dashed ticks = fold / score  ·  corner marks = trim', textW + 12), 18, y);
-  try {
+  if (withShot) try {
     const shot = Stage.snapshot();
     if (sheet.orient === 'landscape') doc.addImage(shot, 'JPEG', sheet.w - 112, 46, 96, 64); else doc.addImage(shot, 'JPEG', 18, sheet.h - 90, 105, 70);
   } catch (e) { /* the 3D preview image is optional */ }
-
-  return saveFile(`letterstage-${(pieceName || f.id).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${sheetKey}.pdf`, doc.output('blob'));
 }
 
 function exportSVG(f, pieceName) {

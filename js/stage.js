@@ -151,7 +151,9 @@ const Stage = (() => {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    const was = camera.aspect;
     camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (suite && suiteBox && Math.abs(was - camera.aspect) > 0.01) { if ((camera.aspect < 0.9) !== suiteNarrow) layoutSuite(); else frameCamera(lastView); }
   }
 
   /* ---------- the card ---------- */
@@ -274,26 +276,48 @@ const Stage = (() => {
     clearCards(); suite = true; anim = null;
     fmt = null; texIn = texOut = null;
     for (const x of list) cards.push(makeCard(x.f, x.inC, x.outC, gsmToMm(x.gsm || x.f.paper.rec || 120)));
+    cards.forEach(o => { o.flip = false; });
+    layoutSuite();
+  }
+  // lay the pieces out in rows; a tall, narrow window gets shorter rows so nothing ends up tiny
+  let suiteNarrow = null;
+  function layoutSuite() {
     const pose = o => o.fmt.pose === 'lie' ? (o.fmt.kind === 'envelope' ? 1 : 0) : 1;
-    const back = cards.filter(o => o.fmt.pose !== 'lie'), front = cards.filter(o => o.fmt.pose === 'lie');
-    const gap = 26, row = (list, z) => {
-      const sizes = list.map(o => { poseCard(o, pose(o), true); o.card.position.set(0, 0, 0); o.card.rotation.y += 0; o.card.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o.card).getSize(new THREE.Vector3()); });
-      const total = sizes.reduce((a, s) => a + s.x, 0) + gap * Math.max(0, list.length - 1);
+    suiteNarrow = camera.aspect < 0.9;
+    const gap = 26, maxRow = suiteNarrow ? 320 : Infinity;
+    const measure = o => { o.card.rotation.set(0, 0, 0); poseCard(o, pose(o), true); o.card.position.set(0, 0, 0); o.card.updateMatrixWorld(true); return new THREE.Box3().setFromObject(o.card).getSize(new THREE.Vector3()); };
+    const chunk = list => { const rows = []; let cur = [], w = 0; for (const o of list) { const sz = measure(o); if (cur.length && w + gap + sz.x > maxRow) { rows.push(cur); cur = []; w = 0; } cur.push({ o, sz }); w += (cur.length > 1 ? gap : 0) + sz.x; } if (cur.length) rows.push(cur); return rows; };
+    const rows = [...chunk(cards.filter(o => o.fmt.pose !== 'lie')), ...chunk(cards.filter(o => o.fmt.pose === 'lie'))];
+    let z = 0, k = 0;
+    for (const row of rows) {
+      const depth = Math.max(...row.map(r => r.sz.z)), total = row.reduce((a, r) => a + r.sz.x, 0) + gap * (row.length - 1);
       let x = -total / 2;
-      list.forEach((o, i) => { o.ox = x + sizes[i].x / 2; o.oz = z(sizes[i]); x += sizes[i].x + gap; o.spin = ((i * 7919) % 11 - 5) * 0.012; });
-      return { total, depth: Math.max(0, ...sizes.map(s => s.z)) };
-    };
-    const fr = row(front, () => 0);
-    row(back, s => -(fr.depth / 2 + gap + s.z / 2));
-    cards.forEach(o => poseCard(o, pose(o)));
+      for (const { o, sz } of row) { o.ox = x + sz.x / 2; o.oz = z + depth / 2; x += sz.x + gap; o.spin = ((k++ * 7919) % 11 - 5) * 0.012; }
+      z += depth + gap;
+    }
+    cards.forEach(o => { o.pt = pose(o); poseCard(o, o.pt); });
     const box = new THREE.Box3(); cards.forEach(o => box.expandByObject(o.card));
     suiteBox = box;
     const ext = Math.max(340, box.getSize(new THREE.Vector3()).length() * 0.75);
     shadowExtent(ext); controls.maxDistance = 3200;
     rebuildProps();
-    frameCamera();
+    frameCamera(lastView);
   }
   let suiteBox = null;
+  // suite view: turn one piece (or all of them) over to see the other side
+  const ray = new THREE.Raycaster();
+  function flipAt(clientX, clientY) {
+    if (!suite) return null;
+    const r = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera);
+    const hit = ray.intersectObjects(cards.map(o => o.card), true)[0];
+    if (!hit) return null;
+    const o = cards.find(o => { let n = hit.object; while (n) { if (n === o.card) return true; n = n.parent; } return false; });
+    if (!o) return null;
+    o.flip = !o.flip; poseCard(o, o.pt); return cards.indexOf(o);
+  }
+  function flipAll() { if (!suite) return; const to = !cards.every(o => o.flip); cards.forEach(o => { o.flip = to; poseCard(o, o.pt); }); return to; }
+  function flipOne(i) { const o = cards[i]; if (!suite || !o) return; o.flip = !o.flip; poseCard(o, o.pt); }
 
   function setThickness(mm) { thickness = mm; if (!suite && cards[0]) applyThickness(cards[0], mm); }
   function setStock(hex) { edgeMat.color.set(hex); }
@@ -317,13 +341,13 @@ const Stage = (() => {
     }
     const e = isStatic(f) ? 0 : ease(t);
     if (f.pose === 'lie') {
-      card.rotation.set(-Math.PI / 2, Math.PI * (1 - e), 0, 'XYZ');
+      card.rotation.set(-Math.PI / 2, Math.PI * (1 - e) + (o.flip ? Math.PI : 0), 0, 'XYZ');
       card.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), suite ? o.spin : -0.16);
     } else if (f.pose === 'tent') {
       const a = hingeAngle(f, f.hinges[0], t);
       card.rotation.set((180 - a) / 2 * D2R, 0, Math.PI, 'XYZ');
-      card.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), suite ? o.spin : -0.12);
-    } else { card.rotation.set(0, 0, 0); if (suite) card.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), o.spin - 0.25); }
+      card.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), (suite ? o.spin : -0.12) + (o.flip ? Math.PI : 0));
+    } else { card.rotation.set(0, 0, 0); if (suite) card.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), o.spin - 0.25 + (o.flip ? Math.PI : 0)); }
     if (noPlace) return;
     card.position.set(0, 0, 0); card.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(card), c = suite ? box.getCenter(new THREE.Vector3()) : o.refCenter;
@@ -339,14 +363,19 @@ const Stage = (() => {
     poseCard(cards[0], t, noCenter);
   }
 
+  let lastView = 'three-quarter';
   function frameCamera(view = 'three-quarter') {
     if (suite && suiteBox) {
       const c = suiteBox.getCenter(new THREE.Vector3()), sz = suiteBox.getSize(new THREE.Vector3());
-      const S = Math.max(sz.x * 0.62, sz.z * 0.9, 140) * Math.max(1, 1.2 / camera.aspect);
-      const v = { 'three-quarter': [0.42, 0.95, 1.35], front: [0, 0.55, 1.6], top: [0, 2.1, 0.25] }[view];
-      const target = new THREE.Vector3(c.x, 8, c.z);
-      camera.position.set(target.x + v[0] * S * 1.6, v[1] * S * 1.6, target.z + v[2] * S * 1.6);
+      const v = new THREE.Vector3(...{ 'three-quarter': [0.42, 0.95, 1.35], front: [0, 0.55, 1.6], top: [0, 2.1, 0.25] }[view]).normalize();
+      const target = new THREE.Vector3(c.x, Math.min(sz.y / 2, 40), c.z);
+      // the table's bounding sphere has to fit inside the narrower of the two view angles
+      const R = Math.max(60, Math.hypot(sz.x, sz.z) / 2 * 0.78), vHalf = camera.fov * Math.PI / 360, hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+      const dist = R / Math.sin(Math.min(vHalf, hHalf)) * 1.04;
+      camera.position.copy(target).addScaledVector(v, dist);
+      if (scene.fog) { scene.fog.near = Math.max(900, dist * 0.9); scene.fog.far = Math.max(2600, dist * 2.2); }
       controls.target.copy(target); controls.update();
+      lastView = view;
       return;
     }
     if (!fmt) return;
@@ -535,5 +564,5 @@ const Stage = (() => {
 
   function snapshot() { if (fmt || suite) renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85); }
 
-  return { init, build, buildSuite, attach, applyPose, play, stop, setScene, setThickness, setStock, refreshTextures, frameCamera, setAutoRotate, setVisible, snapshot, record, SCENES, get t() { return tOpen; }, get suite() { return suite; }, isStatic, get ready() { return started; }, onPose: null };
+  return { init, build, buildSuite, flipAt, flipAll, flipOne, attach, applyPose, play, stop, setScene, setThickness, setStock, refreshTextures, frameCamera, setAutoRotate, setVisible, snapshot, record, SCENES, get t() { return tOpen; }, get suite() { return suite; }, isStatic, get ready() { return started; }, onPose: null };
 })();

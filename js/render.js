@@ -173,6 +173,15 @@ const FONTS = {
   marker:         { css: px => `400 ${px}px "Gochi Hand", cursive`, label: 'Hand Lettered' },
   youngserif:     { css: px => `400 ${px}px "Young Serif", Georgia, serif`, label: 'Folk Serif' },
   grapenuts:      { css: px => `400 ${px}px "Grape Nuts", cursive`, label: 'Market Hand' },
+  // handwriting, added 15 Dec (testers asked for more hand fonts)
+  inkhand:        { css: px => `400 ${px}px "Homemade Apple", cursive`, label: 'Ink Hand' },
+  loveletter:     { css: px => `400 ${px}px "La Belle Aurore", cursive`, label: 'Love Letter' },
+  signature:      { css: px => `400 ${px}px "Mrs Saint Delafield", cursive`, label: 'Signature' },
+  pencil:         { css: px => `400 ${px}px "Reenie Beanie", cursive`, label: 'Pencil Note' },
+  quicknote:      { css: px => `400 ${px}px "Nothing You Could Do", cursive`, label: 'Quick Note' },
+  easyscript:     { css: px => `500 ${px}px "Dancing Script", cursive`, label: 'Easy Script' },
+  monoline:       { css: px => `400 ${px}px Sacramento, cursive`, label: 'Monoline Script' },
+  feltpen:        { css: px => `400 ${px}px Kalam, cursive`, label: 'Felt Pen' },
 };
 async function loadFonts() {
   await Promise.all(Object.values(FONTS).map(f => document.fonts.load(f.css(40), 'Aa')));

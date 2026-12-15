@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23183DA4%22/%3E%3Cpath d=%22M32 13l5 4 6-1 2 6 5 4-3 5 1 6-6 2-3 5-6-2-6 2-3-5-6-2 1-6-3-5 5-4 2-6 6 1z%22 fill=%22%23F5B52F%22/%3E%3Ctext x=%2232%22 y=%2241%22 font-family=%22Georgia%22 font-style=%22italic%22 font-size=%2222%22 text-anchor=%22middle%22 fill=%22%23183DA4%22%3EL%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&family=Homemade+Apple&family=La+Belle+Aurore&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Nothing+You+Could+Do&family=Dancing+Script:wght@500&family=Sacramento&family=Kalam&display=swap" rel="stylesheet">
 <style>
   /* Layout: app shell — slim brand header; each view is its own screen (dashboard grid, project folder, template wall, three-column editor).
      Single light "paper" look by design: the product is printed card stock, so the studio stays on warm paper in every theme. */
@@ -167,6 +167,7 @@
   .text-preset:hover { border-color: var(--cobalt); }
   .p-h { font: italic 400 26px/1.1 var(--serif); } .p-s { font: 400 19px var(--serif); } .p-b { font-size: 13px; }
   .p-l { font: 500 10.5px var(--sans); letter-spacing: .26em; } .p-sc { font: 400 26px "Pinyon Script", cursive; } .p-hd { font: 400 24px Caveat, cursive; }
+  .p-ink { font: 400 19px "Homemade Apple", cursive; } .p-sig { font: 400 30px "Mrs Saint Delafield", cursive; } .p-pen { font: 400 25px "Reenie Beanie", cursive; } .p-ds { font: 500 24px "Dancing Script", cursive; }
   .pattern-grid { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 12.5px; color: var(--ink); }
   .chip.on { background: var(--cobalt); color: var(--paper); border-color: var(--cobalt); }
@@ -566,6 +567,13 @@
   .center { grid-template-rows: minmax(0, 1fr) auto; }
   .center > #flat-wrap, .center > #phone-wrap, .center > #stage-wrap { grid-area: 1 / 1; }
   .view-ctl { position: absolute; z-index: 6; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+  #side-seg #both-btn { border-left: 1px solid var(--line); }
+  #other-side { position: absolute; z-index: 5; right: 14px; top: 50%; transform: translateY(-50%); width: min(30%, 220px); display: grid; gap: 6px; justify-items: center; padding: 10px 10px 8px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--paper) 88%, transparent); box-shadow: 0 10px 24px -16px rgba(40,30,10,.5); cursor: pointer; text-align: center; }
+  #other-side:hover { border-color: var(--cobalt); }
+  #other-side img { width: 100%; max-height: 44vh; object-fit: contain; }
+  #other-side b { display: block; font: 500 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--cobalt); }
+  #other-side small { color: var(--muted); font-size: 11px; }
+  @media (max-width: 760px) { #other-side { width: 26%; right: 6px; padding: 6px; } #other-side small { display: none; } }
   .view-ctl .seg { box-shadow: 0 8px 22px -14px rgba(24,61,164,.55); background: rgba(255,255,255,.96); }
   .stage-badge { top: 60px; }
   .pieces-strip { grid-row: 2; grid-column: 1; display: flex; gap: 6px; align-items: stretch; overflow-x: auto; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--panel); scrollbar-width: thin; }
@@ -717,6 +725,17 @@
     body[data-view="editor"] #toast { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px); }
   }
   .suite { height: 100vh; height: 100svh; }
+  .suite { grid-template-columns: minmax(0, 1fr); }
+  .event-box { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .event-box summary { cursor: pointer; font-weight: 500; color: var(--cobalt); }
+  .event-form { display: grid; gap: 6px; margin: 8px 0 10px; }
+  .event-form .field span { font-size: 11.5px; }
+  @media (max-width: 760px) {
+    .suite .ed-bar { flex-wrap: wrap; row-gap: 8px; }
+    .suite .ed-bar .ed-title { min-width: 0; flex: 1; }
+    .suite .ed-bar .grow { display: none; }
+    .suite .ed-bar #suite-flip { padding: 6px 10px; }
+  }
 
   /* ===== v9: Jana's round 9 ===== */
   .side-link.on { box-shadow: none; background: rgba(24,61,164,.08); }
@@ -733,6 +752,11 @@
   .hist-btn { width: 36px; height: 36px; border-radius: 11px; color: var(--muted); }
   .hist-btn svg { width: 20px; height: 20px; }
   .hist-btn:hover:not(:disabled) { color: var(--ink); background: rgba(24,61,164,.07); border-color: transparent; }
+  /* same look as the left rail icons: soft square tile on hover, muted until used */
+  .hist-btn { width: auto; height: auto; padding: 0; background: none !important; border: 0; }
+  .hist-btn svg { padding: 8px; box-sizing: content-box; border-radius: 11px; transition: background .15s; }
+  .hist-btn:hover:not(:disabled) svg { background: rgba(24,61,164,.07); }
+  .hist-btn:disabled { opacity: .35; }
   @media (max-width: 1180px) { .ed-logo { display: none; } }
   .sw.drop { display: inline-grid; place-items: center; background: #fff; color: var(--ink); border-style: dashed; }
   .sw.drop svg { width: 15px; height: 15px; }
@@ -1047,8 +1071,10 @@
     <span class="grow"></span>
     <div class="seg" id="suite-scenes" role="group" aria-label="Setting"></div>
     <label class="chk"><input type="checkbox" id="suite-spin" checked> Turntable</label>
+    <button type="button" class="btn ghost sm" id="suite-flip">Turn them all over</button>
+    <button type="button" class="btn sm" id="suite-dl">Download the suite</button>
   </div>
-  <div class="suite-stage"><div id="suite-host"></div><span class="stage-badge" style="top:12px">Drag to look around · scroll to zoom</span><div class="suite-list" id="suite-list"></div></div>
+  <div class="suite-stage"><div id="suite-host"></div><span class="stage-badge" style="top:12px">Drag to look around · scroll to zoom · click a piece to turn it over</span><div class="suite-list" id="suite-list"></div></div>
 </section>
 
 <!-- editor -->
@@ -1056,7 +1082,7 @@
   <div class="ed-bar">
     <button class="icon-btn" type="button" id="ed-home" title="Back to your studio" aria-label="Back to your studio">←</button>
     <div class="ed-title"><input id="ed-proj" type="text" aria-label="Project name" title="Rename project"><span class="ed-sub"><input id="ed-name" type="text" aria-label="Piece name" title="Rename this piece"><small id="ed-format"></small></span></div>
-    <span class="hist"><button class="icon-btn hist-btn" id="undo" type="button" title="Undo (⌘Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button class="icon-btn hist-btn" id="redo" type="button" title="Redo (⇧⌘Z)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></span>
+    <span class="hist"><button class="icon-btn hist-btn" id="undo" type="button" title="Undo (⌘Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5L5 10l3.5 3.5M5 10h9a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="icon-btn hist-btn" id="redo" type="button" title="Redo (⇧⌘Z)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6.5L19 10l-3.5 3.5M19 10h-9a5 5 0 0 0 0 10h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
     <span id="save-state" role="status"></span>
     <span class="grow"></span>
     <a href="#" class="ed-logo" id="ed-logo" aria-label="Letterstage Studio home"><span class="logo" role="img" aria-label="Letterstage"></span><span class="studio-rule">Studio</span></a>
@@ -1078,6 +1104,7 @@
     <div class="center">
       <div id="flat-wrap">
         <canvas id="ed" aria-label="Flat design editor"></canvas>
+        <button type="button" id="other-side" hidden aria-label="Edit the other side"><img alt=""><span><b></b><small>Click to edit this side</small></span></button>
         <div class="float info-wrap">
           <button class="float-btn" id="info-btn" type="button" aria-expanded="false" aria-controls="info-pop" title="Guides and shortcuts">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -1111,7 +1138,7 @@
       <div id="phone-wrap" hidden><div class="phone"><div class="phone-bar"><span>9:41</span><b id="phone-from"></b><span>●●●</span></div><div class="phone-screen" id="phone-screen"></div></div></div>
       <div id="stage-wrap" hidden><div id="stage"></div><span class="stage-badge">Drag to look around · pinch or scroll to zoom</span></div>
       <div class="view-ctl">
-        <div class="seg" id="side-seg" role="group" aria-label="Side"><button type="button" data-side="outside" class="on">Outside</button><button type="button" data-side="inside">Inside</button></div>
+        <div class="seg" id="side-seg" role="group" aria-label="Side"><button type="button" data-side="outside" class="on">Outside</button><button type="button" data-side="inside">Inside</button><button type="button" id="both-btn" class="on" aria-pressed="true" title="Show the other side next to this one">Both</button></div>
         <div class="seg mode" role="group" aria-label="View"><button type="button" data-mode="flat" class="on" aria-pressed="true">Flat</button><button type="button" data-mode="3d" aria-pressed="false">3D</button></div>
       </div>
       <div class="pieces-strip" id="pieces-strip" aria-label="Pieces in this project"></div>
