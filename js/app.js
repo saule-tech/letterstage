@@ -105,7 +105,8 @@ function touch(project = App.project) {
 let saveWarned = false;
 Store.onSaved = (mode, ok, p) => {
   const st = $('#save-state');
-  if (ok !== false) { st.textContent = '✓ Saved'; st.classList.remove('save-bad'); saveWarned = false; return; }
+  if (ok !== false) { st.textContent = mode === 'shared' ? '✓ Saved for everyone' : '✓ Saved'; st.classList.remove('save-bad'); saveWarned = false; return; }
+  if (mode === 'shared') { st.textContent = 'Not saved'; st.classList.add('save-bad'); if (!saveWarned) { saveWarned = true; toast('Couldn’t save your change for everyone. Check your connection; it will try again with your next change.'); } return; }
   st.textContent = 'Not saved'; st.classList.add('save-bad');
   if (!saveWarned) { saveWarned = true; toast('Not saved: this browser is full', { label: 'Download a copy', fn: () => exportProject(p || App.project) }); }
 };
@@ -125,7 +126,7 @@ function importProject() {
       const data = JSON.parse(await file.text()), src = data.project || data;
       if (!src || !Array.isArray(src.pieces) || !src.pieces.every(pc => FORMAT[pc.formatId])) throw new Error('not a project');
       const p = JSON.parse(JSON.stringify(src));
-      p.id = pid(); p.name = (p.name || 'Imported project') + (App.projects.some(x => x.name === p.name) ? ' (copy)' : ''); p.createdAt = p.updatedAt = Date.now();
+      delete p.shared; p.id = pid(); p.name = (p.name || 'Imported project') + (App.projects.some(x => x.name === p.name) ? ' (copy)' : ''); p.createdAt = p.updatedAt = Date.now();
       for (const pc of p.pieces) pc.id = pid();
       App.projects.push(p); Store.save(p); await loadUploads(p);
       track('project_imported', { pieces: p.pieces.length });
@@ -263,7 +264,7 @@ function buildSidebar() {
 }
 
 const meta = p => p.example ? `Example suite · ${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} to change and make your own`
-  : `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} · edited ${ago(p.updatedAt)}`;
+  : `${p.shared ? `Shared with ${p.shared.members.length - 1 || 'nobody yet'} · ` : ''}${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} · edited ${ago(p.updatedAt)}`;
 
 // A flat-lay photo of a project: its pieces scattered on a linen tablecloth.
 const layCache = new Map();
@@ -335,9 +336,10 @@ function projectCard(p) {
       [p.fav ? 'Remove from favourites' : 'Add to favourites', () => { p.fav = !p.fav; Store.save(p); renderHome(); }],
       ...Colls.list().filter(c => c.id !== p.coll).map(c => [`Move to ${c.name}`, () => { p.coll = c.id; Store.save(p); renderHome(); toast(`Moved to ${c.name}`); }]),
       ...(p.coll ? [[`Take out of ${Colls.name(p.coll) || 'collection'}`, () => { delete p.coll; Store.save(p); renderHome(); }]] : []),
-      ['Duplicate', () => { const c = clone(p); c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now(); App.projects.push(c); Store.save(c); renderHome(); }],
+      [p.shared ? 'People and invite links' : 'Invite people', () => Share.open(p)],
+      ['Duplicate', () => { const c = clone(p); delete c.shared; c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now(); App.projects.push(c); Store.save(c); renderHome(); }],
       ['Download a copy', () => exportProject(p)],
-      ['Delete project', () => {
+      p.shared ? [p.shared.role === 'owner' ? 'Delete for everyone' : 'Leave project', () => Share.leaveOrDelete(p), 'danger'] : ['Delete project', () => {
         App.projects = App.projects.filter(x => x !== p); renderHome();
         let undone = false; const t = setTimeout(() => { if (!undone) Store.remove(p.id); }, 6000);
         toast(`Deleted “${p.name}”`, { label: 'Undo', fn: () => { undone = true; clearTimeout(t); App.projects.push(p); renderHome(); } });
@@ -347,7 +349,7 @@ function projectCard(p) {
   return el('article', { class: 'proj', tabindex: 0, onclick: () => openProject(p), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openProject(p); } }, [heart,
     el('div', { class: 'sc-y' }, [el('div', { class: 'sc-x' }, [
       el('div', { class: 'proj-art' }, p.pieces.some(x => x.design) ? [el('img', { src: flatLay(p, 520, 390), alt: '' })] : [el('span', { class: 'proj-empty', text: 'No pieces yet' })]),
-      el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null]), el('small', { text: meta(p) })]), dots]),
+      el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null, p.shared ? el('i', { class: 'pill sh-pill', text: 'Shared' }) : null]), el('small', { text: meta(p) })]), p.shared ? Share.avatars(p) : null, dots]),
     ])])]);
 }
 
@@ -458,7 +460,7 @@ async function openProject(p) {
 function openPiece(pc) {
   App.piece = pc; App.project.lastPiece = pc.id;
   if (!pc.design) { pc.styleKey ||= suiteStyle(App.project) || 'garden'; pc.design = buildDesign(pieceFormat(pc), pc.styleKey, App.project.details); touch(); }
-  openEditor();
+  openEditor(); Share.entered();
 }
 
 /* ======================================================================
@@ -516,6 +518,7 @@ function renderStrip() {
   s.append(el('button', { type: 'button', class: 'pc-chip tool', onclick: () => openNew('add') }, [el('b', { text: '+' }), el('span', { text: 'Add piece' })]),
     el('button', { type: 'button', class: 'pc-chip tool', onclick: openSuite }, [svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 15l9-4 9 4-9 4z"/><path d="M7 13V6l5-2v7M17 13V8l-5-4"/></g>'), el('span', { text: 'Suite in 3D' })]));
   requestAnimationFrame(() => s.querySelector('.pc-chip.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
+  Share.faces();
 }
 let stripTimer;
 const refreshStripSoon = () => { clearTimeout(stripTimer); stripTimer = setTimeout(() => { const img = $('#pieces-strip .pc-chip.on img'); if (img && App.piece) img.src = pieceThumb(App.piece, 120); }, 700); };
@@ -1740,6 +1743,7 @@ async function boot() {
   Stage.init($('#stage'));
   await Promise.all([Store.init(), loadFonts(), loadArt()]);
   App.projects = await Store.list();
+  await Share.init(); App.projects.push(...await Share.projects());
   await Promise.all(App.projects.map(loadUploads));
   // the example suites: replace older placeholders once
   let ver = null; try { ver = localStorage.getItem('letterstage.examples'); } catch { }
@@ -1796,6 +1800,8 @@ async function boot() {
   matchMedia('(max-width: 760px)').addEventListener('change', () => { if (App.view === 'editor') { closeSheets(); buildInspector(); $('#print-btn').textContent = isPhone() ? 'Share' : (F().digital ? 'Send & share' : 'Print · Send · Use'); } });
   $('#guides').onchange = e => { App.guides = e.target.checked; drawEditor(); };
   $('#print-btn').onclick = () => F().digital ? openSend() : openPrint();
+  $('#share-btn').onclick = () => Share.open(App.project);
+  $('#share-close').onclick = () => Share.close();
   $('#print-close').onclick = () => $('#print').close();
   $$('[data-ps]').forEach(b => b.onclick = () => b.dataset.ps === 'send' ? openSend() : b.dataset.ps === 'use' ? openUse() : openPrint());
   $('#suite-spin').onchange = e => Stage.setAutoRotate(e.target.checked);
@@ -1836,6 +1842,7 @@ function accountMenu(anchor) {
     ['Join the testers', () => { window.open(window.LETTERSTAGE_LINKS?.signup || 'testers/', '_blank', 'noopener'); }],
     ['Help and contact', () => { location.href = 'help/'; }],
     ['Open a downloaded project', importProject],
+    ...(Share.me ? [[`Sign out of shared projects (${Share.me.email})`, () => Share.signOut()]] : []),
     [Store.mode === 'cloud' ? 'Projects saved to your account' : 'Projects saved in this browser', () => { }],
   ]);
 }
@@ -1846,6 +1853,7 @@ function route() {
   if (!h) return;
   if (h === 'ooh-butter') { if (typeof openOohButter === 'function') openOohButter(); return; }
   if (h === 'new') { openNew('new'); return; }
+  if (h.startsWith('invite/')) { Share.openInvite(h.slice(7)); return; }
   const cat = CATEGORIES.find(c => c.id === h);
   if (cat) openNew('new', cat.id);
 }

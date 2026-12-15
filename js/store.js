@@ -42,6 +42,7 @@ const Store = (() => {
 
   // One write at a time per project; the latest state always wins.
   function save(p) {
+    if (p.shared && typeof Share !== 'undefined') return Share.save(p); // shared projects live online, see js/share.js
     const q = queue.get(p.id) || { running: false, next: null };
     queue.set(p.id, q);
     q.next = p;
@@ -55,6 +56,7 @@ const Store = (() => {
   }
 
   async function remove(id) {
+    if (String(id).startsWith('sh-')) return; // shared projects are left or deleted through Share
     if (mode === 'cloud') { try { await db.doc(`${base}/${id}`).delete(); return; } catch { mode = 'local'; } }
     lsWrite(lsRead().filter(x => x.id !== id));
   }

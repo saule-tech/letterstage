@@ -20,3 +20,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+/* Shared projects (invite someone to see and change a project). While these two are empty, sharing runs as a
+   preview inside each browser and nothing leaves it. Fill them from the Supabase project's Settings > API page
+   (the URL and the "anon public" key; that key is meant to be public) to switch real sharing on.
+   The tables and rules it needs are in supabase/schema.sql. */
+window.LETTERSTAGE_SHARE = {
+  url: '',
+  anonKey: '',
+};

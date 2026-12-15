@@ -904,6 +904,57 @@
     .new-foot .picked { flex: none; }
     .new-foot .btn { width: 100%; justify-content: center; }
   }
+
+  /* ===== shared projects: invite people, see who's here ===== */
+  .sh-btn svg { width: 18px; height: 18px; }
+  .sh-faces { display: inline-flex; align-items: center; padding-left: 6px; }
+  .sh-faces[hidden] { display: none; }
+  .sh-av { --c: var(--cornflower); width: 28px; height: 28px; margin-left: -6px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--c); color: #fff; font: 600 11px var(--sans); letter-spacing: .02em; border: 2px solid var(--panel); opacity: .55; position: relative; flex: none; }
+  .sh-av.here { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--c); }
+  .sh-av.big { width: 36px; height: 36px; font-size: 13px; margin: 0; opacity: 1; }
+  .sh-av.big.here::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #2F9E62; border: 2px solid #fff; }
+  .sh-av.more { background: var(--line-strong); opacity: 1; }
+  .sh-faces.small { padding: 0 4px 0 10px; } .sh-faces.small .sh-av { width: 24px; height: 24px; font-size: 10px; opacity: 1; box-shadow: none; }
+  .proj-meta { align-items: center; }
+  .pill.sh-pill { color: var(--cobalt); background: #E4EAF7; border-color: #C6D2EE; }
+  .pc-wrap { position: relative; }
+  .sh-dot { --c: var(--cornflower); position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--c); color: #fff; font: 600 9.5px/20px var(--sans); text-align: center; border: 2px solid #fff; pointer-events: none; z-index: 2; }
+  .pc-wrap.sh-flash .pc-chip { animation: shFlash 1.4s ease-out; }
+  @keyframes shFlash { 0% { box-shadow: 0 0 0 3px var(--marigold); } 100% { box-shadow: 0 0 0 0 rgba(245,181,47,0); } }
+  #share { width: min(560px, 94vw); }
+  #share-body { padding: 4px 22px 22px; overflow-y: auto; max-height: calc(92vh - 70px); }
+  .sh-lede { font: 400 19px/1.35 var(--serif); margin: 6px 0 10px; }
+  .sh-h3 { font: italic 400 26px/1.1 var(--serif); margin: 14px 0 2px; }
+  .sh-h { font: 600 10.5px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+  .sh-intro { display: grid; grid-template-columns: 180px 1fr; gap: 18px; align-items: start; margin-top: 6px; }
+  .sh-intro img { width: 100%; border-radius: 10px; }
+  .sh-intro .btn { margin-top: 12px; }
+  .sh-people { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 2px; }
+  .sh-people li { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  .sh-who { flex: 1; min-width: 0; display: grid; } .sh-who b { font-weight: 600; } .sh-who small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sh-role { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .link.sh-x { color: var(--danger); font-weight: 500; font-size: 12.5px; }
+  .sh-invite { margin-top: 16px; }
+  .sh-link { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sh-link input { flex: 1 1 220px; min-width: 0; font: 12.5px var(--sans); padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--ink); }
+  .sh-links { list-style: none; padding: 0; margin: 0; } .sh-links li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; } .sh-links small { color: var(--muted); }
+  .sh-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; } .sh-foot small { color: var(--muted); font-size: 12px; } .sh-foot .link { color: var(--danger); font-weight: 500; }
+  .sh-err { color: var(--danger); font-size: 13px; margin: 8px 0 0; }
+  .sh-preview-note { font-size: 12.5px; background: var(--sunlight); color: #6b4a00; border-radius: 8px; padding: 6px 10px; display: inline-block; margin: 0; }
+  .sh-code { font: 600 22px var(--sans); letter-spacing: .3em; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; width: 100%; }
+  #share .field input:not(.sh-code) { font: 15px var(--sans); padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--ink); width: 100%; }
+  .link.sh-back { margin-top: 10px; color: var(--cobalt); font-weight: 500; }
+  .sh-card { display: flex; gap: 14px; align-items: center; background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); padding: 14px 16px; margin: 6px 0 4px; }
+  .sh-card b { font: 500 20px/1.2 var(--serif); display: block; } .sh-card small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .sh-env { flex: none; width: 54px; height: 40px; border-radius: 4px; background: var(--paper); border: 1.5px solid var(--cobalt); position: relative; overflow: hidden; }
+  .sh-env::before { content: ""; position: absolute; left: -2px; right: -2px; top: -22px; height: 40px; border: 1.5px solid var(--cobalt); transform: rotate(45deg) scale(.72); transform-origin: center; background: var(--coral); }
+  .sh-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  @media (max-width: 760px) {
+    .sh-btn { padding: 0; width: 44px; height: 44px; border: 0; } .sh-btn span { display: none; } .sh-btn svg { width: 22px; height: 22px; }
+    .sh-faces .sh-av:nth-child(n+2) { display: none; }
+    .sh-intro { grid-template-columns: 1fr; } .sh-intro img { max-width: 260px; }
+    #share-body { padding: 4px 16px 18px; }
+  }
 </style>
 </head>
 <body>
@@ -986,6 +1037,8 @@
     <span class="grow"></span>
     <a href="#" class="ed-logo" id="ed-logo" aria-label="Letterstage Studio home"><span class="logo" role="img" aria-label="Letterstage"></span><span class="studio-rule">Studio</span></a>
     <span class="grow"></span>
+    <span class="sh-faces" id="share-faces" hidden></span>
+    <button class="btn ghost sh-btn" id="share-btn" type="button" title="Invite people to see and change this project"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 19.5c.8-3.3 3.2-5 6-5s5.2 1.7 6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.5 8v6M15.5 11h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Invite</span></button>
     <button class="btn" id="print-btn" type="button">Print · Send · Use</button>
   </div>
   <div class="ed-main">
@@ -1064,6 +1117,10 @@
     <button type="button" class="link wel-skip" id="wel-skip">Just look around</button>
   </div>
 </dialog>
+<dialog id="share" aria-labelledby="share-title">
+  <div class="dlg-head"><h2 id="share-title">Share</h2><span class="grow"></span><button class="btn ghost sm" id="share-close" type="button">Close</button></div>
+  <div id="share-body"></div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -1077,6 +1134,7 @@
 <script src="js/surfaces.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/print.js"></script>
+<script src="js/share.js"></script>
 <script src="js/store.js"></script>
 <script src="js/app.js"></script>
 <script src="js/mailclub-set.js"></script>
