@@ -119,7 +119,7 @@ padding:0 24px;min-height:56px;font-size:17px;font-weight:500;box-shadow:var(--s
 
 .desk{display:flex;gap:14px}
 .draft{width:clamp(150px,40vw,230px);text-align:left}
-.draft .pic{aspect-ratio:1.15/1;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s}
+.draft .pic{position:relative;aspect-ratio:1.15/1;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s}
 .draft:hover .pic{transform:translateY(-3px) rotate(-.6deg)}
 .draft .pic svg{width:100%;height:100%}
 .draft b{display:block;font-weight:500;font-size:15px;margin-top:10px}
@@ -175,7 +175,7 @@ textarea{min-height:84px;resize:vertical}
 
 /* clubs */
 .clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:22px}
-.club{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.club{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .club svg{width:100%;height:auto}
 .club div{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
 .club h3{margin:0;font:400 26px/1.1 "Instrument Serif",serif}
@@ -186,7 +186,7 @@ textarea{min-height:84px;resize:vertical}
 /* library */
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
 .item{text-align:left}
-.item .pic{aspect-ratio:1;border-radius:16px;background:var(--t1);overflow:hidden;transition:transform .2s;display:grid;place-items:center}
+.item .pic{position:relative;aspect-ratio:1;border-radius:16px;background:var(--t1);overflow:hidden;transition:transform .2s;display:grid;place-items:center}
 .item:nth-child(3n+2) .pic{background:var(--t2)}.item:nth-child(3n) .pic{background:var(--t3)}
 .item:hover .pic{transform:translateY(-3px)}
 .item .pic svg{width:86%;height:86%}
@@ -263,6 +263,10 @@ border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:inset 0 1px 
  .cardbox{padding:58px 14px 18px 92px}
  .tl{width:62px}.tl .im{width:42px;height:42px}
 }
+.demo{position:absolute;top:8px;left:8px;z-index:2;font:600 12px/1 "Inter",sans-serif;background:rgba(255,250,240,.94);color:#3b3f1e;padding:6px 9px;border-radius:999px;box-shadow:0 0 0 1px rgba(59,63,30,.18);pointer-events:none;white-space:nowrap}
+.demo.in{position:static;display:inline-block;vertical-align:middle;margin-left:8px;box-shadow:0 0 0 1px var(--line);background:var(--t1);color:var(--ink)}
+.demo-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.demo-note .demo{position:static}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -308,12 +312,12 @@ border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:inset 0 1px 
 
   <div class="head"><h2>Your desk</h2><button class="more" data-go="library">View all <svg viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button></div>
   <div class="rail desk" id="desk"></div>
-  <p class="note">Drafts and dates on this page are sample content.</p>
+  <p class="note demo-note"><span class="demo">Demo suite</span>The drafts, edits and dates marked Demo suite are samples that show how Letterstage works. Your own work shows without the label.</p>
  </section>
 
  <section class="view" id="v-studio" aria-label="Studio editor">
   <div class="edbar">
-   <h1 id="stTitle">A card for someone</h1>
+   <h1 id="stTitle">A card for someone</h1><span class="demo in" id="stDemo" hidden>Demo suite</span>
    <button class="ib" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 20 20"><path d="M7 5 3 9l4 4"/><path d="M3 9h9a5 5 0 0 1 0 10h-2"/></svg></button>
    <button class="ib" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 20 20"><path d="m13 5 4 4-4 4"/><path d="M17 9H8a5 5 0 0 0 0 10h2"/></svg></button>
    <button class="ib" id="shuffle" aria-label="Surprise me"><svg viewBox="0 0 20 20"><path d="M3 6h3c4 0 6 8 10 8h1M14 11l3 3-3 3M3 14h3c1.4 0 2.5-1 3.4-2.3M12 7.3C12.9 6.6 14 6 15 6h2M14 3l3 3-3 3"/></svg></button>
@@ -334,13 +338,13 @@ border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:inset 0 1px 
   <div class="page-h"><p class="eyebrow">Moments</p><h1>Coming up</h1><p>Birthdays, events and reminders, soonest first. Tap the bell to be reminded a week ahead.</p></div>
   <div class="mlist" id="mlist"></div>
   <form class="addm" id="addm"><input type="text" id="mName" placeholder="Who or what?" aria-label="Who or what" required><input type="date" id="mDate" aria-label="Date" required><button class="cta" type="submit">Add <b aria-hidden="true">+</b></button></form>
-  <p class="note">Sample moments to show the idea.</p>
+  <p class="note demo-note"><span class="demo">Demo suite</span>Moments marked Demo suite are samples. Ones you add show without the label.</p>
  </section>
 
  <section class="view" id="v-clubs" aria-label="Clubs">
   <div class="page-h"><p class="eyebrow">Clubs</p><h1>Write along with others</h1><p>Small groups with a monthly prompt, a swap list and a shared wall of finished pieces.</p></div>
   <div class="clubs" id="clubs"></div>
-  <p class="note">Sample clubs to show the idea.</p>
+  <p class="note demo-note"><span class="demo">Demo suite</span>These clubs are samples that show how clubs will work.</p>
  </section>
 
  <section class="view" id="v-library" aria-label="Library">
@@ -360,6 +364,8 @@ const PLACE_CARDS='../place-cards/';
 const track=(n,d)=>{try{window.umami?.track(n,d)}catch(e){}};
 const C={cobalt:'#2f45a6',coral:'#d9583a',pink:'#f2a39a',gold:'#eea138',olive:'#3b3f1e',leaf:'#4a5226',cream:'#f7eedf',paper:'#fbf3e4',ink:'#23261a',sky:'#cdd3e5',blush:'#efcab3'};
 const store={get(k,d){try{const v=localStorage.getItem('ls.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ls.'+k,JSON.stringify(v))}catch(e){}}};
+const DEMO=new Set(['d1','d2','d3','m1','m2','m3','m4']);
+const DEMO_TAG='<span class="demo">Demo suite</span>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- painted motifs (drawn in a 100x100 box) ---------- */
@@ -422,7 +428,7 @@ const EDITS=[
  {id:'thanks',tag:'Thank-you notes',go:()=>openStudio({kind:'letter',shape:'deckle',paper:'cream',motif:'heart',note:'Thank you, truly'}),
   svg:`<svg viewBox="0 0 520 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="520" height="200" fill="${C.cobalt}"/><rect width="520" height="200" fill="#273c9a" filter="url(#wash)" opacity=".6"/><g transform="translate(36 30) rotate(-8) scale(1.5)">${M.envelope}</g><g transform="translate(150 70) rotate(10) scale(.8)">${M.heart}</g><text x="370" y="96" font-family="Kalam" font-weight="700" font-size="40" fill="${C.cream}" text-anchor="middle" transform="rotate(-5 370 110)">THANK-YOU</text><text x="370" y="142" font-family="Kalam" font-weight="700" font-size="40" fill="${C.cream}" text-anchor="middle" transform="rotate(-5 370 110)">SEASON</text><path d="M300 170q70-16 150-18" stroke="${C.gold}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`},
 ];
-$('#edits').innerHTML=EDITS.map((e,i)=>e.href?`<a class="edit" href="${e.href}" data-i="${i}" aria-label="${e.tag}, opens the place card maker">${e.svg}<span class="tag">${e.tag}</span></a>`:`<button class="edit" data-i="${i}" aria-label="${e.tag}">${e.svg}<span class="tag">${e.tag}</span></button>`).join('');
+$('#edits').innerHTML=EDITS.map((e,i)=>e.href?`<a class="edit" href="${e.href}" data-i="${i}" aria-label="${e.tag}, opens the place card maker">${e.svg}${DEMO_TAG}<span class="tag">${e.tag}</span></a>`:`<button class="edit" data-i="${i}" aria-label="${e.tag}">${e.svg}${DEMO_TAG}<span class="tag">${e.tag}</span></button>`).join('');
 $('#dots').innerHTML=EDITS.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
 $('#edits').addEventListener('click',ev=>{const b=ev.target.closest('button.edit');if(b)EDITS[b.dataset.i].go()});
 const rail=$('#edits');let cur=0;
@@ -438,7 +444,7 @@ const SAMPLE_DESK=[
  {id:'d3',title:'Garden party invite',when:'Edited last week',kind:'invite',shape:'arch',paper:'olive',motif:'moon',note:'Supper at seven',bg:'#e9dfcd'},
 ];
 let desk=store.get('desk',SAMPLE_DESK);
-function renderDesk(){$('#desk').innerHTML=desk.map((d,i)=>`<button class="draft" data-i="${i}"><div class="pic" style="background:${esc(d.bg||'#ece0cc')}">${cardSVG(d,{note:false,bg:d.bg||'#ece0cc'})}</div><b>${esc(d.title)}</b><small>${esc(d.when)}</small></button>`).join('')+`<button class="draft new" id="newDraft"><div class="pic"><svg viewBox="0 0 34 34"><path d="M17 6v22M6 17h22"/></svg></div><b>New draft</b><small>Start from blank</small></button>`}
+function renderDesk(){$('#desk').innerHTML=desk.map((d,i)=>`<button class="draft" data-i="${i}" aria-label="${esc(d.title)}${DEMO.has(d.id)?', demo suite sample':''}"><div class="pic" style="background:${esc(d.bg||'#ece0cc')}">${DEMO.has(d.id)?DEMO_TAG:''}${cardSVG(d,{note:false,bg:d.bg||'#ece0cc'})}</div><b>${esc(d.title)}</b><small>${esc(d.when)}</small></button>`).join('')+`<button class="draft new" id="newDraft"><div class="pic"><svg viewBox="0 0 34 34"><path d="M17 6v22M6 17h22"/></svg></div><b>New draft</b><small>Start from blank</small></button>`}
 $('#desk').addEventListener('click',e=>{const b=e.target.closest('.draft');if(!b)return;if(b.id==='newDraft')return openCreate();const d=desk[b.dataset.i];openStudio({...d,editing:d.id})});
 
 /* ---------- editor ---------- */
@@ -475,7 +481,7 @@ function renderFly(){const f=$('#fly');$('#edstage').classList.toggle('open',!!o
  const m=$('#msg');if(m){m.addEventListener('focus',()=>snap(),{once:true});m.addEventListener('input',e=>{S.note=e.target.value;S.noteEdited=true;touched.add('words');drawStage();renderTools()})}}
 function renderStudio(){
  $('#kinds').innerHTML=KINDS.map(([v,l])=>`<button aria-pressed="${S.kind===v}" data-v="${v}">${l}</button>`).join('');
- $('#stTitle').textContent={card:'A card for someone',letter:'A letter worth keeping',invite:'An invitation',place:'A place card'}[S.kind];
+ $('#stTitle').textContent={card:'A card for someone',letter:'A letter worth keeping',invite:'An invitation',place:'A place card'}[S.kind];$('#stDemo').hidden=!DEMO.has(S.editing);
  $('#save').textContent=S.editing?'Update draft':'Save to desk';
  drawStage();renderTools();renderFly();$('#undo').disabled=!hist.length;$('#redo').disabled=!fut.length;
 }
@@ -516,7 +522,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 function renderMoments(){
  const list=[...moments].sort((a,b)=>parse(a.date)-parse(b.date));
  $('#mlist').innerHTML=list.map(m=>{const d=parse(m.date),n=Math.round((d-today)/864e5);const when=n<0?`${-n} day${n===-1?'':'s'} ago`:n===0?'Today':n===1?'Tomorrow':`In ${n} days`;
-  return `<div class="moment"><div class="cal"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b></div><div><h3>${esc(m.name)}</h3><p>${when}${m.bell?', reminder on':''}</p></div><div class="acts"><button class="bell" data-bell="${m.id}" aria-pressed="${!!m.bell}" aria-label="Remind me about ${esc(m.name)}"><svg viewBox="0 0 20 20"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13zM8 17.5a2 2 0 0 0 4 0"/></svg></button>${m.kind==='place'?`<a class="mk" href="${PLACE_CARDS}" style="text-decoration:none;display:inline-flex;align-items:center">Place cards</a>`:`<button class="mk" data-make="${m.id}">${m.kind==='invite'?'Make invite':'Make a card'}</button>`}</div></div>`}).join('');
+  return `<div class="moment"><div class="cal"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b></div><div><h3>${esc(m.name)}${DEMO.has(m.id)?'<span class="demo in">Demo suite</span>':''}</h3><p>${when}${m.bell?', reminder on':''}</p></div><div class="acts"><button class="bell" data-bell="${m.id}" aria-pressed="${!!m.bell}" aria-label="Remind me about ${esc(m.name)}"><svg viewBox="0 0 20 20"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13zM8 17.5a2 2 0 0 0 4 0"/></svg></button>${m.kind==='place'?`<a class="mk" href="${PLACE_CARDS}" style="text-decoration:none;display:inline-flex;align-items:center">Place cards</a>`:`<button class="mk" data-make="${m.id}">${m.kind==='invite'?'Make invite':'Make a card'}</button>`}</div></div>`}).join('');
 }
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=moments.find(x=>x.id===(b.dataset.bell||b.dataset.make));if(!m)return;
  if(b.dataset.bell){m.bell=!m.bell;store.set('moments',moments);renderMoments();toast(m.bell?'Reminder set for a week ahead':'Reminder off');return}
@@ -531,7 +537,7 @@ const CLUBS=[
  {id:'c3',name:'Painted Post',about:'Weekly watercolour prompt for envelopes and stamps. This week: hares and moons.',n:'132 painters',bg:'#dfe0c4',m:'hare'},
 ];
 let joined=store.get('joined',['c3']);
-function renderClubs(){$('#clubs').innerHTML=CLUBS.map(c=>{const j=joined.includes(c.id);return `<article class="club"><svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="${c.bg}"/><rect width="300" height="120" fill="${c.bg}" filter="url(#wash)" opacity=".6"/><g transform="translate(${c.m==='hare'?60:100} 10) scale(${c.m==='hare'?1.8:1})">${M[c.m]}</g></svg><div><h3>${c.name}</h3><p>${c.about}</p><p>${c.n}</p><button class="join" data-c="${c.id}" aria-pressed="${j}">${j?'Joined':'Join club'}</button></div></article>`}).join('')}
+function renderClubs(){$('#clubs').innerHTML=CLUBS.map(c=>{const j=joined.includes(c.id);return `<article class="club">${DEMO_TAG}<svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="${c.bg}"/><rect width="300" height="120" fill="${c.bg}" filter="url(#wash)" opacity=".6"/><g transform="translate(${c.m==='hare'?60:100} 10) scale(${c.m==='hare'?1.8:1})">${M[c.m]}</g></svg><div><h3>${c.name}</h3><p>${c.about}</p><p>${c.n}</p><button class="join" data-c="${c.id}" aria-pressed="${j}">${j?'Joined':'Join club'}</button></div></article>`}).join('')}
 $('#clubs').addEventListener('click',e=>{const b=e.target.closest('.join');if(!b)return;const id=b.dataset.c;joined=joined.includes(id)?joined.filter(x=>x!==id):[...joined,id];store.set('joined',joined);renderClubs();toast(joined.includes(id)?'You joined the club':'You left the club')});
 
 /* ---------- library ---------- */
@@ -549,7 +555,7 @@ const LIB=[
 const FILTERS=['All','Shapes','Folds','Templates'];let filt='All';
 function renderLib(){
  $('#filters').innerHTML=FILTERS.map(f=>`<button aria-pressed="${filt===f}" data-f="${f}">${f}</button>`).join('');
- $('#lib').innerHTML=LIB.map((x,i)=>filt==='All'||x.cat===filt?(x.href?`<a class="item" href="${x.href}" style="text-decoration:none"><div class="pic">${cardSVG(x.o)}</div><b>${x.name}</b><small>${x.sub}</small></a>`:`<button class="item" data-i="${i}"><div class="pic">${cardSVG(x.o)}</div><b>${x.name}</b><small>${x.sub}</small></button>`):'').join('');
+ $('#lib').innerHTML=LIB.map((x,i)=>filt==='All'||x.cat===filt?(x.href?`<a class="item" href="${x.href}" style="text-decoration:none"><div class="pic">${DEMO_TAG}${cardSVG(x.o)}</div><b>${x.name}</b><small>${x.sub}</small></a>`:`<button class="item" data-i="${i}"><div class="pic">${DEMO_TAG}${cardSVG(x.o)}</div><b>${x.name}</b><small>${x.sub}</small></button>`):'').join('');
 }
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;renderLib()});
 $('#lib').addEventListener('click',e=>{const b=e.target.closest('button.item');if(!b)return;const x=LIB[b.dataset.i];track('template_picked',{template:'app-'+x.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),from:'app-library'});openStudio({...x.o,note:x.o.note||KINDS.find(k=>k[0]===x.o.kind)[2]})});
@@ -568,7 +574,7 @@ function openCreate(){openSheet('Start a new project','What would you like to ma
  <a class="opt" href="${PLACE_CARDS}">${ic('holly')}<span><b>Holiday place cards</b><small>Opens the place card maker</small></span></a>
 </div>`)}
 $('#start').onclick=openCreate;
-$('#me').onclick=()=>{const nx=[...moments].filter(m=>parse(m.date)>=today).sort((a,b)=>parse(a.date)-parse(b.date))[0];const nd=nx?Math.round((parse(nx.date)-today)/864e5):0;openSheet('Your profile','1 new note from Letterstage',`<div class="opts" style="grid-template-columns:1fr">${nx?`<button class="opt" data-nav="moments">${ic('cake')}<span><b>Something is coming up</b><small>${esc(nx.name)} is ${nd===0?'today':nd===1?'tomorrow':'in '+nd+' days'}. Start now so your card arrives on time.</small></span></button>`:''}<button class="opt" data-nav="clubs">${ic('hare')}<span><b>Your clubs</b><small>See this week's prompt in Painted Post</small></span></button></div>`)};
+$('#me').onclick=()=>{const nx=[...moments].filter(m=>parse(m.date)>=today).sort((a,b)=>parse(a.date)-parse(b.date))[0];const nd=nx?Math.round((parse(nx.date)-today)/864e5):0;openSheet('Your profile','Demo suite: these notes are samples',`<div class="opts" style="grid-template-columns:1fr">${nx?`<button class="opt" data-nav="moments">${ic('cake')}<span><b>Something is coming up</b><small>${esc(nx.name)} is ${nd===0?'today':nd===1?'tomorrow':'in '+nd+' days'}. Start now so your card arrives on time.</small></span></button>`:''}<button class="opt" data-nav="clubs">${ic('hare')}<span><b>Your clubs</b><small>See this week's prompt in Painted Post</small></span></button></div>`)};
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='create')openCreate();else if(g==='explore'){filt=b.classList.contains('more')?'Templates':'Shapes';renderLib();go('library')}else if(g==='plan')go('moments');else if(g==='library'){filt='All';renderLib();go('library')}}));
 
 /* ---------- tabs & routing ---------- */

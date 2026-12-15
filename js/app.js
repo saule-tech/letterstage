@@ -6,6 +6,12 @@ const track = (name, data) => { try { window.umami?.track(name, data); } catch {
 // editor choices: every event carries the piece's template and format so choices can be compared per template
 const colourName = c => { const k = typeof PAL !== 'undefined' && Object.entries(PAL).find(([, v]) => v.toLowerCase() === String(c).toLowerCase()); return k ? k[0] : String(c || 'none').toLowerCase(); };
 const trackEd = (name, data) => track(name, { template: App.piece?.styleKey || 'unknown', format: App.piece?.formatId || 'unknown', ...data });
+// designs that sat behind Plus / the $4 unlock before the free test version; still counted so we can see demand for them
+const PREMIUM = { formats: ['gatefold', 'scallop', 'archmenu', 'stampsticker', 'scallopnote', 'minienvelope', 'stampbiz', 'butterfly', 'pear', 'tiered'], shapes: ['butterfly', 'pear', 'heart', 'lemonshape'], looks: ['painted', 'candy', 'meadow'] };
+const trackPremium = (kind, name, from) => { if (PREMIUM[kind + 's']?.includes(name)) track('premium_design_used', { kind, name, from }); };
+const isPremiumPiece = pc => !!pc && (PREMIUM.formats.includes(pc.formatId) || PREMIUM.looks.includes(pc.styleKey));
+// Invite (shared projects) only shows once Supabase keys are in js/site-config.js, or with ?invite-preview in the address to try the one-browser preview
+const INVITE_ON = (() => { const c = window.LETTERSTAGE_SHARE || {}; return !!(c.url && c.anonKey) || /[?&]invite-preview\b/.test(location.search); })();
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (tag, attrs = {}, kids = []) => {
@@ -336,7 +342,7 @@ function projectCard(p) {
       [p.fav ? 'Remove from favourites' : 'Add to favourites', () => { p.fav = !p.fav; Store.save(p); renderHome(); }],
       ...Colls.list().filter(c => c.id !== p.coll).map(c => [`Move to ${c.name}`, () => { p.coll = c.id; Store.save(p); renderHome(); toast(`Moved to ${c.name}`); }]),
       ...(p.coll ? [[`Take out of ${Colls.name(p.coll) || 'collection'}`, () => { delete p.coll; Store.save(p); renderHome(); }]] : []),
-      [p.shared ? 'People and invite links' : 'Invite people', () => Share.open(p)],
+      ...(p.shared || INVITE_ON ? [[p.shared ? 'People and invite links' : 'Invite people', () => Share.open(p)]] : []),
       ['Duplicate', () => { const c = clone(p); delete c.shared; c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now(); App.projects.push(c); Store.save(c); renderHome(); }],
       ['Download a copy', () => exportProject(p)],
       p.shared ? [p.shared.role === 'owner' ? 'Delete for everyone' : 'Leave project', () => Share.leaveOrDelete(p), 'danger'] : ['Delete project', () => {
@@ -443,6 +449,7 @@ function createFromNew() {
     const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, theme: NP.style !== 'blank' ? NP.style : undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)) };
     App.projects.push(p); Store.save(p);
     track('template_picked', { template: NP.set?.id || NP.style, look: NP.style, pieces: NP.picked.length, from: NP.set ? 'ready-made set' : 'new project' });
+    NP.picked.forEach(f => trackPremium('format', f, 'new project')); trackPremium('look', NP.style, 'new project');
     openProject(p);
   } else {
     const added = NP.picked.map(id => newPiece(id, NP.style, undefined, App.project.details));
@@ -1106,6 +1113,7 @@ function buildLeft() {
 function pickLook(key) {
   const pc = App.piece, f = F(), st = STYLES[key], many = App.project.pieces.length > 1;
   track('template_picked', { template: st.custom ? 'described' : key, look: st.custom ? 'described' : key, format: pc.formatId, from: 'editor', all: !!(many && App.lookAll) });
+  if (!st.custom) trackPremium('look', key, 'editor');
   if (many && App.lookAll) return applyTheme(key);
   const was = pc.styleKey; pc.styleKey = key; const tex = D().texture, sh = D().shape;
   pc.design = carryOver(D(), buildDesign(f, key, App.project.details), was, key); pc.design.texture = st.texture || tex; if (sh) pc.design.shape = sh;
@@ -1138,7 +1146,7 @@ function afterThemeChange() {
   touch(); rebuildGeometry(); changed(true); buildLeft(); buildInspector(); refreshStripSoon();
 }
 function setShape(id) {
-  trackEd('shape_picked', { shape: id || 'original' });
+  trackEd('shape_picked', { shape: id || 'original' }); trackPremium('shape', id, 'editor');
   App.piece.shape = id || null; D().shape = id || null; App.sel = null;
   commit(); rebuildGeometry(); buildLeft(); buildInspector();
 }
@@ -1411,7 +1419,7 @@ function downloadRunner(status) {
     let msg;
     try {
       const r = await fn();
-      if (r === 'saved' || r === 'shared') track('piece_downloaded', { template: App.piece?.styleKey || suiteStyle(App.project) || 'unknown', format: App.piece?.formatId || 'suite', file: t.trim() });
+      if (r === 'saved' || r === 'shared') track('piece_downloaded', { template: App.piece?.styleKey || suiteStyle(App.project) || 'unknown', format: App.piece?.formatId || 'suite', file: t.trim(), premium: isPremiumPiece(App.piece) });
       msg = {
         saved: inClaude() ? 'Done. Claude may ask you to confirm the download: look for the prompt at the top of the window.' : 'Saved to your downloads.',
         shared: 'Done.',
@@ -1807,6 +1815,7 @@ async function boot() {
   $('#guides').onchange = e => { App.guides = e.target.checked; drawEditor(); };
   $('#print-btn').onclick = () => F().digital ? openSend() : openPrint();
   $('#share-btn').onclick = () => Share.open(App.project);
+  if (!INVITE_ON) $('#share-btn').style.display = 'none';
   $('#share-close').onclick = () => Share.close();
   $('#print-close').onclick = () => $('#print').close();
   $$('[data-ps]').forEach(b => b.onclick = () => b.dataset.ps === 'send' ? openSend() : b.dataset.ps === 'use' ? openUse() : openPrint());
