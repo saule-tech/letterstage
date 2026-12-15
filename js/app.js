@@ -618,7 +618,23 @@ let raf = 0, rebuildInsp = false;
 function changed(insp = false) {
   rebuildInsp = rebuildInsp || insp;
   if (raf) return;
-  raf = requestAnimationFrame(() => { raf = 0; renderTextures(); Stage.refreshTextures(); drawEditor(); if (App.mode === '3d' && F().digital) renderPhone(); if (rebuildInsp) { rebuildInsp = false; buildInspector(); } });
+  raf = requestAnimationFrame(() => { raf = 0; renderTextures(); Stage.refreshTextures(); drawEditor(); drawOtherSide(); if (App.mode === '3d' && F().digital) renderPhone(); if (rebuildInsp) { rebuildInsp = false; buildInspector(); } });
+}
+const bothShown = () => { const f = App.piece && F(); return !!f && App.view === 'editor' && App.mode === 'flat' && !f.oneSided && !f.digital && App.both !== false && !D().cal; };
+// width kept free on the right of the sheet for the other side's preview
+const otherRoom = w => bothShown() ? Math.min(240, w * 0.3) + 20 : 0;
+let otherT = 0;
+function drawOtherSide() {
+  clearTimeout(otherT);
+  otherT = setTimeout(() => {
+    const b = $('#other-side'); if (!b) return;
+    const f = App.piece && F();
+    const show = bothShown();
+    b.hidden = !show; if (!show) return;
+    const other = App.side === 'outside' ? 'inside' : 'outside';
+    b.querySelector('img').src = thumbnail(f, D(), other, 360, false).toDataURL('image/png');
+    b.querySelector('b').textContent = sideNames(f)[other];
+  }, 180);
 }
 function renderTextures() { for (const side of ['inside', 'outside']) renderSide(texCanvas[side], F(), D(), side, TEX_PX_PER_MM); }
 
@@ -626,9 +642,9 @@ function edLayout() {
   const c = ed.canvas, r = c.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
   if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
   const g = geom(F()), m = 12, top = 14, bot = 10, reserve = 48; // room for the floating view controls on top and the zoom bar below
-  const fit = Math.min((r.width - 32) / (g.W + 2 * m), (r.height - 24 - reserve * 1.6) / (g.H + top + bot));
+  const room = otherRoom(r.width), fit = Math.min((r.width - 32 - room) / (g.W + 2 * m), (r.height - 24 - reserve * 1.6) / (g.H + top + bot));
   ed.fit = fit; ed.dpr = dpr; ed.sc = fit * ed.zoom * dpr;
-  ed.ox = (r.width * dpr - g.W * ed.sc) / 2 + ed.panX * dpr;
+  ed.ox = ((r.width - room) * dpr - g.W * ed.sc) / 2 + ed.panX * dpr;
   ed.oy = (r.height * dpr - (g.H + top + bot) * ed.sc) / 2 + top * ed.sc + ed.panY * dpr + reserve * 0.2 * dpr;
 }
 const toMM = (px, py) => [(px * ed.dpr - ed.ox) / ed.sc, (py * ed.dpr - ed.oy) / ed.sc];
@@ -652,6 +668,7 @@ function updateZoomUI() {
 }
 
 function drawEditor() {
+  drawOtherSide();
   if (!ed.canvas || App.view !== 'editor' || App.mode !== 'flat') return;
   edLayout();
   const { ctx, canvas: c, sc, ox, oy } = ed, f = F(), g = geom(f), side = App.side;
@@ -697,18 +714,31 @@ function drawEditor() {
     ctx.fillText(lab.toUpperCase(), r.x + r.w / 2, -BLEED - 4); drawnRows.add(k);
   }
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  const it = selItem();
-  if (it) {
+  const grp = selGroup();
+  for (const it of grp) {
     const b = itemBounds(it), pad = 1.5;
     ctx.save(); ctx.translate(it.x, it.y); if (it.rot) ctx.rotate(it.rot * Math.PI / 180);
     ctx.strokeStyle = PAL.cobalt; ctx.lineWidth = 1.2 * px; ctx.setLineDash([4 * px, 3 * px]);
     ctx.strokeRect(-b.w / 2 - pad, -b.h / 2 - pad, b.w + 2 * pad, b.h + 2 * pad);
-    ctx.setLineDash([]); ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(b.w / 2 + pad, b.h / 2 + pad, 5 * px, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    if (grp.length === 1) { ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.w / 2 + pad, b.h / 2 + pad, 5 * px, 0, 7); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (ed.marquee) {
+    const m = ed.marquee; ctx.save(); ctx.fillStyle = 'rgba(24,61,164,.08)'; ctx.strokeStyle = PAL.cobalt; ctx.lineWidth = px; ctx.setLineDash([3 * px, 3 * px]);
+    ctx.fillRect(Math.min(m.sx, m.x2), Math.min(m.sy, m.y2), Math.abs(m.x2 - m.sx), Math.abs(m.y2 - m.sy));
+    ctx.strokeRect(Math.min(m.sx, m.x2), Math.min(m.sy, m.y2), Math.abs(m.x2 - m.sx), Math.abs(m.y2 - m.sy)); ctx.restore();
   }
 }
 
 const selItem = () => App.piece?.design?.[App.side].items.find(i => i.id === App.sel) || null;
+// several things selected: App.sel is the one last picked, App.multi holds the others
+App.multi = new Set();
+const selGroup = () => { if (!App.sel) return []; const items = App.piece?.design?.[App.side].items || []; return items.filter(i => i.id === App.sel || App.multi.has(i.id)); };
+function selectMany(list) {
+  App.multi = new Set(list.slice(0, -1).map(i => i.id)); App.sel = list.length ? list[list.length - 1].id : null;
+  drawEditor(); buildInspector();
+  if (list.length > 1) trackEd('multi_selected', { count: list.length });
+}
 
 function toLocal(it, mx, my) {
   const a = -(it.rot || 0) * Math.PI / 180, dx = mx - it.x, dy = my - it.y;
@@ -716,7 +746,7 @@ function toLocal(it, mx, my) {
 }
 function hit(mx, my) {
   const items = D()[App.side].items, it = selItem();
-  if (it) { const b = itemBounds(it), [lx, ly] = toLocal(it, mx, my); if (Math.hypot(lx - b.w / 2 - 1.5, ly - b.h / 2 - 1.5) < 9 * ed.dpr / ed.sc) return { it, mode: 'resize' }; }
+  if (it && !App.multi.size) { const b = itemBounds(it), [lx, ly] = toLocal(it, mx, my); if (Math.hypot(lx - b.w / 2 - 1.5, ly - b.h / 2 - 1.5) < 9 * ed.dpr / ed.sc) return { it, mode: 'resize' }; }
   for (let i = items.length - 1; i >= 0; i--) {
     const c = items[i]; if (c.hidden || !onThisMonth(c)) continue;
     const b = itemBounds(c), [lx, ly] = toLocal(c, mx, my);
@@ -746,14 +776,28 @@ function initEditor() {
       return;
     }
     const h = ed.space || e.button === 1 ? null : hit(mx, my);
+    if (!App.sel) App.multi.clear();
+    const adding = e.shiftKey || e.metaKey || e.ctrlKey || App.multiMode;
+    if (h && adding && App.sel && h.mode === 'move') {
+      const list = selGroup(), on = list.some(i => i.id === h.it.id);
+      selectMany(on ? list.filter(i => i.id !== h.it.id) : [...list, h.it]);
+      return;
+    }
     if (h) {
-      const wasSel = App.sel === h.it.id;
+      const inGroup = App.multi.has(h.it.id) || App.sel === h.it.id;
+      if (!inGroup) App.multi.clear();
+      else if (App.sel !== h.it.id) { App.multi.add(App.sel); App.multi.delete(h.it.id); }
+      const wasSel = App.sel === h.it.id && !App.multi.size;
       App.sel = h.it.id;
       if (!wasSel && isPhone()) $('.ed-main').classList.remove('sheet-left');
-      ed.drag = { ...h, wasSel, sx: mx, sy: my, x: h.it.x, y: h.it.y, w: h.it.w, hh: h.it.h, size: h.it.size, d0: Math.hypot(mx - h.it.x, my - h.it.y) };
+      const group = selGroup().map(i => ({ it: i, x: i.x, y: i.y }));
+      ed.drag = { ...h, wasSel, group, sx: mx, sy: my, x: h.it.x, y: h.it.y, w: h.it.w, hh: h.it.h, size: h.it.size, d0: Math.hypot(mx - h.it.x, my - h.it.y) };
+    } else if (!ed.space && (e.shiftKey || App.multiMode) && e.button !== 1) {
+      ed.drag = { mode: 'marquee', sx: mx, sy: my, x2: mx, y2: my, keep: e.shiftKey ? selGroup() : [] };
+      ed.marquee = ed.drag;
     } else {
       // empty space (or space bar held): drag to move around the sheet
-      if (!ed.space && App.sel) { App.sel = null; if (isPhone()) closeSheets(); }
+      if (!ed.space && App.sel) { App.sel = null; App.multi.clear(); if (isPhone()) closeSheets(); }
       ed.drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, px: ed.panX, py: ed.panY, moved: false };
       ed.canvas.style.cursor = 'grabbing';
     }
@@ -774,8 +818,11 @@ function initEditor() {
       return;
     }
     if (d.mode === 'pan') { ed.panX = d.px + e.clientX - d.sx; ed.panY = d.py + e.clientY - d.sy; drawEditor(); return; }
+    if (d.mode === 'marquee') { d.x2 = mx; d.y2 = my; drawEditor(); return; }
     if (Math.hypot(mx - d.sx, my - d.sy) > 0.8) d.moved = true;
-    if (d.mode === 'move') {
+    if (d.mode === 'move' && d.group && d.group.length > 1) {
+      for (const g0 of d.group) { g0.it.x = g0.x + mx - d.sx; g0.it.y = g0.y + my - d.sy; }
+    } else if (d.mode === 'move') {
       let nx = d.x + mx - d.sx, ny = d.y + my - d.sy;
       for (let k = 0; k < f.panels.length; k++) { const p = sidePanelRect(f, App.side, k); if (Math.abs(nx - (p.x + p.w / 2)) < 1.4) nx = p.x + p.w / 2; if (Math.abs(ny - (p.y + p.h / 2)) < 1.4) ny = p.y + p.h / 2; }
       if (Math.abs(nx - g.W / 2) < 1.4) nx = g.W / 2;
@@ -791,6 +838,14 @@ function initEditor() {
     ed.pointers.delete(e.pointerId);
     if (!ed.drag) return;
     const dr = ed.drag, m = dr.mode; ed.drag = null; ed.canvas.style.cursor = ed.space ? 'grab' : 'default';
+    if (m === 'marquee') {
+      ed.marquee = null;
+      const x0 = Math.min(dr.sx, dr.x2), x1 = Math.max(dr.sx, dr.x2), y0 = Math.min(dr.sy, dr.y2), y1 = Math.max(dr.sy, dr.y2);
+      const inside = D()[App.side].items.filter(i => !i.hidden && onThisMonth(i) && i.x >= x0 && i.x <= x1 && i.y >= y0 && i.y <= y1);
+      const ids = new Set(dr.keep.map(i => i.id)); selectMany([...dr.keep, ...inside.filter(i => !ids.has(i.id))]);
+      return;
+    }
+    if (m === 'move' && dr.group && dr.group.length > 1) { if (dr.moved) trackEd('group_moved', { count: dr.group.length }); commit(); buildInspector(); return; }
     if (m === 'move' || m === 'resize') { commit(); buildInspector(); }
     // tap words that are already selected to type straight away
     if (m === 'move' && !dr.moved && dr.wasSel && dr.it.type === 'text') editText();
@@ -828,8 +883,20 @@ function initEditor() {
       if (mod && e.key === '0') { e.preventDefault(); zoomFit(); return; }
       if (e.code === 'Space') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.canvas.style.cursor = 'grab'; } return; }
     }
+    if (mod && e.key.toLowerCase() === 'a' && !typing && App.mode === 'flat') { e.preventDefault(); selectMany(D()[App.side].items.filter(i => !i.hidden && onThisMonth(i))); return; }
     if (typing || !App.sel) return;
     const it = selItem(); if (!it) return;
+    if (App.multi.size) {
+      const grp = selGroup(), step = e.shiftKey ? 5 : 0.5;
+      if (e.key === 'Delete' || e.key === 'Backspace') { removeGroup(); e.preventDefault(); return; }
+      if (e.key === 'Escape') { App.sel = null; App.multi.clear(); changed(true); return; }
+      if (e.key.startsWith('Arrow')) {
+        for (const g0 of grp) { if (e.key === 'ArrowLeft') g0.x -= step; if (e.key === 'ArrowRight') g0.x += step; if (e.key === 'ArrowUp') g0.y -= step; if (e.key === 'ArrowDown') g0.y += step; }
+        e.preventDefault(); changed(); commitSoon(); return;
+      }
+      if (mod && e.key.toLowerCase() === 'd') e.preventDefault();
+      return;
+    }
     if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSel(); return; }
     const step = e.shiftKey ? 5 : 0.5;
     if (e.key === 'Delete' || e.key === 'Backspace') { removeSel(); e.preventDefault(); }
@@ -890,6 +957,11 @@ async function addUpload(file) {
   const c = centreOfSide(), a = ART['up-' + u.id];
   addItem(img('up-' + u.id, c.x, c.y, Math.min(c.w * 0.7, c.h * 0.7 * a.aspect)));
   buildLeft();
+}
+function removeGroup() {
+  const ids = new Set(selGroup().map(i => i.id)), sd = D()[App.side];
+  sd.items = sd.items.filter(i => !ids.has(i.id));
+  App.sel = null; App.multi.clear(); commit(); changed(true); toast(`Removed ${ids.size} things`);
 }
 function removeSel() {
   const items = D()[App.side].items, i = items.findIndex(x => x.id === App.sel);
@@ -1226,9 +1298,38 @@ function finishPicker(it) {
   return el('div', { class: 'finish-grid' }, Object.entries(FINISHES).map(([k, label]) => el('button', { type: 'button', class: 'finish-opt' + ((it.finish || 'none') === k ? ' on' : ''), onclick: () => { it.finish = k; trackEd('finish_picked', { finish: label, on: it.type === 'image' ? 'graphic' : it.type }); commit(); changed(true); } }, [el('i', { class: k }), el('span', { text: label })])));
 }
 
+function groupInspector(box, grp) {
+  $('#insp-title').textContent = `${grp.length} selected`;
+  const bx = grp.map(i => { const b = itemBounds(i); return { i, x0: i.x - b.w / 2, x1: i.x + b.w / 2, y0: i.y - b.h / 2, y1: i.y + b.h / 2 }; });
+  const L = Math.min(...bx.map(b => b.x0)), R = Math.max(...bx.map(b => b.x1)), T = Math.min(...bx.map(b => b.y0)), B = Math.max(...bx.map(b => b.y1));
+  const align = (fn, msg) => () => { bx.forEach(fn); commit(); changed(true); toast(msg); };
+  const btn = (text, fn) => el('button', { type: 'button', class: 'btn ghost sm', onclick: fn, text });
+  const texts = grp.filter(i => i.type === 'text');
+  box.append(
+    el('h4', { text: `${grp.length} things selected` }),
+    el('p', { class: 'hint', style: 'margin-top:0', text: 'Drag any of them to move them together, or use the arrow keys. Shift-click to add or remove one.' }),
+    el('h4', { text: 'Line up' }),
+    el('div', { class: 'quick-add' }, [
+      btn('Left edges', align(b => { b.i.x += L - b.x0; }, 'Lined up on the left')),
+      btn('Centres', align(b => { b.i.x = (L + R) / 2; }, 'Centred on each other')),
+      btn('Right edges', align(b => { b.i.x += R - b.x1; }, 'Lined up on the right')),
+      btn('Tops', align(b => { b.i.y += T - b.y0; }, 'Lined up along the top')),
+      btn('Middles', align(b => { b.i.y = (T + B) / 2; }, 'Lined up through the middle')),
+      btn('Centre on the card', () => { const c = centreOfSide(), dx = c.x - (L + R) / 2; grp.forEach(i => { i.x += dx; }); commit(); changed(true); }),
+    ]),
+    texts.length ? el('h4', { text: 'Colour of these words' }) : '',
+    texts.length ? swatchRow(texts[0].color, (c, live) => { texts.forEach(t => { t.color = c; }); if (!live) { commit(); trackEd('text_colour_picked', { colour: colourName(c), on: 'several' }); } changed(!live); }) : '',
+    el('div', { class: 'quick-add', style: 'margin-top:14px' }, [
+      btn('Deselect', () => { App.sel = null; App.multi.clear(); changed(true); }),
+      el('button', { type: 'button', class: 'btn ghost sm danger', onclick: removeGroup, text: `Delete ${grp.length}` }),
+    ]));
+}
+
 function buildInspector() {
   const box = $('#insp'), main = $('.ed-main'); box.innerHTML = '';
   if (!App.piece) return;
+  const grp0 = App.mode === 'flat' ? selGroup() : [];
+  if (grp0.length > 1) { groupInspector(box, grp0); main.classList.add('has-sel'); buildCtxBar(null); return; }
   const it = App.mode === 'flat' ? selItem() : null;
   main.classList.toggle('has-sel', !!it);
   if (!it && main.classList.contains('sheet-insp')) { main.classList.remove('sheet-insp'); App.inspGroup = null; }
@@ -1261,7 +1362,8 @@ function buildInspector() {
   if (!it) {
     $('#insp-title').textContent = 'This side';
     box.append(el('h4', { text: F().oneSided ? 'The sheet' : `${sideNames(F())[App.side]} of the sheet` }),
-      el('p', { class: 'hint', style: 'margin-top:0', text: 'Select something on the sheet to edit it. Double-click words to type.' }),
+      el('p', { class: 'hint', style: 'margin-top:0', text: 'Select something on the sheet to edit it. Double-click words to type. Shift-click or Shift-drag to select several, or ⌘A for everything.' }),
+      el('label', { class: 'chk' }, [el('input', { type: 'checkbox', checked: !!App.multiMode, onchange: e => { App.multiMode = e.target.checked; toast(App.multiMode ? 'Tap things to add them to the selection, or drag a box round them' : 'Back to selecting one at a time'); } }), 'Select several (tap to add)']),
       field('Paper colour', swatchRow(sd.bg, (c, live) => {
         const sides = F().oneSided || App.paperSplit === App.piece.id || D().inside.bg !== D().outside.bg ? [App.side] : ['outside', 'inside'];
         for (const s of sides) D()[s].bg = c; if (live) { changed(); return; }
@@ -1748,6 +1850,12 @@ async function openSuite() {
     b.onclick = () => { App.scene = k; trackEd('setting_picked', { setting: Stage.SCENES[k]?.label || k }); Stage.setScene(k); $$('button', sc).forEach(x => x.classList.toggle('on', x === b)); };
     sc.append(b);
   }
+  // click a piece on the table to turn it over; a click is a press without a drag
+  const host = $('#suite-host');
+  host.onpointerdown = e => { host.dataset.px = e.clientX; host.dataset.py = e.clientY; };
+  host.onpointerup = e => { if (Math.hypot(e.clientX - host.dataset.px, e.clientY - host.dataset.py) < 5 && Stage.flipAt(e.clientX, e.clientY) != null) trackEd('suite_piece_flipped', {}); };
+  $('#suite-flip').onclick = () => { const back = Stage.flipAll(); $('#suite-flip').textContent = back ? 'Show the fronts' : 'Turn them all over'; trackEd('suite_piece_flipped', { all: true }); };
+  $('#suite-flip').textContent = 'Turn them all over';
   const strip = $('#suite-list'); strip.innerHTML = '';
   for (const pc of p.pieces.filter(x => x.design)) strip.append(el('button', { type: 'button', class: 'suite-chip', title: 'Edit ' + pc.name, onclick: () => openPiece(pc) }, [el('img', { src: pieceThumb(pc, 120), alt: '' }), el('span', { text: pc.name })]));
 }
@@ -1802,11 +1910,14 @@ async function boot() {
   $$('[data-go="editor"]').forEach(b => b.onclick = () => App.piece ? openEditor() : renderHome());
   $('#undo').onclick = undo; $('#redo').onclick = redo;
   $$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-  $$('[data-side]').forEach(b => b.onclick = () => {
-    App.side = b.dataset.side; App.sel = null;
-    $$('[data-side]').forEach(x => x.classList.toggle('on', x === b));
-    drawEditor(); buildInspector(); if (App.leftTab === 'paper') buildLeft();
-  });
+  const goSide = side => {
+    App.side = side; App.sel = null; App.multi.clear();
+    $$('[data-side]').forEach(x => x.classList.toggle('on', x.dataset.side === side));
+    drawEditor(); drawOtherSide(); buildInspector(); if (App.leftTab === 'paper') buildLeft();
+  };
+  $$('[data-side]').forEach(b => b.onclick = () => goSide(b.dataset.side));
+  $('#other-side').onclick = () => { goSide(App.side === 'outside' ? 'inside' : 'outside'); trackEd('other_side_clicked', {}); };
+  $('#both-btn').onclick = () => { App.both = App.both === false; $('#both-btn').classList.toggle('on', App.both); $('#both-btn').setAttribute('aria-pressed', App.both); drawEditor(); };
   $$('.rail button').forEach(b => b.onclick = () => {
     const main = $('.ed-main'), open = main.classList.contains('sheet-left');
     if (isPhone() && open && App.leftTab === b.dataset.tab) { closeSheets(); return; }

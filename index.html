@@ -566,6 +566,13 @@
   .center { grid-template-rows: minmax(0, 1fr) auto; }
   .center > #flat-wrap, .center > #phone-wrap, .center > #stage-wrap { grid-area: 1 / 1; }
   .view-ctl { position: absolute; z-index: 6; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+  #side-seg #both-btn { border-left: 1px solid var(--line); }
+  #other-side { position: absolute; z-index: 5; right: 14px; top: 50%; transform: translateY(-50%); width: min(30%, 220px); display: grid; gap: 6px; justify-items: center; padding: 10px 10px 8px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--paper) 88%, transparent); box-shadow: 0 10px 24px -16px rgba(40,30,10,.5); cursor: pointer; text-align: center; }
+  #other-side:hover { border-color: var(--cobalt); }
+  #other-side img { width: 100%; max-height: 44vh; object-fit: contain; }
+  #other-side b { display: block; font: 500 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--cobalt); }
+  #other-side small { color: var(--muted); font-size: 11px; }
+  @media (max-width: 760px) { #other-side { width: 26%; right: 6px; padding: 6px; } #other-side small { display: none; } }
   .view-ctl .seg { box-shadow: 0 8px 22px -14px rgba(24,61,164,.55); background: rgba(255,255,255,.96); }
   .stage-badge { top: 60px; }
   .pieces-strip { grid-row: 2; grid-column: 1; display: flex; gap: 6px; align-items: stretch; overflow-x: auto; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--panel); scrollbar-width: thin; }
@@ -717,6 +724,13 @@
     body[data-view="editor"] #toast { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px); }
   }
   .suite { height: 100vh; height: 100svh; }
+  .suite { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 760px) {
+    .suite .ed-bar { flex-wrap: wrap; row-gap: 8px; }
+    .suite .ed-bar .ed-title { min-width: 0; flex: 1; }
+    .suite .ed-bar .grow { display: none; }
+    .suite .ed-bar #suite-flip { padding: 6px 10px; }
+  }
 
   /* ===== v9: Jana's round 9 ===== */
   .side-link.on { box-shadow: none; background: rgba(24,61,164,.08); }
@@ -1047,8 +1061,9 @@
     <span class="grow"></span>
     <div class="seg" id="suite-scenes" role="group" aria-label="Setting"></div>
     <label class="chk"><input type="checkbox" id="suite-spin" checked> Turntable</label>
+    <button type="button" class="btn ghost sm" id="suite-flip">Turn them all over</button>
   </div>
-  <div class="suite-stage"><div id="suite-host"></div><span class="stage-badge" style="top:12px">Drag to look around · scroll to zoom</span><div class="suite-list" id="suite-list"></div></div>
+  <div class="suite-stage"><div id="suite-host"></div><span class="stage-badge" style="top:12px">Drag to look around · scroll to zoom · click a piece to turn it over</span><div class="suite-list" id="suite-list"></div></div>
 </section>
 
 <!-- editor -->
@@ -1078,6 +1093,7 @@
     <div class="center">
       <div id="flat-wrap">
         <canvas id="ed" aria-label="Flat design editor"></canvas>
+        <button type="button" id="other-side" hidden aria-label="Edit the other side"><img alt=""><span><b></b><small>Click to edit this side</small></span></button>
         <div class="float info-wrap">
           <button class="float-btn" id="info-btn" type="button" aria-expanded="false" aria-controls="info-pop" title="Guides and shortcuts">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -1111,7 +1127,7 @@
       <div id="phone-wrap" hidden><div class="phone"><div class="phone-bar"><span>9:41</span><b id="phone-from"></b><span>●●●</span></div><div class="phone-screen" id="phone-screen"></div></div></div>
       <div id="stage-wrap" hidden><div id="stage"></div><span class="stage-badge">Drag to look around · pinch or scroll to zoom</span></div>
       <div class="view-ctl">
-        <div class="seg" id="side-seg" role="group" aria-label="Side"><button type="button" data-side="outside" class="on">Outside</button><button type="button" data-side="inside">Inside</button></div>
+        <div class="seg" id="side-seg" role="group" aria-label="Side"><button type="button" data-side="outside" class="on">Outside</button><button type="button" data-side="inside">Inside</button><button type="button" id="both-btn" class="on" aria-pressed="true" title="Show the other side next to this one">Both</button></div>
         <div class="seg mode" role="group" aria-label="View"><button type="button" data-mode="flat" class="on" aria-pressed="true">Flat</button><button type="button" data-mode="3d" aria-pressed="false">3D</button></div>
       </div>
       <div class="pieces-strip" id="pieces-strip" aria-label="Pieces in this project"></div>
