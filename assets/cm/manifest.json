@@ -5926,5 +5926,161 @@
         0.1
       ]
     ]
+  },
+  {
+    "id": "vignette-blush-peony",
+    "file": "vignette-blush-peony.png",
+    "name": "Blush peony",
+    "kind": "motif",
+    "tags": [
+      "pink",
+      "blush",
+      "peony",
+      "flower",
+      "vignette",
+      "wedding",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 689,
+    "h": 460,
+    "dominant": "#eaaca5",
+    "palette": [
+      [
+        "#eaaca5",
+        0.28
+      ],
+      [
+        "#df887c",
+        0.25
+      ],
+      [
+        "#f1c2b5",
+        0.25
+      ],
+      [
+        "#85794b",
+        0.22
+      ]
+    ]
+  },
+  {
+    "id": "garland-laurel-swag",
+    "file": "garland-laurel-swag.png",
+    "name": "Laurel swag",
+    "kind": "motif",
+    "tags": [
+      "green",
+      "sage",
+      "laurel",
+      "garland",
+      "swag",
+      "traditional",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 721,
+    "h": 310,
+    "dominant": "#858b4f",
+    "palette": [
+      [
+        "#858b4f",
+        0.31
+      ],
+      [
+        "#7b834b",
+        0.27
+      ],
+      [
+        "#97995b",
+        0.21
+      ],
+      [
+        "#6b7643",
+        0.2
+      ]
+    ]
+  },
+  {
+    "id": "bouquet-cornflower-bow",
+    "file": "bouquet-cornflower-bow.png",
+    "name": "Wildflowers with a bow",
+    "kind": "motif",
+    "tags": [
+      "blue",
+      "yellow",
+      "bouquet",
+      "wildflowers",
+      "bow",
+      "ribbon",
+      "lavender",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 449,
+    "h": 500,
+    "dominant": "#868089",
+    "palette": [
+      [
+        "#868089",
+        0.28
+      ],
+      [
+        "#6a729f",
+        0.25
+      ],
+      [
+        "#8e9497",
+        0.24
+      ],
+      [
+        "#c8b47e",
+        0.23
+      ]
+    ]
+  },
+  {
+    "id": "vignette-lemon-blossom",
+    "file": "vignette-lemon-blossom.png",
+    "name": "Lemon blossom sprig",
+    "kind": "motif",
+    "tags": [
+      "yellow",
+      "lemon",
+      "blossom",
+      "fruit",
+      "vignette",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 666,
+    "h": 453,
+    "dominant": "#858443",
+    "palette": [
+      [
+        "#858443",
+        0.31
+      ],
+      [
+        "#d4a22f",
+        0.26
+      ],
+      [
+        "#636d3c",
+        0.23
+      ],
+      [
+        "#f0ca7e",
+        0.2
+      ]
+    ]
   }
 ]
