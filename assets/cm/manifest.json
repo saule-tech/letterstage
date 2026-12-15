@@ -5775,5 +5775,156 @@
         0.97
       ]
     ]
+  },
+  {
+    "id": "flourish-ink-divider",
+    "file": "flourish-ink-divider.png",
+    "name": "Ink flourish divider",
+    "kind": "motif",
+    "tags": [
+      "blue",
+      "ink",
+      "flourish",
+      "divider",
+      "calligraphy",
+      "traditional",
+      "line",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 717,
+    "h": 158,
+    "dominant": "#2c406f",
+    "palette": [
+      [
+        "#2c406f",
+        0.27
+      ],
+      [
+        "#5d6537",
+        0.26
+      ],
+      [
+        "#626b38",
+        0.26
+      ],
+      [
+        "#263865",
+        0.22
+      ]
+    ]
+  },
+  {
+    "id": "vignette-olive-wreath",
+    "file": "vignette-olive-wreath.png",
+    "name": "Olive blossom wreath",
+    "kind": "frame",
+    "tags": [
+      "green",
+      "white",
+      "olive",
+      "wreath",
+      "vignette",
+      "wedding",
+      "oval",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 627,
+    "h": 444,
+    "dominant": "#73783d",
+    "palette": [
+      [
+        "#73783d",
+        0.38
+      ],
+      [
+        "#e9d9c2",
+        0.33
+      ],
+      [
+        "#686d36",
+        0.22
+      ]
+    ]
+  },
+  {
+    "id": "flourish-terracotta-heart",
+    "file": "flourish-terracotta-heart.png",
+    "name": "Heart swash",
+    "kind": "motif",
+    "tags": [
+      "terracotta",
+      "red",
+      "swash",
+      "flourish",
+      "heart",
+      "traditional",
+      "divider",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 675,
+    "h": 209,
+    "dominant": "#be5b37",
+    "palette": [
+      [
+        "#be5b37",
+        0.33
+      ],
+      [
+        "#b95834",
+        0.27
+      ],
+      [
+        "#c3623e",
+        0.22
+      ],
+      [
+        "#b65330",
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "flourish-cornflower-corner",
+    "file": "flourish-cornflower-corner.png",
+    "name": "Cornflower corner",
+    "kind": "motif",
+    "tags": [
+      "blue",
+      "green",
+      "corner",
+      "vine",
+      "cornflower",
+      "flourish",
+      "painted",
+      "gouache"
+    ],
+    "pack": "Flourishes & Vignettes",
+    "group": "Flourishes & vignettes",
+    "w": 599,
+    "h": 464,
+    "dominant": "#787f44",
+    "palette": [
+      [
+        "#787f44",
+        0.61
+      ],
+      [
+        "#75839a",
+        0.26
+      ],
+      [
+        "#606951",
+        0.1
+      ]
+    ]
   }
 ]
