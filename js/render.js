@@ -343,7 +343,12 @@ function withFinish(ctx, it, b, draw, isArt) {
   if (!isArt) ctx.fillStyle = f && FOIL[f] ? foilFill(ctx, f, b.w, b.h) : f === 'emboss' ? (ctx.__bg || '#fff') : it.color;
   if (!f) { draw(); return; }
   ctx.save();
-  if (FOIL[f]) { ctx.shadowColor = 'rgba(60,40,0,.35)'; ctx.shadowBlur = 0.25 * k; ctx.shadowOffsetY = 0.12 * k; draw(); }
+  if (FOIL[f]) {
+    // Safari prints a stray black copy of words that have a gradient and a shadow at once: shadow first in one colour, then the foil
+    const foil = ctx.fillStyle; if (!isArt) ctx.fillStyle = FOIL[f][3];
+    ctx.shadowColor = 'rgba(60,40,0,.35)'; ctx.shadowBlur = 0.25 * k; ctx.shadowOffsetY = 0.12 * k; draw();
+    if (!isArt) { ctx.shadowColor = 'transparent'; ctx.shadowBlur = ctx.shadowOffsetY = 0; ctx.fillStyle = foil; draw(); }
+  }
   else if (f === 'letterpress') { // ink pressed into soft paper: a light rim below, a soft shade above
     ctx.shadowColor = 'rgba(255,255,255,.75)'; ctx.shadowOffsetY = 0.16 * k; ctx.shadowBlur = 0.1 * k; draw();
     ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowOffsetY = -0.08 * k; ctx.shadowBlur = 0.15 * k; draw();
