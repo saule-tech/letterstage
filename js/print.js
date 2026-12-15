@@ -81,16 +81,18 @@ function guideSteps(f, gsm) {
   if (f.sticker) steps.push('Cut through the backing too, or use a cutting machine with the SVG for a kiss-cut that leaves the backing whole.');
   if (f.stack) steps.push('For a pad, print 30–50 sheets, stack them neatly, clamp with binder clips and brush two coats of padding glue (or PVA) along the top edge.');
   if (f.kind === 'ribbon') steps.push('Cut the strip, then cut the V notches at each end. Thin paper (90 gsm) ties best; for fabric ribbon, print on iron-on transfer sheets.');
-  if (f.holes) steps.push('Punch the hole with a 6–7 mm punch and thread a ribbon.');
+  if (f.holes) steps.push(f.holes.length > 1 ? 'Punch the holes with a small hole punch.' : 'Punch the hole with a 6–7 mm punch and thread a ribbon.');
   if (f.slots) steps.push('Cut the clip slot with a craft knife, or use a slot punch.');
   if (hasFold) {
     steps.push('Score each fold before folding: line a ruler up with the coral tick marks outside the card and run a bone folder (or an empty ballpoint) along it.');
     steps.push(f.kind === 'accordion' ? 'Fold back and forth like a fan, then press flat under a book for an hour.'
       : f.kind === 'tent' ? 'Fold with the printed side out so the card stands as a tent.'
+      : f.kind === 'topper' ? 'Fold along the score with the printed side out.'
       : f.kind === 'gatefold' ? 'Fold both side flaps in to meet in the middle, then press the creases.'
       : f.kind === 'envelope' ? 'Fold the two side flaps in, then the bottom flap up and glue it to the side flaps with a thin line of glue stick. Slip your card in and fold the top flap down.'
       : 'Fold along the score, inside faces together, and press the crease with the bone folder.');
   }
+  if (f.guide) steps.push(...f.guide);
   steps.push('Let inkjet prints dry for 10 minutes before cutting or folding.');
   return steps;
 }

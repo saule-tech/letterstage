@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23183DA4%22/%3E%3Cpath d=%22M32 13l5 4 6-1 2 6 5 4-3 5 1 6-6 2-3 5-6-2-6 2-3-5-6-2 1-6-3-5 5-4 2-6 6 1z%22 fill=%22%23F5B52F%22/%3E%3Ctext x=%2232%22 y=%2241%22 font-family=%22Georgia%22 font-style=%22italic%22 font-size=%2222%22 text-anchor=%22middle%22 fill=%22%23183DA4%22%3EL%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&display=swap" rel="stylesheet">
 <style>
   /* Layout: app shell — slim brand header; each view is its own screen (dashboard grid, project folder, template wall, three-column editor).
      Single light "paper" look by design: the product is printed card stock, so the studio stays on warm paper in every theme. */
@@ -40,6 +40,7 @@
   .tag-studio { font: 500 10.5px var(--sans); letter-spacing: .24em; text-transform: uppercase; padding-bottom: 8px; }
   .top .spacer { flex: 1; }
   #save-state { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  #save-state.save-bad { display: inline !important; color: #B3261E; font-weight: 600; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--cobalt); color: var(--paper); border: 1px solid var(--cobalt); border-radius: 999px; padding: 9px 18px; font-weight: 500; letter-spacing: .01em; transition: transform .15s, background .15s; white-space: nowrap; }
   .btn:hover:not(:disabled) { background: var(--cobalt-deep); }
   .btn.ghost { background: transparent; color: var(--cobalt); border-color: var(--line-strong); }

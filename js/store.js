@@ -9,7 +9,7 @@ const Store = (() => {
   const queue = new Map(); // project id → { running, next }
 
   const lsRead = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
-  const lsWrite = list => { try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch { /* storage full or blocked */ } };
+  const lsWrite = list => { try { localStorage.setItem(LS_KEY, JSON.stringify(list)); return true; } catch { return false; /* storage full or blocked */ } };
 
   async function init() {
     if (!window.claude?.use) return mode;
@@ -34,10 +34,10 @@ const Store = (() => {
   async function write(p) {
     const body = JSON.parse(JSON.stringify(p));
     if (mode === 'cloud') {
-      try { await db.doc(`${base}/${p.id}`).set(body); return; }
+      try { await db.doc(`${base}/${p.id}`).set(body); return true; }
       catch { mode = 'local'; }
     }
-    const all = lsRead().filter(x => x.id !== p.id); all.unshift(body); lsWrite(all);
+    const all = lsRead().filter(x => x.id !== p.id); all.unshift(body); return lsWrite(all);
   }
 
   // One write at a time per project; the latest state always wins.
@@ -48,7 +48,7 @@ const Store = (() => {
     if (q.running) return;
     const run = async () => {
       q.running = true;
-      while (q.next) { const cur = q.next; q.next = null; await write(cur); Store.onSaved && Store.onSaved(mode); }
+      while (q.next) { const cur = q.next; q.next = null; let ok = false; try { ok = await write(cur); } catch { ok = false; } Store.onSaved && Store.onSaved(mode, ok, cur); }
       q.running = false;
     };
     run();

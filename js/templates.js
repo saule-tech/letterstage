@@ -37,9 +37,16 @@ const STYLES = {
     vary: { wrap: { bg: '#FBEFF2' }, ribbon: { bg: '#A82B2B', ink: '#FFF4E6' }, tag: { art: 'bauble-blue-vine' }, stack: { art: 'bauble-red-swirl' } } },
   butter:  { name: 'Ooh Butter! table', bg: '#FFF3CF', inBg: '#FFFBEF', ink: '#24357A', inInk: '#24357A', art: 'dopamine-lemon-branch', small: 'folk-red-daisy-meadow', accent: '#D9472B', title: 'fraunces', brand: 'butter',
     vary: { menu: { art: 'dopamine-tomatoes', small: 'dopamine-lemon-branch' }, tent: { art: 'dopamine-lemon-branch' }, stack: { art: 'dopamine-cherries-bow' } } },
+  // Folk market: the first collection theme. One palette, two typefaces and a wavy edge across a whole set of food gifts.
+  folkmarket: { name: 'Folk market', bg: '#FFF6DC', inBg: '#FFFAEA', ink: '#1F2F8F', inInk: '#1F2F8F', art: 'dopamine-cherry-cluster', small: 'dopamine-cherries-bow', accent: '#E2402B', title: 'youngserif', hand: 'grapenuts', edge: 'wavy',
+    swatches: ['#1F2F8F', '#E2402B', '#6F7A1E', '#F8B7C9', '#FFF6DC', '#FFFAEA'],
+    vary: { jarlid: { art: 'dopamine-cherries-bow' }, jarlabel: { art: 'dopamine-cherry-cluster' }, bagtopper: { art: 'dopamine-lemon-branch', small: 'dopamine-cherries-bow' },
+      fudgeband: { art: 'dopamine-cherries-bow', small: 'ornament-strawberry' }, tag: { art: 'ornament-strawberry', small: 'dopamine-cherries-bow' },
+      ingredients: { art: 'dopamine-red-tulips', small: 'ornament-strawberry' }, recipe: { art: 'dopamine-cherry-cluster', small: 'dopamine-cherries-bow' },
+      envelope: { bg: '#1F2F8F', ink: '#FFFAEA', inBg: '#F8B7C9', inPattern: 'none' }, tent: { art: 'dopamine-red-tulips' } } },
   blank:   { name: 'Blank', bg: PAL.paper, inBg: PAL.paper, ink: PAL.cobalt, inInk: PAL.cobalt, blank: true },
 };
-const STYLE_ORDER = ['garden', 'poppy', 'tomato', 'atelier', 'fifty', 'provence', 'citrus', 'seasons', 'jardin', 'lemon', 'evening', 'blossom', 'picnic', 'holiday', 'bauble', 'candy', 'painted', 'meadow', 'blank'];
+const STYLE_ORDER = ['folkmarket', 'garden', 'poppy', 'tomato', 'atelier', 'fifty', 'provence', 'citrus', 'seasons', 'jardin', 'lemon', 'evening', 'blossom', 'picnic', 'holiday', 'bauble', 'candy', 'painted', 'meadow', 'blank'];
 
 const DETAILS_DEFAULT = { name: 'Ada Linden', title: 'Florist & stylist', company: 'Linden & Bloom', email: 'hello@lindenbloom.com', web: 'lindenbloom.com', phone: '+44 20 7946 0958', address: '12 Linden Row, London' };
 
@@ -162,6 +169,20 @@ const LAYOUTS = {
     );
     // Ooh Butter! templates sign the inside of the place card, small and centred: keep it or delete it
     if (st.brand === 'butter') d.inside.items.push(txt('Ooh Butter!', ...C(roleRect(f, 'front'), 0.5, 0.5), 'vibes', 20, st.accent), txt('A TABLE FROM THE BOOK', ...C(roleRect(f, 'front'), 0.5, 0.68), 'sans', 6, st.ink, { ls: 0.3 }));
+    return d;
+  },
+  // Bag topper: folds over the top of a paper bag. The front reads from the shop side,
+  // the back half hangs behind the bag, so its words print upside down on the flat sheet.
+  topper(f, st) {
+    const d = blankDesign(st), fr = roleRect(f, 'front'), b = roleRect(f, 'back');
+    d.outside.items.push(
+      img(st.art, ...C(fr, 0.5, 0.45), fitW(st.art, fr.w * 0.5, fr.h * 0.34)),
+      txt('Rosemary focaccia', ...C(fr, 0.5, 0.72), st.title, 18, st.ink),
+      txt('baked this morning', ...C(fr, 0.5, 0.86), 'hand', 13, st.accent),
+      img(st.small, ...C(b, 0.5, 0.6), fitW(st.small, b.w * 0.26, b.h * 0.22), { rot: 180 }),
+      txt('Warm for 5 minutes at 180°C.', ...C(b, 0.5, 0.38), 'serif', 11, st.ink, { rot: 180 }),
+      txt('Best eaten today.', ...C(b, 0.5, 0.24), 'hand', 13, st.accent, { rot: 180 }),
+    );
     return d;
   },
   programme(f, st) {
@@ -287,8 +308,21 @@ const COPY = {
       ['t', 'RECEPTION', 0.54, 'sans', 6.8, { ls: 0.28, fx: 0.64 }], ['t', 'The Orangery · 5 pm', 0.62, 'serif', 12, { fx: 0.64 }], ['t', 'STAY', 0.73, 'sans', 6.8, { ls: 0.28, fx: 0.64 }], ['t', 'Linden House Hotel', 0.81, 'serif', 12, { fx: 0.64 }]] } },
   tablenumber: { front: [['frame', 6, 'line'], ['art', 0.3, 0.56], ['t', 'table', 0.56, 'title', 20], ['t', 'One', 0.7, 'script', 52, { accent: true }]],
     rear: [['mark', 0.45, 0.08], ['t', 'Garden supper · 2027', 0.55, 'serif-italic', 11]] },
-  recipe: { front: [['art', 0.5, 0.3, { fx: 0.2 }], ['t', 'Lemon olive oil cake', 0.2, 'title', 19, { fx: 0.63 }], ['t', 'FROM THE KITCHEN OF JUNE', 0.31, 'sans', 5, { ls: 0.25, fx: 0.63 }],
-    ['lines', 0.64, 0.52, 0.42, 6, { fx: 0.63 }]], rear: [['t', 'Method', 0.15, 'title', 16], ['lines', 0.6, 0.84, 0.6, 8]] },
+  recipe: { front: [['art', 0.5, 0.3, { fx: 0.18, h: 0.62 }], ['t', 'Sour cherry jam', 0.15, 'title', 19, { fx: 0.62 }], ['t', 'from June’s kitchen', 0.27, 'hand', 13, { fx: 0.62, accent: true }],
+    ['t', 'INGREDIENTS', 0.41, 'sans', 6, { ls: 0.28, fx: 0.62 }], ['t', '1 kg sour cherries, pitted\n750 g sugar\n1 lemon, juiced\n1 vanilla pod, split', 0.61, 'serif', 11, { fx: 0.62 }],
+    ['t', 'MAKES 4 JARS', 0.86, 'sans', 6, { ls: 0.28, fx: 0.62, accent: true }]],
+    rear: [['t', 'Method', 0.13, 'title', 16], ['t', '1  Stir the cherries, sugar and lemon in a wide pan. Rest for an hour.\n2  Add the vanilla and bring to a rolling boil.\n3  Boil for 10 to 15 minutes, until it wrinkles on a cold plate.\n4  Pour into hot sterilised jars and seal straight away.', 0.5, 'serif', 10.5],
+      ['small', 0.86, 0.16, { h: 0.14 }]] },
+  jarlid: { front: [['art', 0.34, 0.46, { h: 0.32 }], ['t', 'Sour cherry jam', 0.62, 'title', 11], ['t', 'June 2027', 0.76, 'hand', 10, { accent: true }]] },
+  jarlabel: { front: [['art', 0.5, 0.32, { fx: 0.2, h: 0.66 }], ['t', 'Sour cherry jam', 0.34, 'title', 16, { fx: 0.63 }], ['t', 'small batch · June 2027', 0.55, 'hand', 12, { fx: 0.63, accent: true }],
+    ['t', 'FRIDGE ONCE OPEN', 0.76, 'sans', 5, { ls: 0.22, fx: 0.63 }]] },
+  // the last 15 mm on the right stays plain: it is the glue tab that tucks under the other end
+  band: { front: [['art', 0.5, 0.15, { fx: 0.1, h: 0.82 }], ['t', 'Salted caramel fudge', 0.4, 'title', 18, { fx: 0.46 }], ['t', 'handmade · twelve pieces', 0.7, 'hand', 14, { fx: 0.46, accent: true }],
+    ['small', 0.5, 0.11, { fx: 0.8, h: 0.66 }]] },
+  ingredients: { front: [['t', 'What’s inside', 0.15, 'title', 13], ['t', 'Salted caramel fudge', 0.29, 'hand', 11, { accent: true }],
+    ['t', 'Butter, brown sugar, condensed milk,\ngolden syrup and sea salt.', 0.49, 'serif', 9], ['t', 'CONTAINS MILK', 0.69, 'sans', 5.5, { ls: 0.25, accent: true }],
+    ['t', 'Made in a kitchen that uses wheat and nuts.', 0.83, 'serif-italic', 8.5]],
+    rear: [['small', 0.22, 0.2, { h: 0.26 }], ['t', 'Keep in a cool tin.\nBest within 2 weeks.', 0.55, 'serif', 11], ['t', 'made with love by June', 0.8, 'hand', 12, { accent: true }]] },
   butterfly: { front: [['art', 0.27, 0.22], ['t', 'Dîner\nau jardin', 0.55, 'title', 22], ['line', 0.74, 0.14, { accent: true }]], rear: [['t', 'SATURDAY 14 JUNE', 0.46, 'sans', 5.5, { ls: 0.28 }], ['t', '12 Linden Row', 0.56, 'serif-italic', 11]] },
   pear: { front: [['art', 0.38, 0.5], ['t', 'thank you', 0.72, 'title', 20]], rear: [['t', 'with love,\nJune', 0.55, 'hand', 18]] },
   coaster: { front: [['art', 0.42, 0.56], ['t', 'cheers', 0.74, 'title', 20]], rear: [['mark', 0.5, 0.14]] },
@@ -327,7 +361,7 @@ function buildDesign(f, styleKey, details) {
   // remember each template slot and its original words, so switching templates can keep yours
   for (const side of ['outside', 'inside']) d[side].items.forEach((it, k) => {
     it.slot = side[0] + k;
-    if (it.type === 'text') { it.text = fillDetails(it.text, details); it.orig = it.text; readable(f, side, it); }
+    if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; it.text = fillDetails(it.text, details); it.orig = it.text; readable(f, side, it); }
   });
   return d;
 }

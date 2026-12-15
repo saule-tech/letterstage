@@ -171,6 +171,8 @@ const FONTS = {
   vibes:          { css: px => `400 ${px}px "Great Vibes", cursive`, label: 'Flowing Script' },
   geo:            { css: px => `400 ${px}px "Josefin Sans", system-ui, sans-serif`, label: 'Geometric Sans' },
   marker:         { css: px => `400 ${px}px "Gochi Hand", cursive`, label: 'Hand Lettered' },
+  youngserif:     { css: px => `400 ${px}px "Young Serif", Georgia, serif`, label: 'Folk Serif' },
+  grapenuts:      { css: px => `400 ${px}px "Grape Nuts", cursive`, label: 'Market Hand' },
 };
 async function loadFonts() {
   await Promise.all(Object.values(FONTS).map(f => document.fonts.load(f.css(40), 'Aa')));

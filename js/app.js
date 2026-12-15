@@ -101,10 +101,48 @@ function touch(project = App.project) {
   saveTimer = setTimeout(() => Store.save(project), 600);
   $('#save-state').textContent = 'Saving…';
 }
-Store.onSaved = () => { $('#save-state').textContent = '✓ Saved'; };
+// Only say "Saved" when the browser really kept it. If storage is full, say so and offer a copy to keep.
+let saveWarned = false;
+Store.onSaved = (mode, ok, p) => {
+  const st = $('#save-state');
+  if (ok !== false) { st.textContent = '✓ Saved'; st.classList.remove('save-bad'); saveWarned = false; return; }
+  st.textContent = 'Not saved'; st.classList.add('save-bad');
+  if (!saveWarned) { saveWarned = true; toast('Not saved: this browser is full', { label: 'Download a copy', fn: () => exportProject(p || App.project) }); }
+};
+// A project as one file you can keep, email to yourself or open on another device.
+function exportProject(p = App.project) {
+  if (!p) return;
+  const blob = new Blob([JSON.stringify({ letterstage: 1, project: p }, null, 1)], { type: 'application/json' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: `${(p.name || 'project').replace(/[^\w\- ]+/g, '').trim() || 'project'}.letterstage.json` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  track('project_exported', { pieces: p.pieces.length });
+}
+function importProject() {
+  const inp = el('input', { type: 'file', accept: '.json,application/json' });
+  inp.addEventListener('change', async () => {
+    const file = inp.files[0]; if (!file) return;
+    try {
+      const data = JSON.parse(await file.text()), src = data.project || data;
+      if (!src || !Array.isArray(src.pieces) || !src.pieces.every(pc => FORMAT[pc.formatId])) throw new Error('not a project');
+      const p = JSON.parse(JSON.stringify(src));
+      p.id = pid(); p.name = (p.name || 'Imported project') + (App.projects.some(x => x.name === p.name) ? ' (copy)' : ''); p.createdAt = p.updatedAt = Date.now();
+      for (const pc of p.pieces) pc.id = pid();
+      App.projects.push(p); Store.save(p); await loadUploads(p);
+      track('project_imported', { pieces: p.pieces.length });
+      openProject(p);
+    } catch (e) { toast('That file isn’t a Letterstage project. Try a file you downloaded with “Download a copy”.'); }
+  });
+  inp.click();
+}
 
+// A theme's edge (Folk market's wavy cut, say) goes on pieces that would otherwise be plain rectangles.
+function themeEdge(f, styleKey) {
+  const e = STYLES[styleKey]?.edge;
+  return e && ['rect', 'rounded'].includes(f.panels[0].shape) && shapeOptions(f).some(s => s.id === e) ? e : null;
+}
 function newPiece(formatId, styleKey = 'garden', name, details, shape) {
   const f = FORMAT[formatId];
+  shape = shape || themeEdge(f, styleKey);
   const pc = { id: pid(), name: name || f.name, formatId, styleKey: styleKey || 'garden', shape: shape || null, design: null, rev: 0, gsm: f.paper.rec };
   pc.design = buildDesign(pieceFormat(pc), pc.styleKey, details);
   if (shape) pc.design.shape = shape;
@@ -112,6 +150,7 @@ function newPiece(formatId, styleKey = 'garden', name, details, shape) {
 }
 // The style most of a project's pieces use, so new pieces can match the suite.
 function suiteStyle(p) {
+  if (p.theme && STYLES[p.theme]) return p.theme;
   const n = {}; for (const pc of p.pieces) if (pc.styleKey && pc.styleKey !== 'blank') n[pc.styleKey] = (n[pc.styleKey] || 0) + 1;
   return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 }
@@ -193,7 +232,7 @@ const CAT_ICON = {
 const CAT_TINT = { cards: '#F9D7D2', invites: '#FBE3A0', table: '#D3DEF3', tags: '#E6DCF3', desk: '#DCE6CB', wrap: '#F9D3BC', business: '#E6E0D3', digital: '#CFE8E2' };
 const catIcon = id => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${CAT_ICON[id]}</g>`);
 
-const CAT_ART = { cards: 'cards', invites: 'invites', table: 'table', tags: 'tags', planning: 'planning', editorial: 'editorial', wrap: 'wrap', business: 'business', digital: 'digital' };
+const CAT_ART = { gifting: 'tags', cards: 'cards', invites: 'invites', table: 'table', tags: 'tags', planning: 'planning', editorial: 'editorial', wrap: 'wrap', business: 'business', digital: 'digital' };
 const catArt = id => `assets/icons/cat-${CAT_ART[id] || 'desk'}.png`;
 
 /* collections: a shelf for projects (Weddings, Holidays…), plus favourites; kept in this browser */
@@ -297,6 +336,7 @@ function projectCard(p) {
       ...Colls.list().filter(c => c.id !== p.coll).map(c => [`Move to ${c.name}`, () => { p.coll = c.id; Store.save(p); renderHome(); toast(`Moved to ${c.name}`); }]),
       ...(p.coll ? [[`Take out of ${Colls.name(p.coll) || 'collection'}`, () => { delete p.coll; Store.save(p); renderHome(); }]] : []),
       ['Duplicate', () => { const c = clone(p); c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now(); App.projects.push(c); Store.save(c); renderHome(); }],
+      ['Download a copy', () => exportProject(p)],
       ['Delete project', () => {
         App.projects = App.projects.filter(x => x !== p); renderHome();
         let undone = false; const t = setTimeout(() => { if (!undone) Store.remove(p.id); }, 6000);
@@ -312,7 +352,7 @@ function projectCard(p) {
 }
 
 /* ---------- new project / add pieces: one page, many pieces, straight into the editor ---------- */
-const POPULAR = ['cal-month', 'invite', 'bifold', 'menu', 'placecard', 'wavyinvite', 'cloudrsvp', 'envelope', 'archtag', 'butterfly', 'ticket'];
+const POPULAR = ['cal-month', 'invite', 'bifold', 'menu', 'placecard', 'jarlabel', 'bagtopper', 'wavyinvite', 'cloudrsvp', 'envelope', 'archtag', 'butterfly', 'ticket'];
 const NP = { mode: 'new', picked: [], cat: 'popular', style: 'garden', set: null, details: null };
 
 function openNew(mode = 'new', cat, coll = null) {
@@ -398,7 +438,7 @@ function createFromNew() {
   if (!NP.picked.length) return;
   if (NP.mode === 'new') {
     const name = $('#np-name').value.trim() || NP.set?.name || 'Untitled project';
-    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)) };
+    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, theme: NP.style !== 'blank' ? NP.style : undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)) };
     App.projects.push(p); Store.save(p);
     track('template_picked', { template: NP.set?.id || NP.style, look: NP.style, pieces: NP.picked.length, from: NP.set ? 'ready-made set' : 'new project' });
     openProject(p);
@@ -493,6 +533,7 @@ function popMenu(anchor, items) {
 function pieceMenu(anchor, pc) {
   const p = App.project;
   popMenu(anchor, [
+    ['Download a copy of this project', () => exportProject(p)],
     ['Duplicate piece', () => { const c = clone(pc); c.id = pid(); c.name = pc.name + ' (copy)'; p.pieces.splice(p.pieces.indexOf(pc) + 1, 0, c); touch(); openPiece(c); }],
     ['Delete piece', () => {
       const i = p.pieces.indexOf(pc); p.pieces.splice(i, 1); touch();
@@ -875,14 +916,21 @@ function artThumb(key) {
   t.getContext('2d').drawImage(a.canvas, 0, 0, t.width, t.height);
   const im = el('img', { src: t.toDataURL(), alt: '' }); artThumbs[key] = im; return im.cloneNode(true);
 }
+// The project's own theme colours come first, so every piece in a collection can share them.
+function themeSwatches() {
+  const st = STYLES[App.project?.theme || App.piece?.styleKey];
+  if (!st || st.blank) return [];
+  const own = st.swatches || [st.ink, st.accent, st.bg, st.inBg, st.inInk];
+  return [...new Set(own.map(c => c.toUpperCase()))].filter(c => !SWATCHES.some(x => x.toUpperCase() === c));
+}
 function swatchRow(current, onPick) {
-  const cur = (current || '').toLowerCase(), custom = cur && !SWATCHES.some(c => c.toLowerCase() === cur);
+  const theme = themeSwatches(), all = [...theme, ...SWATCHES];
+  const cur = (current || '').toLowerCase(), custom = cur && !all.some(c => c.toLowerCase() === cur);
   const picker = el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(current || '') ? current : '#183da4', 'aria-label': 'Custom colour' });
   picker.addEventListener('input', e => onPick(e.target.value, true));
   picker.addEventListener('change', e => onPick(e.target.value));
-  return el('div', { class: 'swatches' }, [...SWATCHES.map(c => el('button', {
-    type: 'button', class: 'sw' + (c.toLowerCase() === cur ? ' on' : ''), style: `--c:${c}`, title: SW_NAMES[c], 'aria-label': SW_NAMES[c], onclick: () => onPick(c),
-  })), el('label', { class: 'sw custom' + (custom ? ' on' : ''), style: custom ? `--c:${current}` : '', title: 'Pick any colour' }, [picker, el('span', { class: 'sr', text: 'Pick any colour' })]),
+  const swBtn = (c, name) => el('button', { type: 'button', class: 'sw' + (c.toLowerCase() === cur ? ' on' : ''), style: `--c:${c}`, title: name, 'aria-label': name, onclick: () => onPick(c) });
+  return el('div', { class: 'swatches' }, [...theme.map(c => swBtn(c, `${STYLES[App.project?.theme || App.piece?.styleKey]?.name || 'Theme'} colour`)), ...SWATCHES.map(c => swBtn(c, SW_NAMES[c])), el('label', { class: 'sw custom' + (custom ? ' on' : ''), style: custom ? `--c:${current}` : '', title: 'Pick any colour' }, [picker, el('span', { class: 'sr', text: 'Pick any colour' })]),
   el('button', { type: 'button', class: 'sw drop', title: 'Colour dropper: pick a colour from your design', 'aria-label': 'Pick a colour from the design', onclick: () => startDropper(c => onPick(c)) },
     svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4"/><path d="M16.8 3.2a2.1 2.1 0 0 1 3 3l-2.3 2.3-3-3z"/><path d="M15.5 8.5L7 17l-3 1 1-3 8.5-8.5"/></g>'))]);
 }
@@ -1027,13 +1075,17 @@ function buildLeft() {
         return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: () => setShape(s.id) }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name })]);
       })));
     }
+    const many = App.project.pieces.length > 1;
+    if (App.lookAll == null) App.lookAll = many;
     box.append(el('h4', { text: 'Look' }), el('p', { class: 'hint', style: 'margin-top:0', text: 'Your words and anything you added come with you. Undo brings the old look back.' }));
+    if (many) box.append(el('label', { class: 'chk', style: 'margin:0 0 10px' }, [el('input', { type: 'checkbox', checked: !!App.lookAll, onchange: e => { App.lookAll = e.target.checked; } }), `Change all ${App.project.pieces.length} pieces in this project`]));
     const grid = el('div', { class: 'mini-tpls' });
     for (const key of STYLE_ORDER) {
       const st = STYLES[key], dd = buildDesign(f, key, App.project.details);
       grid.append(el('button', { type: 'button', class: 'mini-tpl' + (pc.styleKey === key ? ' on' : ''), onclick: () => {
+        track('template_picked', { template: key, look: key, format: pc.formatId, from: 'editor', all: !!(many && App.lookAll) });
+        if (many && App.lookAll) return applyTheme(key);
         const was = pc.styleKey; pc.styleKey = key; const tex = D().texture, sh = D().shape;
-        track('template_picked', { template: key, look: key, format: pc.formatId, from: 'editor' });
         pc.design = carryOver(D(), buildDesign(f, key, App.project.details), was, key); pc.design.texture = tex; if (sh) pc.design.shape = sh;
         App.sel = null; commit(); changed(true); buildLeft();
         toast(`Applied ${st.name}. Your words came with you`, { label: 'Undo', fn: undo });
@@ -1041,6 +1093,31 @@ function buildLeft() {
     }
     box.append(grid);
   }
+}
+// One theme for the whole collection: every piece takes the new look and keeps your words,
+// the edge follows the theme unless you picked a shape yourself, and new pieces match.
+function applyTheme(key) {
+  const p = App.project, st = STYLES[key], snap = JSON.stringify({ theme: p.theme ?? null, pieces: p.pieces.map(q => ({ id: q.id, styleKey: q.styleKey, shape: q.shape, design: q.design })) });
+  for (const q of p.pieces) {
+    const base = FORMAT[q.formatId], was = q.styleKey, oldEdge = STYLES[was]?.edge;
+    if (!q.shape || q.shape === oldEdge) q.shape = themeEdge(base, key);
+    const f2 = pieceFormat(q), old = q.design || buildDesign(f2, was, p.details), tex = old.texture;
+    q.styleKey = key;
+    q.design = carryOver(old, buildDesign(f2, key, p.details), was, key); if (tex) q.design.texture = tex; q.design.shape = q.shape || null;
+    q.rev = (q.rev || 0) + 1;
+  }
+  p.theme = key !== 'blank' ? key : undefined;
+  afterThemeChange();
+  toast(`${st.name} is now on all ${p.pieces.length} pieces. Your words came with you`, { label: 'Undo', fn: () => {
+    const o = JSON.parse(snap); p.theme = o.theme || undefined;
+    for (const r of o.pieces) { const q = p.pieces.find(x => x.id === r.id); if (q) Object.assign(q, { styleKey: r.styleKey, shape: r.shape, design: r.design, rev: (q.rev || 0) + 1 }); }
+    afterThemeChange();
+  } });
+}
+function afterThemeChange() {
+  App.sel = null;
+  hist.past = []; hist.future = []; hist.cur = JSON.stringify(D()); updateHistUI();
+  touch(); rebuildGeometry(); changed(true); buildLeft(); buildInspector(); refreshStripSoon();
 }
 function setShape(id) {
   trackEd('shape_picked', { shape: id || 'original' });
@@ -1748,6 +1825,7 @@ function accountMenu(anchor) {
     ['Holiday place cards', () => { location.href = 'place-cards/'; }],
     ['Join the testers', () => { window.open(window.LETTERSTAGE_LINKS?.signup || 'testers/', '_blank', 'noopener'); }],
     ['Help and contact', () => { location.href = 'help/'; }],
+    ['Open a downloaded project', importProject],
     [Store.mode === 'cloud' ? 'Projects saved to your account' : 'Projects saved in this browser', () => { }],
   ]);
 }

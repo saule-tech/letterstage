@@ -18,6 +18,7 @@ const CATEGORIES = [
   { id: 'invites', name: 'Invitations', blurb: 'Invitations, RSVP and details cards' },
   { id: 'table', name: 'Table', blurb: 'Menus, place cards and table numbers' },
   { id: 'tags', name: 'Tags & labels', blurb: 'Gift tags, name tags, stickers and labels' },
+  { id: 'gifting', name: 'Food gifts', blurb: 'Jar lids and labels, bag toppers, fudge bands and ingredient cards', isNew: true },
   { id: 'planning', name: 'Paper & planning', blurb: 'Calendars, planners, notepads, journals, lists and habit trackers', isNew: true },
   { id: 'editorial', name: 'Editorial & booklets', blurb: 'Newsletters, programmes, recipe cards and folded guides', isNew: true },
   { id: 'wrap', name: 'Envelopes & wrapping', blurb: 'Envelopes, liners, ribbon and wrapping paper' },
@@ -164,6 +165,26 @@ const FORMATS = [
   { id: 'evite', cat: 'digital', kind: 'stack', name: 'Digital invitation', size: 'Phone · 1080 × 1920 px', pose: 'lie', digital: true, oneSided: true,
     panels: FLAT(90, 160), hinges: [], roles: FR, paper: { min: 0, max: 0, rec: 0 }, copy: 'evite' },
 ];
+// Food gifts: everything to wrap and label a homemade present, from the jar to the ingredients.
+FORMATS.push(
+  { id: 'jarlid', cat: 'gifting', kind: 'stack', name: 'Jar lid label', size: 'Round sticker · 64 mm', pose: 'lie', sticker: true, oneSided: true,
+    panels: FLAT(64, 64, 'circle'), hinges: [], roles: FR, paper: { min: 80, max: 160, rec: 120 }, copy: 'jarlid',
+    guide: ['Smooth it onto a clean, dry lid from the middle out. For a fabric cover, cut a circle about 30 mm wider than the lid, tie it with twine and stick the label on top.'] },
+  { id: 'jarlabel', cat: 'gifting', kind: 'stack', name: 'Jar label', size: 'Sticker · 95 × 55 mm', pose: 'lie', sticker: true, oneSided: true,
+    panels: FLAT(95, 55, 'rounded'), hinges: [], roles: FR, paper: { min: 80, max: 160, rec: 120 }, copy: 'jarlabel',
+    guide: ['Stick it on once the jar has cooled, so the label stays flat.'] },
+  { id: 'bagtopper', cat: 'gifting', kind: 'topper', name: 'Bag topper', size: 'Folds over a bag · 100 × 65 mm folded', pose: 'tent', oneSided: true, noShapes: true,
+    panels: [R(0, 0, 100, 65), R(0, 65, 100, 65)], hinges: [{ p: 0, c: 1, closed: 178, open: 150 }],
+    holes: [{ x: 38, y: 55, r: 2.5 }, { x: 62, y: 55, r: 2.5 }, { x: 38, y: 75, r: 2.5 }, { x: 62, y: 75, r: 2.5 }],
+    roles: { front: ['outside', 1], back: ['outside', 0] }, paper: { min: 200, max: 300, rec: 250 },
+    guide: ['Fold the top of a paper bag over twice, slip the topper over it and staple through the holes, or thread twine through them and tie a bow.'] },
+  { id: 'fudgeband', cat: 'gifting', kind: 'stack', name: 'Fudge band', size: 'Wraps a box · 210 × 40 mm', pose: 'lie', oneSided: true, noShapes: true,
+    panels: FLAT(210, 40), hinges: [], roles: FR, paper: { min: 100, max: 160, rec: 120 }, copy: 'band',
+    guide: ['Wrap the band round the box or parcel and glue the plain end under the printed end.'] },
+  { id: 'ingredients', cat: 'gifting', kind: 'stack', name: 'Ingredients card', size: 'What’s inside · 85 × 55 mm', pose: 'lie',
+    panels: FLAT(85, 55), hinges: [], roles: FR, paper: { min: 250, max: 350, rec: 300 }, copy: 'ingredients',
+    guide: ['Check every ingredient and allergen against your own recipe before you give it.'] },
+);
 // Custom die-cut shapes: our difference from square-only stationery sites.
 FORMATS.push(
   { id: 'wavyinvite', cat: 'invites', kind: 'invite', name: 'Wavy invitation', size: 'Die-cut · 127 × 178 mm', pose: 'lie',
@@ -200,7 +221,7 @@ const SHAPE_LIB = [
   { id: 'butterfly', name: 'Butterfly' }, { id: 'pear', name: 'Pear' }, { id: 'heart', name: 'Heart' }, { id: 'lemonshape', name: 'Lemon' },
 ];
 function shapeOptions(f) {
-  if (f.digital || ['envelope', 'ribbon', 'wrap', 'tent'].includes(f.kind) || f.id === 'liner') return [];
+  if (f.digital || f.noShapes || ['envelope', 'ribbon', 'wrap', 'tent'].includes(f.kind) || f.id === 'liner') return [];
   if (f.hinges.length) return SHAPE_LIB.filter(s => s.fold || s.id === 'rect');
   return SHAPE_LIB;
 }
@@ -216,6 +237,7 @@ function pieceFormat(pc) {
 
 // Ready-made sets: pick one style, fill in details once, get every piece.
 const COLLECTIONS = [
+  { id: 'giving', name: 'Homemade gifts', blurb: 'Jar lid, jar label, bag topper, fudge band, gift tag, ingredients card and recipe card', formats: ['jarlid', 'jarlabel', 'bagtopper', 'fudgeband', 'tag', 'ingredients', 'recipe'], style: 'folkmarket' },
   { id: 'business-set', name: 'Business set', blurb: 'Business card, notepad and letterhead that match', formats: ['bizcard', 'notepad', 'letterhead', 'compliment'], details: true, style: 'atelier' },
   { id: 'wedding-suite', name: 'Wedding suite', blurb: 'Invitation, RSVP, details card and envelope', formats: ['invite', 'rsvp', 'details', 'envelope'], style: 'poppy' },
   { id: 'dinner-party', name: 'Dinner party', blurb: 'Invitation, menu, place card and table number', formats: ['invite', 'menu', 'placecard', 'tablenumber'], style: 'tomato' },
