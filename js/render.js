@@ -74,8 +74,8 @@ async function loadPainted() {
   try { list = await (await fetch('assets/cm/manifest.json')).json(); } catch (e) { console.warn('painted library', e); return; }
   for (const e of list) {
     const ph = document.createElement('canvas'); ph.width = 2; ph.height = 2;
-    const a = ART[e.id] = { canvas: ph, aspect: e.w / e.h, label: e.name, group: PAINT_GROUP(e.id), painted: true, kind: e.kind, src: 'assets/cm/' + e.file, loaded: null };
-    PAINTED.push({ key: e.id, label: e.name, group: a.group, kind: e.kind });
+    const a = ART[e.id] = { canvas: ph, aspect: e.w / e.h, label: e.name, group: e.group || PAINT_GROUP(e.id), painted: true, kind: e.kind, src: 'assets/cm/' + e.file, thumb: 'assets/cm/thumbs/' + e.id + '.webp', loaded: null };
+    PAINTED.push({ key: e.id, label: e.name, group: a.group, kind: e.kind, words: [e.name, a.group, ...(e.tags || [])].join(' ').toLowerCase() });
   }
   for (const [old, now] of Object.entries(RETIRED_ART)) if (ART[now] && !ART[old]) ART[old] = ART[now];
 }

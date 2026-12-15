@@ -150,6 +150,9 @@
   .art { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 3px 4px; display: grid; justify-items: center; gap: 2px; transition: border-color .15s, transform .15s; }
   .art:hover { border-color: var(--cobalt); transform: translateY(-1px); }
   .art img { height: 42px; object-fit: contain; }
+  .art-chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 4px; margin: 0 -2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .art-chips::-webkit-scrollbar { display: none; }
+  .art-chips .chip { white-space: nowrap; flex: none; }
   .art span { font-size: 10px; color: var(--muted); line-height: 1.1; text-align: center; }
   .shape-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .shape-btn { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 4px 6px; display: grid; justify-items: center; gap: 6px; }

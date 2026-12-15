@@ -910,7 +910,7 @@ const TAB_TITLES = { templates: 'Design', graphics: 'Graphics', text: 'Text', pa
 const artThumbs = {};
 function artThumb(key) {
   if (artThumbs[key]) return artThumbs[key].cloneNode(true);
-  if (ART[key]?.painted) return el('img', { src: ART[key].src, alt: '', loading: 'lazy' });
+  if (ART[key]?.painted) { const im = el('img', { src: ART[key].thumb || ART[key].src, alt: '', loading: 'lazy', decoding: 'async' }); im.onerror = () => { if (im.src.indexOf(ART[key].src) < 0) im.src = ART[key].src; }; return im; }
   const a = ART[key], t = document.createElement('canvas'), s = 120 / Math.max(a.canvas.width, a.canvas.height);
   t.width = Math.max(1, Math.round(a.canvas.width * s)); t.height = Math.max(1, Math.round(a.canvas.height * s));
   t.getContext('2d').drawImage(a.canvas, 0, 0, t.width, t.height);
@@ -957,7 +957,9 @@ const searchBox = (value, ph, onInput) => el('label', { class: 'search' }, [svgI
 
 // Graphics: the vector library (sharp at any size), then shapes and postal marks.
 function artLibrary() {
-  const painted = PAINTED.filter(a => ART[a.key]);
+  const order = ['Painted florals', 'Watercolour florals', 'Flowers in vases', 'Folk birds & hands', 'Painted fruit', 'Butterflies & bows', 'Folk frames', 'Line frames', 'Painted frames & papers', 'Painted holiday', 'Vintage stamps'];
+  const rank = g => { const i = order.indexOf(g); return i < 0 ? order.length : i; };
+  const painted = PAINTED.filter(a => ART[a.key]).sort((a, b) => rank(a.group) - rank(b.group));
   if (typeof VECTOR_ART !== 'undefined') return [...painted, ...Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }))];
   if (typeof VECTOR_ART !== 'undefined') return Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }));
   return Object.entries(ASSET_DEFS).filter(([k]) => ART[k]).map(([k, d]) => ({ key: k, label: d.label, group: d.group }));
@@ -1001,7 +1003,15 @@ function buildLeft() {
     const paint = () => {
       const q = (App.artQ || '').trim().toLowerCase(); list.innerHTML = '';
       const groups = {};
-      for (const a of artLibrary()) if (!q || a.label.toLowerCase().includes(q) || a.group.toLowerCase().includes(q)) (groups[a.group] ||= []).push(a);
+      const words = q.split(/\s+/).filter(Boolean), pick = App.artGroup;
+      const all = artLibrary(), names = [...new Set(all.map(a => a.group))];
+      list.append(el('div', { class: 'chips art-chips', role: 'group', 'aria-label': 'Kinds of graphics' }, ['All', ...names].map(g => el('button', { type: 'button', class: 'chip' + ((g === 'All' ? !pick : pick === g) ? ' on' : ''), 'aria-pressed': String(g === 'All' ? !pick : pick === g), onclick: () => { App.artGroup = g === 'All' ? null : g; paint(); }, text: g }))));
+      for (const a of all) {
+        if (pick && a.group !== pick) continue;
+        const hay = a.words || (a.label + ' ' + a.group).toLowerCase();
+        if (words.every(w => hay.includes(w))) (groups[a.group] ||= []).push(a);
+      }
+      if (q && !Object.keys(groups).length) list.append(el('p', { class: 'hint', text: 'No graphics match that. Try a colour, a flower or a word like frame.' }));
       for (const [g, items] of Object.entries(groups)) list.append(el('h4', { text: g }), el('div', { class: 'art-grid' }, items.map(a => el('button', { type: 'button', class: 'art', title: 'Add ' + a.label, onclick: () => addImage(a.key) }, [artThumb(a.key), el('span', { text: a.label })]))));
       const shapes = SHAPES.filter(([, l]) => !q || l.toLowerCase().includes(q) || 'shapes'.includes(q));
       if (shapes.length) list.append(el('h4', { text: 'Shapes & frames' }), el('div', { class: 'shape-grid' }, shapes.map(([k, label]) => el('button', { type: 'button', class: 'shape-btn', onclick: () => addShape(k) }, [el('span', { class: 'sh sh-' + k }), el('small', { text: label })]))));
