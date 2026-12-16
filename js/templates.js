@@ -389,6 +389,11 @@ function buildDesign(f, styleKey, details) {
     if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; if (st.body && /^(serif|serif-italic|sans)$/.test(it.font) && !it.text.includes('LETTERSTAGE')) { if (it.font !== 'sans') it.size *= 0.88; it.font = it.font === 'sans' ? 'poppins' : st.body; } if (st.body && it.font === 'script') it.font = st.title; it.text = fillDetails(it.text, details); if (details?.event) it.text = swapEvent(it.text, EVENT_SAMPLE, details.event); it.orig = it.text; if (!made) readable(f, side, it); }
   });
   if (!made && typeof obBackdrop === 'function') obBackdrop(f, styleKey, d);
+  // a card started from Important dates says the occasion ("happy birthday") in place of the look's stock greeting
+  if (details?.greet && !made) {
+    const stock = new Set([st.greet, 'thank you', 'greetings from the garden', 'with love'].filter(Boolean));
+    for (const side of ['outside', 'inside']) d[side].items.forEach(it => { if (it.type === 'text' && stock.has(it.text)) it.text = details.greet; });
+  }
   return d;
 }
 // Print type that reads at arm's length: small capitals labels ≥ 7 pt, body ≥ 10 pt (less only on tiny pieces),

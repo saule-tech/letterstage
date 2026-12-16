@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hobby night activity sheets · Letterstage</title>
+<meta name="claude:search" content="Letterstage hobby night printable activity sheets: colouring pages, colour by number, mandala, word search, crossword, bingo, trivia, maze, PDF A4 and Letter">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Free printable activity sheets for hobby nights: colouring pages from Letterstage paintings, word searches, crosswords, bingo, trivia and more, as a PDF on A4 or US Letter.">
+<link rel="icon" href="../assets/icons/cat-hobby.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --cobalt: #183DA4; --ink: #13286B; --paper: #FFF2DD; --coral: #F57579; --marigold: #F5B52F; --sunlight: #FBE2A0; --blush: #FCE3DC; --line: rgba(19, 40, 107, .14);
+    --bg: #FBF5EA; --card: #fff; --text: #1d2340; --muted: #5d6380; --serif: "Cormorant Garamond", Georgia, serif; --sans: Inter, system-ui, sans-serif; color-scheme: light; }
+  :root[data-theme="dark"] { --bg: #14172a; --card: #1d2138; --text: #eef0fb; --muted: #a8aecb; --line: rgba(255, 255, 255, .14); --ink: #cfd8ff; color-scheme: dark; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #14172a; --card: #1d2138; --text: #eef0fb; --muted: #a8aecb; --line: rgba(255, 255, 255, .14); --ink: #cfd8ff; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .top { display: flex; align-items: center; gap: 14px; padding: 14px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--line); }
+  .brand { font: italic 500 26px/1 var(--serif); color: var(--ink); text-decoration: none; }
+  .top .crumb { color: var(--muted); font-size: 13px; }
+  .top .spacer { flex: 1; }
+  .top a.studio { font-size: 13px; color: var(--cobalt); text-decoration: none; font-weight: 500; }
+  :root[data-theme="dark"] .top a.studio { color: #9fb5ff; }
+  .hero { display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 3vw, 36px); align-items: center; padding: clamp(18px, 4vw, 40px) clamp(16px, 4vw, 40px) 8px; max-width: 1320px; margin: 0 auto; }
+  .hero img { width: clamp(110px, 16vw, 190px); height: auto; filter: drop-shadow(0 8px 16px rgba(19, 40, 107, .12)); }
+  .hero h1 { font: italic 500 clamp(32px, 4.6vw, 54px)/1.02 var(--serif); color: var(--ink); margin: 0 0 8px; }
+  .hero p { margin: 0; color: var(--muted); max-width: 62ch; font-size: 15.5px; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--coral); border-radius: 99px; padding: 3px 9px; margin-bottom: 10px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 470px); gap: clamp(18px, 3vw, 36px); padding: 18px clamp(16px, 4vw, 40px) 120px; max-width: 1320px; margin: 0 auto; }
+  section.step { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: clamp(16px, 2.4vw, 24px); margin-bottom: 16px; }
+  .step h2 { font: italic 500 26px/1.1 var(--serif); color: var(--ink); margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+  .step h2 .n { font: 600 12px var(--sans); color: var(--cobalt); background: var(--sunlight); border-radius: 99px; width: 24px; height: 24px; display: inline-grid; place-items: center; transform: translateY(-3px); }
+  :root[data-theme="dark"] .step h2 .n { color: #13286B; }
+  .step > p.sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .theme { border: 1.5px solid var(--line); background: var(--card); border-radius: 14px; padding: 10px 10px 12px; text-align: left; cursor: pointer; display: grid; gap: 4px; transition: border-color .15s, transform .15s; }
+  .theme:hover { transform: translateY(-1px); }
+  .theme .art { height: 78px; border-radius: 10px; display: grid; place-items: center; }
+  .theme .art img { max-height: 70px; max-width: 90%; }
+  .theme b { font: italic 500 19px/1.1 var(--serif); color: var(--ink); }
+  .theme small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+  .theme.on { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt) inset; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  label.f { display: grid; gap: 5px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  label.f input, label.f textarea, label.f select { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 15px; color: var(--text); width: 100%; }
+  label.f textarea { min-height: 84px; resize: vertical; }
+  label.f.wide { grid-column: 1 / -1; }
+  .hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .packs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--bg); border-radius: 99px; padding: 8px 14px; cursor: pointer; font-size: 13.5px; font-weight: 500; }
+  .chip:hover { border-color: var(--cobalt); }
+  .group-h { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 16px 0 8px; }
+  .acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; align-items: start; }
+  .act { border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); }
+  .act.on { border-color: var(--cobalt); }
+  .act > button { display: grid; grid-template-columns: 40px 1fr 22px; gap: 10px; align-items: center; width: 100%; padding: 12px; background: none; border: 0; cursor: pointer; text-align: left; }
+  .act .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--blush); color: #13286B; display: grid; place-items: center; font: 600 17px var(--sans); }
+  .act b { display: block; font-weight: 600; font-size: 14.5px; }
+  .act small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+  .act .tick { width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line); display: grid; place-items: center; }
+  .act.on .tick { background: var(--cobalt); border-color: var(--cobalt); }
+  .act.on .tick::after { content: ""; width: 10px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+  .opts { padding: 0 12px 12px; display: grid; gap: 10px; }
+  .opts[hidden] { display: none; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex-wrap: wrap; }
+  .seg button { border: 0; background: none; padding: 7px 12px; cursor: pointer; font-size: 13px; }
+  .seg button.on { background: var(--cobalt); color: #fff; }
+  .opt-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--cobalt); }
+  .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+  .pic { position: relative; aspect-ratio: 1; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; padding: 4px; }
+  .pic img { width: 100%; height: 100%; object-fit: contain; }
+  .pic.on { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt) inset; }
+  .pic.on::after { content: attr(data-n); position: absolute; top: 3px; right: 3px; background: var(--cobalt); color: #fff; border-radius: 99px; font-size: 10px; font-weight: 600; min-width: 17px; height: 17px; display: grid; place-items: center; }
+  .link { background: none; border: 0; padding: 0; color: var(--cobalt); cursor: pointer; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  :root[data-theme="dark"] .link { color: #9fb5ff; }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .row > span { font-size: 13px; color: var(--muted); min-width: 90px; }
+  .host { display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; background: var(--blush); color: #13286B; border-radius: 16px; padding: 14px; text-decoration: none; }
+  .host img { width: 74px; }
+  .host b { font: italic 500 20px/1.15 var(--serif); display: block; }
+  .host small { font-size: 13px; color: #4b5274; }
+  aside.preview { position: sticky; top: 14px; align-self: start; }
+  .pv-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .pv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .pv-head b { font: italic 500 22px var(--serif); color: var(--ink); }
+  .pv-head span { font-size: 13px; color: var(--muted); }
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; max-height: min(62vh, 640px); overflow: auto; padding: 4px; }
+  .pages button { border: 0; padding: 0; background: none; cursor: zoom-in; display: grid; gap: 4px; text-align: center; font-size: 11.5px; color: var(--muted); }
+  .pages canvas { width: 100%; height: auto; border-radius: 4px; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 4px 12px rgba(19, 40, 107, .1); background: #fff; }
+  .btn { border: 0; border-radius: 12px; padding: 13px 18px; font-weight: 600; font-size: 15px; cursor: pointer; background: var(--cobalt); color: #fff; width: 100%; }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .btn.ghost { background: transparent; color: var(--cobalt); border: 1.5px solid var(--cobalt); }
+  :root[data-theme="dark"] .btn.ghost { color: #9fb5ff; border-color: #9fb5ff; }
+  .dl { display: grid; gap: 8px; margin-top: 14px; }
+  .dl .note { font-size: 12.5px; color: var(--muted); text-align: center; min-height: 1em; }
+  .empty { padding: 30px 10px; text-align: center; color: var(--muted); font-size: 14px; }
+  .bar { display: none; }
+  dialog { border: 0; border-radius: 16px; padding: 0; max-width: min(96vw, 760px); width: 100%; background: var(--card); color: var(--text); }
+  dialog::backdrop { background: rgba(10, 14, 30, .6); }
+  .lb { display: grid; gap: 10px; padding: 14px; }
+  .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .lb-top b { font: italic 500 20px var(--serif); }
+  .lb canvas { width: 100%; height: auto; max-height: 72vh; object-fit: contain; background: #fff; border-radius: 6px; }
+  .lb-nav { display: flex; gap: 8px; }
+  .lb-nav .btn { width: auto; flex: 1; padding: 10px; font-size: 14px; }
+  .x { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted); }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; padding-bottom: 110px; }
+    aside.preview { position: static; }
+    .pages { max-height: none; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    .bar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); z-index: 5; }
+    .bar .btn { padding: 12px; font-size: 14.5px; }
+    .bar .btn.ghost { flex: 0 0 38%; }
+    .hero { grid-template-columns: 1fr; text-align: left; }
+    .hero img { width: 120px; }
+    .acts { grid-template-columns: 1fr; }
+  }
+</style>
+<script>window.HOBBY_PATHS = { line: 'art/', painted: '../assets/cm/' };</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../">Letterstage</a><span class="crumb">Hobby nights</span><span class="spacer"></span>
+  <a class="studio" href="../#hobby">Hobby in the studio →</a>
+</header>
+<div class="hero">
+  <img src="../assets/icons/cat-hobby.png" alt="A word search, a half-coloured daisy, coloured pencils and a painted butterfly">
+  <div>
+    <span class="pill">New · free</span>
+    <h1>Activity sheets for your hobby night</h1>
+    <p>Pick your night, tick the activities you want and download one PDF ready to print. Colouring pages from Letterstage paintings, word searches, crosswords, bingo, trivia and more, with every guest's name on their own pack if you like.</p>
+  </div>
+</div>
+<main>
+  <div class="controls">
+    <section class="step">
+      <h2><span class="n">1</span>Choose your night</h2>
+      <p class="sub">Each night has its own words, clues, questions, bingo squares and paintings.</p>
+      <div class="themes" id="themes"></div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>About your night</h2>
+      <p class="sub">These go at the top of every sheet. All optional.</p>
+      <div class="fields">
+        <label class="f">Name of the night<input id="night" maxlength="48" placeholder="Watercolour night"></label>
+        <label class="f">Hosted by<input id="host" maxlength="40" placeholder="Your name"></label>
+        <label class="f">Date<input id="date" maxlength="40" placeholder="Friday 9 January"></label>
+        <label class="f">How many guests<input id="guests" type="number" min="1" max="60" value="8"></label>
+        <label class="f wide">Guest names <span class="hint">One per line. Each guest gets their own pack with their name written on every sheet, and their own bingo card.</span><textarea id="names" placeholder="Amelia&#10;Rosa&#10;Theo"></textarea></label>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Pick the activities</h2>
+      <p class="sub">Start from a ready pack, or tick as many as you like. Tap an activity's options to change it.</p>
+      <div class="packs" id="packs"></div>
+      <div id="acts"></div>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Paper and printing</h2>
+      <div class="row"><span>Paper</span><div class="seg" id="paper"></div></div>
+      <div class="row"><span>Printing</span><div class="seg" id="ink"></div></div>
+      <div class="row" style="gap:10px 22px">
+        <label class="check"><input type="checkbox" id="answers"> Answer pages at the end, for the host</label>
+        <label class="check"><input type="checkbox" id="vary"> A different puzzle for every guest</label>
+        <button class="link" id="shuffle" type="button">Shuffle the puzzles</button>
+      </div>
+      <a class="host" href="../#hobby">
+        <img src="../assets/icons/cat-hobby.png" alt="">
+        <span><b>Hosting the night?</b><small>Make matching invitations, name tags, place cards and table numbers in the Letterstage studio, under Hobby.</small></span>
+      </a>
+    </section>
+  </div>
+  <aside class="preview" id="preview">
+    <div class="pv-card">
+      <div class="pv-head"><b>Your pages</b><span id="count"></span></div>
+      <div class="pages" id="pages"></div>
+      <div class="dl">
+        <button class="btn" id="pdf" type="button">Download PDF</button>
+        <div class="note" id="note"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+<div class="bar"><button class="btn ghost" id="bar-pv" type="button">Preview</button><button class="btn" id="bar-pdf" type="button">Download PDF</button></div>
+<dialog id="lb"><div class="lb">
+  <div class="lb-top"><b id="lb-t"></b><button class="x" id="lb-x" type="button" aria-label="Close">×</button></div>
+  <div id="lb-c"></div>
+  <div class="lb-nav"><button class="btn ghost" id="lb-prev" type="button">← Back</button><button class="btn ghost" id="lb-png" type="button">Save this page as a picture</button><button class="btn ghost" id="lb-next" type="button">Next →</button></div>
+</div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="art/art.js"></script>
+<script src="themes.js"></script>
+<script src="sheets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

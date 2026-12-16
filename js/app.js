@@ -213,7 +213,9 @@ const isPhone = () => matchMedia('(max-width: 760px)').matches;
 function show(view) {
   App.view = view;
   $$('.view').forEach(v => v.hidden = v.id !== 'view-' + view);
-  $('#shell').hidden = !(view === 'home' || view === 'new' || view === 'ooh');
+  $('#shell').hidden = !(view === 'home' || view === 'new' || view === 'ooh' || view === 'clubs' || view === 'dates');
+  $$('.side-link[data-life]').forEach(b => b.classList.toggle('on', b.dataset.life === view));
+  if ((location.hash === '#clubs' || location.hash === '#dates') && location.hash.slice(1) !== view) history.replaceState(null, '', location.pathname + location.search);
   $$('#bottom-nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === view));
   $('#ooh-link')?.classList.toggle('on', view === 'ooh');
   document.body.dataset.view = view;
@@ -320,6 +322,7 @@ function renderHome() {
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
   for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '' }), el('span', { text: c.name }), c.isNew ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
   renderProjectGrid();
+  if (typeof Life !== 'undefined') Life.homeStrip(); // dates and club days coming up
 }
 function renderProjectGrid() {
   const q = ($('#proj-search').value || '').trim().toLowerCase(), sort = $('#proj-sort').value, F_ = App.filter;
@@ -371,7 +374,7 @@ const POPULAR = ['cal-month', 'invite', 'bifold', 'menu', 'placecard', 'jarlabel
 const NP = { mode: 'new', picked: [], cat: 'popular', style: 'garden', set: null, details: null };
 
 function openNew(mode = 'new', cat, coll = null) {
-  NP.coll = coll;
+  NP.coll = coll; NP.link = null; // a club or an important date sets this after opening (js/clubs-dates.js)
   // choose a theme first, then what to make in it; coming from a format goes straight to the pieces
   Object.assign(NP, { step: mode === 'new' && !cat ? 'theme' : 'pieces', themed: mode === 'add', mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
   show('new');
@@ -487,7 +490,7 @@ function createFromNew() {
     const ev = Object.fromEntries(Object.entries(NP.event || {}).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
     if (Object.keys(ev).length) { NP.details = { ...(NP.details || {}), event: ev }; trackEd('event_details_added', { fields: Object.keys(ev).length }); }
     const name = $('#np-name').value.trim() || (ev.occasion ? ev.occasion[0].toUpperCase() + ev.occasion.slice(1) : '') || NP.set?.name || 'Untitled project';
-    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, theme: NP.style !== 'blank' ? NP.style : undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)) };
+    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, theme: NP.style !== 'blank' ? NP.style : undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)), ...(NP.link || {}) };
     App.projects.push(p); Store.save(p);
     track('template_picked', { template: NP.set?.id || NP.style, look: NP.style, pieces: NP.picked.length, from: NP.set ? 'ready-made set' : 'new project' });
     NP.picked.forEach(f => trackPremium('format', f, 'new project')); trackPremium('look', NP.style, 'new project');
@@ -1981,9 +1984,10 @@ async function boot() {
   $('#new-back').onclick = () => NP.step === 'pieces' && NP.themed && NP.mode === 'new' ? (NP.step = 'theme', renderNew(), window.scrollTo(0, 0)) : NP.mode === 'add' && App.piece ? openEditor() : renderHome();
   $('#np-create').onclick = createFromNew;
   $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };
-  $('#bell-btn').onclick = () => toast('You’re all caught up. New templates arrive here.');
+  $('#bell-btn').onclick = () => typeof Life !== 'undefined' ? Life.bell() : toast('You’re all caught up. New templates arrive here.');
+  $('#side-clubs').onclick = () => Life.openClubs(); $('#side-dates').onclick = () => Life.openDates();
   $('#acct-btn').onclick = e => accountMenu(e.currentTarget);
-  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : accountMenu(b));
+  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : accountMenu(b));
   $('#ooh-link').onclick = () => { location.hash = 'ooh-butter'; openOohButter(); };
   $('#proj-search').oninput = renderProjectGrid; $('#proj-sort').onchange = renderProjectGrid;
   $$('[data-go="home"]').forEach(b => b.onclick = () => goHome());
