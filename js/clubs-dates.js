@@ -1,0 +1,431 @@
+/* Letterstage Studio — two tabs beside "Your projects":
+   Clubs: the clubs someone runs or belongs to (a mail club, pen pals, a supper club, a book club…),
+   each with its people, its next date and the pieces it needs, made in the normal studio.
+   Important dates: birthdays, anniversaries and holidays to remember, with what to send for each and
+   when to start. Letterstage reminds them with the bell, a line on the studio home and, if they like,
+   their own calendar (a .ics file with alarms). Everything is kept in this browser, like collections. */
+
+const Life = (() => {
+  const CLUB_KEY = 'letterstage.clubs.v1', DATE_KEY = 'letterstage.dates.v1';
+  const read = k => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { toast('Couldn’t save in this browser. Its storage may be full.'); return false; } };
+
+  /* ---------- kinds of club ---------- */
+  const KINDS = {
+    mail: { name: 'Mail club', blurb: 'A letter, a print and a postcard in the post each month', art: 'mailclub', style: 'poppy', every: 'month', when: 'Post day', make: 'Make this month’s set', set: () => COLLECTIONS.find(c => c.id === 'mail-club')?.formats || ['letter', 'postcard', 'envelope'] },
+    penpal: { name: 'Pen pals', blurb: 'Letters back and forth with a friend or a few', art: 'wrap', style: 'provence', every: 'month', when: 'Letters due', make: 'Write a letter', set: () => ['letter', 'envelope', 'postcard', 'stampsticker'] },
+    swap: { name: 'Card swap', blurb: 'Everyone makes cards, then you trade them', art: 'cards', style: 'blossom', every: 'quarter', when: 'Swap day', make: 'Make swap cards', set: () => ['bifold', 'postcard', 'envelope', 'tag'] },
+    supper: { name: 'Supper club', blurb: 'Take turns hosting dinner at home', art: 'table', style: 'garden', every: 'month', when: 'Next supper', make: 'Set the table', set: () => ['invite', 'menu', 'placecard', 'tablenumber'] },
+    book: { name: 'Book club', blurb: 'Read the same book, then meet to talk', art: 'editorial', style: 'atelier', every: 'month', when: 'Next meeting', make: 'Make bookmarks and the invite', set: () => ['bookmark', 'invite', 'newsletter'] },
+    craft: { name: 'Craft night', blurb: 'Make jars, cards and journals together', art: 'gifting', style: 'folkmarket', every: 'month', when: 'Next night', make: 'Make the night’s pieces', set: () => ['invite', 'nametag', 'jarlabel', 'recipe'] },
+    other: { name: 'Another club', blurb: 'Garden, choir, running, school: any group', art: 'desk', style: 'citrus', every: 'month', when: 'Next meet-up', make: 'Make pieces', set: () => ['invite', 'nametag', 'newsletter'] },
+  };
+  const KIND_ORDER = ['mail', 'penpal', 'swap', 'supper', 'book', 'craft', 'other'];
+  const EVERY = [['week', 'Every week'], ['2weeks', 'Every two weeks'], ['month', 'Every month'], ['quarter', 'Every three months'], ['year', 'Every year'], ['once', 'Just once']];
+
+  /* ---------- kinds of date ---------- */
+  const DKINDS = {
+    birthday: { name: 'Birthday', send: ['bifold', 'envelope'], style: 'blossom', what: 'card', greet: 'happy birthday' },
+    anniversary: { name: 'Anniversary', send: ['gatefold', 'envelope'], style: 'provence', what: 'card', greet: 'happy anniversary' },
+    holiday: { name: 'Holiday', send: ['postcard', 'envelope', 'tag'], style: 'holiday', what: 'cards' },
+    thanks: { name: 'Thank you', send: ['postcard', 'envelope'], style: 'garden', what: 'note', greet: 'thank you' },
+    other: { name: 'Something else', send: ['bifold', 'envelope'], style: 'garden', what: 'card' },
+  };
+  const SEND_CHOICES = ['bifold', 'postcard', 'gatefold', 'arch', 'butterfly', 'letter', 'tag', 'invite', 'envelope', 'stampsticker', 'wrapping'];
+  const LEADS = [[3, '3 days before'], [7, '1 week before'], [14, '2 weeks before'], [21, '3 weeks before'], [30, '1 month before']];
+  // Holidays with a fixed day, or a rule like "second Sunday in May" (Canada and the US)
+  const HOLIDAYS = [
+    { title: 'Valentine’s Day', month: 1, day: 14, style: 'blossom', send: ['bifold', 'envelope'] },
+    { title: 'Mother’s Day', rule: { month: 4, nth: 2, dow: 0 }, note: 'Canada and the US', style: 'painted', send: ['bifold', 'envelope'] },
+    { title: 'Father’s Day', rule: { month: 5, nth: 3, dow: 0 }, note: 'Canada and the US', style: 'atelier', send: ['bifold', 'envelope'] },
+    { title: 'Halloween', month: 9, day: 31, style: 'tomato', send: ['tag', 'invite'] },
+    { title: 'Christmas', month: 11, day: 25, style: 'holiday', send: ['postcard', 'envelope', 'tag'] },
+    { title: 'New Year', month: 0, day: 1, style: 'evening', send: ['postcard', 'envelope'] },
+  ];
+
+  /* ---------- dates ---------- */
+  const DAY = 864e5;
+  const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const parseISO = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const daysBetween = (a, b) => Math.round((b - a) / DAY);
+  const nthWeekday = (y, { month, nth, dow }) => { const first = new Date(y, month, 1).getDay(); return new Date(y, month, 1 + ((dow - first + 7) % 7) + (nth - 1) * 7); };
+  // a date on a given year; 29 February is kept on 28 February in other years
+  const onYear = (d, y) => d.rule ? nthWeekday(y, d.rule) : new Date(y, d.month, Math.min(d.day, new Date(y, d.month + 1, 0).getDate()));
+  function nextOf(d, from = today()) {
+    if (d.repeat === 'once') { const x = d.year ? new Date(d.year, d.month, d.day) : null; return x && x >= from ? x : null; }
+    let x = onYear(d, from.getFullYear());
+    if (x < from) x = onYear(d, from.getFullYear() + 1);
+    return x;
+  }
+  const fmtDay = (d, opts = { weekday: 'short', day: 'numeric', month: 'short' }) => d.toLocaleDateString(undefined, opts);
+  const fmtLong = d => d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const inWords = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 14 ? `in ${n} days` : n < 60 ? `in ${Math.round(n / 7)} weeks` : `in ${Math.round(n / 30.4)} months`;
+  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+
+  // a club's next date: the saved date, moved on by its rhythm until it isn't in the past
+  function clubNext(c, from = today()) {
+    let d = parseISO(c.next); if (!d) return null;
+    let guard = 0;
+    while (d < from && c.every !== 'once' && guard++ < 600) {
+      if (c.every === 'week') d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7);
+      else if (c.every === '2weeks') d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 14);
+      else d = new Date(d.getFullYear(), d.getMonth() + ({ month: 1, quarter: 3, year: 12 }[c.every] || 1), d.getDate());
+    }
+    return d < from ? null : d;
+  }
+
+  /* ---------- the list of everything coming up ---------- */
+  function upcoming(horizon = 400) {
+    const t = today(), out = [];
+    for (const d of dates()) {
+      const at = nextOf(d, t); if (!at) continue;
+      const n = daysBetween(t, at); if (n > horizon) continue;
+      const y = at.getFullYear(), sent = !!d.sent?.[y], lead = d.lead ?? 14;
+      out.push({ type: 'date', d, at, n, y, sent, due: !sent && n <= lead, made: App.projects.find(p => p.forDate === d.id && p.forYear === y) });
+    }
+    for (const c of clubs()) {
+      const at = clubNext(c, t); if (!at) continue;
+      const n = daysBetween(t, at); if (n > horizon) continue;
+      out.push({ type: 'club', c, at, n, due: n <= 7, made: App.projects.find(p => p.club === c.id && p.forDay === isoOf(at)) });
+    }
+    return out.sort((a, b) => a.at - b.at);
+  }
+  const dueNow = () => upcoming(45).filter(x => x.due && !(x.type === 'club' && x.made));
+
+  /* ---------- storage ---------- */
+  const clubs = () => read(CLUB_KEY), dates = () => read(DATE_KEY);
+  const saveClub = c => { const all = clubs().filter(x => x.id !== c.id); all.unshift(c); write(CLUB_KEY, all); };
+  const saveDate = d => { const all = dates().filter(x => x.id !== d.id); all.unshift(d); write(DATE_KEY, all); };
+
+  /* ---------- small pieces ---------- */
+  const art = key => el('img', { class: 'life-art', src: `assets/icons/cat-${key}.png`, alt: '' });
+  const thumbCache = new Map();
+  function pieceThumb(id, style, px = 120) {
+    const f = FORMAT[id]; if (!f) return null;
+    const k = `${id}:${style}:${px}`;
+    if (!thumbCache.has(k)) { try { thumbCache.set(k, thumbnail(f, buildDesign(f, STYLES[style] ? style : 'garden'), 'outside', px, false).toDataURL()); } catch { thumbCache.set(k, null); } }
+    const src = thumbCache.get(k);
+    return src ? el('img', { class: 'life-thumb', src, alt: '' }) : null;
+  }
+  const names = ids => ids.map(id => FORMAT[id]?.name).filter(Boolean);
+  const listWords = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const dateStyle = d => d.style && STYLES[d.style] ? d.style : DKINDS[d.kind]?.style || 'garden';
+  const go = hash => { if (location.hash !== '#' + hash) history.replaceState(null, '', location.pathname + location.search + '#' + hash); };
+
+  /* ---------- making pieces from a club or a date: the normal New project screen, already filled ---------- */
+  function makeFor({ formats, style, name, event, link, title, greet }) {
+    openNew('new');
+    Object.assign(NP, { step: 'pieces', themed: false, cat: 'popular', picked: formats.filter(id => FORMAT[id]), style: STYLES[style] ? style : 'garden', event: event || {}, details: greet ? { greet } : null, link });
+    $('#new-title').textContent = title || 'New project';
+    $('#np-name').value = name;
+    renderNew();
+  }
+  function makeForDate(item) {
+    const { d, at, y } = item;
+    if (item.made) { openProject(item.made); return; }
+    const kind = DKINDS[d.kind] || DKINDS.other;
+    track('date_pieces_started', { kind: d.kind });
+    makeFor({ formats: d.send?.length ? d.send : kind.send, style: dateStyle(d), name: `${d.title} ${y}`, title: `For ${d.title}`,
+      event: { occasion: d.title, date: fmtLong(at) }, link: { forDate: d.id, forYear: y }, greet: d.kind === 'holiday' ? (/christmas/i.test(d.title) ? undefined : 'happy ' + d.title.toLowerCase()) : kind.greet });
+  }
+  function makeForClub(c) {
+    const k = KINDS[c.kind] || KINDS.other, at = clubNext(c);
+    const made = at && App.projects.find(p => p.club === c.id && p.forDay === isoOf(at));
+    if (made) { openProject(made); return; }
+    track('club_pieces_started', { kind: c.kind });
+    const when = at ? (['week', '2weeks'].includes(c.every) ? fmtDay(at, { day: 'numeric', month: 'long' }) : fmtDay(at, { month: 'long', year: 'numeric' })) : '';
+    makeFor({ formats: c.formats?.length ? c.formats : k.set(), style: c.style || k.style, name: when ? `${c.name} · ${when}` : c.name, title: `For ${c.name}`,
+      event: { occasion: c.name, ...(at ? { date: fmtLong(at) } : {}), ...(c.role === 'run' && c.where ? { venue: c.where } : {}) },
+      link: { club: c.id, ...(at ? { forDay: isoOf(at) } : {}) } });
+  }
+
+  /* ---------- the dialog shared by both tabs ---------- */
+  function dialog(titleText, body, foot) {
+    let dlg = $('#life-dlg');
+    if (!dlg) { dlg = el('dialog', { id: 'life-dlg', 'aria-labelledby': 'life-dlg-title' }); document.body.append(dlg); }
+    dlg.innerHTML = '';
+    dlg.append(el('div', { class: 'dlg-head' }, [el('h2', { id: 'life-dlg-title', text: titleText }), el('button', { type: 'button', class: 'btn ghost sm', onclick: () => dlg.close(), text: 'Close' })]),
+      el('div', { class: 'life-dlg-body' }, body), foot ? el('div', { class: 'life-dlg-foot' }, foot) : null);
+    if (!dlg.open) dlg.showModal();
+    return dlg;
+  }
+  // a label for one box; a group (not a label) around chips, so a tap on the words doesn't press the first chip
+  const field = (label, input, note) => {
+    const one = input.matches?.('input, textarea, .select');
+    return el(one ? 'label' : 'div', { class: 'field', ...(one ? {} : { role: 'group', 'aria-label': label }) }, [el('span', { text: label }), input, note ? el('small', { class: 'field-note', text: note }) : null]);
+  };
+  const selectBox = (opts, value, label) => el('div', { class: 'select' }, [el('select', { 'aria-label': label }, opts.map(([v, l]) => { const o = el('option', { value: v, text: l }); if (String(v) === String(value)) o.selected = true; return o; }))]);
+  function chipPick(items, picked, multi, onChange) {
+    const box = el('div', { class: 'life-chips', role: multi ? 'group' : 'radiogroup' });
+    const draw = () => { box.innerHTML = ''; for (const [v, l] of items) { const on = multi ? picked.includes(v) : picked[0] === v; box.append(el('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => {
+      if (multi) { const i = picked.indexOf(v); i >= 0 ? picked.splice(i, 1) : picked.push(v); } else picked.splice(0, picked.length, v);
+      draw(); onChange && onChange(v);
+    }, text: l })); } };
+    draw(); return box;
+  }
+
+  /* ======================================================================
+     Clubs tab
+     ====================================================================== */
+  function clubForm(c0 = {}, kindId) {
+    const isNew = !c0.id, c = { id: pid(), members: [], ...clone(c0) };
+    c.kind = c.kind || kindId || 'mail';
+    c.role = c.role || (c.kind === 'mail' ? 'run' : 'member');
+    const kind = [c.kind];
+    const name = el('input', { type: 'text', value: c.name || '', placeholder: 'e.g. The Paper Garden', maxlength: 60, autocomplete: 'off' });
+    const role = [c.role];
+    const every = selectBox(EVERY, c.every || KINDS[c.kind].every, 'How often');
+    const next = el('input', { type: 'date', value: c.next || isoOf(new Date(today().getFullYear(), today().getMonth() + 1, 1)) });
+    const where = el('input', { type: 'text', value: c.where || '', placeholder: 'Optional: a home, a café, by post', maxlength: 80 });
+    const people = el('textarea', { rows: 3, placeholder: 'One name per line, or separated by commas' }); people.value = (c.members || []).join('\n');
+    const note = el('textarea', { rows: 2, placeholder: 'Optional: this month’s book, the theme, who’s hosting' }); note.value = c.note || '';
+    const kindChips = chipPick(KIND_ORDER.map(k => [k, KINDS[k].name]), kind, false, k => { if (!c0.every) every.querySelector('select').value = KINDS[k].every; });
+    const save = () => {
+      const nm = name.value.trim();
+      if (!nm) { name.focus(); name.setAttribute('aria-invalid', 'true'); toast('Give the club a name first.'); return; }
+      Object.assign(c, { kind: kind[0], name: nm, role: role[0], every: every.querySelector('select').value, next: next.value || null, where: where.value.trim() || undefined,
+        members: people.value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).slice(0, 200), note: note.value.trim() || undefined, updatedAt: Date.now() });
+      if (isNew) { c.createdAt = Date.now(); c.style = KINDS[c.kind].style; track('club_added', { kind: c.kind, role: c.role }); }
+      saveClub(c); $('#life-dlg').close(); openClubs(); toast(isNew ? `Added ${c.name} to your clubs` : 'Saved');
+    };
+    dialog(isNew ? 'Add a club' : `Edit ${c.name}`, [
+      el('p', { class: 'new-sub', text: 'Add a club you run, or one you belong to. Kept in this browser, like your projects.' }),
+      field('What kind of club', kindChips),
+      field('Club name', name),
+      field('You…', chipPick([['run', 'Run this club'], ['member', 'Belong to it']], role, false)),
+      el('div', { class: 'life-2col' }, [field('Next date', next, 'Post day, swap day or the next meet-up'), field('How often', every)]),
+      field('Where', where),
+      field('People in the club', people, 'Names only. They’re used for place cards and name tags, and stay in this browser.'),
+      field('Notes', note),
+    ], [isNew ? null : el('button', { type: 'button', class: 'btn ghost', onclick: () => removeClub(c), text: c.role === 'run' ? 'Delete club' : 'Leave club' }), el('span', { class: 'grow' }),
+      el('button', { type: 'button', class: 'btn', onclick: save, text: isNew ? 'Add club' : 'Save' })]);
+    if (isNew) name.focus();
+  }
+  function removeClub(c) {
+    const all = clubs(), i = all.findIndex(x => x.id === c.id); if (i < 0) return;
+    all.splice(i, 1); write(CLUB_KEY, all); $('#life-dlg')?.open && $('#life-dlg').close(); openClubs();
+    toast(`Removed ${c.name}`, { label: 'Undo', fn: () => { const a = clubs(); a.splice(i, 0, c); write(CLUB_KEY, a); openClubs(); } });
+  }
+  function clubDetail(c) {
+    const k = KINDS[c.kind] || KINDS.other, at = clubNext(c), mine = App.projects.filter(p => p.club === c.id).sort((a, b) => b.updatedAt - a.updatedAt);
+    const later = []; if (at) { let d = at; for (let i = 0; i < 3 && d; i++) { later.push(d); d = c.every === 'once' ? null : clubNext(c, new Date(d.getTime() + DAY)); } }
+    dialog(c.name, [
+      el('div', { class: 'club-hero' }, [art(k.art), el('div', {}, [el('p', { class: 'club-kind', text: `${k.name} · ${c.role === 'run' ? 'You run it' : 'You’re a member'}` }), c.note ? el('p', { class: 'new-sub', text: c.note }) : null])]),
+      el('h3', { class: 'life-h3', text: 'Coming up' }),
+      later.length ? el('ul', { class: 'club-dates' }, later.map(d => el('li', {}, [el('b', { text: fmtDay(d, { weekday: 'short', day: 'numeric', month: 'long' }) }), el('span', { text: `${k.when} · ${inWords(daysBetween(today(), d))}` })]))) : el('p', { class: 'new-sub', text: 'No date set. Edit the club to add one.' }),
+      el('h3', { class: 'life-h3', text: `People (${c.members?.length || 0})` }),
+      c.members?.length ? el('div', { class: 'life-people' }, c.members.map(m => el('span', { class: 'person', text: m }))) : el('p', { class: 'new-sub', text: 'No names yet.' }),
+      el('h3', { class: 'life-h3', text: `Projects for this club (${mine.length})` }),
+      mine.length ? el('div', { class: 'club-projs' }, mine.map(p => el('button', { type: 'button', class: 'club-proj', onclick: () => { $('#life-dlg').close(); openProject(p); } }, [
+        p.pieces.some(x => x.design) ? el('img', { src: flatLay(p, 260, 195), alt: '' }) : el('span', { class: 'proj-empty', text: 'No pieces yet' }), el('b', { text: p.name }), el('small', { text: ago(p.updatedAt) })]))) : el('p', { class: 'new-sub', text: 'Nothing made yet.' }),
+    ], [el('button', { type: 'button', class: 'btn ghost', onclick: () => clubForm(c), text: 'Edit club' }), el('span', { class: 'grow' }),
+      el('button', { type: 'button', class: 'btn', onclick: () => { $('#life-dlg').close(); makeForClub(c); }, text: k.make })]);
+  }
+  function clubCard(c) {
+    const k = KINDS[c.kind] || KINDS.other, at = clubNext(c), n = at ? daysBetween(today(), at) : null;
+    const made = at && App.projects.find(p => p.club === c.id && p.forDay === isoOf(at)), count = App.projects.filter(p => p.club === c.id).length;
+    const dots = el('button', { type: 'button', class: 'dots', 'aria-label': `More for ${c.name}`, text: '•••' });
+    dots.onclick = e => { e.stopPropagation(); popMenu(dots, [['Open club', () => clubDetail(c)], ['Edit club', () => clubForm(c)], [c.role === 'run' ? 'Delete club' : 'Leave club', () => removeClub(c), 'danger']]); };
+    const people = c.members || [];
+    return el('article', { class: 'club-card', tabindex: 0, onclick: () => clubDetail(c), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) clubDetail(c); } }, [
+      el('div', { class: 'club-top' }, [art(k.art), el('div', { class: 'club-txt' }, [el('h3', { text: c.name }), el('p', { class: 'club-kind' }, [k.name, el('i', { class: 'pill soft', text: c.role === 'run' ? 'You run it' : 'Member' })])]), dots]),
+      el('dl', { class: 'club-facts' }, [
+        el('div', {}, [el('dt', { text: k.when }), el('dd', { text: at ? `${fmtDay(at)} · ${inWords(n)}` : 'No date yet' })]),
+        el('div', {}, [el('dt', { text: 'People' }), el('dd', { text: people.length ? listWords(people.length > 3 ? [...people.slice(0, 2), `${people.length - 2} more`] : people) : 'Just you so far' })]),
+        el('div', {}, [el('dt', { text: 'Projects' }), el('dd', { text: count ? `${count} made` : 'None yet' })]),
+      ]),
+      el('div', { class: 'club-acts' }, [el('button', { type: 'button', class: 'btn sm', onclick: e => { e.stopPropagation(); makeForClub(c); }, text: made ? 'Open this month’s pieces' : k.make })]),
+    ]);
+  }
+  function openClubs() {
+    show('clubs'); go('clubs'); refreshBadges();
+    const v = $('#view-clubs'), list = clubs(); v.innerHTML = '';
+    const order = { run: 0, member: 1 };
+    list.sort((a, b) => (order[a.role] - order[b.role]) || ((clubNext(a)?.getTime() ?? 9e15) - (clubNext(b)?.getTime() ?? 9e15)));
+    v.append(
+      el('header', { class: 'home-head' }, [el('h1', { class: 'title studio-title', text: 'Your clubs' }), el('span', { class: 'grow' }), el('button', { type: 'button', class: 'btn', onclick: () => clubForm(), text: '+ Add a club' })]),
+      el('p', { class: 'life-lede', text: 'Every club you run or belong to, with its people, its next date and the pieces it needs.' }),
+      list.length ? el('div', { class: 'club-grid' }, list.map(clubCard)) : el('div', { class: 'life-empty' }, [art('mailclub'), el('div', {}, [el('h2', { text: 'No clubs yet' }), el('p', { text: 'Add a mail club you run, the pen pals you write to or the supper club you go to. Then make each month’s pieces from here.' })])]),
+      el('h2', { class: 'proj-h life-sec', text: list.length ? 'Start or add another club' : 'Pick a kind of club' }),
+      el('div', { class: 'kind-grid' }, KIND_ORDER.map(id => { const k = KINDS[id]; return el('button', { type: 'button', class: 'kind-tile', onclick: () => clubForm({}, id) }, [art(k.art), el('b', { text: k.name }), el('small', { text: k.blurb })]); })),
+      el('p', { class: 'life-note' }, ['Want Letterstage to handle subscribers, printing and posting for a mail club? ', el('a', { href: 'mail-club/', text: 'Join the Mail Club waitlist →' })]),
+    );
+  }
+
+  /* ======================================================================
+     Important dates tab
+     ====================================================================== */
+  function dateForm(d0 = {}, preset) {
+    const isNew = !d0.id, d = { id: pid(), kind: 'birthday', repeat: 'yearly', lead: 14, ...clone(d0), ...(preset || {}) };
+    const kind = [d.kind], send = [...(d.send || DKINDS[d.kind].send)];
+    const title = el('input', { type: 'text', value: d.title || '', placeholder: 'e.g. Mum’s birthday', maxlength: 60, autocomplete: 'off' });
+    const t = today();
+    const day = selectBox(Array.from({ length: 31 }, (_, i) => [i + 1, i + 1]), d.day || t.getDate(), 'Day');
+    const month = selectBox(Array.from({ length: 12 }, (_, i) => [i, new Date(2027, i, 1).toLocaleDateString(undefined, { month: 'long' })]), d.month ?? t.getMonth(), 'Month');
+    const year = el('input', { type: 'text', inputmode: 'numeric', value: d.year || '', placeholder: 'Optional', maxlength: 4, 'aria-label': 'Year' });
+    const repeat = [d.repeat];
+    const lead = selectBox(LEADS, d.lead, 'Remind me');
+    const note = el('textarea', { rows: 2, placeholder: 'Optional: an address, a gift idea, what you wrote last year' }); note.value = d.note || '';
+    const sendBox = el('div');
+    const drawSend = () => { sendBox.innerHTML = ''; sendBox.append(chipPick(SEND_CHOICES.filter(id => FORMAT[id]).map(id => [id, FORMAT[id].name]), send, true)); };
+    drawSend();
+    const kindChips = chipPick(Object.entries(DKINDS).map(([k, v]) => [k, v.name]), kind, false, k => { if (isNew && !preset) { send.splice(0, send.length, ...DKINDS[k].send); drawSend(); } });
+    const ruled = !!d.rule;
+    const save = () => {
+      const tt = title.value.trim();
+      if (!tt) { title.focus(); title.setAttribute('aria-invalid', 'true'); toast('Say what the date is for first.'); return; }
+      const yr = parseInt(year.value, 10);
+      const rep = repeat[0];
+      if (rep === 'once' && !(yr > 1900)) { year.focus(); toast('Add the year for a date that happens once.'); return; }
+      if (!send.length) { toast('Pick at least one thing to send.'); return; }
+      Object.assign(d, { kind: kind[0], title: tt, repeat: rep, lead: +lead.querySelector('select').value, send: [...send], note: note.value.trim() || undefined, updatedAt: Date.now() });
+      if (!ruled) Object.assign(d, { day: +day.querySelector('select').value, month: +month.querySelector('select').value, year: yr > 1900 && yr < 2200 ? yr : undefined });
+      if (isNew) { d.createdAt = Date.now(); track('date_added', { kind: d.kind, preset: !!preset }); }
+      saveDate(d); $('#life-dlg').close(); openDates(); toast(isNew ? `Saved ${d.title}` : 'Saved');
+    };
+    dialog(isNew ? 'Add a date to remember' : `Edit ${d.title}`, [
+      field('What it is', title),
+      field('Kind of date', kindChips),
+      ruled ? el('p', { class: 'new-sub', text: `${d.title} moves each year (${ord(d.rule.nth)} ${new Date(2024, 0, 7 + d.rule.dow).toLocaleDateString(undefined, { weekday: 'long' })} of ${new Date(2027, d.rule.month, 1).toLocaleDateString(undefined, { month: 'long' })}${d.note ? ', ' + d.note : ''}). Letterstage works out the day.` })
+        : el('div', { class: 'life-3col' }, [field('Day', day), field('Month', month), field('Year', year, 'Shows their age or how many years')]),
+      ruled ? null : field('Repeats', chipPick([['yearly', 'Every year'], ['once', 'Just once']], repeat, false)),
+      field('What you’ll send', sendBox, 'Letterstage starts these pieces for you, in a look to match.'),
+      field('Remind me', lead, 'The bell and your studio home show it from then. Allow time for the post.'),
+      field('Notes', note),
+    ], [isNew ? null : el('button', { type: 'button', class: 'btn ghost', onclick: () => removeDate(d), text: 'Delete date' }), el('span', { class: 'grow' }),
+      el('button', { type: 'button', class: 'btn', onclick: save, text: isNew ? 'Save date' : 'Save' })]);
+    if (isNew && !preset) title.focus();
+  }
+  function removeDate(d) {
+    const all = dates(), i = all.findIndex(x => x.id === d.id); if (i < 0) return;
+    all.splice(i, 1); write(DATE_KEY, all); $('#life-dlg')?.open && $('#life-dlg').close(); openDates();
+    toast(`Deleted ${d.title}`, { label: 'Undo', fn: () => { const a = dates(); a.splice(i, 0, d); write(DATE_KEY, a); openDates(); } });
+  }
+  function markSent(item, on = true) {
+    const d = dates().find(x => x.id === item.d.id); if (!d) return;
+    d.sent = { ...(d.sent || {}) }; if (on) d.sent[item.y] = true; else delete d.sent[item.y];
+    saveDate(d); if (on) track('date_marked_sent', { kind: d.kind });
+    openDates(); if (on) toast(`Marked ${d.title} as sent`, { label: 'Undo', fn: () => markSent(item, false) });
+  }
+
+  function dateRow(item) {
+    if (item.type === 'club') {
+      const { c, at, n } = item, k = KINDS[c.kind] || KINDS.other;
+      return el('article', { class: 'date-row club-row' + (item.due ? ' due' : '') }, [
+        el('div', { class: 'date-badge' }, [el('b', { text: at.getDate() }), el('small', { text: fmtDay(at, { month: 'short' }) })]),
+        el('div', { class: 'date-txt' }, [el('h3', {}, [c.name, el('i', { class: 'pill soft', text: 'Club' })]), el('p', { text: `${k.when} · ${fmtDay(at, { weekday: 'long' })} · ${inWords(n)}` })]),
+        art(k.art),
+        el('div', { class: 'date-acts' }, [el('button', { type: 'button', class: 'btn sm' + (item.made ? ' ghost' : ''), onclick: () => makeForClub(c), text: item.made ? 'Open pieces' : 'Make pieces' })]),
+      ]);
+    }
+    const { d, at, n, y, sent, made } = item, k = DKINDS[d.kind] || DKINDS.other;
+    const lead = d.lead ?? 14, startOn = new Date(at.getTime() - lead * DAY);
+    const age = d.year && d.repeat !== 'once' && y - d.year > 0 ? (d.kind === 'birthday' ? `Turns ${y - d.year}` : d.kind === 'anniversary' ? `${ord(y - d.year)} anniversary` : null) : null;
+    const status = sent ? 'Sent' : item.due ? (n === 0 ? 'It’s today' : 'Time to make it') : `Reminder on ${fmtDay(startOn, { day: 'numeric', month: 'short' })}`;
+    const dots = el('button', { type: 'button', class: 'dots', 'aria-label': `More for ${d.title}`, text: '•••' });
+    dots.onclick = () => popMenu(dots, [['Edit date', () => dateForm(d)], [sent ? 'Not sent yet' : 'Mark as sent', () => markSent(item, !sent)], ['Delete date', () => removeDate(d), 'danger']]);
+    return el('article', { class: 'date-row' + (item.due ? ' due' : '') + (sent ? ' sent' : '') }, [
+      el('div', { class: 'date-badge' }, [el('b', { text: at.getDate() }), el('small', { text: fmtDay(at, { month: 'short' }) })]),
+      el('div', { class: 'date-txt' }, [el('h3', {}, [d.title, el('i', { class: 'pill soft', text: k.name })]),
+        el('p', { text: [age, `${fmtDay(at, { weekday: 'long' })} · ${inWords(n)}`].filter(Boolean).join(' · ') }),
+        el('p', { class: 'date-send' }, [el('span', { text: `Send: ${listWords(names(d.send || k.send))}` }), el('span', { class: 'date-status' + (item.due ? ' on' : ''), text: status })])]),
+      pieceThumb((d.send || k.send)[0], dateStyle(d)),
+      el('div', { class: 'date-acts' }, [
+        sent ? el('span', { class: 'sent-tick', text: '✓ Sent' }) : el('button', { type: 'button', class: 'btn sm' + (made ? ' ghost' : ''), onclick: () => makeForDate(item), text: made ? 'Open the ' + k.what : 'Make the ' + k.what }),
+        !sent && made ? el('button', { type: 'button', class: 'link', onclick: () => markSent(item), text: 'Mark as sent' }) : null, dots]),
+    ]);
+  }
+
+  function openDates() {
+    show('dates'); go('dates'); refreshBadges();
+    const v = $('#view-dates'); v.innerHTML = '';
+    const all = upcoming(), due = all.filter(x => x.due && !x.sent), rest = all.filter(x => !due.includes(x));
+    const have = new Set(dates().map(d => d.title));
+    const groups = new Map();
+    for (const x of rest) { const k = fmtDay(x.at, { month: 'long', year: 'numeric' }); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+    const past = dates().filter(d => d.repeat === 'once' && !nextOf(d));
+    v.append(
+      el('header', { class: 'home-head' }, [el('h1', { class: 'title studio-title', text: 'Important dates' }), el('span', { class: 'grow' }),
+        all.length ? el('button', { type: 'button', class: 'btn ghost life-ics', onclick: downloadICS, text: 'Add to my calendar' }) : null,
+        el('button', { type: 'button', class: 'btn', onclick: () => dateForm(), text: '+ Add a date' })]),
+      el('p', { class: 'life-lede', text: 'Birthdays, anniversaries and holidays, with what to send for each. Letterstage reminds you in time to make it and post it.' }),
+      due.length ? el('section', { class: 'date-sec due-sec' }, [el('h2', { class: 'proj-h', text: `To make now (${due.length})` }), ...due.map(dateRow)]) : null,
+      ...[...groups].map(([m, xs]) => el('section', { class: 'date-sec' }, [el('h2', { class: 'month-h', text: m }), ...xs.map(dateRow)])),
+      !all.length ? el('div', { class: 'life-empty' }, [art('cards'), el('div', {}, [el('h2', { text: 'Nothing saved yet' }), el('p', { text: 'Add the birthdays and anniversaries you never want to miss. Each one says what to send and reminds you in time to post it.' })])]) : null,
+      el('h2', { class: 'proj-h life-sec', text: 'Add a holiday' }),
+      el('div', { class: 'life-chips holiday-chips' }, HOLIDAYS.map(h => {
+        const on = have.has(h.title);
+        return el('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), disabled: on || null, onclick: () => dateForm({}, { kind: 'holiday', title: h.title, month: h.month, day: h.day, rule: h.rule, note: h.note, style: h.style, send: h.send, lead: 21 }), text: (on ? '✓ ' : '+ ') + h.title });
+      })),
+      past.length ? el('details', { class: 'life-past' }, [el('summary', { text: `Past dates (${past.length})` }), ...past.map(d => el('p', {}, [`${d.title}, ${new Date(d.year, d.month, d.day).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })} `, el('button', { type: 'button', class: 'link', onclick: () => removeDate(d), text: 'Delete' })]))]) : null,
+      all.length ? el('p', { class: 'life-note', text: 'Reminders show on the bell and your studio home while Letterstage is open. “Add to my calendar” puts every date in your own calendar, with an alert on the reminder day.' }) : null,
+    );
+  }
+
+  /* ---------- .ics for their own calendar: each date repeats, with an alert on the reminder day ---------- */
+  function downloadICS() {
+    const esc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    const ymd = d => isoOf(d).replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Letterstage//Important dates//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Letterstage dates'];
+    const ev = (uid, start, title, rrule, lead, what) => {
+      const end = new Date(start.getTime() + DAY);
+      L.push('BEGIN:VEVENT', `UID:${uid}@letterstage.com`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(start)}`, `DTEND;VALUE=DATE:${ymd(end)}`, `SUMMARY:${esc(title)}`);
+      if (rrule) L.push(`RRULE:${rrule}`);
+      L.push(`DESCRIPTION:${esc(what + ' Make it at letterstage.com')}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:-P${lead}D`, `DESCRIPTION:${esc(title + ': ' + what)}`, 'END:VALARM', 'END:VEVENT');
+    };
+    const DOW = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    for (const d of dates()) {
+      const at = nextOf(d); if (!at) continue;
+      const k = DKINDS[d.kind] || DKINDS.other;
+      const rrule = d.repeat === 'once' ? null : d.rule ? `FREQ=YEARLY;BYMONTH=${d.rule.month + 1};BYDAY=${d.rule.nth}${DOW[d.rule.dow]}` : 'FREQ=YEARLY';
+      ev(d.id, at, d.title, rrule, d.lead ?? 14, `Send: ${listWords(names(d.send || k.send))}.`);
+    }
+    for (const c of clubs()) {
+      const at = clubNext(c); if (!at) continue;
+      const k = KINDS[c.kind] || KINDS.other;
+      const rrule = { week: 'FREQ=WEEKLY', '2weeks': 'FREQ=WEEKLY;INTERVAL=2', month: 'FREQ=MONTHLY', quarter: 'FREQ=MONTHLY;INTERVAL=3', year: 'FREQ=YEARLY' }[c.every] || null;
+      ev('club-' + c.id, at, `${c.name}: ${k.when.toLowerCase()}`, rrule, 7, `${k.make}.`);
+    }
+    L.push('END:VCALENDAR');
+    const a = el('a', { href: URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar' })), download: 'letterstage-dates.ics' });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    track('dates_calendar_downloaded', { dates: dates().length, clubs: clubs().length });
+    toast('Downloaded. Open the file to add the dates to your calendar.');
+  }
+
+  /* ---------- reminders: the bell, the sidebar counts and a line on the studio home ---------- */
+  function refreshBadges() {
+    const due = dueNow(), bell = $('#bell-btn');
+    if (bell) { bell.querySelector('.bell-dot')?.remove(); if (due.length) bell.append(el('span', { class: 'bell-dot', text: due.length > 9 ? '9+' : due.length })); bell.setAttribute('aria-label', due.length ? `Notifications: ${due.length} date${due.length === 1 ? '' : 's'} coming up` : 'Notifications'); }
+    const set = (sel, n) => { const b = $(sel); if (!b) return; b.querySelector('.count')?.remove(); if (n) b.append(el('span', { class: 'count', text: n })); };
+    set('#side-clubs', clubs().length); set('#side-dates', due.filter(x => x.type === 'date').length || '');
+  }
+  function homeStrip() {
+    refreshBadges();
+    const box = $('#life-strip'); if (!box) return;
+    box.innerHTML = ''; const due = dueNow(); box.hidden = !due.length || !!App.filter;
+    if (!due.length) return;
+    const x = due[0], title = x.type === 'club' ? x.c.name : x.d.title;
+    const what = x.type === 'club' ? `${(KINDS[x.c.kind] || KINDS.other).when.toLowerCase()} is ${inWords(x.n)}` : `is ${inWords(x.n)}`;
+    box.append(el('span', { class: 'ls-bell', 'aria-hidden': 'true', text: '✉' }),
+      el('p', {}, [el('b', { text: title }), ` ${what}.`, due.length > 1 ? el('span', { class: 'ls-more', text: ` ${due.length - 1} more coming up.` }) : null]),
+      el('button', { type: 'button', class: 'btn sm', onclick: () => x.type === 'club' ? makeForClub(x.c) : makeForDate(x), text: x.made ? 'Open it' : x.type === 'club' ? 'Make pieces' : `Make the ${(DKINDS[x.d.kind] || DKINDS.other).what}` }),
+      el('button', { type: 'button', class: 'link', onclick: openDates, text: 'See all dates' }));
+  }
+  function bell() {
+    const due = dueNow();
+    if (due.length) openDates(); else toast(dates().length || clubs().length ? 'You’re all caught up. Nothing to make in the next few weeks.' : 'You’re all caught up. Save birthdays in Important dates and they’ll show here.');
+  }
+
+  return { openClubs, openDates, homeStrip, bell, refreshBadges, upcoming, dueNow, clubs, dates, nextOf, clubNext };
+})();
+
+// links into the tabs: letterstage.com/#clubs and /#dates
+(function lifeRoutes() {
+  const go = () => { Life.refreshBadges(); if (location.hash === '#clubs') Life.openClubs(); else if (location.hash === '#dates') Life.openDates(); };
+  const ready = () => document.body.classList.contains('ready');
+  if (ready()) go();
+  else { const t = setInterval(() => { if (ready()) { clearInterval(t); go(); } }, 100); setTimeout(() => clearInterval(t), 20000); }
+  window.addEventListener('hashchange', () => setTimeout(go, 60)); // after the editor has closed itself
+})();
