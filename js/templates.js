@@ -447,6 +447,8 @@ function carryOver(oldD, newD, oldKey, newKey) {
       if (it.slot == null) { const c = JSON.parse(JSON.stringify(it)); if (ink0 && ink1 && c.color && c.color.toLowerCase() === ink0.toLowerCase()) c.color = ink1; items.push(c); continue; }
       const n = bySlot[it.slot];
       if (n && n.type === 'text' && it.type === 'text' && it.orig != null && it.text !== it.orig) n.text = it.text;
+      if (n && n.type === 'wordgrid' && it.type === 'wordgrid') Object.assign(n, { words: it.words, n: it.n, seed: it.seed });
+      if (n && n.wordlist && it.wordlist) n.text = it.text;
     }
   }
   return newD;

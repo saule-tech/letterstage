@@ -277,6 +277,47 @@
   .fmt-tile { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 10px; display: grid; justify-items: center; gap: 6px; text-align: center; transition: border-color .15s, box-shadow .15s; }
   .fmt-tile .fp { background: var(--workspace); border-radius: 9px; }
   .fmt-tile:hover { border-color: var(--line-strong); }
+  /* format tiles: picking and the photo preview are two separate controls */
+  .fmt-pick { display: grid; justify-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; border-radius: 9px; }
+  .pv-media { position: relative; }
+  .pv-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; opacity: 0; transition: opacity .3s ease-in-out; pointer-events: none; z-index: 2; }
+  .pv-photo:not([src]) { visibility: hidden; }
+  .pv-on .pv-photo { opacity: 1; }
+  /* Safari draws the folding 3D model above anything layered on it, whatever its z-index, so the model fades out under the photo */
+  .pv-media > :not(.pv-photo) { transition: opacity .3s ease-in-out, visibility 0s; }
+  .pv-on .pv-media > :not(.pv-photo) { opacity: 0; visibility: hidden; transition: opacity .3s ease-in-out, visibility 0s .3s; }
+  .cg-pic { display: grid; place-items: center; height: 84px; width: 120px; border-radius: 8px; overflow: hidden; }
+  .cg-item { position: relative; }
+  .cg-item .pv-btn { top: -6px; left: -2px; }
+  .pv-sheet { position: fixed; inset: 0; z-index: 9000; background: rgba(20,24,40,.72); display: grid; place-items: center; padding: 16px; }
+  .pv-sheet figure { margin: 0; max-width: min(720px, 100%); background: var(--paper, #fff); border-radius: 14px; overflow: hidden; }
+  .pv-sheet img { display: block; width: 100%; height: auto; }
+  .pv-sheet figcaption { padding: 10px 14px; font-size: 14px; }
+  .pv-close { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: #fff; color: var(--cobalt); font: 600 15px/1 Inter, system-ui, sans-serif; }
+  .pv-close:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+  .fmt-tile.pv-on, .fmt-tile:has(.pv-btn[aria-pressed="true"]) { border-color: var(--cobalt); }
+  .coll-wrap { position: relative; display: grid; }
+  .coll-wrap.pv-on .coll { box-shadow: 0 0 0 1.5px var(--cobalt); }
+  .coll-wrap.has-photo .coll:hover { transform: none; }
+  .pv-btn { position: absolute; top: 2px; left: 2px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; padding: 0; z-index: 3; color: var(--cobalt); cursor: pointer; border-radius: 50%; transform: translate3d(0, 0, 10px); }
+  .pv-btn svg { width: 30px; height: 30px; padding: 5px; box-sizing: border-box; background: rgba(255,255,255,.94); border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+  .pv-btn[aria-pressed="true"] svg { background: var(--cobalt); color: var(--paper); box-shadow: none; }
+  .pv-btn[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .pv-photo, .pv-media > :not(.pv-photo), .pv-on .pv-media > :not(.pv-photo) { transition: none; } }
+  /* Food gifts: quieter filters, finishing touches, measurements */
+  .sub-pills { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sub-pills::-webkit-scrollbar { display: none; }
+  .pill { flex: none; white-space: nowrap; border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 12px; min-height: 34px; font: inherit; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  .pill.on { color: var(--cobalt); border-color: var(--cobalt); background: #fff; }
+  .complete-gift { margin: 18px 0 6px; padding: 16px; background: var(--card); border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
+  .complete-gift .new-sub { margin-bottom: 10px; }
+  .cg-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .cg-item { flex: none; width: 132px; display: grid; justify-items: center; gap: 4px; text-align: center; }
+  .cg-item img { height: 84px; max-width: 120px; object-fit: contain; }
+  .cg-item b { font-size: 13px; font-weight: 500; } .cg-item small { color: var(--muted); font-size: 11.5px; }
+  .cg-foot { margin-top: 12px; gap: 16px; align-items: center; }
+  .field.measure .mm-in { display: flex; align-items: center; gap: 6px; } .field.measure input { width: 96px; }
+  .sheets figure.tiled canvas { max-width: 100%; height: auto; }
   .fmt-tile.on { border-color: var(--cobalt); box-shadow: 0 0 0 1.5px var(--cobalt) inset; }
   .fmt-txt { display: grid; } .fmt-txt b { font: 500 18px/1.15 var(--serif); } .fmt-txt small { color: var(--muted); font-size: 11px; }
   .tick { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: #fff; }
@@ -684,7 +725,7 @@
     .name-row { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 22px; }
     .new-h2 { font-size: 27px; }
     .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .fmt-tile { padding: 6px 4px 8px; } .fmt-tile .fp { max-width: 100%; }
+    .fmt-tile { padding: 6px 4px 8px; } .fmt-tile .fp { max-width: 100%; } .pill { min-height: 44px; padding: 8px 14px; font-size: 13.5px; }
     .new-foot { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
     .new-foot .btn { padding: 12px 16px; font-size: 14px; }
     .picked .chip { padding: 8px 12px; }
@@ -1282,6 +1323,7 @@ window.LS_DRAWN = new Promise(function (written) {
   <div class="ed-bar">
     <button class="icon-btn" type="button" id="ed-home" title="Back to your studio" aria-label="Back to your studio">←</button>
     <div class="ed-title"><input id="ed-proj" type="text" aria-label="Project name" title="Rename project"><span class="ed-sub"><input id="ed-name" type="text" aria-label="Piece name" title="Rename this piece"><small id="ed-format"></small></span></div>
+    <button class="icon-btn" type="button" id="ed-photo" title="Photo of the finished piece" aria-label="Photo of the finished piece" hidden><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.2-1.8h5.2L15.8 6h1.7A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.3" r="3.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     <span class="hist"><button class="icon-btn hist-btn" id="undo" type="button" title="Undo (⌘Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5L5 10l3.5 3.5M5 10h9a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="icon-btn hist-btn" id="redo" type="button" title="Redo (⇧⌘Z)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6.5L19 10l-3.5 3.5M19 10h-9a5 5 0 0 0 0 10h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
     <span id="save-state" role="status"></span>
     <span class="grow"></span>
@@ -1380,6 +1422,7 @@ window.LS_DRAWN = new Promise(function (written) {
 <script src="js/formats.js"></script>
 <script src="js/templates.js"></script>
 <script src="js/oohbutter.js"></script>
+<script src="js/foodgifts.js"></script>
 <script src="js/art.js"></script>
 <script src="js/render.js"></script>
 <script src="js/calendar.js"></script>
@@ -1389,6 +1432,7 @@ window.LS_DRAWN = new Promise(function (written) {
 <script src="js/share.js"></script>
 <script src="js/store.js"></script>
 <script src="js/lookmaker.js"></script>
+<script src="js/preview.js"></script>
 <script src="js/app.js"></script>
 <script src="js/mailclub-set.js"></script>
 <script src="js/hobby-set.js"></script>

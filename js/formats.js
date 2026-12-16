@@ -18,7 +18,7 @@ const CATEGORIES = [
   { id: 'invites', name: 'Invitations', blurb: 'Invitations, RSVP and details cards' },
   { id: 'table', name: 'Table', blurb: 'Menus, place cards and table numbers' },
   { id: 'tags', name: 'Tags & labels', blurb: 'Gift tags, name tags, stickers and labels' },
-  { id: 'gifting', name: 'Food gifts', blurb: 'Jar lids and labels, bag toppers, fudge bands and ingredient cards', isNew: true },
+  { id: 'gifting', name: 'Food gifts', blurb: 'Wraps, jar bonnets and labels, sleeves, boxes, recipes and notes for homemade gifts', isNew: true },
   { id: 'planning', name: 'Paper & planning', blurb: 'Calendars, planners, notepads, journals, lists and habit trackers', isNew: true },
   { id: 'editorial', name: 'Editorial & booklets', blurb: 'Newsletters, programmes, recipe cards and folded guides', isNew: true },
   { id: 'wrap', name: 'Envelopes & wrapping', blurb: 'Envelopes, liners, ribbon and wrapping paper' },
@@ -180,7 +180,7 @@ FORMATS.push(
     holes: [{ x: 38, y: 55, r: 2.5 }, { x: 62, y: 55, r: 2.5 }, { x: 38, y: 75, r: 2.5 }, { x: 62, y: 75, r: 2.5 }],
     roles: { front: ['outside', 1], back: ['outside', 0] }, paper: { min: 200, max: 300, rec: 250 },
     guide: ['Fold the top of a paper bag over twice, slip the topper over it and staple through the holes, or thread twine through them and tie a bow.'] },
-  { id: 'fudgeband', cat: 'gifting', kind: 'stack', name: 'Fudge band', size: 'Wraps a box · 210 × 40 mm', pose: 'lie', oneSided: true, noShapes: true,
+  { id: 'fudgeband', cat: 'gifting', kind: 'stack', name: 'Box band', size: 'Wraps a box · 210 × 40 mm', pose: 'lie', oneSided: true, noShapes: true,
     panels: FLAT(210, 40), hinges: [], roles: FR, paper: { min: 100, max: 160, rec: 120 }, copy: 'band',
     guide: ['Wrap the band round the box or parcel and glue the plain end under the printed end.'] },
   { id: 'ingredients', cat: 'gifting', kind: 'stack', name: 'Ingredients card', size: 'What’s inside · 85 × 55 mm', pose: 'lie',
@@ -230,16 +230,28 @@ function shapeOptions(f) {
 // A piece's own format: the catalogue format with the shape the person picked.
 const _pieceFmt = new Map();
 function pieceFormat(pc) {
-  const f = FORMAT[pc.formatId];
+  let f = FORMAT[pc.formatId];
+  // Food gifts that follow your measurements (jar lid, loaf, bar…) rebuild their dieline from pc.dims.
+  if (f.build && pc.dims) {
+    const dims = clampDims(f, pc.dims), dkey = f.id + '#' + JSON.stringify(dims);
+    if (!_pieceFmt.has(dkey)) _pieceFmt.set(dkey, { ...f, ...f.build(dims), dimsKey: dkey });
+    f = _pieceFmt.get(dkey);
+  }
   if (!pc.shape || !shapeOptions(f).some(s => s.id === pc.shape)) return f;
-  const key = f.id + ':' + pc.shape;
+  const key = (f.dimsKey || f.id) + ':' + pc.shape;
   if (!_pieceFmt.has(key)) _pieceFmt.set(key, { ...f, baseShape: f.panels[0].shape, panels: f.panels.map(p => ({ ...p, shape: pc.shape })) });
   return _pieceFmt.get(key);
+}
+// Measurements stay inside what can be folded and printed.
+function clampDims(f, dims) {
+  const out = {};
+  for (const d of f.dims || []) { const v = +dims[d.k]; out[d.k] = Number.isFinite(v) ? Math.min(d.max, Math.max(d.min, Math.round(v * 2) / 2)) : d.def; }
+  return out;
 }
 
 // Ready-made sets: pick one style, fill in details once, get every piece.
 const COLLECTIONS = [
-  { id: 'giving', name: 'Homemade gifts', blurb: 'Jar lid, jar label, bag topper, fudge band, gift tag, ingredients card and recipe card', formats: ['jarlid', 'jarlabel', 'bagtopper', 'fudgeband', 'tag', 'ingredients', 'recipe'], style: 'folkmarket' },
+  { id: 'giving', name: 'Homemade gifts', blurb: 'Jar lid, jar label, bag topper, box band, gift tag, ingredients card and recipe card', formats: ['jarlid', 'jarlabel', 'bagtopper', 'fudgeband', 'tag', 'ingredients', 'recipe'], style: 'folkmarket' },
   { id: 'business-set', name: 'Business set', blurb: 'Business card, notepad and letterhead that match', formats: ['bizcard', 'notepad', 'letterhead', 'compliment'], details: true, style: 'atelier' },
   { id: 'wedding-suite', name: 'Wedding suite', blurb: 'Invitation, RSVP, details card and envelope', formats: ['invite', 'rsvp', 'details', 'envelope'], style: 'poppy' },
   { id: 'dinner-party', name: 'Dinner party', blurb: 'Invitation, menu, place card and table number', formats: ['invite', 'menu', 'placecard', 'tablenumber'], style: 'tomato' },
@@ -255,6 +267,8 @@ function arcPts(cx, cy, r, a0, a1, n) {
   return out;
 }
 
+// More die-cut outlines (jar bonnets, cones, cupcake collars…) register here: id → (w, h, inset) → points.
+const SHAPE_EXTRA = {};
 // Polygon of a panel shape in panel-local coords (y down), shrunk by `i`.
 function shapePoly(shape, w, h, i = 0) {
   if (shape === 'arch') {
@@ -280,6 +294,7 @@ function shapePoly(shape, w, h, i = 0) {
     e = edge(y1 - y0); for (let k = 0; k < e.n; k++) pts.push(...arcPts(x0, y1 - (k + 0.5) * e.s, e.s / 2, P / 2, 1.5 * P, 10).slice(1));
     return pts;
   }
+  { const [k, prm] = String(shape).split(':'); if (SHAPE_EXTRA[k]) return SHAPE_EXTRA[k](w, h, i, prm); }
   if (shape === 'circle') return arcPts(w / 2, h / 2, Math.min(w, h) / 2 - i, 0, Math.PI * 2, 96).slice(0, -1);
   if (shape === 'stamp') return stampPoly(w, h, i);
   if (shape === 'ribbon') { const n = h * 0.42; return [[i, i], [w - i, i], [w - n - i, h / 2], [w - i, h - i], [i, h - i], [n + i, h / 2]]; }

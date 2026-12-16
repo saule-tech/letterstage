@@ -376,7 +376,7 @@ const NP = { mode: 'new', picked: [], cat: 'popular', style: 'garden', set: null
 function openNew(mode = 'new', cat, coll = null) {
   NP.coll = coll; NP.link = null; // a club or an important date sets this after opening (js/clubs-dates.js)
   // choose a theme first, then what to make in it; coming from a format goes straight to the pieces
-  Object.assign(NP, { step: mode === 'new' && !cat ? 'theme' : 'pieces', themed: mode === 'add', mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
+  Object.assign(NP, { group: 'all', completeDone: false, step: mode === 'new' && !cat ? 'theme' : 'pieces', themed: mode === 'add', mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
   show('new');
   $('#new-title').textContent = mode === 'new' ? 'New project' : 'Add pieces';
   $('#np-name-row').hidden = mode !== 'new';
@@ -413,17 +413,22 @@ function themeStrip() {
 
 function fmtTile(f) {
   const d = buildDesign(f, NP.style, NP.details), on = NP.picked.includes(f.id);
-  const tile = el('button', { type: 'button', class: 'fmt-tile' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => {
+  const media = foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 150, 108);
+  // the tile holds two controls side by side: picking (the whole tile) and the small photo button
+  const tile = el('div', { class: 'fmt-tile' + (on ? ' on' : '') });
+  const pick = el('button', { type: 'button', class: 'fmt-pick', 'aria-pressed': String(on), 'aria-label': `${f.name}, ${f.size}`, onclick: () => {
     const has = NP.picked.includes(f.id);
     NP.picked = has ? NP.picked.filter(x => x !== f.id) : [...NP.picked, f.id];
-    tile.classList.toggle('on', !has); tile.setAttribute('aria-pressed', String(!has));
-    syncNewFoot(); 
+    tile.classList.toggle('on', !has); pick.setAttribute('aria-pressed', String(!has));
+    Preview.picked(tile, !has);
+    syncNewFoot();
   } }, [
-    foldPreview(f, sideURLs(f, d, `fmt-${f.id}-${NP.style}`), 150, 108),
+    media,
     el('span', { class: 'fmt-txt' }, [el('b', { text: f.name }), el('small', { text: f.size })]),
     el('span', { class: 'tick', 'aria-hidden': 'true' }),
   ]);
-  return tile;
+  tile.append(pick);
+  return Preview.attach(tile, media, { key: f.id, name: f.name, picked: on, get flat() { return thumbnail(f, d, 'outside', 320); } });
 }
 
 function renderNew() {
@@ -441,21 +446,55 @@ function renderNew() {
     isPhone() && NP.cat === 'popular' && !add ? el('div', { class: 'cat-tiles' }, CATEGORIES.map(c => el('button', { type: 'button', class: 'cat-tile', onclick: () => { NP.cat = c.id; renderNew(); window.scrollTo(0, 0); } }, [el('img', { src: catArt(c.id), alt: '' }), el('span', { text: c.name })]))) : null,
     isPhone() && NP.cat !== 'popular' ? el('div', { class: 'cat-page' }, [el('button', { type: 'button', class: 'link back', onclick: () => { NP.cat = 'popular'; renderNew(); }, text: '← All formats' }), el('h2', { class: 'new-h2', text: CATEGORIES.find(c => c.id === NP.cat)?.name }), el('p', { class: 'new-sub cat-blurb', text: CATEGORIES.find(c => c.id === NP.cat)?.blurb + '.' })]) : null,
     el('div', { class: 'cat-chips' }, [['popular', 'Popular'], ...CATEGORIES.map(c => [c.id, c.name])].map(([k, l]) => el('button', { type: 'button', class: 'chip' + (NP.cat === k ? ' on' : ''), onclick: () => { NP.cat = k; renderNew(); }, text: l }))),
-    el('div', { class: 'pick-grid' }, (NP.cat === 'popular' ? POPULAR.map(id => FORMAT[id]) : FORMATS.filter(f => f.cat === NP.cat || f.also?.includes(NP.cat))).map(fmtTile)),
+    NP.cat === 'gifting' ? foodFilters() : null,
+    NP.cat === 'gifting' && NP.group === 'sets' ? el('div', { class: 'coll-grid food-sets' }, COLLECTIONS.filter(c => c.food).map(setTile))
+      : el('div', { class: 'pick-grid' }, (NP.cat === 'popular' ? POPULAR.map(id => FORMAT[id]) : NP.cat === 'gifting' ? foodFormats().filter(f => !NP.group || NP.group === 'all' || f.group === NP.group) : FORMATS.filter(f => !f.hidden && (f.cat === NP.cat || f.also?.includes(NP.cat)))).map(fmtTile)),
+    el('section', { class: 'complete-gift', id: 'np-complete', hidden: true }),
     el('section', { class: 'new-sec', id: 'np-looks' }));
   renderLooks();
   if (!add) body.append(el('section', { class: 'new-sec' }, [
     el('h2', { class: 'new-h2 sm', text: 'Or start from a ready-made set' }),
     el('p', { class: 'new-sub', text: 'Every piece an occasion needs, picked for you.' }),
-    el('div', { class: 'coll-grid' }, COLLECTIONS.map(c => el('button', { type: 'button', class: 'coll', onclick: () => {
-      NP.set = c; NP.picked = [...c.formats]; NP.details = c.details ? { ...DETAILS_DEFAULT } : null; if (!NP.themed) NP.style = c.style || NP.style;
-      renderNew(); $('#np-looks').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } }, [
-      el('div', { class: 'coll-art' }, c.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], NP.themed ? NP.style : c.style || 'garden'), 'outside', 90).toDataURL(), alt: '' }))),
-      el('b', { text: c.name }), el('small', { text: c.blurb }),
-    ]))),
+    el('div', { class: 'coll-grid' }, COLLECTIONS.map(setTile)),
   ]));
   syncNewFoot();
+}
+
+// A ready-made set: every piece picked at once, in the set's look unless a theme is already chosen.
+function setTile(c) {
+  const style = NP.themed ? NP.style : c.style || 'garden';
+  const art = el('div', { class: 'coll-art' }, c.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], style), 'outside', 90).toDataURL(), alt: '' })));
+  const tile = el('div', { class: 'coll-wrap' }, [el('button', { type: 'button', class: 'coll', onclick: () => {
+    NP.set = c; NP.picked = [...c.formats]; NP.details = c.details ? { ...DETAILS_DEFAULT } : null; if (!NP.themed) NP.style = c.style || NP.style;
+    track('set_picked', { set: c.id });
+    renderNew(); $('#np-looks').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } }, [art, el('b', { text: c.name }), el('small', { text: c.blurb })])]);
+  return Preview.attach(tile, art, { key: 'set:' + c.id, name: c.name, get flat() { const k = document.createElement('canvas'); k.width = 400; k.height = 220; const x = k.getContext('2d'); [...art.querySelectorAll('img')].forEach((im, i, all) => { const w = 400 / (all.length + 0.4); x.drawImage(im, 30 + i * w * 0.95, 30 + (i % 2) * 12, w, w * im.naturalHeight / Math.max(1, im.naturalWidth)); }); return k; } });
+}
+// Quieter filters inside Food gifts. The pills scroll sideways on a phone; your picks stay picked.
+function foodFilters() {
+  NP.group ||= 'all';
+  return el('div', { class: 'sub-pills', role: 'group', 'aria-label': 'Show food gifts for' }, FOOD_GROUPS.map(g => el('button', { type: 'button', class: 'pill' + (NP.group === g.id ? ' on' : ''), 'aria-pressed': String(NP.group === g.id), onclick: () => { NP.group = g.id; renderNew(); }, text: g.name })));
+}
+// After picking a food gift: finishing touches in the same look, added to the same project.
+function renderComplete() {
+  const box = $('#np-complete'); if (!box) return;
+  const food = NP.picked.filter(id => FORMAT[id]?.cat === 'gifting' || FORMAT[id]?.also?.includes('gifting'));
+  const ideas = NP.completeDone ? [] : completeFor(food);
+  box.hidden = !ideas.length; box.innerHTML = '';
+  if (!ideas.length) return;
+  const add = ids => { NP.picked = [...new Set([...NP.picked, ...ids])]; track('complete_gift_added', { n: ids.length }); renderNew(); };
+  box.append(el('div', { class: 'cg-head' }, [el('h2', { class: 'new-h2 sm', text: 'Complete the gift' }), el('p', { class: 'new-sub', text: 'A few little finishing touches to make it yours.' })]),
+    el('div', { class: 'cg-row' }, ideas.map(id => {
+      const f = FORMAT[id], d = buildDesign(f, NP.style, NP.details);
+      const pic = el('span', { class: 'cg-pic' }, [el('img', { src: thumbnail(f, d, 'outside', 120).toDataURL(), alt: '' })]);
+      const item = el('div', { class: 'cg-item' }, [pic, el('b', { text: f.name }), el('small', { text: f.size }),
+        el('button', { type: 'button', class: 'btn ghost sm', 'aria-label': `Add ${f.name}`, onclick: () => add([id]), text: 'Add' })]);
+      return Preview.attach(item, pic, { key: id, name: f.name, get flat() { return thumbnail(f, d, 'outside', 320); } });
+    })),
+    el('div', { class: 'row cg-foot' }, [
+      ideas.length > 1 ? el('button', { type: 'button', class: 'btn sm', onclick: () => add(ideas), text: `Add all ${ideas.length}` }) : null,
+      el('button', { type: 'button', class: 'link', onclick: () => { NP.completeDone = true; renderComplete(); }, text: 'Continue without adding' })]));
 }
 
 function renderLooks() {
@@ -477,11 +516,23 @@ function renderLooks() {
 }
 
 function syncNewFoot() {
+  renderComplete();
   const box = $('#np-picked'), n = NP.picked.length, add = NP.mode === 'add'; box.innerHTML = '';
   if (!n) box.append(el('span', { text: 'Nothing picked yet' }));
   for (const id of NP.picked) box.append(el('button', { type: 'button', class: 'chip', title: 'Remove', onclick: () => { NP.picked = NP.picked.filter(x => x !== id); renderNew(); } }, [FORMAT[id].name, el('b', { text: '✕' })]));
   const go = $('#np-create'); go.disabled = !n;
   go.textContent = add ? (n ? `Add ${n} piece${n === 1 ? '' : 's'} →` : 'Add pieces →') : (n ? `Create project · ${n} piece${n === 1 ? '' : 's'} →` : 'Create project →');
+}
+
+// Pieces for the picked formats; a matchbox brings its drawer and a bottle label its back label.
+function newPieces(ids, style, details) {
+  const out = [];
+  for (const id of ids) {
+    const name = NP.set?.names?.[id], pc = newPiece(id, style, name, details);
+    out.push(pc);
+    for (const pid2 of FORMAT[id].pair || []) if (!ids.includes(pid2)) out.push(newPiece(pid2, style, `${name || FORMAT[id].name} · ${FORMAT[pid2].name.replace(/^(Matchbox|Bottle) /, '').toLowerCase()}`, details));
+  }
+  return out;
 }
 
 function createFromNew() {
@@ -490,13 +541,13 @@ function createFromNew() {
     const ev = Object.fromEntries(Object.entries(NP.event || {}).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
     if (Object.keys(ev).length) { NP.details = { ...(NP.details || {}), event: ev }; trackEd('event_details_added', { fields: Object.keys(ev).length }); }
     const name = $('#np-name').value.trim() || (ev.occasion ? ev.occasion[0].toUpperCase() + ev.occasion.slice(1) : '') || NP.set?.name || 'Untitled project';
-    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, theme: NP.style !== 'blank' ? NP.style : undefined, pieces: NP.picked.map(id => newPiece(id, NP.style, undefined, NP.details)), ...(NP.link || {}) };
+    const p = { id: pid(), name, createdAt: Date.now(), updatedAt: Date.now(), coll: NP.coll || undefined, details: NP.details || undefined, theme: NP.style !== 'blank' ? NP.style : undefined, pieces: newPieces(NP.picked, NP.style, NP.details), ...(NP.link || {}) };
     App.projects.push(p); Store.save(p);
     track('template_picked', { template: NP.set?.id || NP.style, look: NP.style, pieces: NP.picked.length, from: NP.set ? 'ready-made set' : 'new project' });
     NP.picked.forEach(f => trackPremium('format', f, 'new project')); trackPremium('look', NP.style, 'new project');
     openProject(p);
   } else {
-    const added = NP.picked.map(id => newPiece(id, NP.style, undefined, App.project.details));
+    const added = newPieces(NP.picked, NP.style, App.project.details);
     App.project.pieces.push(...added); touch(); openPiece(added[0]);
     toast(`Added ${added.length} piece${added.length === 1 ? '' : 's'}${suiteStyle(App.project) === NP.style ? ' to match your suite' : ''}`);
   }
@@ -538,6 +589,9 @@ function openEditor() {
   const nm = $('#ed-name'); nm.value = pc.name; nm.oninput = () => { pc.name = nm.value || FORMAT[pc.formatId].name; touch(); renderStrip(); };
   nm.onkeydown = e => { if (e.key === 'Enter') nm.blur(); };
   $('#ed-format').textContent = `${f.name} · ${f.size}`;
+  // the photo of the finished piece, once one exists for this format
+  const photoOpts = { key: pc.formatId, name: FORMAT[pc.formatId].name, get flat() { return thumbnail(F(), pc.design, 'outside', 320); } };
+  const pb = $('#ed-photo'); pb.hidden = !Preview.has(pc.formatId, photoOpts); pb.onclick = () => Preview.open(photoOpts);
   const names = sideNames(f);
   $$('[data-side]').forEach(b => { b.classList.toggle('on', b.dataset.side === 'outside'); b.textContent = names[b.dataset.side]; });
   $('[data-mode="3d"]').textContent = f.digital ? 'Phone' : '3D';
@@ -867,7 +921,7 @@ function initEditor() {
     } else {
       const k = Math.max(0.1, Math.hypot(mx - d.x, my - d.y) / Math.max(1, d.d0));
       if (it.type === 'text') it.size = Math.max(4, Math.round(d.size * k * 2) / 2);
-      else { it.w = Math.max(2, d.w * k); if ((it.type === 'shape' && it.kind !== 'line') || it.type === 'calgrid') it.h = Math.max(0.3, d.hh * k); }
+      else { it.w = Math.max(2, d.w * k); if ((it.type === 'shape' && it.kind !== 'line') || it.type === 'calgrid' || it.type === 'wordgrid') it.h = Math.max(0.3, d.hh * k); }
     }
     changed();
   });
@@ -1207,11 +1261,13 @@ function buildLeft() {
     sel.value = pc.gsm || f.paper.rec;
     const stock = el('select', { id: 'stock', onchange: e => { App.stock = e.target.value; Stage.setStock(App.stock); } }, Object.entries(STOCKS).map(([hex, n]) => el('option', { value: hex, text: n })));
     stock.value = App.stock || '#fbf4e6';
+    box.append(...measurePanel());
     box.append(...shapePicker('Die-cut shape'));
     box.append(el('h4', { text: 'Weight' }), el('div', { class: 'select' }, [sel]), el('p', { class: 'field-note', text: `${gsmToLb(pc.gsm || f.paper.rec)} lb cover · ${gsmToMm(pc.gsm || f.paper.rec)} mm thick · ${f.paper.min}–${f.paper.max} gsm works best` }),
       field('Card edges in 3D', el('div', { class: 'select' }, [stock])));
   } else if (tab === 'templates') {
     box.append(lookMakerPanel());
+    box.append(...measurePanel());
     box.append(...shapePicker('Shape'));
     const many = App.project.pieces.length > 1;
     if (App.lookAll == null) App.lookAll = many;
@@ -1262,13 +1318,43 @@ function afterThemeChange() {
   hist.past = []; hist.future = []; hist.cur = JSON.stringify(D()); updateHistUI();
   touch(); rebuildGeometry(); changed(true); buildLeft(); buildInspector(); refreshStripSoon();
 }
+// Food gifts that wrap something real: type the jar lid, the bar or the box and the dieline follows.
+function measurePanel() {
+  const pc = App.piece, base = FORMAT[pc.formatId];
+  if (!base.dims) return [];
+  const cur = clampDims(base, pc.dims || {}), inputs = {};
+  const apply = () => {
+    const dims = clampDims(base, Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value])));
+    if (JSON.stringify(dims) === JSON.stringify(cur)) return;
+    resizePiece(pc, dims);
+    // the matchbox drawer and its sleeve keep the same size
+    for (const q of App.project.pieces) if (q !== pc && (base.pair?.includes(q.formatId) || FORMAT[q.formatId].pair?.includes(pc.formatId))) resizePiece(q, dims);
+    App.sel = null; commit(); rebuildGeometry(); buildLeft(); buildInspector(); refreshStripSoon();
+    trackEd('measurements_changed', { format: base.id });
+  };
+  const rows = base.dims.map(d => {
+    const i = el('input', { type: 'number', min: d.min, max: d.max, step: 0.5, value: cur[d.k], inputmode: 'decimal', 'aria-label': `${d.label} in millimetres`, onchange: apply, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+    inputs[d.k] = i;
+    return el('label', { class: 'field measure' }, [el('span', { text: d.label }), el('span', { class: 'mm-in' }, [i, el('small', { text: 'mm' })])]);
+  });
+  return [el('h4', { text: 'Measurements' }), el('div', { class: 'detail-form' }, rows),
+    el('p', { class: 'field-note', text: `${F().size}. Measure with a ruler or tape and type the size; the cut lines, folds and holes follow. Your words stay.` })];
+}
+function resizePiece(pc, dims) {
+  const keys = (FORMAT[pc.formatId].dims || []).map(d => d.k);
+  pc.dims = Object.fromEntries(keys.filter(k => k in dims).map(k => [k, dims[k]]));
+  const f2 = pieceFormat(pc), fresh = buildDesign(f2, pc.styleKey, App.project.details);
+  const kept = carryOver(pc.design, fresh, pc.styleKey, pc.styleKey);
+  for (const k of ['texture', 'shape']) if (pc.design?.[k]) kept[k] = pc.design[k];
+  pc.design = kept;
+}
 // die-cut shapes for this piece; shown under Design and under Paper (testers look for them in both)
 function shapePicker(title) {
   const pc = App.piece, d = D(), base = FORMAT[pc.formatId], opts = shapeOptions(base);
   if (!opts.length) return [];
   const cur = pc.shape || null, shapes = [{ id: null, name: 'Original' }, ...opts.filter(s => s.id !== base.panels[0].shape)];
   return [el('h4', { text: title }), el('div', { class: 'shape-tpls' }, shapes.map(s => {
-    const f2 = pieceFormat({ formatId: pc.formatId, shape: s.id });
+    const f2 = pieceFormat({ formatId: pc.formatId, dims: pc.dims, shape: s.id });
     return el('button', { type: 'button', class: 'shape-tpl' + (cur === s.id ? ' on' : ''), title: s.name, onclick: () => setShape(s.id) }, [el('img', { src: thumbnail(f2, d, 'outside', 110).toDataURL(), alt: '' }), el('span', { text: s.name })]);
   }))];
 }
@@ -1320,7 +1406,7 @@ const ICON = {
   words: '<path d="M4 7h16M4 12h10M4 17h13"/>', frame: '<rect x="4" y="4" width="16" height="16" rx="1"/><rect x="7.5" y="7.5" width="9" height="9"/>', done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 };
 const ico = k => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>`);
-const itemTitle = it => it.type === 'calgrid' ? ({ month: 'Month grid', year: 'Year grid', perpetual: 'Birthday grid', week: 'Week planner', habit: 'Habit grid', meal: 'Meal grid' }[it.view] || 'Calendar') : it.type === 'text' ? 'Text' : it.type === 'image' ? (VECTOR_ART_LABEL(it.key) || 'Graphic') : it.type === 'stamp' ? 'Stamp' : it.type === 'postmark' ? 'Postmark' : it.kind === 'frame' ? 'Frame' : 'Shape';
+const itemTitle = it => it.type === 'wordgrid' ? (it.solved ? 'Word search answers' : 'Word search') : it.type === 'calgrid' ? ({ month: 'Month grid', year: 'Year grid', perpetual: 'Birthday grid', week: 'Week planner', habit: 'Habit grid', meal: 'Meal grid' }[it.view] || 'Calendar') : it.type === 'text' ? 'Text' : it.type === 'image' ? (VECTOR_ART_LABEL(it.key) || 'Graphic') : it.type === 'stamp' ? 'Stamp' : it.type === 'postmark' ? 'Postmark' : it.kind === 'frame' ? 'Frame' : 'Shape';
 const VECTOR_ART_LABEL = k => (typeof VECTOR_ART !== 'undefined' && VECTOR_ART[k]?.label) || ASSET_DEFS[k]?.label || ART[k]?.label;
 // Groups each kind of element offers, in the order the phone toolbar shows them.
 function groupsFor(it) {
@@ -1329,6 +1415,7 @@ function groupsFor(it) {
   if (it.type === 'stamp') return [['picture', 'Picture'], ['words', 'Words'], ['colour', 'Colour'], ['size', 'Size'], ['arrange', 'Rotate']];
   if (it.type === 'postmark') return [['words', 'Words'], ['size', 'Size'], ['colour', 'Ink'], ['arrange', 'Rotate']];
   if (it.kind === 'frame') return [['style', 'Style'], ['size', 'Size'], ['colour', 'Colour'], ['arrange', 'Rotate']];
+  if (it.type === 'wordgrid') return [['edit', 'Words'], ['size', 'Size'], ['colour', 'Colour'], ['arrange', 'Rotate']];
   return [['size', 'Size'], ['colour', 'Colour'], ['finish', 'Finish'], ['arrange', 'Rotate']];
 }
 function moveLayer(it, dir) { const items = D()[App.side].items, i = items.indexOf(it), j = i + dir; if (j < 0 || j >= items.length) return; items.splice(i, 1); items.splice(j, 0, it); commit(); changed(true); }
@@ -1443,7 +1530,18 @@ function buildInspector() {
     const cal = D().cal;
     sec('months', 'Shows on', [el('div', { class: 'seg' }, [['All months', null], [`Only ${calLabel(cal, it.month ?? cal.cur)}`, it.month ?? cal.cur]].map(([l, v]) => el('button', { type: 'button', class: (it.month ?? null) === v ? 'on' : '', onclick: () => { if (v == null) delete it.month; else it.month = v; commit(); changed(true); }, text: l })))]);
   }
-  if (it.type === 'calgrid') {
+  if (it.type === 'wordgrid') {
+    // the puzzle and its answers on the back share one list of words
+    const sync = patch => { Object.assign(it, patch); for (const sd2 of [D().outside, D().inside]) for (const x of sd2.items) { if (x.type === 'wordgrid') Object.assign(x, patch); if (x.wordlist) x.text = wordListText(it.words); } changed(true); commitSoon(); };
+    const ta = el('textarea', { rows: 4, 'aria-label': 'Words to hide, one per line', oninput: e => sync({ words: e.target.value.split(/[\n,]/).map(w => w.trim()).filter(Boolean).slice(0, 14) }) });
+    ta.value = (it.words || []).join('\n');
+    const res = wordSearch(it.words || [], it.n || 10, it.seed || 1);
+    sec('edit', 'Words to hide', [ta, el('p', { class: 'field-note', text: res.missing.length ? `${res.missing.join(', ')} didn’t fit. Make the grid bigger or the word shorter.` : `All ${res.placed.length} words fit. Letters only; up to ${it.n || 10} letters each.` }),
+      el('div', { class: 'seg' }, [8, 10, 12, 14].map(n => el('button', { type: 'button', class: (it.n || 10) === n ? 'on' : '', onclick: () => { sync({ n }); buildInspector(); }, text: `${n} × ${n}` }))),
+      el('button', { type: 'button', class: 'btn ghost sm wide', style: 'margin-top:10px', onclick: () => sync({ seed: ((it.seed || 1) % 997) + 1 }), text: 'Shuffle the letters' })]);
+    sec('size', 'Size', [slider({ id: 'insp-w', label: 'Width', min: 30, max: Math.round(geom(F()).W), step: 0.5, value: it.w, unit: ' mm', decimals: 1, onInput: v => { it.w = it.h = v; changed(); commitSoon(); } })]);
+    sec('colour', 'Colours', [field('Letters', swatchRow(it.color, pickColour(it, 'color', true))), field('Answers', swatchRow(it.accent, pickColour(it, 'accent', true)))]);
+  } else if (it.type === 'calgrid') {
     const NUM_FONTS = ['serif', 'modern', 'display', 'didone', 'fraunces', 'sans', 'geo', 'hand', 'marker'];
     sec('colour', 'Colours', [field('Numbers and lines', swatchRow(it.color, pickColour(it, 'color', true))), field('Highlights', swatchRow(it.accent, pickColour(it, 'accent', true)))]);
     sec('font', 'Numbers', [el('div', { class: 'font-list', role: 'listbox', 'aria-label': 'Typeface for numbers' }, NUM_FONTS.map(k => el('button', { type: 'button', role: 'option', 'aria-selected': it.font === k ? 'true' : 'false', class: 'font-opt' + (it.font === k ? ' on' : ''), onclick: () => { it.font = k; commit(); changed(true); } }, [el('span', { class: 'aa', style: `font:${FONTS[k].css(19)}`, text: '24' }), el('span', { class: 'fname', style: `font:${FONTS[k].css(k === 'sans' || k === 'geo' ? 14 : 18)}`, text: FONTS[k].label })])))]);
@@ -1518,20 +1616,30 @@ function buildInspector() {
 }
 
 /* ---------- print dialog ---------- */
+// A big piece: the whole piece with the sheet edges drawn over it.
+function tiledPreview(f, side, lay, label) {
+  const g = geom(f), PW = g.W + 2 * BLEED, PH = g.H + 2 * BLEED, k = Math.min(2.2, 620 / PW), c = document.createElement('canvas');
+  c.width = Math.round(PW * k); c.height = Math.round(PH * k);
+  const ctx = c.getContext('2d'); ctx.drawImage(printSideCanvas(f, D(), side, 3), 0, 0, c.width, c.height);
+  ctx.strokeStyle = PAL.cobalt; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.font = '600 12px Inter, sans-serif'; ctx.fillStyle = PAL.cobalt;
+  for (const t of lay.tiles) { const x = side === 'inside' ? PW - t.x - t.w : t.x; ctx.strokeRect(x * k + 1, t.y * k + 1, t.w * k - 2, t.h * k - 2); ctx.fillText(t.name, x * k + 8, t.y * k + 18); }
+  return el('figure', { class: 'tiled' }, [c, el('figcaption', { text: `${label} · across ${lay.tiles.length} sheets` })]);
+}
+
 function openPrint() {
   const f = F(), pc = App.piece, dlg = $('#print'), body = $('#print-body');
   if (f.digital) return openSend();
   if (D().cal) return openCalPrint();
   setPrintTab('print');
   $('#print-title').textContent = 'Print & make';
-  const fits = Object.keys(SHEETS).filter(k => sheetFit(f, k));
-  if (!fits.includes(App.sheet)) App.sheet = fits[0];
+  if (!SHEETS[App.sheet]) App.sheet = 'a4'; // every sheet works: big pieces print across several sheets
   body.innerHTML = '';
   const fill = App.fill !== false, lay = sheetLayout(f, App.sheet, fill), most = sheetLayout(f, App.sheet, true).n;
   const sheet = lay.sheet, g = geom(f), gsm = pc.gsm || f.paper.rec;
   const previews = el('div', { class: 'sheets' });
   const nm = sideNames(f), per = lay.n > 1 ? ` · ${lay.n} per sheet` : '';
   for (const [side, label] of (f.oneSided ? [['outside', 'Print one side' + per]] : [['outside', `Page 1 · ${nm.outside.toLowerCase()}${per}`], ['inside', `Page 2 · ${nm.inside.toLowerCase()}, on the back`]])) {
+    if (lay.tiled) { previews.append(tiledPreview(f, side, lay, label)); continue; }
     const k = 2.2, c = document.createElement('canvas'); c.width = sheet.w * k; c.height = sheet.h * k;
     const ctx = c.getContext('2d'), art = printSideCanvas(f, D(), side, 3);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
@@ -1554,8 +1662,8 @@ function openPrint() {
   if (suiteBtn) suiteBtn.onclick = () => dl(() => downloadSuite(fill), suiteBtn, 'Preparing…');
   dlNote(status);
   body.append(previews, el('div', { class: 'print-side' }, [
-    field('Sheet', el('div', { class: 'seg wrap' }, Object.entries(SHEETS).map(([k, s]) => el('button', { type: 'button', class: App.sheet === k ? 'on' : '', disabled: !sheetFit(f, k), title: sheetFit(f, k) ? '' : `${f.name} is too big for ${s.label}`, onclick: () => { App.sheet = k; openPrint(); }, text: s.label })))),
-    !sheetFit(f, 'a4') && !sheetFit(f, 'letter') ? el('p', { class: 'field-note', text: 'This piece needs a larger sheet. Most print shops print A3 or Tabloid while you wait.' }) : null,
+    field('Sheet', el('div', { class: 'seg wrap' }, Object.entries(SHEETS).map(([k, s]) => el('button', { type: 'button', class: App.sheet === k ? 'on' : '', title: sheetFit(f, k) ? '' : `${f.name} prints across ${sheetLayout(f, k).tiles.length} ${s.label} sheets`, onclick: () => { App.sheet = k; openPrint(); }, text: s.label })))),
+    lay.tiled ? el('p', { class: 'field-note', text: `${f.name} is bigger than one ${sheet.label} sheet, so it prints across ${lay.tiles.length} sheets that overlap by ${TILE_OVERLAP} mm. Line up the blue crosses and tape the join on the back. A print shop can also print it in one piece on ${sheetFit(f, 'a3') ? 'A3' : 'Tabloid'}.` }) : null,
     most > 1 ? field('Copies per sheet', el('div', { class: 'seg' }, [['One', false], [`Fill the sheet · ${most}`, true]].map(([l, v]) => el('button', { type: 'button', class: fill === v ? 'on' : '', onclick: () => { App.fill = v; openPrint(); }, text: l })))) : null,
     el('div', { class: 'spec' }, [
       el('div', {}, [el('small', { text: 'Paper' }), el('b', { text: `${gsm} gsm` }), el('span', { text: `${gsmToMm(gsm)} mm · ${gsmToLb(gsm)} lb cover` })]),
