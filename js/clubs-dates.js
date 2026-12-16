@@ -9,25 +9,25 @@
 const Life = (() => {
   const CLUB_KEY = 'letterstage.clubs.v1', DATE_KEY = 'letterstage.dates.v1', ASK_KEY = 'letterstage.clubs.requests.v1';
 
-  /* ---------- the Letterstage clubs people can join ----------
-     Names, pieces and timing are a first draft for Jana to change. Joining isn't wired to payment
-     or addresses yet: for now it adds the club to "My clubs" in this browser and charges nothing. */
+  /* ---------- club ideas people can make themselves ----------
+     Names, pieces and timing are a first draft for Jana to change. Letterstage doesn't run, bill or post
+     clubs yet, so nothing here may say that it does: each idea starts a set to make, print and post. */
   const OFFICIAL = [
     { id: 'paper-garden', name: 'The Paper Garden', kind: 'mail', every: 'month', style: 'poppy', art: 'mailclub',
-      line: 'A themed set of paper in the post every month.',
+      line: 'A themed set of paper to make and post every month.',
       about: 'Each month has a new flower theme. Everything matches, and a band keeps the set together in the envelope.',
       formats: ['letter', 'artprint', 'postcard', 'recipe', 'bookmark', 'envelope', 'bellyband'],
-      arrives: 'In the first week of each month', good: 'Anyone who loves getting real post', months: null },
+      arrives: 'The first week of each month', good: 'Anyone who loves getting real post', months: null },
     { id: 'card-box', name: 'The Card Box', kind: 'swap', every: 'quarter', style: 'blossom', art: 'cards',
       line: 'Cards for the season ahead, ready before you need them.',
       about: 'Folded cards with envelopes, postcards and gift tags for the birthdays, thank-yous and holidays coming up that season.',
       formats: ['bifold', 'postcard', 'envelope', 'tag'],
-      arrives: 'At the start of March, June, September and December', good: 'Keeping a card on hand for every important date', months: [2, 5, 8, 11] },
+      arrives: 'The start of March, June, September and December', good: 'Keeping a card on hand for every important date', months: [2, 5, 8, 11] },
     { id: 'pen-pal-post', name: 'The Pen Pal Post', kind: 'penpal', every: 'month', style: 'provence', art: 'wrap',
       line: 'Writing paper to keep you writing to the people you love.',
       about: 'Letter sheets, envelopes, a postcard and stamp stickers, with a short prompt each month to get the first line down.',
       formats: ['letter', 'envelope', 'postcard', 'stampsticker'],
-      arrives: 'In the middle of each month', good: 'Pen pals, long-distance friends and grandparents', months: null, day: 15 },
+      arrives: 'The middle of each month', good: 'Pen pals, long-distance friends and grandparents', months: null, day: 15 },
   ];
   const EVERY_WORDS = { week: 'Every week', '2weeks': 'Every two weeks', month: 'Every month', quarter: 'Every three months', year: 'Every year', once: 'Just once' };
   // the next post for a club someone joins: the 1st (or its day) of the next month that fits
@@ -55,7 +55,7 @@ const Life = (() => {
 
   /* ---------- kinds of club ---------- */
   const KINDS = {
-    mail: { name: 'Mail club', blurb: 'A letter, a print and a postcard in the post each month', art: 'mailclub', style: 'poppy', every: 'month', when: 'Post day', make: 'Make this month’s set', set: () => COLLECTIONS.find(c => c.id === 'mail-club')?.formats || ['letter', 'postcard', 'envelope'] },
+    mail: { name: 'Mail club', blurb: 'A letter, a print and a postcard you post each month', art: 'mailclub', style: 'poppy', every: 'month', when: 'Post day', make: 'Make this month’s set', set: () => COLLECTIONS.find(c => c.id === 'mail-club')?.formats || ['letter', 'postcard', 'envelope'] },
     penpal: { name: 'Pen pals', blurb: 'Letters back and forth with a friend or a few', art: 'wrap', style: 'provence', every: 'month', when: 'Letters due', make: 'Write a letter', set: () => ['letter', 'envelope', 'postcard', 'stampsticker'] },
     swap: { name: 'Card swap', blurb: 'Everyone makes cards, then you trade them', art: 'cards', style: 'blossom', every: 'quarter', when: 'Swap day', make: 'Make swap cards', set: () => ['bifold', 'postcard', 'envelope', 'tag'] },
     supper: { name: 'Supper club', blurb: 'Take turns hosting dinner at home', art: 'table', style: 'garden', every: 'month', when: 'Next supper', make: 'Set the table', set: () => ['invite', 'menu', 'placecard', 'tablenumber'] },
@@ -302,63 +302,50 @@ const Life = (() => {
   function officialCard(o) {
     const mine = joinedOf(o);
     return el('article', { class: 'oc-card' + (mine ? ' joined' : '') }, [
-      el('div', { class: 'oc-top' }, [fan(o), mine ? el('i', { class: 'pill oc-joined', text: '✓ Joined' }) : null]),
+      el('div', { class: 'oc-top' }, [fan(o), mine ? el('i', { class: 'pill oc-joined', text: '✓ Saved' }) : null]),
       el('h3', { class: 'oc-name', text: o.name }),
       el('p', { class: 'oc-line', text: o.line }),
       el('dl', { class: 'club-facts oc-facts' }, [
-        el('div', {}, [el('dt', { text: 'What arrives' }), el('dd', { text: pieceWords(o) })]),
+        el('div', {}, [el('dt', { text: 'What’s in it' }), el('dd', { text: pieceWords(o) })]),
         el('div', {}, [el('dt', { text: 'How often' }), el('dd', { text: EVERY_WORDS[o.every] })]),
-        el('div', {}, [el('dt', { text: 'When' }), el('dd', { text: o.arrives })]),
+        el('div', {}, [el('dt', { text: 'Post it' }), el('dd', { text: o.arrives })]),
         el('div', {}, [el('dt', { text: 'Good for' }), el('dd', { text: o.good })]),
       ]),
       el('div', { class: 'club-acts' }, [
-        mine ? el('button', { type: 'button', class: 'btn sm ghost', onclick: () => officialDetail(o), text: 'Open your club' })
-          : el('button', { type: 'button', class: 'btn sm', onclick: () => joinAsk(o), text: `Join ${o.name}` }),
+        el('button', { type: 'button', class: 'btn sm', onclick: () => makeIdea(o), text: 'Make this set' }),
         el('button', { type: 'button', class: 'link', onclick: () => officialDetail(o), text: 'See what’s inside' }),
       ]),
     ]);
   }
   function officialDetail(o) {
-    const mine = joinedOf(o), at = officialNext(o);
+    const mine = joinedOf(o);
     track('club_official_opened', { club: o.id });
     dialog(o.name, [
       el('p', { class: 'oc-line', text: o.line }),
       el('p', { class: 'new-sub', text: o.about }),
-      el('h3', { class: 'life-h3', text: 'What arrives' }),
+      el('h3', { class: 'life-h3', text: 'What’s in it' }),
       el('div', { class: 'oc-pieces' }, o.formats.map(id => el('figure', {}, [pieceThumb(id, o.style, 150), el('figcaption', { text: FORMAT[id]?.name || id })]))),
       el('h3', { class: 'life-h3', text: 'How often' }),
-      el('p', { class: 'new-sub', text: `${EVERY_WORDS[o.every]}. ${o.arrives}.` }),
-      mine && at ? el('p', { class: 'new-sub' }, ['Your next post: ', el('b', { text: fmtLong(at) })]) : null,
+      el('p', { class: 'new-sub', text: `${EVERY_WORDS[o.every]}. ${o.arrives} is a good time to post it.` }),
       el('h3', { class: 'life-h3', text: 'Good for' }),
       el('p', { class: 'new-sub', text: o.good + '.' }),
-    ], [mine ? el('button', { type: 'button', class: 'btn ghost', onclick: () => leaveOfficial(o), text: 'Leave club' }) : null, el('span', { class: 'grow' }),
-      mine ? el('button', { type: 'button', class: 'btn', onclick: () => $('#life-dlg').close(), text: 'Done' })
-        : el('button', { type: 'button', class: 'btn', onclick: () => joinAsk(o), text: `Join ${o.name}` })]);
+      el('p', { class: 'oc-preview', text: 'You design, print and post it yourself. Letterstage doesn’t run subscriptions or post anything yet.' }),
+    ], [mine ? el('button', { type: 'button', class: 'btn ghost', onclick: () => leaveOfficial(o), text: 'Remove from My clubs' }) : null, el('span', { class: 'grow' }),
+      el('button', { type: 'button', class: 'btn', onclick: () => { $('#life-dlg').close(); makeIdea(o); }, text: 'Make this set' })]);
   }
-  function joinAsk(o) {
+  function makeIdea(o) {
+    track('club_idea_started', { club: o.id });
     const at = officialNext(o);
-    dialog(`Join ${o.name}?`, [
-      el('p', { class: 'new-sub', text: `${EVERY_WORDS[o.every]} you’d get: ${pieceWords(o).toLowerCase()}.` }),
-      at ? el('p', { class: 'new-sub' }, ['Your first post would arrive around ', el('b', { text: fmtLong(at) }), '.']) : null,
-      el('p', { class: 'oc-preview', text: 'This is a preview. Joining adds the club to My clubs on this device. Nothing is charged and nothing is posted.' }),
-    ], [el('span', { class: 'grow' }), el('button', { type: 'button', class: 'btn ghost', onclick: () => $('#life-dlg').close(), text: 'Not now' }),
-      el('button', { type: 'button', class: 'btn', onclick: () => joinOfficial(o), text: 'Join' })]);
-  }
-  function joinOfficial(o) {
-    if (joinedOf(o)) { $('#life-dlg')?.open && $('#life-dlg').close(); return; }
-    const at = officialNext(o);
-    saveClub({ id: pid(), official: o.id, kind: o.kind, name: o.name, role: 'member', every: o.every, next: at ? isoOf(at) : null, style: o.style, formats: [...o.formats], members: [], createdAt: Date.now(), updatedAt: Date.now() });
-    track('club_official_joined', { club: o.id });
-    $('#life-dlg')?.open && $('#life-dlg').close(); openClubs(); toast(`You joined ${o.name}. It’s in My clubs.`);
+    makeFor({ formats: o.formats, style: o.style, name: at ? `${o.name} · ${fmtDay(at, { month: 'long', year: 'numeric' })}` : o.name, title: `Make ${o.name}` });
   }
   function leaveOfficial(o) { const c = joinedOf(o); if (c) { track('club_official_left', { club: o.id }); removeClub(c); } }
   function joinedCard(c, o) {
     const at = officialNext(o);
     return el('article', { class: 'club-card', tabindex: 0, onclick: () => officialDetail(o), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) officialDetail(o); } }, [
-      el('div', { class: 'club-top' }, [art(o.art), el('div', { class: 'club-txt' }, [el('h3', { text: o.name }), el('p', { class: 'club-kind' }, ['Letterstage club', el('i', { class: 'pill soft', text: 'Joined' })])])]),
+      el('div', { class: 'club-top' }, [art(o.art), el('div', { class: 'club-txt' }, [el('h3', { text: o.name }), el('p', { class: 'club-kind' }, ['Club idea', el('i', { class: 'pill soft', text: 'Saved' })])])]),
       el('dl', { class: 'club-facts' }, [
-        el('div', {}, [el('dt', { text: 'Next post' }), el('dd', { text: at ? `${fmtDay(at)} · ${inWords(daysBetween(today(), at))}` : 'Not set' })]),
-        el('div', {}, [el('dt', { text: 'What arrives' }), el('dd', { text: pieceWords(o) })]),
+        el('div', {}, [el('dt', { text: 'Good time to post' }), el('dd', { text: at ? `${fmtDay(at)} · ${inWords(daysBetween(today(), at))}` : 'Not set' })]),
+        el('div', {}, [el('dt', { text: 'What’s in it' }), el('dd', { text: pieceWords(o) })]),
       ]),
       el('div', { class: 'club-acts' }, [el('button', { type: 'button', class: 'btn sm ghost', onclick: e => { e.stopPropagation(); officialDetail(o); }, text: 'See what’s inside' })]),
     ]);
@@ -410,6 +397,15 @@ const Life = (() => {
     [about, email].forEach(x => x.addEventListener('input', () => x.removeAttribute('aria-invalid')));
     return box;
   }
+  // until the club form is connected, ideas go through the contact form, which does reach Jana
+  const contactURL = /^https:\/\//.test((window.LETTERSTAGE_LINKS?.contact || '').trim()) ? window.LETTERSTAGE_LINKS.contact.trim() : '';
+  function contactBox() {
+    return el('section', { class: 'ask-box', id: 'club-ask', 'aria-labelledby': 'club-ask-h' }, [
+      el('h2', { class: 'ask-h', id: 'club-ask-h', text: 'Got an idea for a club?' }),
+      el('p', { class: 'life-lede', text: 'Tell us what it is, who it’s for and what you’d love to make. We read every message.' }),
+      el('div', { class: 'ask-foot' }, [el('a', { class: 'btn', href: contactURL, target: '_blank', rel: 'noopener', onclick: () => track('form_opened', { form: 'contact', from: 'clubs' }), text: 'Send us your idea' })]),
+    ]);
+  }
   function requestDone(last) {
     return el('section', { class: 'ask-box ask-done', id: 'club-ask', 'aria-labelledby': 'club-ask-h', tabindex: -1 }, [
       el('h2', { class: 'ask-h', id: 'club-ask-h', text: 'Thanks, we’ve got your club idea' }),
@@ -430,13 +426,14 @@ const Life = (() => {
     if (again) sessionStorage.removeItem('letterstage.clubs.askAgain');
     put(v, 
       el('header', { class: 'home-head' }, [el('h1', { class: 'title studio-title', text: 'Clubs' })]),
-      el('p', { class: 'life-lede', text: 'Join a Letterstage club and get beautiful paper in the post, keep track of the clubs you’re already in, or ask us to build a club of your own.' }),
-      el('h2', { class: 'proj-h life-sec oc-h', text: 'Clubs you can join' }),
+      el('p', { class: 'life-lede', text: 'Ideas for clubs you can run yourself with paper you make here, and a place to keep track of the ones you’re in. You print and post everything yourself: Letterstage doesn’t run subscriptions yet.' }),
+      el('h2', { class: 'proj-h life-sec oc-h', text: 'Club ideas to make yourself' }),
       el('div', { class: 'oc-grid' }, OFFICIAL.map(officialCard)),
+      el('p', { class: 'life-note' }, ['Want Letterstage to handle subscribers and post one day? ', el('a', { href: 'mail-club/#waitlist', text: 'Join the mail club waitlist' }), '.']),
       el('header', { class: 'life-sec-head' }, [el('h2', { class: 'proj-h', text: 'My clubs' }), el('span', { class: 'grow' }), el('button', { type: 'button', class: 'btn sm ghost', onclick: () => clubForm(), text: '+ Add a club' })]),
       list.length ? el('div', { class: 'club-grid' }, list.map(clubCard))
-        : el('p', { class: 'life-note my-empty', text: 'Clubs you join show here. You can also add a club you already run or belong to, like pen pals or a supper club, and make its pieces from here.' }),
-      showDone ? requestDone(last) : requestForm(),
+        : el('p', { class: 'life-note my-empty', text: 'Add a club you run or belong to, like pen pals or a supper club, and make its pieces from here.' }),
+      !askLive && contactURL ? contactBox() : showDone ? requestDone(last) : requestForm(),
     );
   }
 

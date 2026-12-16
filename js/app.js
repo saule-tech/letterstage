@@ -815,7 +815,8 @@ function drawSheet(side, active) {
   const labels = panelLabels(f, side), drawnRows = new Set();
   for (const [k, lab] of Object.entries(labels)) {
     const r = sidePanelRect(f, side, +k);
-    if (r.y > 0.5) { ctx.save(); ctx.translate(r.x - BLEED - 3, r.y + r.h / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(lab.toUpperCase(), 0, 0); ctx.restore(); continue; }
+    if (r.y > 0.5) { if (ctx.measureText(lab.toUpperCase()).width > r.h) continue; // no room beside this panel at this zoom
+      ctx.save(); ctx.translate(r.x - BLEED - 3, r.y + r.h / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(lab.toUpperCase(), 0, 0); ctx.restore(); continue; }
     ctx.fillText(lab.toUpperCase(), r.x + r.w / 2, -BLEED - 4); drawnRows.add(k);
   }
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
@@ -2196,7 +2197,7 @@ async function boot() {
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   renderHome();
   await window.LS_DRAWN; // let the wordmark finish writing
-  document.body.classList.add('ready');
+  document.body.classList.add('ready'); setTimeout(() => { const m = $('#boot-meadow'); if (m) { m.pause(); m.removeAttribute('src'); m.load(); } }, 900);
   route();
   window.addEventListener('hashchange', route);
   if (!location.hash) maybeWelcome();

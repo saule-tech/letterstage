@@ -142,7 +142,7 @@ const LAYOUTS = {
   },
   flat(f, st) {
     const d = blankDesign(st), fr = roleRect(f, 'front'), r = roleRect(f, 'rear');
-    d.outside.items.push(...(st.full ? cover(st, fr) : [img(st.art, ...C(fr, 0.5, 0.42), fr.h * 0.95)]),
+    d.outside.items.push(...(st.full ? cover(st, fr) : [img(st.art, ...C(fr, 0.5, 0.42), tallFit(st.art, fr.h * 0.95, fr.h * 0.7))]),
       ...(st.full ? [] : [txt(st.greet || 'greetings from the garden', ...C(fr, 0.5, 0.86), st.title, 16, st.ink)]));
     d.inside.items.push(
       stamp(st.small === 'star' ? 'sprig' : st.small, ...C(r, 0.87, 0.24), 19, st.accent === PAL.coral ? PAL.cornflower : st.accent),
@@ -378,6 +378,8 @@ function styleFor(f, styleKey) {
   const base = STYLES[styleKey] || STYLES.blank, v = base.vary && (base.vary[f.id] || base.vary[f.kind] || base.vary[f.cat]);
   return v ? { ...base, ...v } : base;
 }
+// a tall picture (a flower on its stem) is drawn smaller, so its head isn't cut off
+const tallFit = (key, w, h) => { const a = ART[key]?.aspect; return a && a < 0.85 ? Math.min(w, h * a) : w; };
 // what the inside of a card says when we know the occasion
 const CARD_NOTES = {
   birthday: 'Another year of you,\nand aren’t we lucky.\nHave the loveliest day.', anniversary: 'Here’s to the two of you,\nand to all the years\nstill to come.',

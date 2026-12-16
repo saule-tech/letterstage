@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&family=Homemade+Apple&family=La+Belle+Aurore&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Nothing+You+Could+Do&family=Dancing+Script:wght@500&family=Sacramento&family=Kalam&family=Give+You+Glory&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/intro/meadow.jpg">
 <style>
   /* Layout: app shell — slim brand header; each view is its own screen (dashboard grid, project folder, template wall, three-column editor).
      Single light "paper" look by design: the product is printed card stock, so the studio stays on warm paper in every theme. */
@@ -684,6 +685,17 @@
   #boot.written .boot-line { opacity: 1; }
   #boot .boot-line::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--coral); border-radius: 2px; animation: boot-run 1.1s ease-in-out infinite; }
   @keyframes boot-run { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  /* the meadow from the film's closing shot: the picture shows at once, the clip plays over it, the wordmark is drawn live on top */
+  #boot { background: #2B2414; overflow: hidden; transition: opacity .7s ease; }
+  #boot .boot-meadow { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; pointer-events: none; }
+  #boot::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 34% at 50% 45%, rgba(30,20,6,.34), rgba(30,20,6,0)); pointer-events: none; }
+  #boot .boot-mark { position: absolute; z-index: 1; left: 0; right: 0; top: 45%; transform: translateY(-50%); gap: 26px; }
+  #boot .boot-write { width: min(440px, 70vw); color: #FFF3DC; }
+  #boot .boot-url { margin: 0; font: 400 clamp(16px, 4.2vw, 21px)/1.2 var(--sans); letter-spacing: .01em; color: #FFF3DC; opacity: 0; transition: opacity .45s ease; }
+  #boot.written .boot-url { opacity: 1; }
+  #boot .boot-line, #boot.written .boot-line { opacity: 0; background: rgba(255,243,220,.25); }
+  #boot.slow .boot-line { opacity: 1; } #boot .boot-line::after { background: #FFF3DC; }
+  #boot #boot-msg { color: #FFF3DC; padding: 0 24px; text-align: center; }
   #boot-msg:empty { display: none; }
   #boot-msg { font: 400 15px var(--sans); color: var(--muted); }
 
@@ -1228,26 +1240,31 @@
 </style>
 </head>
 <body>
-<div id="boot"><div class="boot-mark"><canvas id="boot-write" class="boot-write" role="img" aria-label="Letterstage"></canvas><i class="boot-line"></i><p id="boot-msg"></p></div></div>
+<div id="boot"><video id="boot-meadow" class="boot-meadow" muted playsinline preload="none" poster="assets/intro/meadow.jpg" aria-hidden="true" tabindex="-1"></video><div class="boot-mark"><canvas id="boot-write" class="boot-write" role="img" aria-label="Letterstage"></canvas><p class="boot-url" aria-hidden="true">letterstage.com</p><i class="boot-line"></i><p id="boot-msg" role="status"></p></div></div>
 <script>
 /* boot: the wordmark writes itself in, stroke by stroke, then the app fades in once it has loaded */
 window.LS_DRAWN = new Promise(function (written) {
   var box = document.getElementById('boot'), c = document.getElementById('boot-write'), ctx = c.getContext && c.getContext('2d');
   var W = 1480, H = 497, END = 1897, FADE = 220, finished = false;
-  var done = function () { box.classList.add('written'); written(); }; // the app waits for this before it fades in
+  var ended = false, HOLD = 1000; // after the last stroke, letterstage.com fades in and the picture rests a moment
+  // the app waits for this before it fades in
+  var done = function (now) { if (ended) return; ended = true; box.classList.add('written'); setTimeout(function () { box.classList.add('slow'); }, 2600); if (now === true) written(); else setTimeout(written, HOLD); };
+  box.addEventListener('click', function () { if (ended) written(); else { finished = true; if (img.complete && img.naturalWidth) { size(); draw(Infinity); } done(true); } }); // tap to skip
   // pen path traced from the logo: [start ms, end ms, x, y, x, y, …] in the logo's own pixels
   var S = [[120,233,323,155,320,163,316,169,311,175,305,181,299,187,293,192,287,197,279,201,271,204,263,207,255,208,247,210,239,211,231,210,223,209,215,208,207,206,199,202,191,198,185,193,180,187,176,179,174,171,174,163,178,155,182,147,186,139,191,133,197,128,203,123,209,118,215,115,223,110,231,107,239,104,247,102,255,100,263,99,271,98,279,97,287,98,295,99,303,100,311,102,319,104,327,107,335,110,343,114,351,119,357,122,363,126,369,130,375,135,381,139,387,144,393,148,399,152,405,157,407,159],[233,235,409,159,415,155],[235,311,415,155,420,147,424,141,428,135,432,129,437,123,443,117,448,111,453,105,459,100,465,95,471,90,477,86,483,82,491,78,499,75,507,74,515,74,523,78,528,83,531,91,530,99,528,107,524,115,520,121,515,127,509,133,503,139,497,145,491,150,485,154,477,158,469,162,461,164,453,166,445,167,437,166,429,164,421,160,415,155],[311,348,407,161,404,169,400,175,396,181,392,187,388,193,384,199,380,205,376,211,372,217,368,223,364,229,360,235,355,241,351,247,347,253,342,259,338,265,333,271,328,277,325,285,323,289],[348,350,323,289,315,289,313,289],[350,462,311,289,305,284,297,281,289,277,281,275,273,273,265,271,257,269,249,268,241,267,233,267,225,267,217,267,209,268,201,269,193,270,185,272,177,274,169,277,161,281,153,286,147,289,141,294,135,299,129,305,124,311,120,319,118,327,118,335,120,343,124,351,129,357,135,361,143,366,151,369,159,370,167,371,175,371,183,371,191,370,199,369,207,367,215,364,223,362,231,358,239,354,247,350,253,346,259,342,265,338,271,334,277,329,283,324,289,319,295,313,301,307,306,301,310,295,311,291],[463,538,323,289,329,294,335,298,343,302,351,306,359,311,367,315,375,320,383,324,389,328,397,332,405,336,413,340,421,344,429,348,437,352,445,355,453,358,461,360,469,363,477,364,485,366,493,367,501,367,509,367,517,367,525,367,533,366,541,365,549,364,557,362,565,360,573,359,581,356,589,352,597,348,603,344,609,339,613,337],[608,623,375,299,383,298,391,296,399,293,407,289,413,284,419,281,427,279,433,279],[623,630,433,279,436,273,439,265,442,257,443,255],[630,667,445,253,448,245,453,239,459,233,465,227,471,222,477,218,485,214,493,213,500,216,503,223,500,231,495,237,489,243,483,247,475,252,467,256,459,258,451,258,445,255],[667,693,433,279,436,285,441,293,447,297,455,300,463,299,471,298,479,295,487,291,493,287,499,283,505,278,511,273,517,267,521,265],[693,694,521,265,525,265],[694,695,525,265,531,265],[695,718,533,265,538,259,542,253,546,245,550,237,554,231,557,225,561,219,565,213,569,207,572,201,577,195,581,187,581,185],[718,727,595,175,598,167,602,161,607,155,613,150,617,147],[736,762,533,267,533,275,533,283,534,291,539,297,547,298,555,296,563,294,571,290,577,285,583,279,589,273,595,269,603,267,607,267],[762,783,609,267,612,261,615,253,618,245,622,237,626,229,631,221,635,213,640,205,644,197,645,189],[783,797,657,181,660,173,665,165,670,159,674,153,679,147,685,141,691,136,693,135],[808,831,609,269,609,277,609,285,613,293,621,296,629,295,637,293,645,289,651,283,656,277,662,272,669,269,677,269],[901,905,679,269,682,261,685,253],[905,942,687,251,689,243,693,237,698,231,703,225,709,219,715,215,723,211,731,208,739,210,743,217,741,225,737,231,731,237,725,242,719,246,711,250,703,253,695,255,687,253],[942,981,679,271,682,279,686,287,693,292,701,294,709,293,717,291,725,288,733,284,739,280,745,275,751,269,757,263,763,257,768,251,772,245,776,239,780,233,784,225,789,217,793,211],[981,982,793,209,791,205],[982,992,791,205,788,199,790,191,796,189,797,197,793,203,791,205],[993,1045,795,211,803,213,811,216,816,221,816,229,812,237,808,243,804,249,800,255,796,263,793,271,792,279,794,286,801,289,809,287,817,284,823,279,829,273,835,267,841,261,847,255,853,249,859,243,864,237,869,231,874,225,879,220,887,217,889,217],[1045,1050,891,217,894,209,897,201,899,197],[1052,1063,891,219,892,227,894,235,896,243,897,251,898,259,899,265],[1063,1086,899,267,895,275,891,283,886,289,881,294,873,298,865,299,857,298,851,293,849,285,852,277,857,271,861,269],[1093,1104,901,267,909,266,917,261,922,255,927,250,935,247,939,249],[1104,1123,939,249,943,243,947,235,950,227,954,219,958,211,962,203,967,195,970,187,972,179,973,177],[1123,1126,973,177,979,173,985,169],[1126,1139,985,169,989,161,993,155,998,149,1003,143,1009,137,1015,132,1021,129],[1150,1174,939,249,939,257,939,265,939,273,942,281,949,286,957,285,965,283,973,280,979,275,985,269,993,265,1001,266,1003,267],[1174,1200,1005,267,1008,259,1010,251,1013,243,1017,237,1022,231,1027,225,1033,219,1039,214,1045,209,1053,205,1061,204,1069,205,1075,209,1077,211],[1208,1225,1005,269,1008,277,1015,281,1023,280,1031,278,1037,274,1043,269,1049,264,1057,260,1063,259],[1225,1240,1065,259,1069,251,1073,243,1077,237,1081,231,1085,225,1090,219,1095,213,1101,208,1103,207],[1245,1262,1065,261,1066,269,1068,276,1075,279,1083,279,1091,276,1097,271,1103,265,1111,261,1119,261],[1262,1291,1121,261,1124,253,1128,245,1132,237,1136,231,1141,225,1147,219,1153,214,1159,210,1165,207,1173,204,1181,203,1189,206,1194,213,1199,221,1201,223],[1291,1298,1201,223,1207,218,1213,213,1219,208,1225,205],[1300,1310,1201,223,1198,231,1194,239,1190,245,1186,251,1181,257],[1310,1314,1181,257,1173,256,1165,261],[1314,1327,1165,261,1159,266,1153,271,1145,275,1137,277,1129,276,1124,271,1121,263],[1333,1336,1181,257,1180,265,1177,271],[1336,1347,1177,273,1172,281,1168,289,1164,297,1160,305,1157,313],[1347,1350,1157,313,1151,319,1147,323],[1350,1471,1147,323,1144,331,1140,339,1136,345,1132,351,1126,357,1122,363,1116,369,1111,375,1105,381,1099,387,1093,393,1087,398,1081,402,1075,407,1069,411,1061,416,1053,420,1045,423,1037,426,1029,428,1021,430,1013,431,1005,431,997,431,989,430,981,429,973,426,967,422,961,417,956,411,952,405,949,397,948,389,948,381,951,373,954,365,958,359,962,353,968,348,973,342,979,338,985,334,991,330,999,326,1007,322,1015,319,1023,316,1031,314,1039,313,1047,312,1055,311,1063,311,1071,310,1079,310,1087,311,1095,311,1103,311,1111,312,1119,313,1127,314,1135,315,1143,319,1147,323],[1472,1540,1157,313,1163,318,1171,322,1179,323,1187,323,1195,323,1203,323,1211,323,1219,323,1227,323,1235,322,1243,320,1251,319,1259,317,1267,314,1275,311,1283,308,1291,305,1299,301,1307,297,1315,292,1323,288,1331,284,1339,280,1347,277,1355,274,1363,272,1371,270,1379,268,1387,268,1395,270,1403,274,1408,281,1407,289,1405,293],[1610,1646,1241,239,1244,231,1248,225,1253,219,1259,214,1265,210,1271,206,1279,202,1287,200,1295,202,1299,209,1297,217,1292,223,1287,228,1281,232,1273,236,1265,240,1257,242,1249,244,1241,241],[1646,1680,1239,241,1236,249,1234,257,1234,265,1237,273,1241,279,1247,283,1255,285,1263,285,1271,284,1279,282,1287,279,1295,275,1301,270,1307,266,1313,261,1318,255,1323,249,1325,245],[1750,1762,519,189,527,185,535,183,543,181,551,180,559,179,567,179,575,180,581,183],[1762,1765,583,183,589,179,593,177],[1765,1775,595,177,603,180,611,181,619,181,627,182,635,183,643,185,645,187],[1775,1777,647,187,655,182,657,181],[1777,1795,657,181,663,184,671,185,679,186,687,187,695,187,703,186,711,185,719,185,727,184,735,182,743,179,751,177],[1865,1876,917,183,925,179,933,176,941,175,949,173,957,173,965,173,973,177],[1876,1879,973,177,979,173,985,169],[1879,1897,985,169,991,172,999,174,1007,175,1015,175,1023,176,1031,177,1039,177,1047,176,1055,174,1063,171,1069,167,1071,165]];
-  if (!ctx) { done(); return; }
+  if (!ctx) { done(true); return; }
   var paths = S.map(function (s) {
     var p = [], len = [0], i;
     for (i = 2; i < s.length; i += 2) p.push([s[i], s[i + 1]]);
     for (i = 1; i < p.length; i++) len.push(len[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
     return { a: s[0], b: s[1], p: p, len: len };
   });
-  var img = new Image(), t0 = null;
+  var img = new Image(), t0 = null, t = 0;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // once per visit: later loads, and tabs opened in the background, go straight to the finished wordmark
   try { still = still || document.hidden || !!sessionStorage.getItem('ls.drawn'); sessionStorage.setItem('ls.drawn', '1'); } catch (e) {}
+  var film = document.getElementById('boot-meadow');
+  if (!still && film) { film.src = 'assets/intro/meadow.mp4'; film.muted = true; var playing = film.play(); if (playing && playing.catch) playing.catch(function () {}); } // if a phone blocks it, the picture stays
   function size() {
     var w = c.getBoundingClientRect().width || 260, d = Math.min(window.devicePixelRatio || 1, 3);
     c.width = Math.round(w * d); c.height = Math.round(w * d * H / W);
@@ -1278,18 +1295,18 @@ window.LS_DRAWN = new Promise(function (written) {
     ctx.globalCompositeOperation = 'source-over';
   }
   function frame(now) {
-    if (t0 === null) t0 = now;
-    var t = now - t0;
-    draw(t);
+    if (finished) return;
+    if (t0 !== null) t += Math.min(now - t0, 50); // on a busy phone the pen slows down instead of skipping strokes
+    t0 = now; draw(t);
     if (t < END + FADE) requestAnimationFrame(frame); else { finished = true; done(); }
   }
   img.onload = function () {
     size();
-    if (still) { finished = true; draw(Infinity); done(); return; }
+    if (still) { finished = true; draw(Infinity); done(true); return; }
     requestAnimationFrame(frame);
-    setTimeout(done, END + FADE + 1200); // a hidden tab pauses drawing; never hold the app back for it
+    setTimeout(function () { if (!finished) { finished = true; draw(Infinity); done(); } }, END + FADE + 2200); // a hidden tab pauses drawing; never hold the app back for it
   };
-  img.onerror = done;
+  img.onerror = function () { done(true); };
   img.src = 'assets/wordmark-mask.png';
   window.addEventListener('resize', function () { if (finished) { size(); draw(Infinity); } });
 });

@@ -56,7 +56,7 @@ const Season = (() => {
     const list = editions();
     box.append(el('div', { class: 'month-head' }, [el('h2', { class: 'proj-h', text: 'This month at Letterstage' }), el('span', { text: MONTH[new Date().getMonth()] })]),
       el('div', { class: 'ed-grid n' + (list.length + 1) }, [...list.map((e, i) => card(e, !i)),
-        el('a', { class: 'ed-card club', href: 'mail-club/' }, [art('q-octopus', 'ed-pic'), el('span', { class: 'ed-words' }, [el('b', { text: 'The mail club' }), el('span', { text: 'Real post, once a month: a letter, a print and something to make.' }), el('i', { text: 'See the mail club →' })])])]));
+        el('a', { class: 'ed-card club', href: 'mail-club/' }, [art('q-octopus', 'ed-pic'), el('span', { class: 'ed-words' }, [el('b', { text: 'Start your own mail club' }), el('span', { text: 'Make a letter, a print and something small, then post them to your people each month. Subscriptions are still to come.' }), el('i', { text: 'See the idea →' })])])]));
   }
   // before there is a project of their own: say hello, and offer the three ways in
   function hero(cont) {
@@ -77,7 +77,7 @@ const Season = (() => {
     if (!cards.length) cards.push(moment('m0', 'q-cake', 'Whose birthday is next?', 'Save the date and we’ll remind you in time to make the card and post it.', 'Add a date', () => { Life.openDates(); Life.dateForm(); }));
     const item = (t, fn) => el('button', { type: 'button', class: 'prof-link', onclick: () => { close(); fn(); }, text: t });
     Life.dialog('Your profile', [el('h3', { class: 'prof-h', text: 'Your moments' }), el('div', { class: 'moments' }, cards), el('button', { type: 'button', class: 'link', onclick: () => { close(); Life.openDates(); }, text: 'See all dates' }),
-      el('h3', { class: 'prof-h', text: 'Your clubs' }), el('div', { class: 'moments' }, [clubs.length ? moment('m3', CPIC[clubs[0].kind] || 'q-hare', clubs.length === 1 ? clubs[0].name : `${clubs[0].name} and ${clubs.length - 1} more`, 'See what’s next and who’s in.', 'Open clubs', () => Life.openClubs()) : moment('m3', 'q-hare', 'Better together', 'A supper club, a card swap, a pen pal. Start one or join one of ours.', 'Find a club', () => Life.openClubs())]),
+      el('h3', { class: 'prof-h', text: 'Your clubs' }), el('div', { class: 'moments' }, [clubs.length ? moment('m3', CPIC[clubs[0].kind] || 'q-hare', clubs.length === 1 ? clubs[0].name : `${clubs[0].name} and ${clubs.length - 1} more`, 'See what’s next and who’s in.', 'Open clubs', () => Life.openClubs()) : moment('m3', 'q-hare', 'Better together', 'A supper club, a card swap, a pen pal. Start one, or borrow one of our ideas.', 'See club ideas', () => Life.openClubs())]),
       el('h3', { class: 'prof-h', text: 'Everything else' }), el('div', { class: 'prof-links' }, [...accountItems().map(([t, fn]) => fn ? item(t, fn) : el('p', { class: 'hint', text: t }))])]);
   }
   const cap = s => s[0].toUpperCase() + s.slice(1);
