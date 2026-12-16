@@ -227,6 +227,7 @@ function show(view) {
 
 /* ---------- sidebar + dashboard ---------- */
 const CAT_ICON = {
+  gifting: '<path d="M7 8.5h10c1.4 1 2 2.2 2 4V18a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18v-5.5c0-1.8.6-3 2-4zM7 4.5h10v4H7zM8.5 13.5h7v3.5h-7z"/>',
   cards: '<path d="M4 6l8-2v16l-8 2zM12 4l8 2v16l-8-2z"/>',
   invites: '<rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
   table: '<path d="M4 19L8.5 7h7L20 19M8.5 7L12 19"/>',
@@ -311,8 +312,9 @@ function flatLay(p, w = 640, h = 480) {
 function renderHome() {
   show('home'); buildSidebar();
   const all = [...App.projects].sort((a, b) => b.updatedAt - a.updatedAt), top = all[0];
-  const cont = $('#continue'); cont.innerHTML = ''; cont.hidden = !top || !!App.filter;
-  if (top && !App.filter) {
+  const cont = $('#continue'); cont.innerHTML = ''; cont.hidden = !!App.filter; cont.className = 'continue hero'; cont.tabIndex = 0;
+  if (!App.filter && (!top || App.projects.every(p => p.example))) Season.hero(cont);
+  else if (top && !App.filter) {
     cont.onclick = () => openProject(top); cont.onkeydown = e => { if (e.key === 'Enter') openProject(top); };
     const lead = top.pieces.find(x => x.design);
     cont.append(el('div', { class: 'c-txt' }, [el('em', { text: top.example ? 'Start from an example' : 'Continue designing' }), el('h2', { text: top.name }), el('small', { text: meta(top) }), el('span', { class: 'link-arrow', text: 'Open project  →' })]),
@@ -321,6 +323,7 @@ function renderHome() {
   }
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
   for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '' }), el('span', { text: c.name }), c.isNew ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
+  Season.month();
   renderProjectGrid();
   if (typeof Life !== 'undefined') Life.homeStrip(); // dates and club days coming up
 }
@@ -399,8 +402,9 @@ function renderThemes() {
   const body = $('#new-body'); body.innerHTML = '';
   const book = el('div', { class: 'theme-grid' });
   body.append(el('h2', { class: 'new-h2', text: 'Choose a theme' }), el('p', { class: 'new-sub', text: 'Pick the one you like. Next you choose what to make, and every piece will match.' }),
-    el('div', { class: 'theme-grid' }, STYLE_ORDER.filter(k => k !== 'blank').map(themeTile)),
+    el('div', { class: 'theme-grid' }, WORLD_ORDER.map(themeTile)),
     el('h3', { class: 'theme-h', text: 'From the Ooh Butter! book' }), book,
+    el('details', { class: 'earlier', ontoggle: e => { const g = e.target.querySelector('.theme-grid'); if (e.target.open && !g.childElementCount) g.append(...EARLIER_THEMES.map(themeTile)); } }, [el('summary', { text: 'Show the earlier themes' }), el('div', { class: 'theme-grid' })]),
     el('button', { type: 'button', class: 'btn ghost', onclick: () => { NP.style = 'blank'; NP.themed = true; NP.step = 'pieces'; renderNew(); window.scrollTo(0, 0); }, text: 'Start with blank paper instead' }));
   obArt().then(() => { if (book.isConnected) book.append(...OB_ORDER.map(themeTile)); });
 }
@@ -593,7 +597,8 @@ function openEditor() {
   const photoOpts = { key: pc.formatId, name: FORMAT[pc.formatId].name, get flat() { return thumbnail(F(), pc.design, 'outside', 320); } };
   const pb = $('#ed-photo'); pb.hidden = !Preview.has(pc.formatId, photoOpts); pb.onclick = () => Preview.open(photoOpts);
   const names = sideNames(f);
-  $$('[data-side]').forEach(b => { b.classList.toggle('on', b.dataset.side === 'outside'); b.textContent = names[b.dataset.side]; });
+  $$('[data-side]').forEach(b => { b.textContent = names[b.dataset.side]; });
+  syncSides();
   $('[data-mode="3d"]').textContent = f.digital ? 'Phone' : '3D';
   $('#print-btn').textContent = isPhone() ? 'Share' : (f.digital ? 'Send & share' : 'Print · Send · Use');
   if (!was) Stage.attach($('#stage'));
@@ -709,36 +714,32 @@ let raf = 0, rebuildInsp = false;
 function changed(insp = false) {
   rebuildInsp = rebuildInsp || insp;
   if (raf) return;
-  raf = requestAnimationFrame(() => { raf = 0; renderTextures(); Stage.refreshTextures(); drawEditor(); drawOtherSide(); if (App.mode === '3d' && F().digital) renderPhone(); if (rebuildInsp) { rebuildInsp = false; buildInspector(); } });
+  raf = requestAnimationFrame(() => { raf = 0; renderTextures(); Stage.refreshTextures(); drawEditor(); if (App.mode === '3d' && F().digital) renderPhone(); if (rebuildInsp) { rebuildInsp = false; buildInspector(); } });
 }
 const bothShown = () => { const f = App.piece && F(); return !!f && App.view === 'editor' && App.mode === 'flat' && !f.oneSided && !f.digital && App.both !== false && !D().cal; };
-// width kept free on the right of the sheet for the other side's preview
-const otherRoom = w => bothShown() ? Math.min(240, w * 0.3) + 20 : 0;
-let otherT = 0;
-function drawOtherSide() {
-  clearTimeout(otherT);
-  otherT = setTimeout(() => {
-    const b = $('#other-side'); if (!b) return;
-    const f = App.piece && F();
-    const show = bothShown();
-    b.hidden = !show; if (!show) return;
-    const other = App.side === 'outside' ? 'inside' : 'outside';
-    b.querySelector('img').src = thumbnail(f, D(), other, 360, false).toDataURL('image/png');
-    b.querySelector('b').textContent = sideNames(f)[other];
-  }, 180);
-}
 function renderTextures() { for (const side of ['inside', 'outside']) renderSide(texCanvas[side], F(), D(), side, TEX_PX_PER_MM); }
 
 function edLayout() {
   const c = ed.canvas, r = c.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
   if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
-  const g = geom(F()), m = 12, top = 14, bot = 10, reserve = 48; // room for the floating view controls on top and the zoom bar below
-  const room = otherRoom(r.width), fit = Math.min((r.width - 32 - room) / (g.W + 2 * m), (r.height - 24 - reserve * 1.6) / (g.H + top + bot));
-  ed.fit = fit; ed.dpr = dpr; ed.sc = fit * ed.zoom * dpr;
-  ed.ox = ((r.width - room) * dpr - g.W * ed.sc) / 2 + ed.panX * dpr;
-  ed.oy = (r.height * dpr - (g.H + top + bot) * ed.sc) / 2 + top * ed.sc + ed.panY * dpr + reserve * 0.2 * dpr;
+  const g = geom(F()), both = bothShown(), reserve = 48; // room for the floating view controls on top and the zoom bar below
+  const m = both ? 6 : 12, top = 14, bot = both ? 6 : 10, cw = g.W + 2 * m, ch = g.H + top + bot;
+  const aw = r.width - (both ? 16 : 32), ah = r.height - 24 - reserve * 1.6;
+  // both sides at the same size: next to each other, or one above the other when that lets them be clearly bigger
+  const across = Math.min(aw / (2 * cw), ah / ch), down = Math.min(aw / cw, ah / (2 * ch)), stacked = both && down > across * 1.25;
+  const fit = both ? (stacked ? down : across) : Math.min(aw / cw, ah / ch);
+  ed.fit = fit; ed.dpr = dpr; ed.sc = fit * ed.zoom * dpr; ed.both = both; ed.stacked = stacked;
+  const sc = ed.sc, nx = both && !stacked ? 2 : 1, ny = stacked ? 2 : 1;
+  const x0 = (r.width * dpr - nx * cw * sc) / 2 + m * sc + ed.panX * dpr, y0 = (r.height * dpr - ny * ch * sc) / 2 + top * sc + ed.panY * dpr + reserve * 0.2 * dpr;
+  const second = [x0 + (nx - 1) * cw * sc, y0 + (ny - 1) * ch * sc];
+  ed.at = { outside: [x0, y0], inside: both ? second : [x0, y0] };
+  ed.cut = stacked ? second[1] - top * sc : second[0] - m * sc; // the line between the two sheets
+  [ed.ox, ed.oy] = ed.at[App.side];
 }
-const toMM = (px, py) => [(px * ed.dpr - ed.ox) / ed.sc, (py * ed.dpr - ed.oy) / ed.sc];
+const toMM = (px, py, side = App.side) => [(px * ed.dpr - ed.at[side][0]) / ed.sc, (py * ed.dpr - ed.at[side][1]) / ed.sc];
+// which side a point on the canvas belongs to
+const sideAt = (px, py) => !ed.both ? App.side : (ed.stacked ? py : px) * ed.dpr < ed.cut ? 'outside' : 'inside';
+const onSheet = (side, px, py) => { const [mx, my] = toMM(px, py, side), g = geom(F()); return mx > -BLEED && my > -BLEED && mx < g.W + BLEED && my < g.H + BLEED; };
 
 /* ---------- zoom & pan ---------- */
 const ZOOM_MIN = 0.4, ZOOM_MAX = 8;
@@ -747,8 +748,8 @@ function zoomAt(z, px, py) {
   const [mx, my] = toMM(px, py);
   ed.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
   edLayout();
-  ed.panX += px - (ed.ox + mx * ed.sc) / ed.dpr;
-  ed.panY += py - (ed.oy + my * ed.sc) / ed.dpr;
+  const [nx, ny] = toMM(px, py);
+  ed.panX += (nx - mx) * ed.sc / ed.dpr; ed.panY += (ny - my) * ed.sc / ed.dpr;
   drawEditor(); updateZoomUI();
 }
 function zoomFit() { ed.zoom = 1; ed.panX = 0; ed.panY = 0; drawEditor(); updateZoomUI(); }
@@ -759,19 +760,32 @@ function updateZoomUI() {
 }
 
 function drawEditor() {
-  drawOtherSide();
   if (!ed.canvas || App.view !== 'editor' || App.mode !== 'flat') return;
   edLayout();
-  const { ctx, canvas: c, sc, ox, oy } = ed, f = F(), g = geom(f), side = App.side;
+  const { ctx, canvas: c } = ed;
   if (!c.width || !c.height) return;
-  const ws = getComputedStyle(document.documentElement).getPropertyValue('--workspace').trim() || '#efe6d6';
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
+  if (!ed.both) { drawSheet(App.side, true); return; }
+  for (const side of ['outside', 'inside']) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.save(); ctx.beginPath();
+    const first = side === 'outside';
+    if (ed.stacked) ctx.rect(0, first ? 0 : ed.cut, c.width, first ? Math.max(0, ed.cut) : c.height - ed.cut);
+    else ctx.rect(first ? 0 : ed.cut, 0, first ? Math.max(0, ed.cut) : c.width - ed.cut, c.height);
+    ctx.clip(); drawSheet(side, side === App.side); ctx.restore();
+  }
+}
+// one side of the piece: paper, artwork, cut line, guides and (on the side being worked on) the selection
+function drawSheet(side, active) {
+  const { ctx, canvas: c, sc } = ed, [ox, oy] = ed.at[side], f = F(), g = geom(f);
+  const ws = getComputedStyle(document.documentElement).getPropertyValue('--workspace').trim() || '#efe6d6';
   ctx.setTransform(sc, 0, 0, sc, ox, oy);
   ctx.save(); ctx.shadowColor = 'rgba(40,30,10,.18)'; ctx.shadowBlur = 18 * ed.dpr; ctx.shadowOffsetY = 6 * ed.dpr;
   shapePath(ctx, f, side); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
   // draw the side directly (not from the texture) so text and art stay sharp at any zoom
   ctx.save(); ctx.beginPath(); ctx.rect(-BLEED, -BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED); ctx.clip();
-  paintSide(ctx, D(), side, -BLEED, -BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED);
+  // while dragging, the side you aren't working on is a still picture, so it stays smooth
+  if (!active && ed.drag && ed.drag.mode !== 'pan' && ed.still?.[side]) ctx.drawImage(ed.still[side], -BLEED, -BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED);
+  else paintSide(ctx, D(), side, -BLEED, -BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED);
   ctx.restore();
   const veil = (alpha, withBleed) => {
     const v = document.createElement('canvas'); v.width = c.width; v.height = c.height;
@@ -805,6 +819,7 @@ function drawEditor() {
     ctx.fillText(lab.toUpperCase(), r.x + r.w / 2, -BLEED - 4); drawnRows.add(k);
   }
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  if (!active) return;
   const grp = selGroup();
   for (const it of grp) {
     const b = itemBounds(it), pad = 1.5;
@@ -821,6 +836,19 @@ function drawEditor() {
   }
 }
 
+const otherSide = () => App.side === 'outside' ? 'inside' : 'outside';
+function sideStill(side) { const g = geom(F()), k = Math.min(ed.sc, 4000 / Math.max(g.W, g.H)); return renderSide(document.createElement('canvas'), F(), D(), side, k); }
+// the side that new words, pictures and paper go on
+function setSide(side) {
+  App.side = side; App.sel = null; App.multi.clear();
+  if (App.leftTab === 'paper') buildLeft();
+  syncSides();
+}
+function syncSides() {
+  const f = F(), can = !f.oneSided && !f.digital && !D().cal, both = can && App.both !== false;
+  $$('[data-side]').forEach(b => { const on = !both && b.dataset.side === App.side; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  const b = $('#both-btn'); b.hidden = !can; b.classList.toggle('on', both); b.setAttribute('aria-pressed', String(both));
+}
 const selItem = () => App.piece?.design?.[App.side].items.find(i => i.id === App.sel) || null;
 // several things selected: App.sel is the one last picked, App.multi holds the others
 App.multi = new Set();
@@ -835,8 +863,8 @@ function toLocal(it, mx, my) {
   const a = -(it.rot || 0) * Math.PI / 180, dx = mx - it.x, dy = my - it.y;
   return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)];
 }
-function hit(mx, my) {
-  const items = D()[App.side].items, it = selItem();
+function hit(mx, my, side = App.side) {
+  const items = D()[side].items, it = side === App.side ? selItem() : null;
   if (it && !App.multi.size) { const b = itemBounds(it), [lx, ly] = toLocal(it, mx, my); if (Math.hypot(lx - b.w / 2 - 1.5, ly - b.h / 2 - 1.5) < 9 * ed.dpr / ed.sc) return { it, mode: 'resize' }; }
   for (let i = items.length - 1; i >= 0; i--) {
     const c = items[i]; if (c.hidden || !onThisMonth(c)) continue;
@@ -854,7 +882,7 @@ function initEditor() {
   ed.canvas = $('#ed'); ed.ctx = ed.canvas.getContext('2d');
   new ResizeObserver(() => { drawEditor(); updateZoomUI(); }).observe(ed.canvas.parentElement);
   ed.canvas.addEventListener('pointerdown', e => {
-    const r = ed.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, [mx, my] = toMM(px, py);
+    const r = ed.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
     if (ed.picker) {
       const cb = ed.picker, c = sampleAt(px, py); stopDropper(); cb(c);
       toast(`Picked ${c.toUpperCase()}`); e.preventDefault(); return;
@@ -866,7 +894,11 @@ function initEditor() {
       ed.drag = { mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y), z0: ed.zoom };
       return;
     }
-    const h = ed.space || e.button === 1 ? null : hit(mx, my);
+    const at = sideAt(px, py), free = !ed.space && e.button !== 1;
+    const h = free ? hit(...toMM(px, py, at), at) : null;
+    // both sides are live: pressing the other one starts working on it in the same press
+    if (free && at !== App.side && (h || onSheet(at, px, py))) setSide(at);
+    const [mx, my] = toMM(px, py);
     if (!App.sel) App.multi.clear();
     const adding = e.shiftKey || e.metaKey || e.ctrlKey || App.multiMode;
     if (h && adding && App.sel && h.mode === 'move') {
@@ -882,6 +914,7 @@ function initEditor() {
       App.sel = h.it.id;
       if (!wasSel && isPhone()) $('.ed-main').classList.remove('sheet-left');
       const group = selGroup().map(i => ({ it: i, x: i.x, y: i.y }));
+      if (ed.both) ed.still = { [otherSide()]: sideStill(otherSide()) };
       ed.drag = { ...h, wasSel, group, sx: mx, sy: my, x: h.it.x, y: h.it.y, w: h.it.w, hh: h.it.h, size: h.it.size, d0: Math.hypot(mx - h.it.x, my - h.it.y) };
     } else if (!ed.space && (e.shiftKey || App.multiMode) && e.button !== 1) {
       ed.drag = { mode: 'marquee', sx: mx, sy: my, x2: mx, y2: my, keep: e.shiftKey ? selGroup() : [] };
@@ -901,7 +934,7 @@ function initEditor() {
       return;
     }
     if (ed.pointers.has(e.pointerId)) ed.pointers.set(e.pointerId, { x: px, y: py });
-    if (!ed.drag) { const h = ed.space ? null : hit(mx, my); ed.canvas.style.cursor = ed.space ? 'grab' : h ? (h.mode === 'resize' ? 'nwse-resize' : 'move') : 'grab'; return; }
+    if (!ed.drag) { const at = sideAt(px, py), h = ed.space ? null : hit(...toMM(px, py, at), at); ed.canvas.style.cursor = ed.space ? 'grab' : h ? (h.mode === 'resize' ? 'nwse-resize' : 'move') : 'grab'; return; }
     const d = ed.drag, it = d.it, f = F(), g = geom(f);
     if (d.mode === 'pinch') {
       const [a, b] = [...ed.pointers.values()]; if (!b) return;
@@ -1039,6 +1072,31 @@ function addShape(kind) {
 }
 function addStamp() { trackEd('element_added', { element: 'stamp', style: 'stamp' }); const c = centreOfSide(); addItem(stamp(STYLES[App.piece.styleKey]?.small && ART[STYLES[App.piece.styleKey].small] ? STYLES[App.piece.styleKey].small : 'cherries', c.x + c.w * 0.3, c.y - c.h * 0.25, Math.min(24, c.w * 0.22), PAL.cornflower)); }
 function addPostmark() { trackEd('element_added', { element: 'postmark', style: 'postmark' }); const c = centreOfSide(); addItem(postmark(c.x + c.w * 0.05, c.y - c.h * 0.25, Math.min(18, c.w * 0.16), PAL.ink)); }
+// Bring your own font: kept inside the project, so it prints the same on any computer that opens it
+async function addFont(file, it) {
+  if (!file) return;
+  if (!/\.(ttf|otf|woff2?)$/i.test(file.name)) { toast('Pick a font file: .ttf, .otf, .woff or .woff2.'); return; }
+  if (file.size > 1.2e6) { toast('That font file is over 1.2 MB. Try the .woff2 version, which is much smaller.'); return; }
+  const src = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+  const u = { id: Math.random().toString(36).slice(2, 9), kind: 'font', name: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 40), src };
+  try { const key = await registerUpload(u); (App.project.uploads ||= []).push(u); if (it) it.font = key; trackEd('font_uploaded', {}); commit(); touch(); changed(true); toast(`Added ${u.name}`); }
+  catch { toast('That font couldn’t be read. Try another file.'); }
+}
+const fontChoices = () => Object.entries(FONTS).filter(([, v]) => !v.own || (App.project.uploads || []).some(u => u.id === v.own)).sort((a, b) => !!b[1].own - !!a[1].own);
+// single words in a colour of their own: tap the words, then a colour
+function wordHues(it) {
+  const words = String(it.text).split(/\s+/).filter(Boolean); if (words.length < 2) return null;
+  if (App.hueFor !== it.id) { App.hueFor = it.id; App.hueWords = new Set(); }
+  return el('div', { class: 'hue-words' }, [el('p', { class: 'field-note', text: App.hueWords.size ? 'Now pick a colour for the marked words.' : 'Want one word in another colour? Tap it, then pick a colour.' }),
+    el('div', { class: 'life-chips' }, words.slice(0, 60).map((w, i) => el('button', { type: 'button', class: 'chip' + (App.hueWords.has(i) ? ' on' : ''), 'aria-pressed': String(App.hueWords.has(i)), onclick: () => { App.hueWords.has(i) ? App.hueWords.delete(i) : App.hueWords.add(i); buildInspector(); } }, [el('i', { class: 'hue-dot', style: `background:${it.hues?.[i] || it.color}` }), w])))]);
+}
+const pickTextColour = it => {
+  const plain = pickColour(it, 'color', true);
+  return (c, live) => {
+    if (App.hueFor === it.id && App.hueWords.size) { it.hues = { ...(it.hues || {}) }; App.hueWords.forEach(i => { it.hues[i] = c; }); if (live) { changed(); return; } trackEd('word_colour_picked', {}); commit(); changed(true); return; }
+    delete it.hues; plain(c, live);
+  };
+};
 async function addUpload(file) {
   if (!file) return;
   if (!/^image\//.test(file.type)) { toast('That file is not an image.'); return; }
@@ -1146,7 +1204,7 @@ function artLibrary() {
   const order = ['Painted florals', 'Watercolour florals', 'Flowers in vases', 'Folk birds & hands', 'Painted fruit', 'Butterflies & bows', 'Folk frames', 'Line frames', 'Painted frames & papers', 'Painted holiday', 'Vintage stamps'];
   const rank = g => { const i = order.indexOf(g); return i < 0 ? order.length : i; };
   const painted = PAINTED.filter(a => ART[a.key]).sort((a, b) => rank(a.group) - rank(b.group));
-  if (typeof VECTOR_ART !== 'undefined') return [...painted, ...Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }))];
+  if (typeof VECTOR_ART !== 'undefined') { const v = Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group })), ours = a => a.key.startsWith('q-'); return [...v.filter(ours), ...painted, ...v.filter(a => !ours(a))]; } // our own drawings first
   if (typeof VECTOR_ART !== 'undefined') return Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }));
   return Object.entries(ASSET_DEFS).filter(([k]) => ART[k]).map(([k, d]) => ({ key: k, label: d.label, group: d.group }));
 }
@@ -1398,6 +1456,7 @@ function slider({ id, label, min, max, step = 1, value, unit = '', scale = 1, de
 
 /* ---------- right panel: inspector (desktop) / contextual tools + sheet (phone) ---------- */
 const ICON = {
+  caps: '<path d="M3 18L7.5 6h1L13 18M4.6 14h6.8"/><path d="M15 18v-7.5h3.2a2 2 0 0 1 0 4H15h3.6a1.8 1.8 0 0 1 0 3.5z"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/>', font: '<path d="M5 19L11 5h2l6 14M8 13.5h8"/>', size: '<path d="M4 7V5h10v2M9 5v14M14 12v-1h6v1M17 11v8"/>',
   style: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', colour: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', finish: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
   arrange: '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
@@ -1423,7 +1482,8 @@ function buildCtxBar(it) {
   const bar = $('#ctx-bar'); bar.innerHTML = '';
   if (!it) return;
   const btn = (k, label, fn, cls = '') => el('button', { type: 'button', class: cls, onclick: fn, 'aria-label': label }, [ico(k), el('span', { text: label })]);
-  for (const [g, label] of groupsFor(it)) { const b = btn(g === 'arrange' ? 'arrange' : g, label, () => openInspGroup(g), App.inspGroup === g ? 'on' : ''); b.dataset.g = g; bar.append(b); }
+  for (const [g, label] of groupsFor(it)) { const b = btn(g === 'arrange' ? 'arrange' : g, label, () => openInspGroup(g), App.inspGroup === g ? 'on' : ''); b.dataset.g = g; bar.append(b);
+    if (g === 'font') bar.append(btn('caps', it.upper ? 'Aa' : 'CAPS', () => { it.upper = !it.upper; commit(); changed(true); }, it.upper ? 'on' : '')); }
   if (it.type === 'image') bar.append(btn('flip', 'Flip', () => { it.flip = !it.flip; commit(); changed(); }));
   bar.append(btn('up', 'Forward', () => moveLayer(it, 1)), btn('down', 'Back', () => moveLayer(it, -1)), btn('dup', 'Copy', duplicateSel), btn('del', 'Delete', removeSel, 'danger'),
     btn('done', 'Done', () => { App.sel = null; closeSheets(); changed(true); }, 'done'));
@@ -1452,7 +1512,7 @@ function groupInspector(box, grp) {
       btn('Centre on the card', () => { const c = centreOfSide(), dx = c.x - (L + R) / 2; grp.forEach(i => { i.x += dx; }); commit(); changed(true); }),
     ]),
     texts.length ? el('h4', { text: 'Colour of these words' }) : '',
-    texts.length ? swatchRow(texts[0].color, (c, live) => { texts.forEach(t => { t.color = c; }); if (!live) { commit(); trackEd('text_colour_picked', { colour: colourName(c), on: 'several' }); } changed(!live); }) : '',
+    texts.length ? swatchRow(texts[0].color, (c, live) => { texts.forEach(t => { t.color = c; delete t.hues; }); if (!live) { commit(); trackEd('text_colour_picked', { colour: colourName(c), on: 'several' }); } changed(!live); }) : '',
     el('div', { class: 'quick-add', style: 'margin-top:14px' }, [
       btn('Deselect', () => { App.sel = null; App.multi.clear(); changed(true); }),
       el('button', { type: 'button', class: 'btn ghost sm danger', onclick: removeGroup, text: `Delete ${grp.length}` }),
@@ -1554,15 +1614,17 @@ function buildInspector() {
   } else if (it.type === 'text') {
     const ta = el('textarea', { id: 'insp-text', rows: 3, 'aria-label': 'Words', oninput: e => set('text', e.target.value || ' ') }); ta.value = it.text;
     sec('edit', 'Words', [ta]);
-    sec('font', 'Typeface', [el('div', { class: 'font-list', role: 'listbox', 'aria-label': 'Typeface', id: 'insp-font' }, Object.entries(FONTS).map(([k, v]) => el('button', {
+    sec('font', 'Typeface', [el('div', { class: 'font-list', role: 'listbox', 'aria-label': 'Typeface', id: 'insp-font' }, fontChoices().map(([k, v]) => el('button', {
       type: 'button', role: 'option', 'aria-selected': it.font === k ? 'true' : 'false', class: 'font-opt' + (it.font === k ? ' on' : ''), onclick: () => { it.font = k; trackEd('font_picked', { font: v.label }); commit(); changed(true); },
-    }, [el('span', { class: 'aa', style: `font:${v.css(20)}`, text: 'Aa' }), el('span', { class: 'fname', style: `font:${v.css(k === 'caps' || k === 'sans' || k === 'geo' ? 14 : 19)}`, text: v.label })])))]);
+    }, [el('span', { class: 'aa', style: `font:${v.css(20)}`, text: 'Aa' }), el('span', { class: 'fname', style: `font:${v.css(k === 'caps' || k === 'sans' || k === 'geo' ? 14 : 19)}`, text: v.label })]))),
+      el('label', { class: 'btn ghost sm wide own-font' }, ['Add your own font', el('input', { type: 'file', accept: '.ttf,.otf,.woff,.woff2', class: 'vh', onchange: e => { addFont(e.target.files[0], it); e.target.value = ''; } })]),
+      el('p', { class: 'field-note', text: 'It stays with this project. Please only add fonts you have the right to use.' })]);
     sec('size', '', [
       slider({ id: 'insp-size', label: 'Size', min: 4, max: 80, step: 0.5, value: it.size, unit: ' pt', decimals: 1, onInput: v => set('size', v) }),
       slider({ id: 'insp-lh', label: 'Line height', min: 0.8, max: 2.2, step: 0.02, value: it.lh || 1.18, decimals: 2, onInput: v => set('lh', v) }),
       slider({ id: 'insp-ls', label: 'Letter spacing', min: 0, max: 0.4, step: 0.01, value: it.ls || 0, scale: 1000, onInput: v => set('ls', v) })]);
-    sec('colour', 'Colour', [swatchRow(it.color, pickColour(it, 'color', true)),
-      el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => { const c = it.color; setAllText(x => { x.color = c; }, n => `Used this colour on all ${n} text boxes`); }, text: 'Use this colour for all words' })]);
+    sec('colour', 'Colour', [wordHues(it), swatchRow(App.hueFor === it.id && App.hueWords?.size ? it.hues?.[[...App.hueWords][0]] || it.color : it.color, pickTextColour(it)),
+      el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => { const c = it.color; setAllText(x => { x.color = c; delete x.hues; }, n => `Used this colour on all ${n} text boxes`); }, text: 'Use this colour for all words' })]);
     sec('style', 'Style', [
       field('Align', el('div', { class: 'seg' }, ['left', 'center', 'right'].map(a => el('button', { type: 'button', class: it.align === a ? 'on' : '', onclick: () => { it.align = a; commit(); changed(true); }, text: a[0].toUpperCase() + a.slice(1) })))),
       field('Case', el('div', { class: 'seg' }, [['As typed', false], ['ALL CAPS', true]].map(([l, v]) => el('button', { type: 'button', class: !!it.upper === v ? 'on' : '', onclick: () => { it.upper = v; commit(); changed(true); }, text: l })))),
@@ -2094,22 +2156,17 @@ async function boot() {
   $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };
   $('#bell-btn').onclick = () => typeof Life !== 'undefined' ? Life.bell() : toast('You’re all caught up. New templates arrive here.');
   $('#side-clubs').onclick = () => Life.openClubs(); $('#side-dates').onclick = () => Life.openDates();
-  $('#acct-btn').onclick = e => accountMenu(e.currentTarget);
-  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : accountMenu(b));
+  $('#acct-btn').onclick = () => Season.profile();
+  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : Season.profile());
   $('#ooh-link').onclick = () => { location.hash = 'ooh-butter'; openOohButter(); };
   $('#proj-search').oninput = renderProjectGrid; $('#proj-sort').onchange = renderProjectGrid;
   $$('[data-go="home"]').forEach(b => b.onclick = () => goHome());
   $$('[data-go="editor"]').forEach(b => b.onclick = () => App.piece ? openEditor() : renderHome());
   $('#undo').onclick = undo; $('#redo').onclick = redo;
   $$('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-  const goSide = side => {
-    App.side = side; App.sel = null; App.multi.clear();
-    $$('[data-side]').forEach(x => x.classList.toggle('on', x.dataset.side === side));
-    drawEditor(); drawOtherSide(); buildInspector(); if (App.leftTab === 'paper') buildLeft();
-  };
-  $$('[data-side]').forEach(b => b.onclick = () => goSide(b.dataset.side));
-  $('#other-side').onclick = () => { goSide(App.side === 'outside' ? 'inside' : 'outside'); trackEd('other_side_clicked', {}); };
-  $('#both-btn').onclick = () => { App.both = App.both === false; $('#both-btn').classList.toggle('on', App.both); $('#both-btn').setAttribute('aria-pressed', App.both); drawEditor(); };
+  // Front, Back and Both: three views, one at a time
+  $$('[data-side]').forEach(b => b.onclick = () => { App.both = false; ed.zoom = 1; ed.panX = ed.panY = 0; setSide(b.dataset.side); drawEditor(); updateZoomUI(); buildInspector(); });
+  $('#both-btn').onclick = () => { App.both = true; ed.zoom = 1; ed.panX = ed.panY = 0; syncSides(); drawEditor(); updateZoomUI(); trackEd('both_sides_shown', {}); };
   $$('.rail button').forEach(b => b.onclick = () => {
     const main = $('.ed-main'), open = main.classList.contains('sheet-left');
     if (isPhone() && open && App.leftTab === b.dataset.tab) { closeSheets(); return; }
@@ -2163,17 +2220,17 @@ function maybeWelcome() {
 }
 boot().catch(err => { console.error(err); $('#boot-msg').textContent = 'Could not start: ' + err.message; });
 
-function accountMenu(anchor) {
-  popMenu(anchor, [
+function accountItems() {
+  return [
     ['Ooh Butter! table settings', () => { location.hash = 'ooh-butter'; openOohButter(); }],
     ['Show the welcome again', () => { try { localStorage.removeItem('letterstage.welcomed'); } catch { } maybeWelcome(); }],
-    ['Holiday place cards', () => { location.href = 'place-cards/'; }],
+    ['Place card maker', () => { location.href = 'place-cards/'; }],
     ['Join the testers', () => { window.open(window.LETTERSTAGE_LINKS?.signup || 'testers/', '_blank', 'noopener'); }],
     ['Help and contact', () => { location.href = 'help/'; }],
     ['Open a downloaded project', importProject],
     ...(Share.me ? [[`Sign out of shared projects (${Share.me.email})`, () => Share.signOut()]] : []),
-    [Store.mode === 'cloud' ? 'Projects saved to your account' : 'Projects saved in this browser', () => { }],
-  ]);
+    [Store.mode === 'cloud' ? 'Projects saved to your account' : 'Projects saved in this browser', null],
+  ];
 }
 
 /* ---------- links into the app: #ooh-butter (the recipe book's QR code), #new, #planning ---------- */

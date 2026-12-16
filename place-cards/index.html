@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Holiday place cards · Letterstage</title>
+<title>Place cards · Letterstage</title>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="47380b3a-e052-4aeb-97c6-b1e762969848" data-domains="letterstage.com"></script>
-<meta name="claude:search" content="A holiday place card maker. Type your guests' names, pick a card shape such as a scalloped card, a bauble, an arch, a New Year's ticket or a snowy deckled card, choose a colour and a short greeting, and see every card at once. Save a print sheet laid out for cutting at home. Soft stationery look with cream paper, cobalt lettering and pastel cards, like a name card or table card generator.">
+<meta name="claude:search" content="A place card maker. Make folded place cards that stand up, with a name on both sides, or flat ones. Type your guests' names, pick a card shape such as a scalloped card, a bauble, an arch, a New Year's ticket or a snowy deckled card, choose a colour and a short greeting, and see every card at once. Save a print sheet laid out for cutting at home. Soft stationery look with cream paper, cobalt lettering and pastel cards, like a name card or table card generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600;1,700&family=Pinyon+Script&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -68,6 +68,10 @@ textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid v
 footer{max-width:1320px;margin:0 auto;padding-bottom:36px}
 footer p{border-top:1px solid var(--line);padding-top:16px;margin:0;color:var(--soft);font-size:15px}
 footer a{color:var(--cobalt)}
+.turn{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "Jost",system-ui,sans-serif;cursor:pointer;margin-left:auto}
+.pills button[aria-pressed=true]{font-weight:500}
+@media(max-width:860px){.go{position:fixed;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 10px 26px -8px rgba(20,30,80,.6)}footer{padding-bottom:96px}textarea{min-height:112px}
+main{display:flex;flex-direction:column}.controls{display:contents}.controls>*{order:3}.controls>:nth-child(1),.controls>:nth-child(2),.controls>:nth-child(3){order:1}.stage{order:2;align-self:stretch}.cards{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:14px;padding-bottom:6px;justify-items:start}.cards canvas{flex:0 0 78%;scroll-snap-align:center}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -76,8 +80,8 @@ footer a{color:var(--cobalt)}
 <header>
   <div>
     <a class="mark" href="../">Letterstage</a>
-    <h1>Holiday place cards</h1>
-    <p class="sub">Type your guests' names, pick a card you like, and print a sheet to cut out at home.</p>
+    <h1>Place cards</h1>
+    <p class="sub">Type your guests' names and pick a card. Print, cut and fold: each one stands up by itself, with the name on both sides.</p>
   </div>
 </header>
 </div>
@@ -93,6 +97,15 @@ footer a{color:var(--cobalt)}
     </div>
 
     <fieldset>
+      <legend>How it sits</legend>
+      <div class="pills" id="kinds">
+        <button type="button" data-k="stand">Stands up</button>
+        <button type="button" data-k="flat">Lies flat</button>
+      </div>
+      <p class="hint" id="kindhint"></p>
+    </fieldset>
+
+    <fieldset>
       <legend>Card style</legend>
       <div class="styles" id="styles"></div>
     </fieldset>
@@ -100,6 +113,15 @@ footer a{color:var(--cobalt)}
     <fieldset>
       <legend>Colour</legend>
       <div class="swatches" id="swatches"></div>
+    </fieldset>
+
+    <fieldset id="backrow">
+      <legend>On the back</legend>
+      <div class="pills" id="backs">
+        <button type="button" data-b="name">The name again</button>
+        <button type="button" data-b="line">The little line</button>
+        <button type="button" data-b="plain">Just the picture</button>
+      </div>
     </fieldset>
 
     <div>
@@ -128,6 +150,7 @@ footer a{color:var(--cobalt)}
   <section class="stage" aria-label="Your cards">
     <div class="stagehead">
       <span class="count" id="count">0 cards</span>
+      <button class="turn" id="turn" type="button">See the backs</button>
       <button class="go" id="go" type="button">Save the print sheet</button>
     </div>
     <p class="note" id="note" aria-live="polite"></p>
@@ -138,11 +161,13 @@ footer a{color:var(--cobalt)}
 
 <div class="band">
 <footer>
-  <p>Each card is 3½ by 2⅓ inches, eight to a page. Print on card stock if you have it, cut along each card's edge, and set one at every place. For invitations, menus and more, visit <a href="../">Letterstage Studio</a>.</p>
+  <p>Standing cards are 3½ by 1⅝ inches once folded, six to a page. Flat cards are 3½ by 2⅓ inches, eight to a page. Card stock stands up best. For invitations, menus and more, visit <a href="../">Letterstage Studio</a>.</p>
 </footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>window.VECTOR_ART = {}; var VECTOR_ART = window.VECTOR_ART;</script>
+<script src="../js/quirky.js"></script>
 <script>
 {
 const W = 350, H = 233;
@@ -154,7 +179,25 @@ const STYLES = [
   {id:"ticket", name:"New Year's ticket", shape:"ticket", deco:"ticket", line:"Happy New Year", col:"butter"},
   {id:"snow", name:"Snowy deckle", shape:"deckle", deco:"snow", line:"Let it snow", col:"blue"}
 ];
+/* standing cards: two halves joined at a fold. Pictures are our own (js/quirky.js): [key, x, y, width, flip] */
+const SH = 165;
+const STAND = [
+  {id:"s-bear", name:"Bear in a jumper", art:[["q-bear",62,88,112],["q-candles",316,90,52]], line:"Merry & bright", col:"pine", x:204, w:170},
+  {id:"s-leopard", name:"Leopard", art:[["q-leopard",246,96,206]], line:"So glad you're here", col:"rose", x:84, w:128},
+  {id:"s-fox", name:"Sleeping fox", art:[["q-fox",78,98,138],["q-moon",326,34,40]], line:"Stay a while", col:"pine", x:232, w:160},
+  {id:"s-cat", name:"Blue cat", art:[["q-cat",70,112,118]], line:"Sit by me", col:"coral", x:236, w:180},
+  {id:"s-dog", name:"Very long dog", art:[["q-dachshund",175,118,196]], line:"", col:"butter", x:175, w:280, y:42},
+  {id:"s-goose", name:"Goose and bear", art:[["q-goose",48,94,88],["q-bear",304,96,88]], line:"Hip hip hooray", col:"blue", x:175, w:150},
+  {id:"s-swan", name:"Two swans", art:[["q-swan",52,104,96,1],["q-swan",298,104,96]], line:"With love", col:"mint", x:175, w:140, y:58},
+  {id:"s-rocket", name:"Rocket", art:[["q-rocket",300,84,84]], line:"Out of this world", col:"cobalt", x:140, w:210},
+  {id:"s-bow", name:"Coral bow", art:[["q-bigbow",175,36,92]], line:"Happy holidays", col:"cream", x:175, w:300, y:104},
+];
+const PICS = {};
 const COLS = {
+  pine:{name:"Pine", fill:"#2C4636", ink:"#FFF6E4", acc:"#EFA52F"},
+  coral:{name:"Coral", fill:"#E2543A", ink:"#FFF6E4", acc:"#F9DC8B"},
+  rose:{name:"Pink", fill:"#F4A6A0", ink:"#6B2B4B", acc:"#E2543A"},
+  mint:{name:"Mint", fill:"#B9DCC8", ink:"#2C4636", acc:"#E2543A"},
   cream:{name:"Cream", fill:"#fbf6ec", ink:"#2547a8", acc:"#d64a3a"},
   blue:{name:"Pale blue", fill:"#c9d6ea", ink:"#2547a8", acc:"#d64a3a"},
   sage:{name:"Sage", fill:"#c6d0a9", ink:"#33402a", acc:"#b8402f"},
@@ -163,7 +206,7 @@ const COLS = {
   cobalt:{name:"Cobalt", fill:"#2547a8", ink:"#fbf6ec", acc:"#f2a89b"}
 };
 
-let state = {names:SAMPLE, style:"holly", col:"cream", greet:"Merry & bright", font:"script", paper:"letter", fill:true, greetEdited:false};
+let state = {names:SAMPLE, kind:"stand", back:"name", stand:"s-bear", style:"holly", col:"pine", greet:"Merry & bright", font:"script", paper:"letter", fill:true, greetEdited:false};
 try { const s = JSON.parse(localStorage.getItem("ls-placecards") || "null"); if (s && typeof s === "object") state = Object.assign(state, s); } catch(e) {}
 const track = (n, d) => { try { window.umami?.track(n, d); } catch(e) {} };
 const save = () => { try { localStorage.setItem("ls-placecards", JSON.stringify(state)); } catch(e) {} };
@@ -359,15 +402,61 @@ function drawCard(ctx, k, name, o){
   ctx.restore();
 }
 
+/* one half of a standing card; side is "front" or "back" */
+function drawHalf(ctx, name, o, side){
+  const st = STAND.find(s => s.id === o.stand) || STAND[0], c = COLS[o.col] || COLS.cream, plain = o.print && !o.fill;
+  const dark = c.ink === "#FFF6E4" || c.ink === "#fbf6ec", ink = plain && dark ? "#2443A8" : c.ink, acc = plain && dark ? "#E2543A" : c.acc;
+  if (!plain) { ctx.fillStyle = c.fill; ctx.fillRect(0, 0, W, SH); }
+  st.art.forEach(([key,x,y,w,flip]) => {
+    const im = PICS[key]; if (!im || !im.width) return;
+    const h = Math.min(w*im.height/im.width, SH - 14), ww = h*im.width/im.height, yy = Math.min(y, SH - 7 - h/2);
+    ctx.save(); ctx.translate(x, yy); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -ww/2, -h/2, ww, h); ctx.restore();
+  });
+  const line = (o.greet || "").trim(), cx = st.x, script = o.font === "script";
+  const fam = script ? (s => `${s}px "Pinyon Script", "Snell Roundhand", cursive`) : (s => `italic 700 ${s}px "Cormorant Garamond", Georgia, serif`);
+  const small = s => `italic 600 ${s}px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle = ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const mode = side === "front" ? "name" : o.back, cy = st.y || SH/2;
+  if (mode === "name") {
+    const size = fitFont(ctx, name, script ? 50 : 46, st.w, fam); ctx.fillText(name, cx, cy - (line ? 8 : 0) + (script ? 3 : 0));
+    if (line && !(st.id === "s-dog")) { fitFont(ctx, line, 17, st.w, small); ctx.fillStyle = plain ? ink : acc === "#E2543A" ? ink : acc; ctx.fillText(line, cx, cy + size*.5 + 8); }
+  } else if (mode === "line" && line) { fitFont(ctx, line, 30, st.w, small); ctx.fillText(line, cx, cy); }
+}
+/* the whole piece as it prints: the back is turned round above the fold, so both sides read upright once folded */
+function drawStanding(ctx, k, name, o){
+  ctx.save(); ctx.scale(k, k);
+  ctx.save(); ctx.translate(W, SH); ctx.rotate(Math.PI); drawHalf(ctx, name, o, "back"); ctx.restore();
+  ctx.save(); ctx.translate(0, SH); drawHalf(ctx, name, o, "front"); ctx.restore();
+  ctx.strokeStyle = "rgba(60,60,60,.5)"; ctx.lineWidth = .7; ctx.strokeRect(.5, .5, W-1, SH*2-1);
+  const dark = o.fill && ["pine","coral","cobalt"].includes(o.col); ctx.strokeStyle = dark ? "rgba(255,255,255,.75)" : "rgba(60,60,60,.6)"; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(0, SH); ctx.lineTo(26, SH); ctx.moveTo(W-26, SH); ctx.lineTo(W, SH); ctx.stroke();
+  ctx.restore();
+}
+/* on screen: the card standing on the table, seen a little from above */
+function drawOnTable(ctx, k, name, o, side){
+  ctx.save(); ctx.scale(k, k); ctx.translate(10, 12);
+  const c = COLS[o.col] || COLS.cream; ctx.fillStyle = "rgba(60,40,10,.16)"; ctx.beginPath(); ctx.ellipse(W/2, SH+8, W/2+4, 9, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = c.fill; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, -9); ctx.lineTo(W-7, -9); ctx.lineTo(W, 0); ctx.fill(); ctx.fillStyle = "rgba(30,20,10,.22)"; ctx.fill();
+  ctx.beginPath(); ctx.rect(0, 0, W, SH); ctx.clip(); drawHalf(ctx, name, o, side);
+  const g = ctx.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, "rgba(255,255,255,.14)"); g.addColorStop(1, "rgba(40,25,5,.07)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, SH);
+  ctx.restore();
+}
+const standing = () => state.kind === "stand";
+let showBack = false;
+
 /* ---------- UI ---------- */
 function names(){
   return state.names.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).slice(0, 120);
 }
-function opts(extra){ return Object.assign({style:state.style, col:state.col, greet:state.greet, font:state.font, fill:state.fill, year:nextYear()}, extra||{}); }
+function opts(extra){ return Object.assign({stand:state.stand, back:state.back, style:state.style, col:state.col, greet:state.greet, font:state.font, fill:state.fill, year:nextYear()}, extra||{}); }
 function nextYear(){ const d = new Date(); return String(d.getMonth() >= 9 ? d.getFullYear()+1 : d.getFullYear()); }
 
 function renderStyles(){
   const box = $("styles");
+  if (standing()) {
+    box.innerHTML = STAND.map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id===state.stand}"><canvas width="160" height="80" style="height:40px" aria-hidden="true"></canvas>${s.name}</button>`).join("");
+    box.querySelectorAll("button").forEach(b => { const ctx = b.querySelector("canvas").getContext("2d"), s = STAND.find(x => x.id === b.dataset.s); ctx.scale(160/W, 160/W); drawHalf(ctx, "Aa", {stand:s.id, col:s.col, greet:"", font:state.font}, "front"); });
+    return;
+  }
   box.innerHTML = STYLES.map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id===state.style}"><canvas width="160" height="106" aria-hidden="true"></canvas>${s.name}</button>`).join("");
   box.querySelectorAll("button").forEach(b => {
     const cv = b.querySelector("canvas"), ctx = cv.getContext("2d"), s = STYLES.find(x => x.id === b.dataset.s);
@@ -381,6 +470,12 @@ function renderSwatches(){
 function renderFonts(){
   document.querySelectorAll("#fonts button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === state.font)));
 }
+function renderKinds(){
+  const on = (id, key, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset[key] === v)));
+  on("kinds", "k", state.kind); on("backs", "b", state.back);
+  $("kindhint").textContent = standing() ? "Cut it out, fold it in half and stand it at the place. It has a front and a back." : "Cut it out and lay it on the plate or napkin.";
+  $("backrow").hidden = !standing(); $("turn").hidden = !standing(); $("turn").textContent = showBack ? "See the fronts" : "See the backs";
+}
 function renderCards(){
   const list = names();
   $("count").textContent = list.length === 1 ? "1 card" : `${list.length} cards`;
@@ -391,13 +486,13 @@ function renderCards(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2), k = 300/W*dpr;
   list.forEach(n => {
     const cv = document.createElement("canvas");
-    cv.width = Math.round(W*k); cv.height = Math.round(H*k);
+    const up = standing(); cv.width = Math.round((up ? W + 20 : W)*k); cv.height = Math.round((up ? SH + 32 : H)*k); if (up) cv.style.filter = "none";
     cv.setAttribute("role", "img"); cv.setAttribute("aria-label", `Place card for ${n}`);
-    drawCard(cv.getContext("2d"), k, n, opts());
+    if (up) drawOnTable(cv.getContext("2d"), k, n, opts(), showBack ? "back" : "front"); else drawCard(cv.getContext("2d"), k, n, opts());
     cardsEl.append(cv);
   });
 }
-function renderAll(){ renderStyles(); renderSwatches(); renderFonts(); renderCards(); }
+function renderAll(){ renderKinds(); renderStyles(); renderSwatches(); renderFonts(); renderCards(); }
 
 namesEl.value = state.names; greetEl.value = state.greet; $("paper").value = state.paper; $("fill").checked = state.fill;
 
@@ -406,13 +501,16 @@ namesEl.addEventListener("input", () => { state.names = namesEl.value; save(); c
 greetEl.addEventListener("input", () => { state.greet = greetEl.value; state.greetEdited = true; save(); clearTimeout(t); t = setTimeout(renderCards, 150); });
 $("styles").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  const s = STYLES.find(x => x.id === b.dataset.s);
-  state.style = s.id;
+  const s = (standing() ? STAND : STYLES).find(x => x.id === b.dataset.s);
+  if (standing()) { state.stand = s.id; state.col = s.col; } else state.style = s.id;
   track("template_picked", {template: "place-cards-" + s.id, from: "place-cards"});
-  if (!state.greetEdited || !state.greet.trim() || STYLES.some(x => x.line === state.greet)) { state.greet = s.line; greetEl.value = s.line; state.greetEdited = false; }
+  if (!state.greetEdited || !state.greet.trim() || [...STYLES, ...STAND].some(x => x.line === state.greet)) { state.greet = s.line; greetEl.value = s.line; state.greetEdited = false; }
   save(); renderAll();
 });
 $("swatches").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.col = b.dataset.c; save(); renderAll(); });
+$("kinds").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.kind = b.dataset.k; state.col = (standing() ? STAND.find(s => s.id === state.stand) : STYLES.find(s => s.id === state.style)).col; track("place_card_kind", {kind: state.kind}); save(); renderAll(); });
+$("backs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.back = b.dataset.b; showBack = true; save(); renderKinds(); renderCards(); });
+$("turn").addEventListener("click", () => { showBack = !showBack; renderKinds(); renderCards(); });
 $("fonts").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.font = b.dataset.f; save(); renderAll(); });
 $("paper").addEventListener("change", e => { state.paper = e.target.value; save(); });
 $("fill").addEventListener("change", e => { state.fill = e.target.checked; save(); });
@@ -422,25 +520,25 @@ function buildPdf(){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({unit:"in", format:state.paper, orientation:"portrait"});
   const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
-  const cw = W/100, ch = H/100, gx = .3, gy = .2, top = .55, bottom = .55;
+  const up = standing(), cw = W/100, ch = (up ? SH*2 : H)/100, gx = .3, gy = up ? .08 : .2, top = up ? .42 : .55, bottom = up ? .42 : .55;
   const cols = Math.max(1, Math.floor((pw - .8 + gx)/(cw + gx)));
   const rows = Math.max(1, Math.floor((ph - top - bottom + gy)/(ch + gy)));
   const ox = (pw - (cols*cw + (cols-1)*gx))/2, oy = top + ((ph - top - bottom) - (rows*ch + (rows-1)*gy))/2;
   const k = 300/W*3;
-  const cv = document.createElement("canvas"); cv.width = Math.round(W*k); cv.height = Math.round(H*k);
+  const cv = document.createElement("canvas"); cv.width = Math.round(W*k); cv.height = Math.round((up ? SH*2 : H)*k);
   const ctx = cv.getContext("2d");
   const list = names(), per = cols*rows;
   list.forEach((n, i) => {
     if (i && i % per === 0) doc.addPage();
     if (i % per === 0) {
       doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(120);
-      doc.text("Cut along the edge of each card.", pw/2, .35, {align:"center"});
-      doc.text("Made with the Letterstage holiday place card maker  ·  letterstage.com", pw/2, ph - .3, {align:"center"});
+      doc.text(up ? "Cut along the edges, fold backwards between the dotted marks, and stand it up." : "Cut along the edge of each card.", pw/2, up ? .27 : .35, {align:"center"});
+      doc.text("Made with the Letterstage place card maker  ·  letterstage.com", pw/2, ph - (up ? .2 : .3), {align:"center"});
     }
     const j = i % per, x = ox + (j % cols)*(cw + gx), y = oy + Math.floor(j/cols)*(ch + gy);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
-    drawCard(ctx, k, n, opts({print:true}));
+    (up ? drawStanding : drawCard)(ctx, k, n, opts({print:true}));
     doc.addImage(cv.toDataURL("image/jpeg", .93), "JPEG", x, y, cw, ch, undefined, "FAST");
   });
   return doc.output("blob");
@@ -455,7 +553,7 @@ go.addEventListener("click", async () => {
   try { go.disabled = true; go.textContent = "Making your sheet…"; blob = buildPdf(); }
   catch (e) { note.textContent = "Something went wrong making the sheet. Please try again."; go.disabled = false; go.textContent = "Save the print sheet"; return; }
   go.disabled = false; go.textContent = "Save the print sheet";
-  const file = `place-cards-${state.style}.pdf`;
+  const file = `place-cards-${standing() ? state.stand : state.style}.pdf`;
   if (downloads) {
     try { await downloads.save({filename:file, data:blob}); note.textContent = "Saved. Open the PDF and print it at 100% (actual size)."; }
     catch (e) { note.textContent = e && e.code === "declined" ? "No file was saved." : "Saving didn't work here. Try opening this page on claude.ai in a web browser."; }
@@ -463,13 +561,14 @@ go.addEventListener("click", async () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url; a.download = file; a.textContent = "Download it again";
     document.body.append(a); a.click(); a.remove();
-    track("piece_downloaded", {template: "place-cards-" + state.style, format: "place-card-sheet", cards: names().length});
+    track("piece_downloaded", {template: "place-cards-" + (standing() ? state.stand : state.style), format: "place-card-sheet", cards: names().length});
     note.textContent = "Saved to your downloads. Print it at 100% (actual size). ";
     note.append(a);
   }
 });
 
 renderAll();
+Promise.all([...new Set(STAND.flatMap(s => s.art.map(a => a[0])))].map(key => new Promise(done => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = 700; c.height = Math.round(700*im.naturalHeight/im.naturalWidth); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); PICS[key] = c; done(); }; im.onerror = done; im.src = "data:image/svg+xml," + encodeURIComponent(VECTOR_ART[key].svg); }))).then(renderAll);
 if (document.fonts && document.fonts.load) {
   Promise.all([
     document.fonts.load('40px "Pinyon Script"'),

@@ -49,6 +49,7 @@ const Life = (() => {
     fields: { kind: '', name: '', about: '', every: '', size: '', email: '' },
   };
   const askLive = /^https:\/\/docs\.google\.com\/forms\/.+\/formResponse$/.test((ASK.form || '').trim()) && !!ASK.fields?.email;
+  const put = (box, ...kids) => box.append(...kids.filter(x => x != null && x !== false)); // append() writes out “null” for a missing part
   const read = k => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { toast('Couldn’t save in this browser. Its storage may be full.'); return false; } };
 
@@ -67,22 +68,25 @@ const Life = (() => {
 
   /* ---------- kinds of date ---------- */
   const DKINDS = {
-    birthday: { name: 'Birthday', send: ['bifold', 'envelope'], style: 'blossom', what: 'card', greet: 'happy birthday' },
-    anniversary: { name: 'Anniversary', send: ['gatefold', 'envelope'], style: 'provence', what: 'card', greet: 'happy anniversary' },
+    birthday: { name: 'Birthday', send: ['bifold', 'envelope'], style: 'w-birthday', what: 'card', greet: 'happy birthday' },
+    anniversary: { name: 'Anniversary', send: ['bifold', 'envelope'], style: 'w-swan', what: 'card', greet: 'happy anniversary' },
     holiday: { name: 'Holiday', send: ['postcard', 'envelope', 'tag'], style: 'holiday', what: 'cards' },
-    thanks: { name: 'Thank you', send: ['postcard', 'envelope'], style: 'garden', what: 'note', greet: 'thank you' },
-    other: { name: 'Something else', send: ['bifold', 'envelope'], style: 'garden', what: 'card' },
+    thanks: { name: 'Thank you', send: ['postcard', 'envelope'], style: 'w-snail', what: 'note', greet: 'thank you' },
+    other: { name: 'Something else', send: ['bifold', 'envelope'], style: 'w-leopard', what: 'card' },
   };
   const SEND_CHOICES = ['bifold', 'postcard', 'gatefold', 'arch', 'butterfly', 'letter', 'tag', 'invite', 'envelope', 'stampsticker', 'wrapping'];
   const LEADS = [[3, '3 days before'], [7, '1 week before'], [14, '2 weeks before'], [21, '3 weeks before'], [30, '1 month before']];
+  // when it goes in the post
+  const POSTS = [[0, 'Give it by hand'], [3, '3 days before'], [5, '5 days before'], [7, '1 week before'], [10, '10 days before'], [14, '2 weeks before'], [21, '3 weeks before'], [28, '4 weeks before']];
+  const postOf = d => d.post ?? (d.kind === 'holiday' ? 10 : 7);
   // Holidays with a fixed day, or a rule like "second Sunday in May" (Canada and the US)
   const HOLIDAYS = [
-    { title: 'Valentine’s Day', month: 1, day: 14, style: 'blossom', send: ['bifold', 'envelope'] },
-    { title: 'Mother’s Day', rule: { month: 4, nth: 2, dow: 0 }, note: 'Canada and the US', style: 'painted', send: ['bifold', 'envelope'] },
-    { title: 'Father’s Day', rule: { month: 5, nth: 3, dow: 0 }, note: 'Canada and the US', style: 'atelier', send: ['bifold', 'envelope'] },
-    { title: 'Halloween', month: 9, day: 31, style: 'tomato', send: ['tag', 'invite'] },
-    { title: 'Christmas', month: 11, day: 25, style: 'holiday', send: ['postcard', 'envelope', 'tag'] },
-    { title: 'New Year', month: 0, day: 1, style: 'evening', send: ['postcard', 'envelope'] },
+    { title: 'Valentine’s Day', month: 1, day: 14, style: 'w-swan', send: ['bifold', 'envelope'] },
+    { title: 'Mother’s Day', rule: { month: 4, nth: 2, dow: 0 }, note: 'Canada and the US', style: 'w-ribbon', send: ['bifold', 'envelope'] },
+    { title: 'Father’s Day', rule: { month: 5, nth: 3, dow: 0 }, note: 'Canada and the US', style: 'w-longdog', send: ['bifold', 'envelope'] },
+    { title: 'Halloween', month: 9, day: 31, style: 'w-fox', send: ['tag', 'invite'] },
+    { title: 'Christmas', month: 11, day: 25, style: 'w-merry', send: ['bifold', 'envelope', 'tag'] },
+    { title: 'New Year', month: 0, day: 1, style: 'w-sunrise', send: ['postcard', 'envelope'] },
   ];
 
   /* ---------- dates ---------- */
@@ -133,6 +137,12 @@ const Life = (() => {
       out.push({ type: 'club', c, at, n, due: n <= 7, made: App.projects.find(p => p.club === c.id && p.forDay === isoOf(at)) });
     }
     return out.sort((a, b) => a.at - b.at);
+  }
+  const postDay = x => new Date(x.at.getFullYear(), x.at.getMonth(), x.at.getDate() - postOf(x.d));
+  function postWords(x) {
+    if (x.type !== 'date') return ''; if (!postOf(x.d)) return 'Give it by hand on the day.';
+    const left = daysBetween(today(), postDay(x));
+    return left > 0 ? `Post it by ${fmtDay(postDay(x), { weekday: 'long', day: 'numeric', month: 'short' })}.` : left === 0 ? 'Post it today.' : 'Post it as soon as you can, or give it by hand.';
   }
   const dueNow = () => upcoming(45).filter(x => x.due && !(x.type === 'club' && x.made));
 
@@ -189,7 +199,7 @@ const Life = (() => {
     if (!dlg) { dlg = el('dialog', { id: 'life-dlg', 'aria-labelledby': 'life-dlg-title' }); document.body.append(dlg); }
     dlg.innerHTML = '';
     dlg.append(el('div', { class: 'dlg-head' }, [el('h2', { id: 'life-dlg-title', text: titleText }), el('button', { type: 'button', class: 'btn ghost sm', onclick: () => dlg.close(), text: 'Close' })]),
-      el('div', { class: 'life-dlg-body' }, body), foot ? el('div', { class: 'life-dlg-foot' }, foot) : null);
+      el('div', { class: 'life-dlg-body' }, body), ...(foot ? [el('div', { class: 'life-dlg-foot' }, foot)] : []));
     if (!dlg.open) dlg.showModal();
     return dlg;
   }
@@ -418,7 +428,7 @@ const Life = (() => {
     // the thank-you stays for the visit after a request; "Ask for another club" brings the form back
     const showDone = last && !again && Date.now() - last.at < 30 * 60e3;
     if (again) sessionStorage.removeItem('letterstage.clubs.askAgain');
-    v.append(
+    put(v, 
       el('header', { class: 'home-head' }, [el('h1', { class: 'title studio-title', text: 'Clubs' })]),
       el('p', { class: 'life-lede', text: 'Join a Letterstage club and get beautiful paper in the post, keep track of the clubs you’re already in, or ask us to build a club of your own.' }),
       el('h2', { class: 'proj-h life-sec oc-h', text: 'Clubs you can join' }),
@@ -442,7 +452,7 @@ const Life = (() => {
     const month = selectBox(Array.from({ length: 12 }, (_, i) => [i, new Date(2027, i, 1).toLocaleDateString(undefined, { month: 'long' })]), d.month ?? t.getMonth(), 'Month');
     const year = el('input', { type: 'text', inputmode: 'numeric', value: d.year || '', placeholder: 'Optional', maxlength: 4, 'aria-label': 'Year' });
     const repeat = [d.repeat];
-    const lead = selectBox(LEADS, d.lead, 'Remind me');
+    const lead = selectBox(LEADS, d.lead, 'Remind me'), post = selectBox(POSTS, postOf(d), 'Post it');
     const note = el('textarea', { rows: 2, placeholder: 'Optional: an address, a gift idea, what you wrote last year' }); note.value = d.note || '';
     const sendBox = el('div');
     const drawSend = () => { sendBox.innerHTML = ''; sendBox.append(chipPick(SEND_CHOICES.filter(id => FORMAT[id]).map(id => [id, FORMAT[id].name]), send, true)); };
@@ -456,7 +466,7 @@ const Life = (() => {
       const rep = repeat[0];
       if (rep === 'once' && !(yr > 1900)) { year.focus(); toast('Add the year for a date that happens once.'); return; }
       if (!send.length) { toast('Pick at least one thing to send.'); return; }
-      Object.assign(d, { kind: kind[0], title: tt, repeat: rep, lead: +lead.querySelector('select').value, send: [...send], note: note.value.trim() || undefined, updatedAt: Date.now() });
+      Object.assign(d, { kind: kind[0], title: tt, repeat: rep, lead: Math.max(+lead.querySelector('select').value, LEADS.map(l => l[0]).find(n => n > +post.querySelector('select').value) || 30), post: +post.querySelector('select').value, send: [...send], note: note.value.trim() || undefined, updatedAt: Date.now() });
       if (!ruled) Object.assign(d, { day: +day.querySelector('select').value, month: +month.querySelector('select').value, year: yr > 1900 && yr < 2200 ? yr : undefined });
       if (isNew) { d.createdAt = Date.now(); track('date_added', { kind: d.kind, preset: !!preset }); }
       saveDate(d); $('#life-dlg').close(); openDates(); toast(isNew ? `Saved ${d.title}` : 'Saved');
@@ -468,7 +478,8 @@ const Life = (() => {
         : el('div', { class: 'life-3col' }, [field('Day', day), field('Month', month), field('Year', year, 'Shows their age or how many years')]),
       ruled ? null : field('Repeats', chipPick([['yearly', 'Every year'], ['once', 'Just once']], repeat, false)),
       field('What you’ll send', sendBox, 'Letterstage starts these pieces for you, in a look to match.'),
-      field('Remind me', lead, 'The bell and your studio home show it from then. Allow time for the post.'),
+      field('Post it', post, 'We’ll show this as your posting day, here and in your calendar. You post it yourself: Letterstage can’t send it for you yet.'),
+      field('Remind me to make it', lead, 'The bell and your studio home show it from then, always before your posting day.'),
       field('Notes', note),
     ], [isNew ? null : el('button', { type: 'button', class: 'btn ghost', onclick: () => removeDate(d), text: 'Delete date' }), el('span', { class: 'grow' }),
       el('button', { type: 'button', class: 'btn', onclick: save, text: isNew ? 'Save date' : 'Save' })]);
@@ -506,7 +517,7 @@ const Life = (() => {
       el('div', { class: 'date-badge' }, [el('b', { text: at.getDate() }), el('small', { text: fmtDay(at, { month: 'short' }) })]),
       el('div', { class: 'date-txt' }, [el('h3', {}, [d.title, el('i', { class: 'pill soft', text: k.name })]),
         el('p', { text: [age, `${fmtDay(at, { weekday: 'long' })} · ${inWords(n)}`].filter(Boolean).join(' · ') }),
-        el('p', { class: 'date-send' }, [el('span', { text: `Send: ${listWords(names(d.send || k.send))}` }), el('span', { class: 'date-status' + (item.due ? ' on' : ''), text: status })])]),
+        el('p', { class: 'date-send' }, [el('span', { text: `Send: ${listWords(names(d.send || k.send))}` }), el('span', { class: 'date-status' + (item.due ? ' on' : ''), text: status }), sent ? null : el('span', { class: 'date-post', text: postWords(item) })])]),
       pieceThumb((d.send || k.send)[0], dateStyle(d)),
       el('div', { class: 'date-acts' }, [
         sent ? el('span', { class: 'sent-tick', text: '✓ Sent' }) : el('button', { type: 'button', class: 'btn sm' + (made ? ' ghost' : ''), onclick: () => makeForDate(item), text: made ? 'Open the ' + k.what : 'Make the ' + k.what }),
@@ -522,7 +533,7 @@ const Life = (() => {
     const groups = new Map();
     for (const x of rest) { const k = fmtDay(x.at, { month: 'long', year: 'numeric' }); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
     const past = dates().filter(d => d.repeat === 'once' && !nextOf(d));
-    v.append(
+    put(v, 
       el('header', { class: 'home-head' }, [el('h1', { class: 'title studio-title', text: 'Important dates' }), el('span', { class: 'grow' }),
         all.length ? el('button', { type: 'button', class: 'btn ghost life-ics', onclick: downloadICS, text: 'Add to my calendar' }) : null,
         el('button', { type: 'button', class: 'btn', onclick: () => dateForm(), text: '+ Add a date' })]),
@@ -557,6 +568,8 @@ const Life = (() => {
       const k = DKINDS[d.kind] || DKINDS.other;
       const rrule = d.repeat === 'once' ? null : d.rule ? `FREQ=YEARLY;BYMONTH=${d.rule.month + 1};BYDAY=${d.rule.nth}${DOW[d.rule.dow]}` : 'FREQ=YEARLY';
       ev(d.id, at, d.title, rrule, d.lead ?? 14, `Send: ${listWords(names(d.send || k.send))}.`);
+      // the posting day is its own entry; a date that moves each year gets this year's only
+      if (postOf(d)) { const p = new Date(at.getFullYear(), at.getMonth(), at.getDate() - postOf(d)); if (p >= today()) ev(d.id + '-post', p, `Post: ${d.title}`, d.rule || d.repeat === 'once' ? null : 'FREQ=YEARLY', 1, 'Today is your posting day.'); }
     }
     for (const c of clubs()) {
       if (c.official) continue;
@@ -588,21 +601,27 @@ const Life = (() => {
   function homeStrip() {
     refreshBadges();
     const box = $('#life-strip'); if (!box) return;
-    box.innerHTML = ''; const due = dueNow(); box.hidden = !due.length || !!App.filter;
-    if (!due.length) return;
-    const x = due[0], title = x.type === 'club' ? x.c.name : x.d.title;
-    const what = x.type === 'club' ? `${(KINDS[x.c.kind] || KINDS.other).when.toLowerCase()} is ${inWords(x.n)}` : `is ${inWords(x.n)}`;
-    box.append(el('span', { class: 'ls-bell', 'aria-hidden': 'true', text: '✉' }),
-      el('p', {}, [el('b', { text: title }), ` ${what}.`, due.length > 1 ? el('span', { class: 'ls-more', text: ` ${due.length - 1} more coming up.` }) : null]),
-      el('button', { type: 'button', class: 'btn sm', onclick: () => x.type === 'club' ? makeForClub(x.c) : makeForDate(x), text: x.made ? 'Open it' : x.type === 'club' ? 'Make pieces' : `Make the ${(DKINDS[x.d.kind] || DKINDS.other).what}` }),
-      el('button', { type: 'button', class: 'link', onclick: openDates, text: 'See all dates' }));
+    box.innerHTML = ''; const due = dueNow(); box.hidden = !!App.filter; if (App.filter) return;
+    const say = (pic, title, rest, btn, fn, link, fn2) => box.append(Season.art(pic, 'ls-pic'), el('p', {}, [el('b', { text: title }), ' ' + rest]), el('div', { class: 'ls-acts' }, [el('button', { type: 'button', class: 'btn', onclick: fn, text: btn }), el('button', { type: 'button', class: 'link', onclick: fn2, text: link })]));
+    if (due.length) {
+      const x = due[0], more = due.length > 1 ? ` ${due.length - 1} more coming up.` : '';
+      if (x.type === 'club') say(Season.CPIC[x.c.kind] || 'q-hare', x.c.name, `${(KINDS[x.c.kind] || KINDS.other).when.toLowerCase()} is ${inWords(x.n)}.${more}`, 'Make pieces', () => makeForClub(x.c), 'See all dates', openDates);
+      else say(Season.DPIC[x.d.kind] || 'q-snail', x.d.title, `is ${inWords(x.n)}. ${postWords(x)}${more}`, x.made ? 'Open it' : `Make the ${(DKINDS[x.d.kind] || DKINDS.other).what}`, () => makeForDate(x), 'See all dates', openDates);
+      return;
+    }
+    // nothing saved is due: the next holiday in the coming four weeks, unless it is already saved
+    const have = new Set(dates().map(d => d.title)), t = today();
+    const h = HOLIDAYS.map(h => ({ h, at: nextOf(h, t) })).map(x => ({ ...x, n: daysBetween(t, x.at) })).filter(x => x.n <= 28 && !have.has(x.h.title)).sort((a, b) => a.n - b.n)[0];
+    box.hidden = !h; if (!h) return;
+    say(/christmas/i.test(h.h.title) ? 'q-bear' : 'q-postbox', h.h.title, `is ${inWords(h.n)}.${h.n > 6 ? ' Make the cards this week and post them as soon as you can.' : ' Still time for something given by hand.'}`, h.h.title === 'Christmas' ? 'Make the cards' : 'Make a card',
+      () => makeFor({ formats: h.h.send, style: h.h.style, name: `${h.h.title} ${h.at.getFullYear()}`, title: `For ${h.h.title}` }), 'Remind me every year', () => { openDates(); dateForm({}, { kind: 'holiday', title: h.h.title, month: h.h.month, day: h.h.day, rule: h.h.rule, note: h.h.note, style: h.h.style, send: h.h.send, lead: 21 }); });
   }
   function bell() {
     const due = dueNow();
     if (due.length) openDates(); else toast(dates().length || clubs().length ? 'You’re all caught up. Nothing to make in the next few weeks.' : 'You’re all caught up. Save birthdays in Important dates and they’ll show here.');
   }
 
-  return { openClubs, openDates, homeStrip, bell, refreshBadges, upcoming, dueNow, clubs, dates, nextOf, clubNext };
+  return { makeFor, makeForDate, makeForClub, dialog, inWords, postWords, dateForm, openClubs, openDates, homeStrip, bell, refreshBadges, upcoming, dueNow, clubs, dates, nextOf, clubNext };
 })();
 
 // links into the tabs: letterstage.com/#clubs and /#dates

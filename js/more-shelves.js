@@ -91,6 +91,7 @@ Object.assign(COPY, {
 });
 
 COLLECTIONS.splice(3, 0,
+  { id: 'merry-set', name: 'Merry menagerie set', blurb: 'Folded card, envelope, gift tag, sticker and wrapping paper, with a bear in a jumper', formats: ['bifold', 'envelope', 'tag', 'sticker', 'wrapping'].filter(id => FORMAT[id]), style: 'w-merry', seasonal: true },
   { id: 'wedding-day', name: 'Wedding day set', blurb: 'Welcome sign, seating chart, order of the day, place cards, table numbers and menus that match', formats: ['welcomesign', 'seatingchart', 'orderofday', 'placecard', 'tablenumber', 'menu'].filter(id => FORMAT[id]), style: 'poppy' },
   { id: 'vision-kit', name: 'Vision board kit', blurb: 'Board page, word cards, goal cards, year at a glance and habit tracker', formats: ['visionboard', 'wordcard', 'goalcard', 'cal-year', 'planner-habit'].filter(id => FORMAT[id]), style: 'folkmarket' },
   { id: 'gallery-wall', name: 'Gallery wall set', blurb: 'Three prints in three sizes, made to hang together', formats: ['printa4', 'print8x10', 'artprint'].filter(id => FORMAT[id]), style: 'painted' },

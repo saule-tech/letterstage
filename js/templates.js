@@ -110,9 +110,9 @@ const LAYOUTS = {
     );
     d.inside.items.push(
       img(st.small, ...C(L, 0.5, 0.48), L.w * 0.5),
-      txt('Dear Maya,', ...C(Ri, 0.5, 0.3), 'hand', 22, st.inInk),
+      txt('Dear friend,', ...C(Ri, 0.5, 0.3), 'hand', 22, st.inInk),
       txt('For a wonderful evening,\nand the kind of company\nthat makes it special.', ...C(Ri, 0.5, 0.48), 'serif', 12.5, st.inInk),
-      txt('— Alex', ...C(Ri, 0.5, 0.68), 'hand', 18, st.accent),
+      txt('— with love', ...C(Ri, 0.5, 0.68), 'hand', 18, st.accent),
     );
     return d;
   },
@@ -378,21 +378,32 @@ function styleFor(f, styleKey) {
   const base = STYLES[styleKey] || STYLES.blank, v = base.vary && (base.vary[f.id] || base.vary[f.kind] || base.vary[f.cat]);
   return v ? { ...base, ...v } : base;
 }
+// what the inside of a card says when we know the occasion
+const CARD_NOTES = {
+  birthday: 'Another year of you,\nand aren’t we lucky.\nHave the loveliest day.', anniversary: 'Here’s to the two of you,\nand to all the years\nstill to come.',
+  valentine: 'Of all the post today,\nI hope this one\nmakes you smile.', mother: 'For every small thing\nyou did that I only\nunderstand now.', father: 'For the lifts, the advice\nand the terrible jokes.\nThank you.',
+  'christmas|merry': 'Wishing you a warm house,\na full table and\nsomeone to share it with.', 'new year': 'May it bring good news,\ngood company and\nplenty of post.', halloween: 'Come as you are,\nor as something\nmuch stranger.',
+};
 function buildDesign(f, styleKey, details) {
-  const st = styleFor(f, styleKey);
+  const look = styleFor(f, styleKey), st = details?.greet && !look.blank ? { ...look, greet: details.greet } : look;
   const made = typeof obLayout === 'function' ? obLayout(f, styleKey, st) : null;
   const d = made || (st.blank ? blankDesign(st) : (LAYOUTS[f.kind] || LAYOUTS.flat)(f, st));
   // remember each template slot and its original words, so switching templates can keep yours
   if (!st.blank && !made) for (const side of ['outside', 'inside']) declutter(f, side, d[side].items);
+  if (!made && st.compose && typeof dressWorld === 'function') dressWorld(f, st, d, details);
+  const edge = new Map(); if (st.compose && !made) d.outside.items.forEach(it => { if (it.type === 'text' && it.align === 'left' && !it.rot) edge.set(it, it.x - textMetrics(it).w / 2); });
   for (const side of ['outside', 'inside']) d[side].items.forEach((it, k) => {
-    it.slot = side[0] + k;
+    it.slot ??= side[0] + k;
     if (it.type === 'text') { if (it.font === 'hand' && st.hand) it.font = st.hand; if (st.body && /^(serif|serif-italic|sans)$/.test(it.font) && !it.text.includes('LETTERSTAGE')) { if (it.font !== 'sans') it.size *= 0.88; it.font = it.font === 'sans' ? 'poppins' : st.body; } if (st.body && it.font === 'script') it.font = st.title; it.text = fillDetails(it.text, details); if (details?.event) it.text = swapEvent(it.text, EVENT_SAMPLE, details.event); it.orig = it.text; if (!made) readable(f, side, it); }
   });
+  edge.forEach((x, it) => { it.x = x + textMetrics(it).w / 2; });
   if (!made && typeof obBackdrop === 'function') obBackdrop(f, styleKey, d);
   // a card started from Important dates says the occasion ("happy birthday") in place of the look's stock greeting
   if (details?.greet && !made) {
     const stock = new Set([st.greet, 'thank you', 'greetings from the garden', 'with love'].filter(Boolean));
     for (const side of ['outside', 'inside']) d[side].items.forEach(it => { if (it.type === 'text' && stock.has(it.text)) it.text = details.greet; });
+    const note = Object.entries(CARD_NOTES).find(([k]) => new RegExp(k, 'i').test(details.greet))?.[1];
+    if (note) d.inside.items.forEach(it => { if (it.type === 'text' && it.text.startsWith('For a wonderful evening')) it.text = note; });
   }
   return d;
 }

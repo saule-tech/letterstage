@@ -1,0 +1,85 @@
+/* Letterstage Studio: the welcoming part of the home screen.
+   "This month at Letterstage" (a few seasonal sets shown large, each with a small story), the first-visit hero,
+   and the illustrated profile. The month's editions change by themselves; add or edit them in MONTHS. */
+const Season = (() => {
+  // title, story, theme, pieces, colour of the card, words on the front of a card
+  const MONTHS = [
+    [['A letter for the dark evenings', 'The decorations are down and the house is quiet. A good month to write to someone you think of often.', 'w-fox', ['letter', 'envelope', 'postcard', 'stampsticker'], '#2C4636'],
+      ['Soup on a Sunday', 'One pot, a short menu, and whoever can walk over.', 'w-sardine', ['invite', 'menu', 'placecard', 'coaster'], '#E2543A']],
+    [['Valentines for everybody', 'Remember the shoebox with a slot cut in the lid? One for each friend, the neighbour and the dog.', 'w-swan', ['postcard', 'tag', 'sticker', 'envelope'], '#B9DCC8', 'be mine'],
+      ['Pancake Tuesday', 'Lemon, sugar, and a race for the last one.', 'w-longdog', ['invite', 'menu', 'recipe', 'placecard'], '#F9DC8B']],
+    [['The first warm Saturday', 'Windows open, radio on. Invite people before everyone’s weekends fill up.', 'w-sunrise', ['invite', 'menu', 'placecard', 'tag'], '#C9B6EC'],
+      ['Seeds to swap', 'Saved in jam jars last autumn, posted to a friend with a garden.', 'w-cutouts', ['seedpacket', 'sticker', 'postcard', 'envelope'], '#EFA52F']],
+    [['The egg hunt edit', 'Clues under the flowerpots, and one egg nobody finds until June.', 'w-parade', ['invite', 'tag', 'bagtopper', 'placecard'], '#A9BCEB'],
+      ['Rainy day post', 'For the afternoons when the garden has to wait.', 'w-snail', ['letter', 'envelope', 'postcard', 'stampsticker'], '#E2543A']],
+    [['Breakfast for Mum', 'A wobbly tray, cold toast, and a card she’ll keep in a drawer for thirty years.', 'w-ribbon', ['bifold', 'menu', 'tag', 'envelope'], '#59612B', 'for you, Mum'],
+      ['The street party', 'Trestle tables and someone’s uncle on the barbecue.', 'w-sunrise', ['invite', 'menu', 'nametag', 'tablenumber'], '#C9B6EC']],
+    [['The long table', 'Candles in bottles, bare feet on the grass, nobody in a hurry to go home.', 'tomato', ['invite', 'menu', 'placecard', 'tablenumber'], '#B8331F'],
+      ['Two swans say yes', 'A wedding suite for people who would rather smile than be formal.', 'w-swan', ['invite', 'rsvp', 'details', 'envelope'], '#B9DCC8']],
+    [['Postcards home', 'Sand in the envelope, a stamp you had to queue for, and not quite enough room to write.', 'w-cat', ['postcard', 'letter', 'envelope', 'stampsticker'], '#E2543A', 'wish you were here'],
+      ['Jam on the stove', 'Fourteen jars, purple fingers, and a label for each one.', 'w-sardine', ['jarlabel', 'jarlid', 'tag', 'recipe'], '#2443A8']],
+    [['Tins on the beach', 'Bread, butter, sardines and a blanket that never lies flat.', 'w-sardine', ['invite', 'menu', 'bottlelabel', 'coaster'], '#2443A8'],
+      ['The last week of summer', 'One more sleepover before the new shoes.', 'w-rocket', ['invite', 'nametag', 'bookmark', 'sticker'], '#2443A8']],
+    [['New pencils', 'Name labels, a sharp point, and a seat by the window.', 'w-longdog', ['bookmark', 'sticker', 'notepad', 'planner-week'], '#F9DC8B'],
+      ['Apples on the doorstep', 'Too many to eat, so everyone on the road gets a pie.', 'w-fox', ['tag', 'recipe', 'jarlabel', 'bagtopper'], '#2C4636']],
+    [['A very polite haunting', 'Sheets with eye holes, a bowl by the door, and one brave fox.', 'w-fox', ['invite', 'bagtopper', 'tag', 'placecard'], '#2C4636', 'boo'],
+      ['Leaves in a book', 'Press them now and find them again in ten years.', 'w-cutouts', ['bookmark', 'journalcard', 'letter', 'envelope'], '#EFA52F']],
+    [['The table with the extra chairs', 'The piano stool counts as a chair, and the children get the wobbly one.', 'tomato', ['invite', 'menu', 'placecard', 'recipe'], '#B8331F'],
+      ['The card list', 'Write them now, with the good pen, before December starts running.', 'w-merry', ['bifold', 'envelope', 'tag', 'sticker'], '#2C4636', 'merry & bright']],
+    [['The merry menagerie', 'The box comes down from the loft. Someone untangles the lights, someone puts a jumper on the bear.', 'w-merry', ['bifold', 'envelope', 'tag', 'sticker', 'wrapping'], '#2C4636', 'merry & bright'],
+      ['Biscuits for next door', 'Still warm, in a bag with a paper top, left on the step before anyone can say you shouldn’t have.', 'w-birthday', ['bagtopper', 'tag', 'recipe', 'jarlabel'], '#8C9A3C', 'for next door'],
+      ['Thank-you notes', 'Sit down on Boxing Day with the list your mother used to make you write.', 'w-snail', ['postcard', 'envelope', 'stampsticker', 'letter'], '#A9BCEB', 'thank you']],
+  ];
+  const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const artURL = k => 'data:image/svg+xml,' + encodeURIComponent(VECTOR_ART[k]?.svg || '');
+  const art = (k, cls = '') => el('img', { class: cls, src: artURL(k), alt: '', draggable: 'false' });
+  const editions = (m = new Date().getMonth()) => MONTHS[m].map(([title, story, style, formats, ground, greet]) => ({ title, story, style, formats: formats.filter(id => FORMAT[id]), ground, greet }));
+  const thumbs = new Map();
+  function piece(id, style, greet, px) {
+    const k = [id, style, greet, px].join(); if (!thumbs.has(k)) {
+      const f = FORMAT[id], c = thumbnail(f, buildDesign(f, style, greet ? { greet } : null), 'outside', px, false);
+      // folded pieces show their front, the way they look on a table
+      const r = f.kind === 'card' ? roleRect(f, 'cover') : f.kind === 'tent' ? roleRect(f, 'front') : f.kind === 'topper' ? roleRect(f, 'front') : null; let out = c;
+      if (r) { const g = geom(f), a = c.width / g.W, b = c.height / g.H; out = document.createElement('canvas'); out.width = r.w * a; out.height = r.h * b; out.getContext('2d').drawImage(c, -r.x * a, -r.y * b); }
+      thumbs.set(k, out.toDataURL());
+    } return thumbs.get(k);
+  }
+  const start = e => { track('edition_started', { edition: e.title }); Life.makeFor({ formats: e.formats, style: e.style, name: e.title, title: e.title, greet: e.greet }); };
+  function card(e, big) {
+    const dark = isDark(e.ground), same = STYLES[e.style]?.bg?.toLowerCase() === e.ground.toLowerCase();
+    return el('button', { type: 'button', class: 'ed-card' + (big ? ' big' : '') + (dark ? ' dark' : ''), style: `background:${e.ground}`, onclick: () => start(e) }, [
+      el('span', { class: 'ed-fan' + (same ? ' lined' : ''), 'aria-hidden': 'true' }, e.formats.slice(0, big ? 4 : 3).map((id, i) => el('img', { class: 'f' + i, src: piece(id, e.style, e.greet, big ? 460 : 320), alt: '' }))),
+      el('span', { class: 'ed-words' }, [el('b', { text: e.title }), el('span', { text: e.story }), el('i', { text: 'Make it →' })])]);
+  }
+  function month() {
+    const box = $('#this-month'); if (!box) return; box.innerHTML = ''; box.hidden = !!App.filter; if (App.filter) return;
+    const list = editions();
+    box.append(el('div', { class: 'month-head' }, [el('h2', { class: 'proj-h', text: 'This month at Letterstage' }), el('span', { text: MONTH[new Date().getMonth()] })]),
+      el('div', { class: 'ed-grid n' + (list.length + 1) }, [...list.map((e, i) => card(e, !i)),
+        el('a', { class: 'ed-card club', href: 'mail-club/' }, [art('q-octopus', 'ed-pic'), el('span', { class: 'ed-words' }, [el('b', { text: 'The mail club' }), el('span', { text: 'Real post, once a month: a letter, a print and something to make.' }), el('i', { text: 'See the mail club →' })])])]));
+  }
+  // before there is a project of their own: say hello, and offer the three ways in
+  function hero(cont) {
+    cont.className = 'hello'; cont.removeAttribute('tabindex'); cont.onclick = cont.onkeydown = null;
+    const way = (cls, pic, b, s, fn) => el('button', { type: 'button', class: 'way ' + cls, onclick: fn }, [art(pic), el('span', {}, [el('b', { text: b }), el('small', { text: s })])]);
+    cont.append(el('div', { class: 'hello-card' }, [el('div', { class: 'hello-txt' }, [el('h2', { text: 'Make something personal.' }), el('p', { text: 'Cards, menus, labels and letters, designed here and held in someone’s hands.' }), el('button', { type: 'button', class: 'btn big', onclick: () => openNew('new'), text: 'Start a project' })]), art('q-dog', 'hello-pic')]),
+      el('div', { class: 'ways' }, [way('w1', 'q-cake', 'Create', 'Pick a theme, then your pieces', () => openNew('new')), way('w2', 'q-leopard', 'Explore', 'Swaps, suppers and post with friends', () => Life.openClubs()), way('w3', 'q-moon', 'Plan', 'Birthdays, remembered in time', () => Life.openDates())]));
+  }
+
+  /* ---------- the profile: what is coming up, your clubs, then the plain links ---------- */
+  const DPIC = { birthday: 'q-cake', anniversary: 'q-swan', holiday: 'q-bear', thanks: 'q-postbox', other: 'q-snail' }, CPIC = { mail: 'q-octopus', penpal: 'q-snail', swap: 'q-postbox', supper: 'q-sardines', book: 'q-mouse', craft: 'q-matisse', other: 'q-hare' };
+  function profile() {
+    track('profile_opened', {});
+    const close = () => $('#life-dlg')?.close(), up = Life.upcoming(60).filter(x => !x.sent).slice(0, 3), clubs = Life.clubs();
+    const moment = (cls, pic, h, t, btn, fn) => el('article', { class: 'moment ' + cls }, [el('div', {}, [el('h3', { text: h }), el('p', { text: t }), el('button', { type: 'button', class: 'btn sm', onclick: () => { close(); fn(); }, text: btn })]), art(pic)]);
+    const cards = up.map((x, i) => x.type === 'club' ? moment('m' + i, CPIC[x.c.kind] || 'q-hare', x.c.name, `It’s ${Life.inWords(x.n)}. Get your pieces ready.`, x.made ? 'Open pieces' : 'Make pieces', () => Life.makeForClub(x.c))
+      : moment('m' + i, DPIC[x.d.kind] || 'q-snail', x.d.title, `${cap(Life.inWords(x.n))}. ${Life.postWords(x)}`, x.made ? 'Open it' : 'Start now', () => Life.makeForDate(x)));
+    if (!cards.length) cards.push(moment('m0', 'q-cake', 'Whose birthday is next?', 'Save the date and we’ll remind you in time to make the card and post it.', 'Add a date', () => { Life.openDates(); Life.dateForm(); }));
+    const item = (t, fn) => el('button', { type: 'button', class: 'prof-link', onclick: () => { close(); fn(); }, text: t });
+    Life.dialog('Your profile', [el('h3', { class: 'prof-h', text: 'Your moments' }), el('div', { class: 'moments' }, cards), el('button', { type: 'button', class: 'link', onclick: () => { close(); Life.openDates(); }, text: 'See all dates' }),
+      el('h3', { class: 'prof-h', text: 'Your clubs' }), el('div', { class: 'moments' }, [clubs.length ? moment('m3', CPIC[clubs[0].kind] || 'q-hare', clubs.length === 1 ? clubs[0].name : `${clubs[0].name} and ${clubs.length - 1} more`, 'See what’s next and who’s in.', 'Open clubs', () => Life.openClubs()) : moment('m3', 'q-hare', 'Better together', 'A supper club, a card swap, a pen pal. Start one or join one of ours.', 'Find a club', () => Life.openClubs())]),
+      el('h3', { class: 'prof-h', text: 'Everything else' }), el('div', { class: 'prof-links' }, [...accountItems().map(([t, fn]) => fn ? item(t, fn) : el('p', { class: 'hint', text: t }))])]);
+  }
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  return { month, hero, profile, art, artURL, editions, DPIC, CPIC };
+})();

@@ -30,7 +30,7 @@ const Preview = (() => {
     if (!cache.has(src)) cache.set(src, new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => res(src)); im.onerror = () => res(null); im.src = src; }));
     return cache.get(src);
   };
-  const sourceFor = (key, opts) => PREVIEW_PHOTOS[key] || (standin() && 'flat' in opts ? () => standinPhoto(key, opts.flat) : null);
+  const sourceFor = (key, opts) => PREVIEW_PHOTOS[key] || ('flat' in opts ? (standin() ? () => standinPhoto(key, opts.flat) : () => Scenes.picture(key, opts.flat)) : null);
 
   // A stand-in: the flat artwork laid on warm ivory linen in soft light, marked "stand-in".
   const standins = new Map();
@@ -69,16 +69,16 @@ const Preview = (() => {
     // touch and keyboard: the small photo button shows the photo, and again returns to the artwork
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'pv-btn'; btn.setAttribute('aria-pressed', 'false');
-    btn.setAttribute('aria-label', `Photo of the finished ${name.toLowerCase()}`); btn.title = 'Show a photo';
+    btn.setAttribute('aria-label', `See the ${name.toLowerCase()} in use`); btn.title = 'See it in use';
     btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.2-1.8h5.2L15.8 6h1.7A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.3" r="3.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
     const preload = () => load(src).then(ok => { if (ok) { photo.src = ok; ready = true; if (tile.classList.contains('pv-want')) tile.classList.add('pv-on'); } else { failed = true; tile.classList.remove('has-photo'); btn.hidden = true; } });
     tile.__preload = preload;
-    if (io) io.observe(tile); else preload();
+    if (typeof src === 'function') { /* drawn when asked for */ } else if (io) io.observe(tile); else preload();
     const show = on => {
       tile.classList.toggle('pv-want', on);
       tile.classList.toggle('pv-on', on && ready && !failed);
       btn.setAttribute('aria-pressed', String(on));
-      btn.title = on ? 'Show the artwork' : 'Show a photo';
+      btn.title = on ? 'Show the artwork' : 'See it in use';
     };
     // pointer (mouse or pen): wait 100 ms so passing over the grid doesn't flicker, then crossfade
     tile.addEventListener('pointerenter', e => { if (e.pointerType === 'touch' || pinned) return; clearTimeout(timer); preload(); timer = setTimeout(() => show(true), still() ? 0 : WAIT); });
@@ -102,10 +102,10 @@ const Preview = (() => {
     const src = sourceFor(opts.key, opts); if (!src) return;
     const back = document.activeElement;
     const sheet = document.createElement('div');
-    sheet.className = 'pv-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', `Photo of the finished ${opts.name.toLowerCase()}`);
+    sheet.className = 'pv-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', `${opts.name} in use`);
     const fig = document.createElement('figure');
-    const img = document.createElement('img'); img.alt = `Photo of the finished ${opts.name.toLowerCase()}`;
-    const cap = document.createElement('figcaption'); cap.textContent = opts.name;
+    const img = document.createElement('img'); img.alt = `${opts.name} in use`;
+    const cap = document.createElement('figcaption'); cap.textContent = opts.name + (PREVIEW_PHOTOS[opts.key] ? '' : ' · your design on an illustration, not a photo');
     const x = document.createElement('button'); x.type = 'button'; x.className = 'pv-close'; x.textContent = 'Close';
     fig.append(img, cap); sheet.append(fig, x); document.body.append(sheet);
     const close = () => { sheet.remove(); removeEventListener('keydown', key, true); back?.focus?.(); };
@@ -113,7 +113,7 @@ const Preview = (() => {
     addEventListener('keydown', key, true);
     sheet.addEventListener('click', e => { if (e.target === sheet || e.target === x) close(); });
     x.focus();
-    load(src).then(ok => { if (ok) img.src = ok; else { cap.textContent = 'This photo could not load.'; img.remove(); } });
+    load(src).then(ok => { if (ok) img.src = ok; else { cap.textContent = 'This picture could not load.'; img.remove(); } });
     return sheet;
   }
   const setStandin = on => { standinOn = !!on; };

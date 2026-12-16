@@ -127,6 +127,11 @@ async function loadArt() {
 /* ---------- your own images ---------- */
 // Uploads live on the project as data URLs and are registered as ART keys 'up-<id>'.
 async function registerUpload(u) {
+  if (u.kind === 'font') { // a font someone added: it travels with the project
+    const k = 'uf-' + u.id; if (FONTS[k]) return k;
+    const fam = 'ls-font-' + u.id, face = new FontFace(fam, `url(${u.src})`); await face.load(); document.fonts.add(face);
+    FONTS[k] = { css: px => `400 ${px}px "${fam}", Georgia, serif`, label: u.name || 'Your font', own: u.id }; return k;
+  }
   const key = 'up-' + u.id;
   if (ART[key]) return key;
   const im = await loadImage(u.src), c = document.createElement('canvas');
@@ -195,6 +200,8 @@ const measureCtx = document.createElement('canvas').getContext('2d');
 
 /* ---------- items ---------- */
 const textOf = it => { const s = typeof calText === 'function' ? calText(it.text) : it.text; return it.upper ? s.toUpperCase() : s; };
+// colours for single words, by position; a metallic or pressed finish covers the whole text, so it wins
+const hasHues = it => !!it.hues && Object.keys(it.hues).length > 0 && (!it.finish || it.finish === 'none');
 function textMetrics(it) {
   const mm = it.size * PT, lh = mm * (it.lh || 1.18);
   measureCtx.font = (FONTS[it.font] || FONTS.serif).css(mm * 10);
@@ -241,6 +248,14 @@ function drawItem(ctx, it) {
     withFinish(ctx, it, { w: m.w, h: m.h }, () => {
       if (it.curve) { drawCurved(ctx, it, m); return; }
       const ax = it.align === 'left' ? -m.w / 2 : it.align === 'right' ? m.w / 2 : 0;
+      if (hasHues(it)) { // some words have a colour of their own: draw word by word
+        let n = 0; ctx.textAlign = 'left';
+        m.lines.forEach((l, i) => {
+          const w = ctx.measureText(l).width; let x = it.align === 'left' ? ax : it.align === 'right' ? ax - w : ax - w / 2;
+          for (const part of l.split(/(\s+)/)) { if (!part) continue; if (part.trim()) ctx.fillStyle = it.hues[n++] || it.color; ctx.fillText(part, x, -m.h / 2 + m.lh * (i + 0.5)); x += ctx.measureText(part).width; }
+        });
+        return;
+      }
       m.lines.forEach((l, i) => ctx.fillText(l, ax, -m.h / 2 + m.lh * (i + 0.5)));
     });
   } else if (it.type === 'shape') {
@@ -384,7 +399,9 @@ function drawCurved(ctx, it, m) {
   ctx.save(); ctx.textAlign = 'center';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   const sag = R - Math.sqrt(Math.max(0, R * R - (total / 2) ** 2));
+  let wn = -1;
   for (let i = 0; i < line.length; i++) {
+    if (line[i].trim() && (!i || !line[i - 1].trim())) { wn++; if (hasHues(it)) ctx.fillStyle = it.hues[wn] || it.color; }
     const mid = a + widths[i] / 2 / R;
     ctx.save();
     // rainbow: circle centre below the words; smile: above
