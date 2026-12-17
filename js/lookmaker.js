@@ -424,6 +424,7 @@ function lmCard(key, st) {
     const copy = JSON.parse(JSON.stringify(st)); delete copy.variant;
     const k = saveLook(p, copy); touch();
     pickLook(k);
+    if (isPhone()) closeSheets(); // on a phone, show the suite in its new look
   };
   return el('div', { class: 'lm-card' }, [
     el('button', { type: 'button', class: 'lm-strip', onclick: use, 'aria-label': `Use the ${st.variant.toLowerCase()} look` }, [

@@ -619,6 +619,8 @@ function rebuildGeometry(draw = true) {
 /* ---------- the pieces strip: every piece of the suite one tap away ---------- */
 function renderStrip() {
   const s = $('#pieces-strip'); if (!s || !App.project) return; s.innerHTML = '';
+  // theme prompting sits first, so it shows on a phone without scrolling
+  s.append(el('button', { type: 'button', class: 'pc-chip tool look', title: 'Describe a look for the whole suite in words or pictures', onclick: openLookMaker }, [svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l10-10"/><path d="M13 7l1-3 1 3 3 1-3 1-1 3-1-3-3-1z"/><path d="M19 14l.5 1.5L21 16l-1.5.5L19 18l-.5-1.5L17 16l1.5-.5z"/></g>'), el('span', { text: 'Describe a look' })]));
   for (const pc of App.project.pieces) {
     const on = pc === App.piece;
     s.append(el('div', { class: 'pc-wrap' }, [
@@ -658,6 +660,13 @@ function pieceMenu(anchor, pc) {
 }
 
 /* ---------- phone sheets: tools and settings slide up under the canvas, never over it ---------- */
+// Describe a look, from the pieces strip: the Design tab with the words box ready
+function openLookMaker() {
+  App.leftTab = 'templates'; buildLeft();
+  const main = $('.ed-main');
+  if (isPhone()) { main.classList.remove('sheet-insp'); main.classList.add('sheet-left'); $('#left').scrollTop = 0; }
+  requestAnimationFrame(() => { if (!isPhone()) $('.lm')?.scrollIntoView({ block: 'nearest' }); $('#lm-text')?.focus({ preventScroll: true }); });
+}
 function closeSheets() {
   const m = $('.ed-main'); m.classList.remove('sheet-left', 'sheet-insp'); App.inspGroup = null;
   $$('#ctx-bar button[data-g]').forEach(b => b.classList.remove('on'));

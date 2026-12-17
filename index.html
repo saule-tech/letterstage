@@ -639,6 +639,9 @@
   .pc-chip.tool { border: 1.5px dashed var(--line-strong); color: var(--muted); flex: none; }
   .pc-chip.tool b { font: 300 30px/1 var(--serif); color: var(--ink); }
   .pc-chip.tool svg { width: 26px; height: 26px; color: var(--ink); }
+  .pc-chip.tool.look { width: auto; min-width: 88px; padding-inline: 10px; border-color: rgba(24,61,164,.45); color: var(--cobalt); }
+  .pc-chip.tool.look span { overflow: visible; }
+  .pc-chip.tool.look svg { color: var(--cobalt); }
   .pc-more { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--cobalt); color: var(--paper); font-size: 13px; line-height: 1; display: grid; place-items: center; padding: 0 0 3px; }
   .pop-menu { position: fixed; z-index: 70; background: var(--panel); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 20px 40px -18px rgba(16,30,77,.5); padding: 6px; display: grid; min-width: 170px; }
   .pop-menu button { text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; }
@@ -756,7 +759,7 @@
     .sheet-head b { font: 400 20px var(--title); }
     .sheet-head .icon-btn { width: 40px; height: 40px; font-size: 16px; background: rgba(24,61,164,.07); border-radius: 50%; }
     .right .insp-head, .right .sheet-done { display: none; }
-    .rail { grid-row: 3; grid-column: 1; flex-direction: row; justify-content: space-around; gap: 0; padding: 2px 4px max(6px, env(safe-area-inset-bottom, 0px)); border: 0; border-top: 1px solid var(--line); overflow-x: auto; }
+    .rail { grid-row: 3; grid-column: 1; flex-direction: row; justify-content: flex-start; gap: 0; padding: 2px 4px max(6px, env(safe-area-inset-bottom, 0px)); border: 0; border-top: 1px solid var(--line); overflow-x: auto; }
     .rail button { flex: 1; min-width: 60px; min-height: 54px; }
     .ed-main:not(.sheet-left) .rail button.on svg { background: none; color: var(--ink); box-shadow: none; }
     .ed-main.has-sel .rail, .ed-main.mode3d .rail { display: none; }
@@ -770,6 +773,7 @@
     .ctx-bar .done { position: sticky; right: 0; margin-left: auto; background: var(--paper); box-shadow: -12px 0 12px -6px var(--paper); color: var(--cobalt); font-weight: 600; }
     .pieces-strip { padding: 5px 8px; gap: 4px; }
     .pc-chip { width: 64px; grid-template-rows: 38px auto; font-size: 10px; } .pc-chip img { max-height: 38px; max-width: 58px; }
+    .pc-chip.tool.look { width: auto; min-width: 64px; padding-inline: 8px; }
     .ed-main.sheet-left .pieces-strip, .ed-main.sheet-insp .pieces-strip { display: none; }
     .view-ctl { top: 8px; } .view-ctl .seg button { padding: 8px 13px; }
     .stage-badge { display: none; }
