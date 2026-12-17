@@ -291,6 +291,8 @@
   .bk-mock { margin: 0 0 12px; width: 100%; }
   .bk-mock img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: linear-gradient(135deg, #F7EAD7, #EFDDC2); box-shadow: 0 10px 24px -16px rgba(60,35,10,.6); }
   .bk-mock.flat img { aspect-ratio: 10 / 7; }
+  .bk-mock img.bk-swap { animation: bkFade .5s ease; }
+  @keyframes bkFade { from { opacity: .35; } to { opacity: 1; } }
   .bk-mock figcaption { display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 7px; font-size: 11px; color: var(--muted); }
   .bk-demo { flex: none; white-space: nowrap; font: 600 9px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--paper); background: var(--coral); border-radius: 999px; padding: 3px 8px; }
   .bk-toc { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; text-align: left; }
