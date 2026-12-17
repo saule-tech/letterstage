@@ -562,7 +562,74 @@ const Stage = (() => {
     return out;
   }
 
+  // A still "product photo" of the piece for the format booklet: its own setting, pose, angle and framing.
+  // Everything is put back as it was, the live view's setting included.
+  async function photo({ w = 900, h = 640, scene: sk = null, t = 1, yaw = 0.42, pitch = 0.5, fill = 0.62, dx = 0, dy = 0, withProps = true, extras = null, light = 1, around = 0 } = {}) {
+    if (!fmt || suite || !cards[0]) return null;
+    const keep = { anim, auto: controls.autoRotate, pos: camera.position.clone(), tgt: controls.target.clone(), t: tOpen, pr: renderer.getPixelRatio(), scene: sceneKey, exp: renderer.toneMappingExposure };
+    anim = null; controls.autoRotate = false;
+    let lit = null, styled = null;
+    try {
+      if (sk && sk !== sceneKey && SCENES[sk]) setScene(sk);
+      props.visible = withProps;
+      // a little more like a studio photo: a firmer key light and less flat fill, so folds and shadows read
+      lit = { hemi: lights.hemi.intensity, key: lights.key.intensity, fill: lights.fill.intensity };
+      lights.hemi.intensity *= 1 - 0.3 * light; lights.key.intensity *= 1 + 0.9 * light; lights.fill.intensity *= 1 - 0.3 * light;
+      renderer.toneMappingExposure = keep.exp * (1 - 0.04 * light);
+      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      applyPose(t);
+      const o = cards[0]; o.card.updateMatrixWorld(true);
+      const pb = new THREE.Box3().setFromObject(o.card);
+      // styled props laid close round the piece, the way a photographer would, instead of the scene's own
+      if (extras && extras.length) {
+        props.visible = false; styled = new THREE.Group(); scene.add(styled);
+        const g = geom(fmt), gap = Math.max(6, Math.min(14, (pb.max.x - pb.min.x) * 0.06)), at = { left: [pb.min.x - gap, pb.min.z + (pb.max.z - pb.min.z) * 0.3, 0.38], right: [pb.max.x + gap, pb.min.z + (pb.max.z - pb.min.z) * 0.2, -0.3], back: [(pb.min.x + pb.max.x) / 2 + 40, pb.min.z - 30, 0.1], front: [pb.max.x - 10, pb.max.z + 22, -0.5] };
+        for (const [name, where] of extras) {
+          const pr = prop(name, g), bb = new THREE.Box3().setFromObject(pr), sz = bb.getSize(new THREE.Vector3()), [x, z, rot] = at[where] || at.left;
+          pr.position.set(0, 0, 0); pr.rotation.set(0, rot, 0); pr.updateMatrixWorld(true);
+          const b2 = new THREE.Box3().setFromObject(pr), c2 = b2.getCenter(new THREE.Vector3()), s2 = b2.getSize(new THREE.Vector3());
+          const ox = where === 'left' ? x - s2.x / 2 : where === 'right' ? x + s2.x / 2 : x, oz = where === 'back' ? z - s2.z / 2 : where === 'front' ? z + s2.z / 2 : z;
+          pr.position.set(ox - c2.x, 0, oz - c2.z); styled.add(pr); void sz;
+        }
+      }
+      const box = new THREE.Box3().setFromObject(o.card);
+      // around > 0 frames the piece with that much room on each side, so styled props crop at the edges like a
+      // stylist's shot and the piece stays the subject; around = 0 fits everything in
+      if (around > 0) { const s = box.getSize(new THREE.Vector3()); box.expandByVector(new THREE.Vector3(s.x * around, 0, s.z * around)); }
+      else if (styled) box.expandByObject(styled);
+      const c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
+      const vHalf = camera.fov * Math.PI / 360, hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+      const dist = r / Math.sin(Math.min(vHalf, hHalf)) / Math.max(0.2, fill);
+      const v = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+      const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), v).normalize();
+      const tgt = c.clone().addScaledVector(right, -dx * r).add(new THREE.Vector3(0, -dy * r, 0));
+      // fit the corners of what is in the picture, not a sphere round it, so flat lays fill the frame too
+      const corners = []; for (const X of [box.min.x, box.max.x]) for (const Y of [box.min.y, box.max.y]) for (const Z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(X, Y, Z));
+      let d = dist;
+      for (let k = 0; k < 4; k++) {
+        camera.position.copy(tgt).addScaledVector(v, d); camera.lookAt(tgt); camera.updateMatrixWorld(true);
+        const m = Math.max(...corners.map(p => { const q = p.clone().project(camera); return Math.max(Math.abs(q.x), Math.abs(q.y)); }));
+        d *= Math.min(1.6, Math.max(0.5, m / Math.max(0.2, fill)));
+      }
+      camera.position.copy(tgt).addScaledVector(v, d); camera.lookAt(tgt);
+      if (scene.fog) { scene.fog.near = Math.max(900, camera.position.distanceTo(tgt) * 1.4); scene.fog.far = Math.max(2600, camera.position.distanceTo(tgt) * 3); }
+      renderer.render(scene, camera);
+      const out = document.createElement('canvas'); out.width = w; out.height = h;
+      out.getContext('2d').drawImage(renderer.domElement, 0, 0, w, h);
+      return out;
+    } finally {
+      if (styled) { scene.remove(styled); styled.traverse(m => m.geometry && m.geometry.dispose()); }
+      if (lit) { lights.hemi.intensity = lit.hemi; lights.key.intensity = lit.key; lights.fill.intensity = lit.fill; }
+      renderer.toneMappingExposure = keep.exp; props.visible = true;
+      if (sceneKey !== keep.scene) setScene(keep.scene);
+      renderer.setPixelRatio(keep.pr); resize();
+      camera.position.copy(keep.pos); controls.target.copy(keep.tgt); controls.autoRotate = keep.auto;
+      applyPose(keep.t); anim = keep.anim; controls.update();
+    }
+  }
+
   function snapshot() { if (fmt || suite) renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85); }
 
-  return { init, build, buildSuite, flipAt, flipAll, flipOne, attach, applyPose, play, stop, setScene, setThickness, setStock, refreshTextures, frameCamera, setAutoRotate, setVisible, snapshot, record, SCENES, get t() { return tOpen; }, get suite() { return suite; }, isStatic, get ready() { return started; }, onPose: null };
+  return { init, build, buildSuite, flipAt, flipAll, flipOne, attach, applyPose, play, stop, setScene, setThickness, setStock, refreshTextures, frameCamera, setAutoRotate, setVisible, snapshot, record, photo, SCENES, get t() { return tOpen; }, get suite() { return suite; }, isStatic, get ready() { return started; }, onPose: null };
 })();

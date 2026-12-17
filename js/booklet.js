@@ -348,6 +348,60 @@ matchbox: 'Make the drawer a hair smaller than the sleeve so it slides.',
   /* ---------- the booklet itself ---------- */
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   let pages = [], at = 0, root = null, track = null, sig = '';
+  // Rendered mockups: the 3D stage photographs the piece as it really folds, on a surface with a few props
+  // that suit how it is given. Falls back to the drawn picture when there is no WebGL or the piece is digital.
+  const STYLE = {
+    mail: { scene: 'linen', extras: [['envelope', 'left'], ['lemons', 'right']] },
+    suite: { scene: 'evening', extras: [['candle', 'back'], ['envelope', 'left'], ['glass', 'right']] },
+    table: { scene: 'oak', extras: [['vase', 'back'], ['glass', 'right']] },
+    gift: { scene: 'oak', extras: [['lemons', 'right'], ['pencil', 'front']] },
+    wall: { scene: 'oak', extras: [['vase', 'back'], ['pencil', 'front']] },
+    desk: { scene: 'oak', extras: [['pencil', 'front'], ['vase', 'back']] },
+  };
+  const FOLDS = ['card', 'gatefold', 'accordion', 'programme'];
+  function shots(f) {
+    const lay = f.cat === 'invites' ? 'suite' : ((BUILDS[build(f)] || {}).lay || 'desk');
+    const st = STYLE[lay] || STYLE.desk;
+    const upright = f.pose === 'stand' || f.pose === 'tent';
+    const gift = f.kind === 'gift';
+    const pitch = upright ? 0.36 : 0.62;
+    const extras = st.extras.filter(([n]) => !(n === 'envelope' && (f.kind === 'envelope' || build(f) === 'liner')));
+    return {
+      scene: { scene: lay === 'suite' ? 'evening' : (gift || lay === 'table' ? 'oak' : 'linen'), withProps: false, t: gift ? 0 : FOLDS.includes(f.kind) ? 0.35 : 1, pitch, yaw: 0.45, fill: 0.84 },
+      lay: { scene: st.scene, withProps: false, extras, around: 0.42, t: gift ? 0 : f.kind === 'accordion' ? 0.75 : 1, pitch: Math.min(0.72, pitch + 0.1), yaw: 0.5, fill: 0.9, light: 0.8 },
+    };
+  }
+  // a gentle photo grade: a touch more contrast and warmth, and a soft vignette
+  function grade(src) {
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const x = c.getContext('2d');
+    x.filter = 'contrast(1.08) saturate(1.12)'; x.drawImage(src, 0, 0); x.filter = 'none';
+    const g = x.createRadialGradient(c.width / 2, c.height * 0.48, c.height * 0.35, c.width / 2, c.height / 2, c.width * 0.72);
+    g.addColorStop(0, 'rgba(40,25,10,0)'); g.addColorStop(1, 'rgba(40,25,10,0.3)');
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.86);
+  }
+  let shooting = Promise.resolve();
+  function photos(f, key) {
+    if (f.digital || typeof Stage === 'undefined' || !Stage.photo || !Stage.ready) return;
+    const plan = shots(f);
+    shooting = shooting.then(async () => {
+      for (const which of ['scene', 'lay']) {
+        if (sig !== key || !track) return;
+        const img = track.querySelector(`[data-mock="${which}"]`); if (!img) continue;
+        const o = plan[which];
+        let cv = null;
+        try { cv = await Stage.photo({ w: which === 'scene' ? 880 : 900, h: which === 'scene' ? 660 : 630, ...o }); } catch (e) { console.warn('booklet photo', e); }
+        if (!cv || sig !== key) continue;
+        img.classList.add('bk-swap');
+        img.src = grade(cv);
+        img.alt = img.alt.replace('Drawn', 'Rendered');
+        const cap = img.closest('figure')?.querySelector('.bk-how'); if (cap) cap.textContent = cap.dataset.rendered;
+        await new Promise(r => setTimeout(r, 40));
+      }
+    }).catch(() => {});
+  }
+
   const CHAPTERS = ['Cover', 'Ways to use it', 'Make it', 'Present it', 'Tips & tricks', 'On screen'];
 
   function pairsWith(f) {
@@ -362,7 +416,7 @@ matchbox: 'Make the drawer a hair smaller than the sleeve so it slides.',
     const foot = n => `<footer class="bk-folio"><span>${esc(f.name)}</span><span>${n}</span></footer>`;
     if (i === 0) return `<section class="bk-page bk-cover" aria-label="Cover">
         <span class="bk-kick">A Letterstage booklet</span><h3>${esc(f.name)}</h3><p class="bk-size">${esc(f.size)}${cat ? ' · ' + esc(cat) : ''}</p>
-        <figure class="bk-mock"><img alt="Drawn mockup of your ${esc(f.name.toLowerCase())} in use" data-mock="scene"><figcaption><span class="bk-demo">Demo mockup</span>Drawn with your design on it</figcaption></figure>
+        <figure class="bk-mock"><img alt="Drawn mockup of your ${esc(f.name.toLowerCase())} in use" data-mock="scene"><figcaption><span class="bk-demo">Demo mockup</span><span class="bk-how" data-rendered="Rendered from your design, folded and lit">Drawn with your design on it</span></figcaption></figure>
         <ol class="bk-toc">${CHAPTERS.slice(1).map((c, k) => `<li><button type="button" data-go="${k + 1}">${esc(c)}<span>${k + 2}</span></button></li>`).join('')}</ol>
         ${foot(1)}</section>`;
     if (i === 1) {
@@ -383,7 +437,7 @@ matchbox: 'Make the drawer a hair smaller than the sleeve so it slides.',
         ${foot(3)}</section>`;
     }
     if (i === 3) return `<section class="bk-page" aria-label="Present it">${head(4, 'Present it', 'Chapter three')}
-        <figure class="bk-mock flat"><img alt="Drawn flat-lay mockup of your ${esc(f.name.toLowerCase())}" data-mock="lay"><figcaption><span class="bk-demo">Demo mockup</span>Your design, laid out the way it could be given</figcaption></figure>
+        <figure class="bk-mock flat"><img alt="Drawn flat-lay mockup of your ${esc(f.name.toLowerCase())}" data-mock="lay"><figcaption><span class="bk-demo">Demo mockup</span><span class="bk-how" data-rendered="Rendered from your design, set out the way it could be given">Your design, laid out the way it could be given</span></figcaption></figure>
         <ul class="bk-present">${B.present.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${foot(4)}</section>`;
     if (i === 4) {
       const tips = [...B.tips, ...(FTIP[f.id] ? [FTIP[f.id]] : []), ...(f.digital ? [] : f.oneSided ? UNIVERSAL_ONE : UNIVERSAL)];
@@ -421,14 +475,17 @@ matchbox: 'Make the drawer a hair smaller than the sleeve so it slides.',
       root.querySelector('.bk-dots').innerHTML = pages.map(() => '<i></i>').join('');
       track.querySelectorAll('[data-go]').forEach(btn => btn.onclick = () => go(+btn.dataset.go, true));
       pages.forEach(p => p.querySelector('h3')?.setAttribute('tabindex', '-1'));
-      // mockups are drawn after the booklet shows, so opening it never waits on them
+      // mockups are drawn after the booklet shows, so opening it never waits on them: a quick drawn picture
+      // first, then a rendered photo of the real folded piece on a styled surface fades in over it
       requestAnimationFrame(() => {
+        let flat = null;
         try {
-          const flat = thumbnail(f, pc.design, 'outside', 320);
+          flat = thumbnail(f, pc.design, 'outside', 320);
           const sc = track.querySelector('[data-mock="scene"]'); if (sc) sc.src = Scenes.picture(f.id, flat);
           const lay = (BUILDS[build(f)] || {}).lay || 'desk';
           const lv = track.querySelector('[data-mock="lay"]'); if (lv) lv.src = flatLay(f, pc.design, f.cat === 'invites' ? 'suite' : lay).toDataURL('image/webp', 0.86);
         } catch (e) { console.warn('booklet mockup', e); }
+        photos(f, key);
       });
       at = 0;
     }
