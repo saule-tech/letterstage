@@ -783,6 +783,21 @@ function drawEditor() {
     else ctx.rect(first ? 0 : ed.cut, 0, first ? Math.max(0, ed.cut) : c.width - ed.cut, c.height);
     ctx.clip(); drawSheet(side, side === App.side); ctx.restore();
   }
+  const dr = ed.drag;
+  if (dr?.over) { // show which sheet the dragged thing will move to, with it drawn where it will land
+    const g = geom(F()), to = otherSide(), [ox, oy] = ed.at[to], pad = 4 * ed.dpr, B = BLEED * ed.sc;
+    const [ax, ay] = toMM(dr.px, dr.py), [bx, by] = toMM(dr.px, dr.py, to);
+    ctx.save(); ctx.beginPath();
+    if (ed.stacked) ctx.rect(0, ed.cut, c.width, c.height - ed.cut); else ctx.rect(ed.cut, 0, c.width - ed.cut, c.height);
+    ctx.clip(); ctx.setTransform(ed.sc, 0, 0, ed.sc, ox + (bx - ax) * ed.sc, oy + (by - ay) * ed.sc); ctx.globalAlpha = 0.8; ctx.__bg = D()[to].bg;
+    for (const it of dr.group && dr.group.length > 1 ? dr.group.map(g0 => g0.it) : [dr.it]) drawItem(ctx, it);
+    ctx.restore();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.save(); ctx.setLineDash([7 * ed.dpr, 5 * ed.dpr]); ctx.lineWidth = 2 * ed.dpr; ctx.strokeStyle = PAL.cobalt;
+    ctx.strokeRect(ox - B - pad, oy - B - pad, g.W * ed.sc + 2 * B + 2 * pad, g.H * ed.sc + 2 * B + 2 * pad);
+    ctx.setLineDash([]); ctx.font = `600 ${12 * ed.dpr}px Inter, sans-serif`; ctx.fillStyle = PAL.cobalt; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(`Let go to move it to the ${sideNames(F())[to].toLowerCase()}`, ox + g.W * ed.sc / 2, oy + g.H * ed.sc + B + pad + 8 * ed.dpr);
+    ctx.restore();
+  }
 }
 // one side of the piece: paper, artwork, cut line, guides and (on the side being worked on) the selection
 function drawSheet(side, active) {
@@ -848,6 +863,23 @@ function drawSheet(side, active) {
 }
 
 const otherSide = () => App.side === 'outside' ? 'inside' : 'outside';
+// a piece with a front and a back you can design (not a one-sided sheet, a digital card or a calendar)
+const twoSided = () => { const f = F(); return !f.oneSided && !f.digital && !D().cal; };
+// Send the selected things to the other side of the piece. They keep their place on the sheet,
+// or land where they were dropped (shift = how far to move them, in mm, from a drag across in Both view).
+function moveToSide(list, shift) {
+  if (!list.length || !twoSided()) return;
+  const from = App.side, to = otherSide(), ids = new Set(list.map(i => i.id));
+  D()[from].items = D()[from].items.filter(i => !ids.has(i.id));
+  for (const it of list) { if (shift) { it.x += shift[0]; it.y += shift[1]; } D()[to].items.push(it); }
+  App.side = to; App.multi = new Set(list.slice(0, -1).map(i => i.id)); App.sel = list[list.length - 1].id;
+  if (App.leftTab === 'paper' || App.leftTab === 'layers') buildLeft();
+  syncSides(); commit(); changed(true);
+  const what = list.length > 1 ? `${list.length} things` : list[0].type === 'text' ? 'the words' : 'it';
+  toast(`Moved ${what} to the ${sideNames(F())[to].toLowerCase()}`, { label: 'Undo', fn: () => { setSide(from); undo(); } });
+  trackEd('moved_to_other_side', { count: list.length, to: sideNames(F())[to], by: shift ? 'drag' : 'button' });
+}
+const sideBtnLabel = () => `Move to the ${sideNames(F())[otherSide()].toLowerCase()}`;
 function sideStill(side) { const g = geom(F()), k = Math.min(ed.sc, 4000 / Math.max(g.W, g.H)); return renderSide(document.createElement('canvas'), F(), D(), side, k); }
 // the side that new words, pictures and paper go on
 function setSide(side) {
@@ -955,6 +987,8 @@ function initEditor() {
     if (d.mode === 'pan') { ed.panX = d.px + e.clientX - d.sx; ed.panY = d.py + e.clientY - d.sy; drawEditor(); return; }
     if (d.mode === 'marquee') { d.x2 = mx; d.y2 = my; drawEditor(); return; }
     if (Math.hypot(mx - d.sx, my - d.sy) > 0.8) d.moved = true;
+    // Both view: dragging onto the other sheet sends it to that side when you let go
+    if (d.mode === 'move') { const o = ed.both && twoSided() && sideAt(px, py) !== App.side && onSheet(otherSide(), px, py); d.px = px; d.py = py; if (o !== !!d.over) { d.over = o; ed.canvas.style.cursor = o ? 'copy' : 'move'; } }
     if (d.mode === 'move' && d.group && d.group.length > 1) {
       for (const g0 of d.group) { g0.it.x = g0.x + mx - d.sx; g0.it.y = g0.y + my - d.sy; }
     } else if (d.mode === 'move') {
@@ -978,6 +1012,12 @@ function initEditor() {
       const x0 = Math.min(dr.sx, dr.x2), x1 = Math.max(dr.sx, dr.x2), y0 = Math.min(dr.sy, dr.y2), y1 = Math.max(dr.sy, dr.y2);
       const inside = D()[App.side].items.filter(i => !i.hidden && onThisMonth(i) && i.x >= x0 && i.x <= x1 && i.y >= y0 && i.y <= y1);
       const ids = new Set(dr.keep.map(i => i.id)); selectMany([...dr.keep, ...inside.filter(i => !ids.has(i.id))]);
+      return;
+    }
+    if (m === 'move' && dr.over) {
+      const r = ed.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      const [ax, ay] = toMM(px, py), [bx, by] = toMM(px, py, otherSide());
+      moveToSide(dr.group && dr.group.length > 1 ? dr.group.map(g0 => g0.it) : [dr.it], [bx - ax, by - ay]);
       return;
     }
     if (m === 'move' && dr.group && dr.group.length > 1) { if (dr.moved) trackEd('group_moved', { count: dr.group.length }); commit(); buildInspector(); return; }
@@ -1480,6 +1520,7 @@ const ICON = {
   arrange: '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   dup: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', del: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   flip: '<path d="M12 3v18M8.5 7L3 12l5.5 5zM15.5 7L21 12l-5.5 5z"/>', picture: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+  side: '<rect x="3" y="8" width="11" height="13" rx="1.5"/><path d="M10 8V4.5A1.5 1.5 0 0 1 11.5 3h8A1.5 1.5 0 0 1 21 4.5v10a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M6 14.5h5M9 12.5l2 2-2 2"/>',
   words: '<path d="M4 7h16M4 12h10M4 17h13"/>', frame: '<rect x="4" y="4" width="16" height="16" rx="1"/><rect x="7.5" y="7.5" width="9" height="9"/>', done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 };
 const ico = k => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>`);
@@ -1503,6 +1544,7 @@ function buildCtxBar(it) {
   for (const [g, label] of groupsFor(it)) { const b = btn(g === 'arrange' ? 'arrange' : g, label, () => openInspGroup(g), App.inspGroup === g ? 'on' : ''); b.dataset.g = g; bar.append(b);
     if (g === 'font') bar.append(btn('caps', it.upper ? 'Aa' : 'CAPS', () => { it.upper = !it.upper; commit(); changed(true); }, it.upper ? 'on' : '')); }
   if (it.type === 'image') bar.append(btn('flip', 'Flip', () => { it.flip = !it.flip; commit(); changed(); }));
+  if (twoSided()) { const b = btn('side', 'Other side', () => moveToSide([it])); b.title = sideBtnLabel(); b.setAttribute('aria-label', sideBtnLabel()); bar.append(b); }
   bar.append(btn('up', 'Forward', () => moveLayer(it, 1)), btn('down', 'Back', () => moveLayer(it, -1)), btn('dup', 'Copy', duplicateSel), btn('del', 'Delete', removeSel, 'danger'),
     btn('done', 'Done', () => { App.sel = null; closeSheets(); changed(true); }, 'done'));
 }
@@ -1532,6 +1574,7 @@ function groupInspector(box, grp) {
     texts.length ? el('h4', { text: 'Colour of these words' }) : '',
     texts.length ? swatchRow(texts[0].color, (c, live) => { texts.forEach(t => { t.color = c; delete t.hues; }); if (!live) { commit(); trackEd('text_colour_picked', { colour: colourName(c), on: 'several' }); } changed(!live); }) : '',
     el('div', { class: 'quick-add', style: 'margin-top:14px' }, [
+      twoSided() ? btn(`${sideBtnLabel()} (${grp.length})`, () => moveToSide(grp)) : '',
       btn('Deselect', () => { App.sel = null; App.multi.clear(); changed(true); }),
       el('button', { type: 'button', class: 'btn ghost sm danger', onclick: removeGroup, text: `Delete ${grp.length}` }),
     ]));
@@ -1603,6 +1646,7 @@ function buildInspector() {
       el('button', { type: 'button', class: 'icon-btn danger', title: 'Delete', 'aria-label': 'Delete', onclick: removeSel }, iconTrash()),
     ]),
   ]));
+  if (twoSided()) box.append(el('button', { type: 'button', class: 'btn ghost sm side-move', title: ed.both ? 'Or drag it across onto the other side' : '', onclick: () => moveToSide([it]) }, [ico('side'), sideBtnLabel()]));
   const W = Math.round(Math.max(geom(F()).W, geom(F()).H));
   if (D().cal && calPageCount(D()) > 1 && it.type !== 'calgrid') {
     const cal = D().cal;
