@@ -987,11 +987,17 @@ function initEditor() {
   $('#zoom-in').onclick = () => zoomAt(ed.zoom * 1.25);
   $('#zoom-out').onclick = () => zoomAt(ed.zoom / 1.25);
   $('#zoom-label').onclick = zoomFit;
-  // guides & shortcuts bubble
+  // the format booklet: ideas, how to make it and present it, paper tips, guides and shortcuts
   const info = $('#info-pop'), infoBtn = $('#info-btn');
-  const setInfo = open => { info.hidden = !open; infoBtn.setAttribute('aria-expanded', open); };
+  let bookletWired = false;
+  const setInfo = open => {
+    if (open && typeof Booklet !== 'undefined') { if (!bookletWired) { Booklet.wire(info); bookletWired = true; } Booklet.render(info); }
+    info.hidden = !open; infoBtn.setAttribute('aria-expanded', open);
+    if (!open && info.contains(document.activeElement)) infoBtn.focus();
+  };
   infoBtn.onclick = e => { e.stopPropagation(); setInfo(info.hidden); };
-  document.addEventListener('pointerdown', e => { if (!info.hidden && !info.contains(e.target) && e.target !== infoBtn) setInfo(false); });
+  $('#info-close').onclick = () => setInfo(false);
+  document.addEventListener('pointerdown', e => { if (!info.hidden && !info.contains(e.target) && !infoBtn.contains(e.target)) setInfo(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !info.hidden) setInfo(false); });
   ed.canvas.addEventListener('dblclick', editText);
 
