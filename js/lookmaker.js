@@ -247,7 +247,7 @@ function lmMakeLooks({ text, pictures = [], formats = [], round = 0 }) {
     { label: 'Bolder', i: 2, tone: dark ? 'light' : 'bold' },
   ];
   const looks = variants.map(v => lmBuild({ v, r, main, moods, palette, ranked, name, formats, round }));
-  return { understood, looks };
+  return { understood, looks, ctx: { r, main, moods, palette, ranked, name, formats } };
 }
 
 // The look's name: the first phrase of the description ("cosy winter cabin, pine and cranberry" → "Cosy winter cabin").
@@ -338,17 +338,34 @@ function saveLook(p, st) {
 }
 const projectLooks = p => Object.keys(p?.looks || {}).filter(k => STYLES[k]).reverse();
 
-/* ---------- the panel in the Look tab ---------- */
-const LM = { text: '', pictures: [], result: null, busy: false, round: 0 };
+/* ---------- the panel in the Design tab: describe, then two rounds ----------
+   Round 1 lays out lots of small idea cards (colours, lettering, edges, patterns, pictures, paper)
+   to say yes or no to. Round 2 makes one theme from those answers, puts it on every piece in the
+   project, and keeps it editable: each change saves a new look and puts it on the suite again. */
+const LM = { text: '', pictures: [], busy: false, round: 0, stage: 'describe', ideas: [], votes: {}, ctx: null, looks: [], finalKey: null };
 const LM_IDEAS = ['Cosy winter cabin, pine green and cranberry, handwritten', 'Lemon grove picnic, blue and white stripes, scalloped edges', 'Moody plum dinner on dark paper, gold, calligraphy', 'Folk market jam, cherry red and cobalt, wavy edges'];
 const LM_EDGE_NAMES = { wavy: 'wavy edge', scallop: 'scalloped edge', bigscallop: 'big scallops', deckle: 'deckled edge', stamp: 'stamp edge', ticket: 'ticket edge', cloud: 'cloud edge', rounded: 'rounded corners', arch: 'arch' };
 const LM_MOOD_NAMES = { folk: 'folk', romantic: 'romantic', elegant: 'elegant', vintage: 'vintage', playful: 'playful', modern: 'modern', rustic: 'cosy and rustic', seaside: 'seaside', bistro: 'bistro supper', festive: 'festive', winter: 'wintry', evening: 'evening', garden: 'garden', tropical: 'sunny' };
+const LM_KINDS = [
+  { kind: 'colours', title: 'Colours' }, { kind: 'letters', title: 'Lettering' }, { kind: 'art', title: 'Pictures' },
+  { kind: 'edge', title: 'Edges' }, { kind: 'pattern', title: 'Patterns' }, { kind: 'paper', title: 'Paper feel' },
+];
+const LM_TITLE_FONTS = ['serif-italic', 'display', 'didone', 'fraunces', 'youngserif', 'caps', 'italiana', 'modern', 'geo', 'marker', 'script', 'vibes'];
+const LM_HAND_FONTS = ['hand', 'grapenuts', 'marker', 'easyscript', 'monoline', 'loveletter', 'feltpen', 'pencil', 'inkhand', 'script', 'vibes'];
+const LM_ALL_EDGES = ['scallop', 'wavy', 'deckle', 'stamp', 'cloud', 'bigscallop', 'ticket', 'rounded', 'arch', 'rect'];
+const LM_ALL_PATTERNS = ['gingham', 'stripes', 'dots', 'awning', 'waves', 'confetti', 'check', 'none'];
+const LM_ALL_PAPERS = ['smooth', 'linen', 'laid', 'handmade', 'cotton', 'vellum', 'recycled'];
+const lmEdgeName = e => !e || e === 'rect' ? 'Plain edge' : (SHAPE_LIB.find(s => s.id === e)?.name || e);
+const lmIcon = d => svgIcon(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`);
+const LM_YES = 'M5 12.5l4.5 4.5L19 7.5', LM_NO = 'M6.5 6.5l11 11M17.5 6.5l-11 11';
 
 function lookMakerPanel() {
-  const box = el('section', { class: 'lm', 'aria-label': 'Describe a look' });
-  const ta = el('textarea', { id: 'lm-text', rows: 3, maxlength: 280, 'aria-label': 'Describe a look', placeholder: 'Describe a look, like “cosy winter cabin, pine green and cranberry, handwritten”' });
+  const box = el('section', { class: 'lm lm-at-' + LM.stage, 'aria-label': 'Describe your theme' });
+  box.append(el('div', { class: 'lm-head' }, [el('h4', { text: 'Describe your theme' }), el('span', { class: 'pill', text: 'New' })]));
+  if (LM.stage === 'theme' && LM.finalKey && STYLES[LM.finalKey]) { box.append(lmTheme()); return box; }
+  const ta = el('textarea', { id: 'lm-text', rows: 3, maxlength: 280, 'aria-label': 'Describe your theme', placeholder: 'Describe your theme' });
   ta.value = LM.text;
-  const go = el('button', { type: 'button', class: 'btn wide', id: 'lm-go', text: LM.busy ? 'Making looks…' : LM.result ? 'Make new looks' : 'Make three looks' });
+  const go = el('button', { type: 'button', class: 'btn wide', id: 'lm-go', text: LM.busy ? 'Finding ideas…' : LM.stage === 'ideas' ? 'Show new ideas for these words' : 'Show me ideas' });
   const sync = () => { go.disabled = LM.busy || (!LM.text.trim() && !LM.pictures.length); };
   ta.addEventListener('input', () => { LM.text = ta.value; sync(); });
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) go.click(); });
@@ -366,73 +383,266 @@ function lookMakerPanel() {
       el('button', { type: 'button', class: 'lm-x', 'aria-label': 'Remove this picture', text: '×', onclick: () => { LM.pictures.splice(i, 1); buildLeft(); } })])),
     LM.pictures.length < 3 ? el('button', { type: 'button', class: 'lm-add', onclick: () => file.click() }, [el('b', { text: '+' }), el('span', { text: LM.pictures.length ? 'Add another' : 'Add pictures' })]) : null, file]);
   box.append(
-    el('div', { class: 'lm-head' }, [el('h4', { text: 'Describe a look' }), el('span', { class: 'pill', text: 'New' })]),
-    el('p', { class: 'hint', style: 'margin-top:4px', text: 'Say what you picture, add a photo or two for colour, and get three looks for this project.' }),
-    ta, ideas, pics,
+    el('p', { class: 'hint', style: 'margin-top:4px', text: 'Say what you picture and add a photo or two for colour. Then say yes or no to ideas, and get one theme for the whole suite.' }),
+    ta, LM.stage === 'describe' ? ideas : null, pics,
     el('p', { class: 'field-note', text: 'Pictures are read on this device for their colours and aren’t uploaded.' }), go);
   sync();
-  if (LM.result) box.append(lmResults(LM.result));
+  if (LM.stage === 'ideas' && LM.ideas.length) box.append(lmRound1());
   return box;
 }
 
 async function lmRun(more) {
   if (LM.busy) return;
-  LM.busy = true; if (more) LM.round++; else LM.round = 0;
-  const go = document.getElementById('lm-go'); if (go) { go.disabled = true; go.textContent = 'Making looks…'; }
+  LM.busy = true; if (more) LM.round++; else { LM.round = 0; LM.ideas = []; LM.votes = {}; }
+  const go = document.getElementById('lm-go'); if (go) { go.disabled = true; go.textContent = 'Finding ideas…'; }
   try {
     const p = App.project, formats = [...new Map(p.pieces.map(q => [q.formatId, FORMAT[q.formatId]])).values()];
     const res = lmMakeLooks({ text: LM.text, pictures: LM.pictures, formats, round: LM.round });
-    res.looks.forEach((st, i) => { STYLES['lm-preview-' + i] = st; });
-    const keys = res.looks.flatMap(st => [st.art, st.small, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])]).filter(Boolean);
+    if (!more) { LM.ctx = res.ctx; LM.understood = res.understood; LM.looks = []; }
+    const fresh = lmMakeIdeas(res, more);
+    const keys = [...LM.looks.flatMap(st => [st.art, st.small, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])]), ...fresh.filter(c => c.kind === 'art').map(c => c.key)].filter(Boolean);
     await Promise.all([...new Set(keys)].map(ensureArt));
-    LM.result = res;
-    if (typeof trackEd === 'function') trackEd('look_described', { words: lmWords(LM.text).length, pictures: LM.pictures.length, mood: res.understood.moods[0] || 'none', more: !!more });
-  } catch (e) { console.warn('look maker', e); toast('Those looks couldn’t be made. Try a few different words.'); }
+    LM.ideas.push(...fresh); LM.stage = 'ideas';
+    if (typeof trackEd === 'function') trackEd(more ? 'theme_more_ideas' : 'theme_ideas_shown', { words: lmWords(LM.text).length, pictures: LM.pictures.length, mood: res.understood.moods[0] || 'none', ideas: fresh.length });
+  } catch (e) { console.warn('theme ideas', e); toast('Those ideas couldn’t be made. Try a few different words.'); }
   LM.busy = false; buildLeft();
-  document.querySelector('.lm-read')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (!more) requestAnimationFrame(() => document.querySelector('.lm-round')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }
 
-function lmResults(res) {
-  const u = res.understood, chips = [];
-  for (const c of u.colours) chips.push(c.pic ? el('span', { class: 'lm-tag', text: `colours from ${c.pic === 1 ? 'your picture' : `your ${c.pic} pictures`}` }) : el('span', { class: 'lm-tag' }, [el('i', { style: `background:${c.hex}` }), c.name]));
-  for (const m of u.moods.slice(0, 2)) chips.push(el('span', { class: 'lm-tag', text: LM_MOOD_NAMES[m] || m }));
-  const moodWords = new Set(u.moods.flatMap(m => [m, ...(LM_MOOD_NAMES[m] || '').split(' ')]));
-  const colourWords = new Set(u.colours.map(c => c.name));
-  for (const s of u.subjects.filter(s => !moodWords.has(s) && !moodWords.has(s + 'y') && !colourWords.has(s)).slice(0, 3)) chips.push(el('span', { class: 'lm-tag', text: s }));
-  if (u.pattern && u.pattern !== 'none') chips.push(el('span', { class: 'lm-tag', text: (PATTERNS[u.pattern] || u.pattern).toLowerCase() }));
-  if (u.edge) chips.push(el('span', { class: 'lm-tag', text: LM_EDGE_NAMES[u.edge] || u.edge }));
-  if (u.type) chips.push(el('span', { class: 'lm-tag', text: (FONTS[u.type]?.label || u.type).toLowerCase() }));
-  if (u.texture) chips.push(el('span', { class: 'lm-tag', text: `${(TEXTURES[u.texture] || u.texture).toLowerCase()} paper` }));
-  const wrap = el('div', { class: 'lm-out' }, [el('div', { class: 'lm-read' }, [el('small', { text: chips.length ? 'Picked up' : 'Nothing specific picked up, so these start from the art' }), ...chips])]);
-  if (!u.subjects.length && lmReadWords(LM.text).subjects.some(w => !LM_COLOURS[w] && !LM_MOODS.some(m => m.words.includes(w)))) wrap.append(el('p', { class: 'field-note', text: 'No painted pieces match those subjects yet, so the art was matched by colour.' }));
-  res.looks.forEach((st, i) => wrap.append(lmCard('lm-preview-' + i, st)));
-  wrap.append(el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => lmRun(true), text: 'Show three more' }));
+// Round 1: a spread of single ideas, each one thing to say yes or no to.
+function lmMakeIdeas(res, more) {
+  const { r, main, moods, palette, ranked, name, formats } = LM.ctx, have = new Set(LM.ideas.map(c => c.id)), out = [];
+  const add = c => { if (!have.has(c.id)) { have.add(c.id); out.push(c); } };
+  const take = (kind, n) => out.filter(c => c.kind === kind).length < n;
+  // colours: the three looks, plus a wild card from a neighbouring mood (or the far side of the colour wheel)
+  const colourLooks = res.looks.slice();
+  const other = (r.colours.length && main) ? main : moods[1] || LM_MOODS[(LM_MOODS.indexOf(main) + 4 + LM.round) % LM_MOODS.length] || LM_MOODS[4];
+  const hero = palette.slice().sort((a, b) => b.w - a.w)[0]?.hex || PAL.cobalt;
+  const wildPal = other && other !== main ? other.palette : [lmAdjust(hero, { l: 0 }), ...[150, 200, 40].map(h => lmFromHsl(lmHsl(hero)[0] + h, 0.55, 0.55))];
+  const wild = lmBuild({ v: { label: 'Wild card', i: 1, tone: 'light' }, r, main: other || main, moods, palette: wildPal.map((hex, i) => ({ hex, w: 1 - i * 0.15 })), ranked, name, formats, round: LM.round });
+  wild.variant = 'Wild card'; colourLooks.push(wild);
+  const names = ['Closest to your words', 'Softer', null, 'Wild card'];
+  colourLooks.forEach((st, k) => {
+    const id = 'colours:' + [st.bg, st.ink, st.accent].join('').toUpperCase();
+    if (LM.ideas.some(c => c.kind === 'colours' && lmDist(c.style.bg, st.bg) < 6 && lmDist(c.style.accent, st.accent) < 6)) return;
+    LM.looks.push(st);
+    add({ id, kind: 'colours', label: (more ? ['Another mix', 'Gentler mix', 'Stronger mix', 'Wild card'][k] : names[k]) || st.variant, style: st });
+  });
+  // lettering: a headline face with a handwriting
+  const pairs = res.looks.map(st => [st.title, st.hand]);
+  const titles = [r.type, ...moods.flatMap(m => m.title), ...LM_TITLE_FONTS].filter(f => f && FONTS[f]);
+  const hands = [...moods.flatMap(m => m.hand), ...LM_HAND_FONTS].filter(f => f && FONTS[f]);
+  for (let k = 0; k < 12; k++) pairs.push([titles[(k + LM.round * 2) % titles.length], hands[(k * 2 + 1 + LM.round) % hands.length]]);
+  for (const [t, h] of pairs) if (t && h && t !== h && take('letters', more ? 2 : 4)) add({ id: `letters:${t}+${h}`, kind: 'letters', label: FONTS[t].label, sub: `with ${FONTS[h].label}`, title: t, hand: h });
+  // pictures: the best matches from the painted library
+  for (const a of ranked.slice(more ? 6 + (LM.round - 1) * 4 : 0, more ? 10 + (LM.round - 1) * 4 : 6)) add({ id: 'art:' + a.key, kind: 'art', label: a.label, key: a.key });
+  // edges, patterns and paper: what the words and moods suggest first, then the rest of the range
+  const edges = [r.edge, ...(main?.edge || []), ...moods.flatMap(m => m.edge || []), ...LM_ALL_EDGES].map(e => e || 'rect');
+  for (const e of edges) if (take('edge', more ? 2 : 4)) add({ id: 'edge:' + e, kind: 'edge', label: lmEdgeName(e), edge: e });
+  const pats = [r.pattern, ...(main?.pattern || []), ...moods.flatMap(m => m.pattern || []), ...LM_ALL_PATTERNS].filter(x => x && PATTERNS[x]);
+  for (const x of pats) if (take('pattern', more ? 2 : 4)) add({ id: 'pattern:' + x, kind: 'pattern', label: x === 'none' ? 'Plain paper' : PATTERNS[x], pattern: x });
+  const papers = [r.texture, main?.texture, ...moods.map(m => m.texture), ...LM_ALL_PAPERS].filter(x => x && TEXTURES[x]);
+  for (const x of papers) if (take('paper', more ? 2 : 3)) add({ id: 'paper:' + x, kind: 'paper', label: `${TEXTURES[x]} paper`, texture: x });
+  return out;
+}
+
+function lmRound1() {
+  const yes = Object.values(LM.votes).filter(v => v === 'yes').length, no = Object.values(LM.votes).filter(v => v === 'no').length;
+  const base = LM.ideas.find(c => c.kind === 'colours')?.style || LM.looks[0];
+  const wrap = el('div', { class: 'lm-round' }, [
+    el('div', { class: 'lm-round-head' }, [el('span', { class: 'lm-step', text: 'Round 1' }), el('b', { text: 'Yes or no?' })]),
+    el('p', { class: 'hint', style: 'margin:2px 0 0', text: 'Tap ✓ on anything you love and ✕ on anything you don’t. Skip what you don’t mind either way.' }),
+    lmPickedUp(),
+  ]);
+  for (const { kind, title } of LM_KINDS) {
+    const cards = LM.ideas.filter(c => c.kind === kind); if (!cards.length) continue;
+    const y = cards.filter(c => LM.votes[c.id] === 'yes').length;
+    wrap.append(el('div', { class: 'lm-kind' }, [el('h5', { text: title }), y ? el('span', { class: 'lm-count', text: `${y} yes` }) : null]),
+      el('div', { class: 'lm-deck', role: 'list' }, cards.map((c, i) => lmIdeaCard(c, i, base))));
+  }
+  wrap.append(el('button', { type: 'button', class: 'btn ghost sm wide', id: 'lm-more', onclick: () => lmRun(true), text: 'Show me more ideas' }));
+  wrap.append(el('div', { class: 'lm-bar' }, [
+    el('span', { class: 'lm-tally', text: yes || no ? `${yes} yes · ${no} no` : 'No answers yet' }),
+    el('button', { type: 'button', class: 'btn', id: 'lm-make', onclick: lmMakeTheme, text: 'Make my theme' })]));
   return wrap;
 }
 
-function lmCard(key, st) {
-  const p = App.project, pc = App.piece, base = FORMAT[pc.formatId];
-  const preview = q => {
-    const b = FORMAT[q.formatId], f2 = pieceFormat({ formatId: q.formatId, dims: q.dims, shape: themeEdge(b, key) || q.shape });
-    const d = carryOver(q.design, buildDesign(f2, key, p.details), q.styleKey, key);
-    return [f2, d];
-  };
-  const [f0, d0] = preview(pc);
-  const others = p.pieces.filter(q => q !== pc).slice(0, 2);
-  const many = p.pieces.length > 1 && App.lookAll;
-  const use = () => {
-    const copy = JSON.parse(JSON.stringify(st)); delete copy.variant;
-    const k = saveLook(p, copy); touch();
-    pickLook(k);
-    if (isPhone()) closeSheets(); // on a phone, show the suite in its new look
-  };
-  return el('div', { class: 'lm-card' }, [
-    el('button', { type: 'button', class: 'lm-strip', onclick: use, 'aria-label': `Use the ${st.variant.toLowerCase()} look` }, [
-      el('img', { class: 'lm-main', src: thumbnail(f0, d0, 'outside', 220).toDataURL(), alt: '' }),
-      ...others.map(q => { const [f, d] = preview(q); return el('img', { src: thumbnail(f, d, 'outside', 110).toDataURL(), alt: '' }); })]),
-    el('div', { class: 'lm-info' }, [
-      el('div', { class: 'lm-title' }, [el('b', { text: st.variant }), el('span', { class: 'lm-dots' }, (st.swatches || []).slice(0, 5).map(c => el('i', { style: `background:${c}`, title: c })))]),
-      el('small', { text: [`${FONTS[st.title]?.label} with ${FONTS[st.hand]?.label}`, LM_EDGE_NAMES[st.edge], st.pattern ? (PATTERNS[st.pattern] || '').toLowerCase() : null].filter(Boolean).join(' · ') }),
-      el('button', { type: 'button', class: 'btn sm wide', onclick: use, text: many ? `Use on all ${p.pieces.length} pieces` : 'Use this look' })]),
+function lmPickedUp() {
+  const u = LM.understood || { colours: [], moods: [], subjects: [] }, chips = [];
+  for (const c of u.colours) chips.push(c.pic ? el('span', { class: 'lm-tag', text: `colours from ${c.pic === 1 ? 'your picture' : `your ${c.pic} pictures`}` }) : el('span', { class: 'lm-tag' }, [el('i', { style: `background:${c.hex}` }), c.name]));
+  for (const m of u.moods.slice(0, 2)) chips.push(el('span', { class: 'lm-tag', text: LM_MOOD_NAMES[m] || m }));
+  const moodWords = new Set(u.moods.flatMap(m => [m, ...(LM_MOOD_NAMES[m] || '').split(' ')])), colourWords = new Set(u.colours.map(c => c.name));
+  for (const s of u.subjects.filter(s => !moodWords.has(s) && !moodWords.has(s + 'y') && !colourWords.has(s)).slice(0, 3)) chips.push(el('span', { class: 'lm-tag', text: s }));
+  return el('div', { class: 'lm-read' }, [el('small', { text: chips.length ? 'Picked up from your words' : 'Nothing specific picked up, so these start from the art' }), ...chips]);
+}
+
+// One idea card: a little picture of the idea, its name, and ✕ / ✓.
+function lmIdeaCard(c, i, base) {
+  const vote = LM.votes[c.id];
+  const set = v => { LM.votes[c.id] = LM.votes[c.id] === v ? undefined : v; if (!LM.votes[c.id]) delete LM.votes[c.id]; lmRefreshRound(); };
+  const face = el('button', { type: 'button', class: 'lm-face', 'aria-label': `Yes to ${c.label}`, onclick: () => set('yes') }, [lmIdeaArt(c, base)]);
+  return el('div', { class: 'lm-idea' + (vote ? ' ' + vote : ''), role: 'listitem', 'data-id': c.id, style: `--tilt:${[-1.6, 1.1, -0.7, 1.5, -1.2, 0.8][i % 6]}deg` }, [
+    face,
+    el('span', { class: 'lm-stamp', 'aria-hidden': 'true', text: vote === 'yes' ? 'Yes!' : vote === 'no' ? 'Nope' : '' }),
+    el('div', { class: 'lm-idea-name' }, [el('b', { text: c.label }), c.sub ? el('small', { text: c.sub }) : null]),
+    el('div', { class: 'lm-vote' }, [
+      el('button', { type: 'button', class: 'lm-no', 'aria-pressed': String(vote === 'no'), 'aria-label': `No to ${c.label}`, onclick: () => set('no') }, [lmIcon(LM_NO)]),
+      el('button', { type: 'button', class: 'lm-yes', 'aria-pressed': String(vote === 'yes'), 'aria-label': `Yes to ${c.label}`, onclick: () => set('yes') }, [lmIcon(LM_YES)])]),
   ]);
 }
+// Redraw the round in place, so the decks keep where they were scrolled to.
+function lmRefreshRound() {
+  const old = document.querySelector('.lm-round'); if (!old) return buildLeft();
+  const scrolls = [...old.querySelectorAll('.lm-deck')].map(d => d.scrollLeft);
+  const next = lmRound1(); old.replaceWith(next);
+  next.querySelectorAll('.lm-deck').forEach((d, k) => { d.scrollLeft = scrolls[k] || 0; });
+}
+
+// The little picture on each idea card.
+function lmIdeaArt(c, base) {
+  const bg = base?.bg || PAL.paper, ink = base?.ink || PAL.cobalt, accent = base?.accent || PAL.coral;
+  if (c.kind === 'colours') {
+    const st = c.style, cols = [...new Set([st.bg, st.ink, st.accent, ...(st.swatches || [])].map(h => h.toUpperCase()))].slice(0, 5);
+    return el('div', { class: 'lm-art lm-chips', style: `background:${st.bg}` }, [
+      el('span', { class: 'lm-chip-word', style: `color:${st.ink};font:${FONTS[st.title]?.css(22) || ''}`, text: 'Aa' }),
+      el('span', { class: 'lm-chip-row' }, cols.map(h => el('i', { style: `background:${h}` })))]);
+  }
+  if (c.kind === 'letters') {
+    const word = (LM.ctx?.name || 'Our day').split(' ')[0];
+    return el('div', { class: 'lm-art lm-letters', style: `background:${bg};color:${ink}` }, [
+      el('span', { style: `font:${FONTS[c.title].css(25)}`, text: word }), el('span', { style: `font:${FONTS[c.hand].css(17)};color:${accent}`, text: 'see you there' })]);
+  }
+  if (c.kind === 'art') return el('div', { class: 'lm-art lm-pict', style: `background:${lmMix(bg, '#FFFFFF', 0.35)}` }, [artThumb(c.key)]);
+  if (c.kind === 'edge') {
+    const f = FORMAT.details, sh = c.edge === 'rect' ? null : c.edge;
+    let img = null;
+    try { STYLES['lm-plain'].bg = bg; const f2 = pieceFormat({ formatId: f.id, shape: sh }); const d = buildDesign(f2, 'lm-plain', null); if (sh) d.shape = sh; img = el('img', { src: thumbnail(f2, d, 'outside', 120).toDataURL(), alt: '' }); } catch (e) { console.warn(e); }
+    return el('div', { class: 'lm-art lm-edge' }, [img]);
+  }
+  if (c.kind === 'pattern') {
+    const cv = document.createElement('canvas'); cv.width = 240; cv.height = 180; const x = cv.getContext('2d');
+    x.fillStyle = bg; x.fillRect(0, 0, 240, 180); x.scale(3, 3); drawPattern(x, c.pattern, bg, 0, 0, 80, 60, accent);
+    return el('div', { class: 'lm-art lm-swatch' }, [cv]);
+  }
+  if (c.kind === 'paper') {
+    const cv = document.createElement('canvas'); cv.width = 180; cv.height = 135; const x = cv.getContext('2d');
+    x.fillStyle = lmMix(bg, '#FFFFFF', 0.2); x.fillRect(0, 0, 180, 135); x.scale(180 / 40, 180 / 40); drawTexture(x, c.texture, 0, 0, 40, 30);
+    return el('div', { class: 'lm-art lm-paper' }, [cv]);
+  }
+  return el('div', { class: 'lm-art' });
+}
+
+/* ---------- round 2: one theme from the answers ---------- */
+function lmChoose(kind) {
+  const cards = LM.ideas.filter(c => c.kind === kind);
+  return { yes: cards.filter(c => LM.votes[c.id] === 'yes'), no: new Set(cards.filter(c => LM.votes[c.id] === 'no').map(c => c.id)), ok: cards.filter(c => LM.votes[c.id] !== 'no') };
+}
+function lmCompose() {
+  const col = lmChoose('colours'), base = (col.yes[0] || col.ok[0] || LM.ideas.find(c => c.kind === 'colours')).style;
+  const st = JSON.parse(JSON.stringify(base)); delete st.variant;
+  st.name = LM.ctx.name; st.made = Date.now();
+  // a second favourite palette lends its accent
+  if (col.yes[1]) { st.accent = lmReadable(col.yes[1].style.accent, st.bg, 2.2); st.swatches = [...new Set([st.ink, st.accent, ...(col.yes[1].style.swatches || []), ...(st.swatches || [])])].slice(0, 6); }
+  const pick = (kind, cur, idOf) => { const c = lmChoose(kind); if (c.yes[0]) return c.yes[0]; if (c.no.has(idOf(cur))) return c.ok[0] || null; return undefined; };
+  const L = pick('letters', `${st.title}+${st.hand}`, v => 'letters:' + v); if (L) { st.title = L.title; st.hand = L.hand; }
+  const E = pick('edge', st.edge || 'rect', v => 'edge:' + v); if (E) st.edge = E.edge === 'rect' ? undefined : E.edge;
+  const P = pick('pattern', st.pattern || 'none', v => 'pattern:' + v); if (P) { if (P.pattern === 'none') { delete st.pattern; delete st.inPattern; } else { st.pattern = P.pattern; st.inPattern = P.pattern; } }
+  const T = pick('paper', st.texture || 'smooth', v => 'paper:' + v); if (T) st.texture = T.texture;
+  // pictures: the ones you said yes to lead, then the best matches you didn't say no to
+  const art = lmChoose('art'), noArt = art.no;
+  const order = [...art.yes.map(c => c.key), ...LM.ctx.ranked.map(a => a.key).filter(k => !noArt.has('art:' + k))];
+  const arts = [...new Set(order)].slice(0, 8);
+  lmSetArt(st, arts);
+  return st;
+}
+function lmSetArt(st, arts) {
+  if (!arts.length) return;
+  st.art = arts[0]; st.small = arts[1] || arts[0];
+  (LM.ctx?.formats || []).forEach((f, k) => {
+    if (!k) return;
+    const v = st.vary[f.id] || (st.vary[f.id] = {});
+    v.art = arts[(k % Math.max(1, arts.length - 1)) + 1] || arts[0]; v.small = arts[(k + 2) % arts.length];
+  });
+}
+// The envelope turns the colours round, so it follows the paper and the words.
+function lmEnvelope(st) {
+  const env = { bg: st.ink, ink: lmReadable(st.bg, st.ink, 4.6), inBg: lmMix(st.accent, '#FFFFFF', 0.6) };
+  for (const [k, v] of Object.entries(st.vary || {})) if (k === 'envelope' || FORMAT[k]?.kind === 'envelope') Object.assign(v, env);
+}
+async function lmMakeTheme() {
+  const st = lmCompose();
+  await Promise.all([st.art, st.small, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])].filter(Boolean).map(ensureArt));
+  const p = App.project, key = saveLook(p, st);
+  LM.finalKey = key; LM.stage = 'theme';
+  if (typeof trackEd === 'function') trackEd('theme_made', { yes: Object.values(LM.votes).filter(v => v === 'yes').length, no: Object.values(LM.votes).filter(v => v === 'no').length, pieces: p.pieces.length });
+  applyTheme(key);
+  lmToTop();
+}
+const lmToTop = () => requestAnimationFrame(() => { const l = document.getElementById('left'), b = document.querySelector('.lm'); if (l && b) l.scrollTop = Math.max(0, b.offsetTop - 8); });
+
+// A change to the finished theme: a fresh look with the change, put on every piece again.
+async function lmEdit(change, what) {
+  const p = App.project, old = LM.finalKey, st = JSON.parse(JSON.stringify(STYLES[old]));
+  change(st); st.made = Date.now();
+  st.swatches = [...new Set([st.ink, st.accent, st.bg, st.inBg, ...(st.swatches || [])].map(h => String(h).toUpperCase()))].slice(0, 6);
+  await Promise.all([st.art, st.small, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])].filter(Boolean).map(ensureArt));
+  const key = saveLook(p, st); LM.finalKey = key;
+  const sc = document.getElementById('left')?.scrollTop;
+  applyTheme(key, { quiet: true });
+  if (old !== key && p.looks?.[old] && !p.pieces.some(q => q.styleKey === old)) { const { [old]: _, ...rest } = p.looks; p.looks = rest; touch(); }
+  if (sc != null) requestAnimationFrame(() => { const l = document.getElementById('left'); if (l) l.scrollTop = sc; });
+  if (typeof trackEd === 'function') trackEd('theme_edited', { what });
+}
+
+function lmTheme() {
+  const p = App.project, key = LM.finalKey, st = STYLES[key];
+  const yes = Object.values(LM.votes).filter(v => v === 'yes').length;
+  const shown = [App.piece, ...p.pieces.filter(q => q !== App.piece)].slice(0, 3);
+  const strip = el('button', { type: 'button', class: 'lm-final-strip', 'aria-label': 'See your theme on the suite', onclick: () => { if (isPhone()) closeSheets(); } },
+    shown.map((q, k) => el('img', { class: k ? '' : 'lm-main', src: thumbnail(pieceFormat(q), q.design, 'outside', k ? 130 : 240).toDataURL(), alt: '' })));
+  const name = el('input', { type: 'text', class: 'lm-name', maxlength: 32, value: st.name, 'aria-label': 'Theme name' });
+  name.addEventListener('change', () => { const v = name.value.trim(); if (v && v !== st.name) lmEdit(s => { s.name = v; }, 'name'); });
+  const row = (label, items) => el('div', { class: 'lm-edit' }, [el('h5', { text: label }), el('div', { class: 'lm-opts' }, items)]);
+  const opt = (on, content, fn, title) => el('button', { type: 'button', class: 'lm-opt' + (on ? ' on' : ''), 'aria-pressed': String(!!on), title: title || '', onclick: on ? null : fn }, content);
+  const colour = (label, prop) => {
+    const inp = el('input', { type: 'color', value: String(st[prop]).slice(0, 7).toLowerCase(), 'aria-label': `${label} colour` });
+    inp.addEventListener('change', () => lmEdit(s => {
+      s[prop] = inp.value.toUpperCase();
+      if (prop === 'ink') s.inInk = lmReadable(s.ink, s.inBg, 4.6);
+      if (prop === 'bg') { s.inBg = lmMix(s.bg, '#FFFFFF', 0.45); s.inInk = lmReadable(s.inInk, s.inBg, 4.6); }
+      lmEnvelope(s);
+    }, 'colour'));
+    return el('label', { class: 'lm-colour' }, [el('span', { class: 'lm-dot', style: `background:${st[prop]}` }, [inp]), el('small', { text: label })]);
+  };
+  const palettes = LM.ideas.filter(c => c.kind === 'colours').sort((a, b) => (LM.votes[b.id] === 'yes') - (LM.votes[a.id] === 'yes'));
+  const usePalette = c => lmEdit(s => { for (const k of ['bg', 'ink', 'accent', 'inBg', 'inInk', 'swatches']) s[k] = JSON.parse(JSON.stringify(c.style[k])); lmEnvelope(s); }, 'palette');
+  const letters = LM.ideas.filter(c => c.kind === 'letters');
+  const titles = [...new Set([st.title, ...letters.map(c => c.title), ...LM_TITLE_FONTS])].filter(f => FONTS[f]).slice(0, 10);
+  const hands = [...new Set([st.hand, ...letters.map(c => c.hand), ...LM_HAND_FONTS])].filter(f => FONTS[f]).slice(0, 10);
+  const liked = kind => LM.ideas.filter(c => c.kind === kind && LM.votes[c.id] === 'yes');
+  const edges = [...new Set([st.edge || 'rect', ...liked('edge').map(c => c.edge), ...LM_ALL_EDGES])];
+  const pats = [...new Set([st.pattern || 'none', ...liked('pattern').map(c => c.pattern), ...LM_ALL_PATTERNS])];
+  const arts = [...new Set([st.art, ...liked('art').map(c => c.key), ...LM.ideas.filter(c => c.kind === 'art' && LM.votes[c.id] !== 'no').map(c => c.key), ...LM.ctx.ranked.slice(0, 12).map(a => a.key)])].filter(k => ART[k]).slice(0, 12);
+  const papers = [...new Set([st.texture || 'smooth', ...liked('paper').map(c => c.texture), ...LM_ALL_PAPERS])];
+  const sample = (st.name || 'Aa').split(' ')[0];
+  return el('div', { class: 'lm-final' }, [
+    el('div', { class: 'lm-round-head' }, [el('span', { class: 'lm-step', text: 'Round 2' }), el('b', { text: 'Your theme' })]),
+    el('p', { class: 'hint', style: 'margin:2px 0 0', text: `Made from your ${yes} yes${yes === 1 ? '' : 'es'} and on all ${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}. Change anything below.` }),
+    name, strip,
+    isPhone() ? el('button', { type: 'button', class: 'btn wide', id: 'lm-see', onclick: () => closeSheets(), text: 'See it on the suite' }) : null,
+    row('Colours', [colour('Paper', 'bg'), colour('Words', 'ink'), colour('Accent', 'accent'),
+      ...palettes.map(c => opt(false, [el('span', { class: 'lm-mini-pal' }, [c.style.bg, c.style.ink, c.style.accent].map(h => el('i', { style: `background:${h}` })))], () => usePalette(c), c.label))]),
+    row('Headline lettering', titles.map(f => opt(st.title === f, [el('span', { style: `font:${FONTS[f].css(18)}`, text: sample })], () => lmEdit(s => { s.title = f; if (s.hand === f) s.hand = 'hand'; }, 'headline'), FONTS[f].label))),
+    row('Handwriting', hands.map(f => opt(st.hand === f, [el('span', { style: `font:${FONTS[f].css(18)}`, text: 'with love' })], () => lmEdit(s => { s.hand = f; }, 'handwriting'), FONTS[f].label))),
+    row('Pictures', arts.map(k => opt(st.art === k, [artThumb(k)], () => lmEdit(s => { lmSetArt(s, [k, ...arts.filter(x => x !== k)]); }, 'picture'), ART[k]?.label))),
+    row(p.pieces.some(q => ['rect', 'rounded'].includes(FORMAT[q.formatId]?.panels[0].shape)) ? 'Edge' : 'Edge (shows on square-cornered cards)', edges.map(e => opt((st.edge || 'rect') === e, [el('span', { text: lmEdgeName(e) })], () => lmEdit(s => { s.edge = e === 'rect' ? undefined : e; }, 'edge')))),
+    row('Pattern', pats.map(x => opt((st.pattern || 'none') === x, [el('span', { text: x === 'none' ? 'Plain' : PATTERNS[x] })], () => lmEdit(s => { if (x === 'none') { delete s.pattern; delete s.inPattern; } else { s.pattern = x; s.inPattern = x; } }, 'pattern')))),
+    row('Paper feel', papers.map(x => opt((st.texture || 'smooth') === x, [el('span', { text: TEXTURES[x] })], () => lmEdit(s => { s.texture = x; }, 'paper')))),
+    el('div', { class: 'lm-final-btns' }, [
+      el('button', { type: 'button', class: 'btn ghost sm', onclick: () => { LM.stage = 'ideas'; buildLeft(); lmToTop(); }, text: 'Back to round 1' }),
+      el('button', { type: 'button', class: 'btn ghost sm', onclick: () => { LM.stage = 'describe'; LM.ideas = []; LM.votes = {}; buildLeft(); lmToTop(); requestAnimationFrame(() => document.getElementById('lm-text')?.focus({ preventScroll: true })); }, text: 'Describe a new theme' })]),
+  ]);
+}
+
+// A plain card in the first colours, for showing edges on their own.
+STYLES['lm-plain'] = { name: 'Plain', blank: true, bg: '#FFF8EC', ink: '#183DA4', accent: '#F57579', title: 'serif-italic', hand: 'hand' };

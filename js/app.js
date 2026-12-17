@@ -620,7 +620,7 @@ function rebuildGeometry(draw = true) {
 function renderStrip() {
   const s = $('#pieces-strip'); if (!s || !App.project) return; s.innerHTML = '';
   // theme prompting sits first, so it shows on a phone without scrolling
-  s.append(el('button', { type: 'button', class: 'pc-chip tool look', title: 'Describe a look for the whole suite in words or pictures', onclick: openLookMaker }, [svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l10-10"/><path d="M13 7l1-3 1 3 3 1-3 1-1 3-1-3-3-1z"/><path d="M19 14l.5 1.5L21 16l-1.5.5L19 18l-.5-1.5L17 16l1.5-.5z"/></g>'), el('span', { text: 'Describe a look' })]));
+  s.append(el('button', { type: 'button', class: 'pc-chip tool look', title: 'Describe your theme in words or pictures', onclick: openLookMaker }, [svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l10-10"/><path d="M13 7l1-3 1 3 3 1-3 1-1 3-1-3-3-1z"/><path d="M19 14l.5 1.5L21 16l-1.5.5L19 18l-.5-1.5L17 16l1.5-.5z"/></g>'), el('span', { text: 'Describe your theme' })]));
   for (const pc of App.project.pieces) {
     const on = pc === App.piece;
     s.append(el('div', { class: 'pc-wrap' }, [
@@ -660,7 +660,7 @@ function pieceMenu(anchor, pc) {
 }
 
 /* ---------- phone sheets: tools and settings slide up under the canvas, never over it ---------- */
-// Describe a look, from the pieces strip: the Design tab with the words box ready
+// Describe your theme, from the pieces strip: the Design tab with the words box ready
 function openLookMaker() {
   App.leftTab = 'templates'; buildLeft();
   const main = $('.ed-main');
@@ -1363,7 +1363,7 @@ function pickLook(key) {
 }
 // One theme for the whole collection: every piece takes the new look and keeps your words,
 // the edge follows the theme unless you picked a shape yourself, and new pieces match.
-function applyTheme(key) {
+function applyTheme(key, { quiet } = {}) {
   const p = App.project, st = STYLES[key], snap = JSON.stringify({ theme: p.theme ?? null, pieces: p.pieces.map(q => ({ id: q.id, styleKey: q.styleKey, shape: q.shape, design: q.design })) });
   for (const q of p.pieces) {
     const base = FORMAT[q.formatId], was = q.styleKey, oldEdge = STYLES[was]?.edge;
@@ -1375,6 +1375,7 @@ function applyTheme(key) {
   }
   p.theme = key !== 'blank' ? key : undefined;
   afterThemeChange();
+  if (quiet) return;
   toast(`${st.name} is now on all ${p.pieces.length} pieces. Your words came with you`, { label: 'Undo', fn: () => {
     const o = JSON.parse(snap); p.theme = o.theme || undefined;
     for (const r of o.pieces) { const q = p.pieces.find(x => x.id === r.id); if (q) Object.assign(q, { styleKey: r.styleKey, shape: r.shape, design: r.design, rev: (q.rev || 0) + 1 }); }
