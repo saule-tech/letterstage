@@ -360,6 +360,8 @@ const lmIcon = d => svgIcon(`<path d="${d}" fill="none" stroke="currentColor" st
 const LM_YES = 'M5 12.5l4.5 4.5L19 7.5', LM_NO = 'M6.5 6.5l11 11M17.5 6.5l-11 11';
 
 function lookMakerPanel() {
+  // the words, answers and finished theme belong to the project they were made in
+  if (LM.project !== App.project?.id) Object.assign(LM, { project: App.project?.id, text: '', pictures: [], round: 0, stage: 'describe', ideas: [], votes: {}, ctx: null, looks: [], understood: null, finalKey: null });
   const box = el('section', { class: 'lm lm-at-' + LM.stage, 'aria-label': 'Describe your theme' });
   box.append(el('div', { class: 'lm-head' }, [el('h4', { text: 'Describe your theme' }), el('span', { class: 'pill', text: 'New' })]));
   if (LM.stage === 'theme' && LM.finalKey && STYLES[LM.finalKey]) { box.append(lmTheme()); return box; }
