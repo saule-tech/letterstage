@@ -302,7 +302,7 @@ matchbox: 'Make the drawer a hair smaller than the sleeve so it slides.',
   function rr(x, a, b, w, h, r, fill) { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); x.fillStyle = fill; x.fill(); }
   function shadow(x, on) { x.shadowColor = on ? 'rgba(60,35,10,.24)' : 'transparent'; x.shadowBlur = on ? 16 : 0; x.shadowOffsetY = on ? 8 : 0; }
   function place(x, c, cx, cy, maxW, maxH, rot) { const s = Math.min(maxW / c.width, maxH / c.height); x.save(); x.translate(cx, cy); x.rotate(rot); shadow(x, true); x.drawImage(c, -c.width * s / 2, -c.height * s / 2, c.width * s, c.height * s); x.restore(); }
-  function art(x, key, cx, cy, w, rot = 0) { const a = typeof ART !== 'undefined' && ART[key]; if (!a?.canvas) return; x.save(); x.translate(cx, cy); x.rotate(rot); x.drawImage(a.canvas, -w / 2, -w / a.aspect / 2, w, w / a.aspect); x.restore(); }
+  function art(x, key, cx, cy, w, rot = 0) { const a = typeof ART !== 'undefined' && (typeof artNow === 'function' ? artNow(key) : ART[key]); if (!a?.canvas) return; x.save(); x.translate(cx, cy); x.rotate(rot); x.drawImage(a.canvas, -w / 2, -w / a.aspect / 2, w, w / a.aspect); x.restore(); }
   function flatLay(f, design, lay) {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const [a, b] = LAY_BG[lay] || LAY_BG.desk;
@@ -363,12 +363,12 @@ matchbox: 'Make the drawer a hair smaller than the sleeve so it slides.',
     const lay = f.cat === 'invites' ? 'suite' : ((BUILDS[build(f)] || {}).lay || 'desk');
     const st = STYLE[lay] || STYLE.desk;
     const upright = f.pose === 'stand' || f.pose === 'tent';
-    const gift = f.kind === 'gift';
+    const gift = f.kind === 'gift', flat = !f.hinges?.length; // a flat piece lies with its front up; only folded ones open
     const pitch = upright ? 0.36 : 0.62;
     const extras = st.extras.filter(([n]) => !(n === 'envelope' && (f.kind === 'envelope' || build(f) === 'liner')));
     return {
-      scene: { scene: lay === 'suite' ? 'evening' : (gift || lay === 'table' ? 'oak' : 'linen'), withProps: false, t: gift ? 0 : FOLDS.includes(f.kind) ? 0.35 : 1, pitch, yaw: 0.45, fill: 0.84 },
-      lay: { scene: st.scene, withProps: false, extras, around: 0.42, t: gift ? 0 : f.kind === 'accordion' ? 0.75 : 1, pitch: Math.min(0.72, pitch + 0.1), yaw: 0.5, fill: 0.9, light: 0.8 },
+      scene: { scene: lay === 'suite' ? 'evening' : (gift || lay === 'table' ? 'oak' : 'linen'), withProps: false, t: gift || flat ? 0 : FOLDS.includes(f.kind) ? 0.35 : 1, pitch, yaw: 0.45, fill: 0.84 },
+      lay: { scene: st.scene, withProps: false, extras, around: 0.42, t: gift || flat ? 0 : f.kind === 'accordion' ? 0.75 : 1, pitch: Math.min(0.72, pitch + 0.1), yaw: 0.5, fill: 0.9, light: 0.8 },
     };
   }
   // a gentle photo grade: a touch more contrast and warmth, and a soft vignette

@@ -408,7 +408,7 @@ const Stage = (() => {
     const side = x => x * spread + Math.sign(x) * (lie ? g.W * 0.18 : 0);
     if (name === 'envelope') {
       const ew = 165, eh = 118;
-      const liner = ART['painting-1'] ? new THREE.CanvasTexture(ART['painting-1'].canvas) : null;
+      const liner = ART['painting-1'] ? new THREE.CanvasTexture(artNow('painting-1').canvas) : null;
       if (liner) liner.encoding = THREE.sRGBEncoding;
       // envelope front: paper tone with the folded V seams and soft flap shading
       const envTex = canvasTex(660, 472, (c, w, h) => {

@@ -347,6 +347,21 @@ function newTile() {
     el('div', { class: 'sc-y', style: 'height:100%' }, [el('div', { class: 'sc-x' }, [el('span', { class: 'dash' }), el('span', { class: 'plus-o', text: '+' }), el('b', { text: 'New project' }), el('i', { text: 'Create something new' })])])]);
 }
 
+function copyProject(p) {
+  const c = clone(p); delete c.shared; c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now();
+  App.projects.push(c); Store.save(c); return c;
+}
+// New project: the things already made here, each a starting point. Picking one opens a copy; the original stays as it is.
+function madeShelf() {
+  const made = App.projects.filter(p => !p.example && !p.shared && p.pieces.some(x => x.design)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 8);
+  if (NP.mode === 'add' || !made.length) return null;
+  return el('section', { class: 'made', 'aria-label': 'Start from something you made' }, [
+    el('h2', { class: 'new-h2 sm', text: 'Start from something you made' }),
+    el('p', { class: 'new-sub', text: 'This opens a copy, so your original stays as it is.' }),
+    el('div', { class: 'made-row' }, made.map(p => el('button', { type: 'button', class: 'coll', 'aria-label': `Start from a copy of ${p.name}`, onclick: () => { const c = copyProject(p); track('started_from_made', { pieces: c.pieces.length }); openProject(c); } }, [
+      el('img', { src: flatLay(p, 360, 220), alt: '' }), el('b', { text: p.name }), el('small', { text: `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}` })])))]);
+}
+
 function projectCard(p) {
   const heart = el('button', { type: 'button', class: 'heart' + (p.fav ? ' on' : ''), 'aria-label': p.fav ? 'Remove from favourites' : 'Add to favourites', 'aria-pressed': String(!!p.fav), onclick: e => { e.stopPropagation(); p.fav = !p.fav; Store.save(p); renderHome(); } }, heartSvg());
   const dots = el('button', { type: 'button', class: 'dots', 'aria-label': `More for ${p.name}`, text: '•••' });
@@ -357,7 +372,7 @@ function projectCard(p) {
       ...Colls.list().filter(c => c.id !== p.coll).map(c => [`Move to ${c.name}`, () => { p.coll = c.id; Store.save(p); renderHome(); toast(`Moved to ${c.name}`); }]),
       ...(p.coll ? [[`Take out of ${Colls.name(p.coll) || 'collection'}`, () => { delete p.coll; Store.save(p); renderHome(); }]] : []),
       ...(p.shared || INVITE_ON ? [[p.shared ? 'People and invite links' : 'Invite people', () => Share.open(p)]] : []),
-      ['Duplicate', () => { const c = clone(p); delete c.shared; c.id = pid(); c.name = p.name + ' (copy)'; c.example = false; c.pieces.forEach(x => x.id = pid()); c.createdAt = c.updatedAt = Date.now(); App.projects.push(c); Store.save(c); renderHome(); }],
+      ['Duplicate', () => { copyProject(p); renderHome(); }],
       ['Download a copy', () => exportProject(p)],
       p.shared ? [p.shared.role === 'owner' ? 'Delete for everyone' : 'Leave project', () => Share.leaveOrDelete(p), 'danger'] : ['Delete project', () => {
         App.projects = App.projects.filter(x => x !== p); renderHome();
@@ -402,6 +417,7 @@ function themeTile(key) {
 function renderThemes() {
   const body = $('#new-body'); body.innerHTML = '';
   const book = el('div', { class: 'theme-grid' });
+  const made = madeShelf(); if (made) body.append(made);
   body.append(el('h2', { class: 'new-h2', text: 'Choose a theme' }), el('p', { class: 'new-sub', text: 'Pick the one you like. Next you choose what to make, and every piece will match.' }),
     el('div', { class: 'theme-grid' }, WORLD_ORDER.map(themeTile)),
     el('h3', { class: 'theme-h', text: 'From the Ooh Butter! book' }), book,

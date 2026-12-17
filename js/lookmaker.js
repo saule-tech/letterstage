@@ -55,6 +55,8 @@ const LM_COLOURS = {
 };
 // colour words people use for a whole look
 const LM_COLOUR_ALIAS = { navyblue: 'navy', babyblue: 'sky', 'baby blue': 'sky', 'hot pink': 'hotpink', 'forest green': 'forest', 'bottle green': 'bottle', 'olive green': 'olive', 'sage green': 'sage', 'duck egg': 'aqua', 'dusty pink': 'dusty', 'dusty rose': 'dusty', 'burnt orange': 'rust', 'sky blue': 'sky', 'royal blue': 'royal', 'mint green': 'mint', 'pale pink': 'petal', 'brick': 'rust', 'brick red': 'rust', 'ox blood': 'oxblood' };
+// Colour words that are also things you can draw: "lemon" means the yellow and the fruit.
+const LM_THINGS = new Set(['cherry', 'cranberry', 'berry', 'tomato', 'poppy', 'pumpkin', 'lemon', 'marigold', 'honey', 'coffee', 'olive', 'fern', 'leaf', 'pine', 'eucalyptus', 'juniper', 'holly', 'cornflower', 'plum', 'lavender', 'heather', 'grape', 'orchid', 'wisteria', 'rose', 'raspberry', 'strawberry', 'watermelon', 'petal', 'shell', 'flamingo', 'mint', 'wine', 'candy']);
 const LM_HUES = ['green', 'blue', 'red', 'pink', 'yellow', 'purple', 'orange', 'brown', 'grey', 'gray'];
 const LM_MOD = { deep: { l: -0.14, s: 0.08 }, dark: { l: -0.16 }, rich: { l: -0.08, s: 0.12 }, pale: { setL: 0.86, s: -0.15 }, light: { l: 0.16 }, soft: { l: 0.1, s: -0.22 }, pastel: { setL: 0.84, s: -0.1 }, muted: { s: -0.4 }, dusty: { s: -0.38, l: 0.04 }, faded: { s: -0.35, l: 0.08 }, bright: { s: 0.3, l: 0.03 }, vivid: { s: 0.35 }, bold: { s: 0.22 }, neon: { s: 0.5, l: 0.05 }, warm: {}, cool: {} };
 
@@ -103,7 +105,7 @@ const lmSingular = w => w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y'
 
 // Read the words: colours (with their modifiers), moods, and anything asked for by name.
 function lmReadWords(text) {
-  const raw = lmWords(text), joined = raw.join(' '), out = { colours: [], moods: {}, pattern: null, edge: null, type: null, texture: null, subjects: [], dark: false, light: false, words: raw };
+  const raw = lmWords(text), joined = raw.join(' '), out = { colours: [], moods: {}, pattern: null, edge: null, type: null, texture: null, subjects: [], things: {}, dark: false, light: false, words: raw };
   for (let i = 0; i < raw.length; i++) {
     const w = raw[i], pair = w + ' ' + (raw[i + 1] || '');
     let key = null, span = 1;
@@ -132,7 +134,12 @@ function lmReadWords(text) {
   if (/(dark|deep|night|midnight|moody|black) (background|paper|card|ground)/.test(joined) || /\bon (dark|black|navy|midnight)/.test(joined)) out.dark = true;
   if (/(light|pale|white|cream|airy|bright) (background|paper|card|ground)/.test(joined)) out.light = true;
   const skip = new Set([...Object.keys(LM_MOD), ...Object.keys(LM_PATTERN_WORDS), ...Object.keys(LM_EDGE_WORDS), ...Object.keys(LM_TYPE_WORDS), 'edge', 'edges', 'paper', 'background', 'type', 'font', 'fonts', 'lettering']);
-  for (const w of raw) if (!LM_STOP.has(w) && !skip.has(w) && w.length > 2) out.subjects.push(w);
+  raw.forEach((w, i) => {
+    if (LM_STOP.has(w) || skip.has(w) || w.length <= 2 || ['no', 'not', 'without', 'avoid', 'except'].includes(raw[i - 1])) return;
+    out.subjects.push(w);
+    const t = lmSingular(w); // "cherry red" is mostly a colour; "cherry picnic" asks for cherries
+    if (LM_THINGS.has(t)) out.things[t] = Math.max(out.things[t] || 0, LM_HUES.includes(raw[i + 1]) ? 2 : 5);
+  });
   return out;
 }
 
@@ -186,7 +193,7 @@ function lmArtIndex() {
       const tot = Object.values(n).reduce((x, y) => x + y, 0) || 1; palette = Object.entries(n).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([h, c]) => [h, c / tot]);
     }
     const words = new Set(lmWords(p ? p.words : [a.label, a.group, key.replace(/-/g, ' ')].join(' ')).map(lmSingular));
-    rows.push({ key, label: a.label || key, words, palette: palette || [], painted: !!p });
+    rows.push({ key, label: a.label || key, named: new Set(lmWords(a.label || key.replace(/-/g, ' ')).map(lmSingular)), words, palette: palette || [], painted: !!p });
   }
   return (_lmIndex = rows);
 }
@@ -202,6 +209,15 @@ function lmColourFit(palette, target) {
 const lmPick = (list, i) => list.length ? list[Math.min(i, list.length - 1)] : null;
 const lmTitleCase = s => s.charAt(0).toUpperCase() + s.slice(1);
 
+// When several things were asked for ("lemons and poppies"), take turns so each one shows up near the top.
+function lmShare(things, ranked) {
+  const lists = things.map(t => ranked.filter(a => a.named.has(t) || a.hits.includes(t)).slice(0, 6)).filter(l => l.length);
+  if (!lists.length) return ranked;
+  if (lists.length === 1) return ranked.slice(0, 3).some(a => lists[0].includes(a)) ? ranked : [lists[0][0], ...ranked.filter(a => a !== lists[0][0])];
+  const first = new Set(); for (let i = 0; i < 6; i++) for (const l of lists) if (l[i]) first.add(l[i]);
+  return [...first, ...ranked.filter(a => !first.has(a))];
+}
+
 // words + pictures → what we understood, and three looks built from it
 function lmMakeLooks({ text, pictures = [], formats = [], round = 0 }) {
   const r = lmReadWords(text);
@@ -214,17 +230,23 @@ function lmMakeLooks({ text, pictures = [], formats = [], round = 0 }) {
   // subjects: the words that are not colours or moods, widened by synonyms
   const subj = new Set();
   for (const w of r.subjects) { const sw = lmSingular(w); subj.add(sw); for (const x of (LM_SYNONYMS[w] || LM_SYNONYMS[sw] || [])) subj.add(lmSingular(x)); }
+  const asked = new Set(r.subjects.map(lmSingular)), moodWords = new Set(moods.flatMap(m => m.words).map(lmSingular));
   const moodTags = new Set(moods.flatMap(m => m.tags || []).map(lmSingular));
   const colourNames = new Set(r.colours.map(c => c.name.split(' ').pop()));
   // rank the art
-  const ranked = lmArtIndex().map(a => {
-    let words = 0, hits = [];
-    for (const s of subj) if (a.words.has(s)) { const isColour = !!LM_COLOURS[s] && !['cherry', 'lemon', 'poppy', 'tomato', 'strawberry', 'rose', 'lavender', 'holly', 'fern', 'leaf', 'plum', 'peach', 'apricot', 'mint', 'orchid', 'heather', 'pine', 'juniper', 'eucalyptus', 'shell', 'petal'].includes(s); words += isColour ? 0.6 : 3; if (!isColour) hits.push(s); }
-    for (const t of moodTags) if (a.words.has(t)) words += 0.8;
+  const ranked = lmShare([...asked].filter(s => r.things[s] || !LM_COLOURS[s]).filter(s => !moodWords.has(s)), lmArtIndex().map(a => {
+    let words = 0, mood = 0; const hits = [];
+    for (const s of subj) if (a.words.has(s)) {
+      if (r.things[s]) { words += a.named.has(s) ? r.things[s] : Math.min(3, r.things[s]); hits.push(s); }
+      else if (LM_COLOURS[s]) words += 0.6;
+      else { words += asked.has(s) && !moodWords.has(s) && a.named.has(s) ? 5 : 3; hits.push(s); }
+    }
+    for (const t of moodTags) if (a.words.has(t)) mood += 0.8;
+    words += Math.min(1.6, mood); // a piece with every flower tag mustn't beat the thing that was asked for
     for (const c of colourNames) if (a.words.has(c)) words += 0.5;
     const colour = lmColourFit(a.palette, target);
     return { ...a, hits, score: words + colour * (target.length ? 3 : 1) + (a.painted ? 0.3 : 0) };
-  }).sort((x, y) => y.score - x.score);
+  }).sort((x, y) => y.score - x.score));
   const subjectHits = [...new Set(ranked.slice(0, 8).flatMap(a => a.hits))];
   // with no colours given, the art leads: its colours become the palette
   let palette = target.slice();
@@ -474,6 +496,7 @@ function lmPickedUp() {
   for (const c of u.colours) chips.push(c.pic ? el('span', { class: 'lm-tag', text: `colours from ${c.pic === 1 ? 'your picture' : `your ${c.pic} pictures`}` }) : el('span', { class: 'lm-tag' }, [el('i', { style: `background:${c.hex}` }), c.name]));
   for (const m of u.moods.slice(0, 2)) chips.push(el('span', { class: 'lm-tag', text: LM_MOOD_NAMES[m] || m }));
   const moodWords = new Set(u.moods.flatMap(m => [m, ...(LM_MOOD_NAMES[m] || '').split(' ')])), colourWords = new Set(u.colours.map(c => c.name));
+  for (const s of u.subjects.filter(s => LM_THINGS.has(s) && colourWords.has(s)).slice(0, 3)) chips.push(el('span', { class: 'lm-tag', text: `${s} pictures` }));
   for (const s of u.subjects.filter(s => !moodWords.has(s) && !moodWords.has(s + 'y') && !colourWords.has(s)).slice(0, 3)) chips.push(el('span', { class: 'lm-tag', text: s }));
   return el('div', { class: 'lm-read' }, [el('small', { text: chips.length ? 'Picked up from your words' : 'Nothing specific picked up, so these start from the art' }), ...chips]);
 }
