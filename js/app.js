@@ -2297,8 +2297,9 @@ async function openOohButter() {
     el('button', { type: 'button', class: 'link back', onclick: () => { history.replaceState(null, '', location.pathname); renderHome(); }, text: '← Back to studio' }),
     el('header', { class: 'ooh-head' }, [
       el('img', { class: 'ooh-logo', src: 'assets/cm/ob-wordmark.svg', alt: 'Ooh Butter!' }),
-      el('div', {}, [el('p', { class: 'ooh-kicker', text: 'Good food. Brighter days.' }), el('h1', { class: 'ooh-title', text: 'Set the table from the book' }),
-        el('p', { class: 'ooh-lede', text: 'Eight menus with name cards to match, painted for Ooh Butter! Put in your own dishes and names, then print them at home. All free.' })]),
+      el('div', {}, [el('p', { class: 'ooh-kicker', text: 'Good food. Warm hearts. Happy tables.' }), el('h1', { class: 'ooh-title', text: 'Set the table from the book' }),
+        el('p', { class: 'ooh-lede', text: 'Eight menus with name cards to match, painted for Ooh Butter! Put in your own dishes and names, then print them at home. All free.' }),
+        el('a', { class: 'ooh-site', href: 'https://oohbutter.com', target: '_blank', rel: 'noopener', text: 'Meet the book at oohbutter.com' })]),
     ]),
     grid,
   );

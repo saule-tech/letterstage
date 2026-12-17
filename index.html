@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23183DA4%22/%3E%3Cpath d=%22M32 13l5 4 6-1 2 6 5 4-3 5 1 6-6 2-3 5-6-2-6 2-3-5-6-2 1-6-3-5 5-4 2-6 6 1z%22 fill=%22%23F5B52F%22/%3E%3Ctext x=%2232%22 y=%2241%22 font-family=%22Georgia%22 font-style=%22italic%22 font-size=%2222%22 text-anchor=%22middle%22 fill=%22%23183DA4%22%3EL%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&family=Homemade+Apple&family=La+Belle+Aurore&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Nothing+You+Could+Do&family=Dancing+Script:wght@500&family=Sacramento&family=Kalam&family=Give+You+Glory&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&family=Homemade+Apple&family=La+Belle+Aurore&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Nothing+You+Could+Do&family=Dancing+Script:wght@500&family=Sacramento&family=Kalam&family=Give+You+Glory&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/intro/meadow.jpg">
 <link rel="preload" as="image" href="assets/wordmark-mask.png">
 <style>
@@ -974,25 +974,28 @@
 
   /* Ooh Butter! */
   #view-ooh .back { margin-bottom: 14px; }
-  /* Ooh Butter! keeps the book's own colours and lettering */
-  #view-ooh { --ob-blue: #2A27CC; --ob-gold: #F2C500; --ob-red: #CF3B37; --ob-cream: #FAF6E0; }
-  .ooh-head { display: grid; grid-template-columns: minmax(180px, 300px) 1fr; gap: 24px 44px; align-items: center; background: #FFF8E8; border-radius: 20px; padding: 30px 40px; margin-bottom: 28px; }
+  /* Ooh Butter! follows oohbutter.com: forest type, butter buttons, soft colour tiles. The stationery art keeps the book's own colours. */
+  #view-ooh { --ob-forest: #344321; --ob-olive: #627331; --ob-tomato: #E7472E; --ob-butter: #F6CC55; --ob-cream: #FFF8E8; --ob-blush: #F8D6CD; --ob-sky: #94BFEA; }
+  .ooh-head { display: grid; grid-template-columns: minmax(180px, 300px) 1fr; gap: 24px 44px; align-items: center; background: var(--ob-cream); border-radius: 24px; padding: 30px 40px; margin-bottom: 30px; border-bottom: 3px dashed var(--ob-sky); }
   .ooh-logo { width: 100%; height: auto; display: block; }
-  .ooh-kicker { font: 400 12px Poppins, var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--ob-red); margin: 0; }
-  .ooh-title { font: 400 clamp(34px, 4.4vw, 54px)/1.15 "Give You Glory", cursive; color: var(--ob-blue); margin: 6px 0 0; }
-  .ooh-lede { font: 400 15.5px/1.6 Poppins, var(--sans); max-width: 56ch; color: #2E2E2E; margin: 8px 0 0; }
+  .ooh-kicker { font: 600 12px Poppins, var(--sans); letter-spacing: 3px; text-transform: uppercase; color: var(--ob-tomato); margin: 0; }
+  .ooh-title { font: 300 clamp(34px, 4.4vw, 54px)/1.15 "Give You Glory", cursive; color: var(--ob-forest); margin: 6px 0 0; }
+  .ooh-lede { font: 300 17px/1.6 Poppins, var(--sans); max-width: 56ch; color: var(--ob-forest); margin: 8px 0 0; }
+  .ooh-site { display: inline-flex; align-items: center; margin-top: 14px; font: 600 13px Poppins, var(--sans); color: var(--ob-olive); text-decoration: none; border: 2px solid var(--ob-olive); border-radius: 999px; padding: 8px 18px; }
+  .ooh-site:hover { background: var(--ob-olive); color: var(--ob-cream); }
   .ooh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 30px 22px; margin: 0 0 40px; min-height: 60vh; align-content: start; }
   .ooh-card { display: grid; align-content: start; }
-  .ooh-art { position: relative; border: 0; padding: 0; width: 100%; aspect-ratio: 1 / 1.08; background: #E8DCC6; border-radius: 14px; cursor: pointer; overflow: hidden; }
-  .ooh-art img { position: absolute; box-shadow: 0 10px 22px -10px rgba(70,45,10,.45); transition: transform .25s; }
+  .ooh-art { position: relative; border: 0; padding: 0; width: 100%; aspect-ratio: 1 / 1.08; background: var(--ob-blush); border-radius: 24px; cursor: pointer; overflow: hidden; }
+  .ooh-card:nth-child(3n+2) .ooh-art { background: #CFE2F5; } .ooh-card:nth-child(3n) .ooh-art { background: #FBE7AE; }
+  .ooh-art img { position: absolute; box-shadow: 0 10px 22px -10px rgba(52,67,33,.45); transition: transform .25s; }
   .ooh-art .m { height: 82%; left: 9%; top: 7%; } .ooh-art.tall .m { left: 15%; }
   .ooh-art .c { width: 47%; right: 5%; bottom: 7%; }
   .ooh-art:hover .m { transform: translateY(-4px); } .ooh-art:hover .c { transform: translateY(-7px); }
   .ooh-txt { display: grid; gap: 2px; padding: 12px 2px 0; }
-  .ooh-txt b { font: 400 29px/1.2 "Give You Glory", cursive; color: var(--ob-blue); } .ooh-txt small { font: 400 13.5px/1.45 Poppins, var(--sans); color: #55514A; }
+  .ooh-txt b { font: 300 29px/1.2 "Give You Glory", cursive; color: var(--ob-forest); } .ooh-txt small { font: 300 14px/1.5 Poppins, var(--sans); color: var(--ob-forest); }
   .ooh-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .ooh-btn { font: 500 13px Poppins, var(--sans); min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--ob-blue); background: var(--ob-blue); color: #fff; cursor: pointer; }
-  .ooh-btn.ghost { background: none; color: var(--ob-blue); } .ooh-btn:hover { filter: brightness(1.1); }
+  .ooh-btn { font: 600 13px Poppins, var(--sans); min-height: 40px; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--ob-butter); background: var(--ob-butter); color: var(--ob-forest); cursor: pointer; }
+  .ooh-btn.ghost { background: none; border-color: var(--ob-olive); color: var(--ob-olive); } .ooh-btn:hover { filter: brightness(1.04); } .ooh-btn.ghost:hover { background: var(--ob-olive); color: var(--ob-cream); filter: none; }
   @media (max-width: 760px) { .ooh-head { grid-template-columns: 1fr; padding: 24px 22px; gap: 14px; } .ooh-logo { width: 190px; } .ooh-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .ooh-art img { transition: none; } }
 
