@@ -81,20 +81,25 @@ async function loadPainted() {
 }
 // Load the pixels of painted art (once). Resolves when ready; drawing before then shows nothing.
 function ensureArt(key) {
-  const a = ART[key]; if (!a || !a.painted) return Promise.resolve();
-  return a.loaded ||= loadImage(a.src).then(im => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); a.canvas = c; document.dispatchEvent(new CustomEvent('art-loaded', { detail: key })); }).catch(e => console.warn(e));
+  const a = ART[key]; if (!a || !a.painted) return Promise.resolve(); // vector art is drawn full size when it's drawn big, see artNow
+  const done = c => { a.canvas = c; a.ready = true; document.dispatchEvent(new CustomEvent('art-loaded', { detail: key })); };
+  return a.loaded ||= loadImage(a.src).then(im => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); done(c); }).catch(e => console.warn(e));
 }
+// Vector art starts as a small picture and is drawn full size the first time it's needed bigger than that.
+const drawnPx = (ctx, w) => { const m = ctx.getTransform(); return w * Math.hypot(m.a, m.b); };
+function artNow(key) { const a = ART[key]; if (a?.vec && !a.ready) { a.canvas = a.vec(); a.ready = true; a.loaded = Promise.resolve(); } return a; }
 const designArt = design => { const keys = new Set(); for (const s of ['outside', 'inside']) for (const it of design?.[s]?.items || []) { if (it.type === 'image') keys.add(it.key); if (it.type === 'stamp') keys.add(it.art); } return [...keys]; };
 const ensureDesignArt = design => Promise.all(designArt(design).map(ensureArt));
-const VECTOR_PX = 1500;
+const VECTOR_PX = 1500, VECTOR_THUMB_PX = 240;
 async function loadVector(key, def) {
   const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(def.svg);
   const im = await loadImage(url);
   const vb = (def.svg.match(/viewBox="([^"]+)"/) || [])[1]?.split(/[\s,]+/).map(Number) || [0, 0, im.naturalWidth || 100, im.naturalHeight || 100];
-  const a = vb[2] / vb[3], c = document.createElement('canvas');
-  c.width = Math.round(a >= 1 ? VECTOR_PX : VECTOR_PX * a); c.height = Math.round(a >= 1 ? VECTOR_PX / a : VECTOR_PX);
-  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-  return { canvas: c, aspect: c.width / c.height, label: def.label, group: def.group, vector: true };
+  const a = vb[2] / vb[3], w = Math.round(a >= 1 ? VECTOR_PX : VECTOR_PX * a), h = Math.round(a >= 1 ? VECTOR_PX / a : VECTOR_PX);
+  // Full size is drawn only when the art is drawn bigger than the small copy (see artNow): 70-odd of these at 1500 px
+  // came to about 470 MB of canvas, past what an iPhone allows a page, so it never finished loading.
+  const draw = k => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; };
+  return { canvas: draw(VECTOR_THUMB_PX / VECTOR_PX), aspect: w / h, label: def.label, group: def.group, vector: true, vec: () => draw(1), loaded: null };
 }
 async function loadArt() {
   await loadPainted();
@@ -230,7 +235,7 @@ function drawItem(ctx, it) {
   if (it.flip) ctx.scale(-1, 1);
   if (it.opacity != null && it.opacity < 1) ctx.globalAlpha = it.opacity;
   if (it.type === 'image') {
-    const a = ART[it.key]; if (a?.painted && !a.loaded) ensureArt(it.key);
+    const a = ART[it.key]; if (a?.painted && !a.loaded) ensureArt(it.key); else if (a?.vec && !a.ready && drawnPx(ctx, it.w) > VECTOR_THUMB_PX) artNow(it.key);
     if (a) { const h = it.w / a.aspect * (it.stretch || 1); ctx.imageSmoothingQuality = 'high'; const src = it.finish ? finishedArt(it.key, it.finish, ctx.__bg) : a.canvas; withFinish(ctx, it, { w: it.w, h }, () => ctx.drawImage(src, -it.w / 2, -h / 2, it.w, h), true); }
   } else if (it.type === 'stamp') {
     drawStamp(ctx, it);
@@ -324,7 +329,7 @@ function drawStamp(ctx, it) {
   ctx.beginPath(); polyPath(ctx, stampPoly(w, h).map(([x, y]) => [x - w / 2, y - h / 2])); ctx.fillStyle = it.paper || '#fffaf0'; ctx.fill(); ctx.restore();
   const iw = w - 2 * b, ih = h - 2 * b;
   ctx.save(); ctx.beginPath(); ctx.rect(-iw / 2, -ih / 2, iw, ih); ctx.fillStyle = it.color || PAL.cornflower; ctx.fill(); ctx.clip();
-  const a = ART[it.art]; if (a?.painted && !a.loaded) ensureArt(it.art);
+  const a = ART[it.art]; if (a?.painted && !a.loaded) ensureArt(it.art); else if (a?.vec && !a.ready && drawnPx(ctx, w) > VECTOR_THUMB_PX) artNow(it.art);
   if (a) { const aw = iw * 0.86, ah = aw / a.aspect, s = Math.min(1, ih * 0.78 / ah); ctx.drawImage(a.canvas, -aw * s / 2, -ah * s / 2 + ih * 0.05, aw * s, ah * s); }
   ctx.restore();
   ctx.strokeStyle = isDark(it.color || '#8DA7D4') ? 'rgba(255,250,240,.8)' : 'rgba(19,40,107,.7)'; ctx.lineWidth = w * 0.012; ctx.strokeRect(-iw / 2 + w * 0.03, -ih / 2 + w * 0.03, iw - w * 0.06, ih - w * 0.06);
@@ -388,7 +393,8 @@ function finishedArt(key, finish, bg) {
   if (FOIL[finish]) { const g = x.createLinearGradient(0, 0, c.width, c.height); FOIL[finish].forEach((col, i) => g.addColorStop(i / 4, col)); x.fillStyle = g; }
   else x.fillStyle = bg || '#FFF8EC';
   x.fillRect(0, 0, c.width, c.height);
-  _finArt.set(id, c); return c;
+  if (a.ready || !(a.painted || a.vec)) _finArt.set(id, c); // a stand-in is redrawn once the real art is in
+  return c;
 }
 // Words on an arc: curve -1…1 bends the line up (smile) or down (rainbow).
 function curveRadius(it, m) { return Math.max(m.w / 2 + 0.1, m.w / (Math.abs(it.curve) * Math.PI * 1.15)); }
