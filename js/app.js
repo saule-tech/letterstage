@@ -326,6 +326,7 @@ function renderHome() {
   Season.month();
   renderProjectGrid();
   if (typeof Life !== 'undefined') Life.homeStrip(); // dates and club days coming up
+  if (typeof Account !== 'undefined') Account.paint();
 }
 function renderProjectGrid() {
   const q = ($('#proj-search').value || '').trim().toLowerCase(), sort = $('#proj-sort').value, F_ = App.filter;
@@ -2174,6 +2175,8 @@ async function boot() {
   $('#bell-btn').onclick = () => typeof Life !== 'undefined' ? Life.bell() : toast('You’re all caught up. New templates arrive here.');
   $('#side-clubs').onclick = () => Life.openClubs(); $('#side-dates').onclick = () => Life.openDates();
   $('#acct-btn').onclick = () => Season.profile();
+  $('#signin-btn').onclick = () => Account.signIn();
+  $('#beta-backup').onclick = () => Account.backup();
   $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : Season.profile());
   $('#ooh-link').onclick = () => { location.hash = 'ooh-butter'; openOohButter(); };
   $('#proj-search').oninput = renderProjectGrid; $('#proj-sort').onchange = renderProjectGrid;
@@ -2248,7 +2251,6 @@ function accountItems() {
     ['Help and contact', () => { location.href = 'help/'; }],
     ['Open a downloaded project', importProject],
     ...(Share.me ? [[`Sign out of shared projects (${Share.me.email})`, () => Share.signOut()]] : []),
-    [Store.mode === 'cloud' ? 'Projects saved to your account' : 'Projects saved in this browser', null],
   ];
 }
 

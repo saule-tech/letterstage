@@ -450,13 +450,15 @@ const Share = (() => {
   const Dlg = {
     project: null, step: 'start', email: '', name: '', err: '', busy: false, link: null, invite: null,
     open(p) { this.project = p; this.err = ''; this.link = null; this.step = me ? 'people' : 'signin'; this.render(); const d = $('#share'); if (!d.open) d.showModal(); },
+    openAccount(then) { this.project = null; this.invite = null; this.account = then || (() => { }); this.err = ''; this.step = 'signin'; this.render(); const d = $('#share'); if (!d.open) d.showModal(); },
     openInvite(token) { this.project = null; this.invite = { token }; this.err = ''; this.step = 'invite'; this.render(); const d = $('#share'); if (!d.open) d.showModal(); },
-    close() { const d = $('#share'); if (d.open) d.close(); this.invite = null; },
+    close() { const d = $('#share'); if (d.open) d.close(); this.invite = null; this.account = null; },
     async render() {
       const run = this.run = (this.run || 0) + 1;
       const body = $('#share-body'), title = $('#share-title'); body.innerHTML = '';
       const p = this.project;
       if (this.step === 'invite') return this.renderInvite(body, title, run);
+      if (this.account) { title.textContent = 'Sign in'; if (!me) return this.renderSignIn(body, 'Sign in to Letterstage', 'Use your email and we’ll send you a 6-digit code. There’s no password. Signing in lets you share projects and open shared ones on any device.', () => { const t = this.account; this.close(); toast(`Signed in as ${me.email}.`); t(); }); const t = this.account; this.close(); return t(); }
       title.textContent = p ? `Share “${p.name}”` : 'Shared projects';
       if (!me) return this.renderSignIn(body, 'Sign in to share', 'So the people you invite know it’s you, and so you can open shared projects on any device. We email you a 6-digit code. There’s no password.', () => { this.step = 'people'; this.render(); });
       if (!p.shared) {
@@ -642,6 +644,7 @@ const Share = (() => {
     },
     save,
     open(p) { Dlg.open(p); },
+    signIn(then) { Dlg.openAccount(then); },
     openInvite(token) { Dlg.openInvite(token); },
     close() { Dlg.close(); },
     entered() { announce(); paintPresence(); },
