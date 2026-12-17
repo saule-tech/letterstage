@@ -79,6 +79,26 @@
   <p class="muted">Designs made in Letterstage. The club, name and address are examples.</p>
 </section>
 
+<section id="stickers" class="stickers" aria-labelledby="stickers-h" hidden>
+  <h2 id="stickers-h">Decorate your club's envelope</h2>
+  <p>Every month arrives in an envelope like this one. Add a few stickers, move them around, then share it or save it.</p>
+  <div class="deco">
+    <div class="board" id="sticker-board"><img class="env" src="img/issue/envelope.webp" alt="The Paper Garden envelope, ready to decorate" width="660" height="465"></div>
+    <div class="deco-side">
+      <div class="tray" id="sticker-tray" role="group" aria-label="Stickers to add"></div>
+      <div class="tools" role="group" aria-label="Change the chosen sticker">
+        <button type="button" data-do="bigger" disabled>Bigger</button><button type="button" data-do="smaller" disabled>Smaller</button><button type="button" data-do="turn" disabled>Turn</button><button type="button" data-do="peel" disabled>Peel off</button><button type="button" data-do="clear">Start over</button>
+      </div>
+      <p class="muted small">Tap a sticker to add it, drag it where you like, and tap it again to change it.</p>
+      <div class="row"><button class="btn" type="button" id="sticker-save">Share my envelope</button><a class="btn ghost" href="#join" data-umami-event="mailclub_cta" data-umami-event-where="stickers">Join the waitlist</a></div>
+    </div>
+  </div>
+  <div class="sticker-out" id="sticker-out" hidden>
+    <img id="sticker-img" alt="Your decorated mail club envelope">
+    <p class="muted small" id="sticker-note">Press and hold the picture to save it, then add it to your story.</p>
+  </div>
+</section>
+
 <section id="join" class="card join" aria-labelledby="join-h">
   <form id="waitlist" novalidate>
     <h2 id="join-h">Join the waitlist</h2>
@@ -138,5 +158,6 @@
 </div>
 <div id="toast" role="status"></div>
 <script src="waitlist.js"></script>
+<script src="stickers.js"></script>
 </body>
 </html>
