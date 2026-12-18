@@ -1153,7 +1153,11 @@
   .wel-opt:hover { transform: translateY(-1px); box-shadow: 0 0 0 1.5px var(--cobalt), 0 12px 24px -16px rgba(24,61,164,.6); }
   .wel-opt b { font: 400 21px var(--title); } .wel-opt small { color: rgba(24,61,164,.78); }
   .wel-skip { justify-self: start; color: rgba(24,61,164,.78); font-weight: 500; padding: 6px 0; }
-  @media (max-width: 760px) { #welcome[open] { grid-template-columns: 1fr; } .wel-art { min-height: 0; aspect-ratio: 16 / 9; } .wel-body { padding: 20px; } }
+  /* phones: picture on top, then the words straight under it. Plain stacking (not a two-row grid) and a set picture
+     height (16:9 of the 94vw card) rather than aspect-ratio: iPhone Safari sized the grid rows taller than their
+     content and the spare room showed up as a big empty band between the picture and the logo.
+     On short phones the picture shrinks a little and the card scrolls rather than cutting off the bottom. */
+  @media (max-width: 760px) { #welcome[open] { display: block; } #welcome { overflow-y: auto; overscroll-behavior: contain; } .wel-art { min-height: 0; height: 52.875vw; height: min(52.875vw, 27svh); } .wel-body { padding: 18px 20px 20px; align-content: start; } .wel-body h2 { font-size: 30px; } }
   /* 15 Dec fixes: header buttons sit together, equal-height project cards, send preview hugs the image, phone footer stacks */
   .home-head { justify-content: flex-start; gap: 8px; }
   .home-head .grow { flex: 1; }
