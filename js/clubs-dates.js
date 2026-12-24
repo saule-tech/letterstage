@@ -13,17 +13,17 @@ const Life = (() => {
      Names, pieces and timing are a first draft for Jana to change. Letterstage doesn't run, bill or post
      clubs yet, so nothing here may say that it does: each idea starts a set to make, print and post. */
   const OFFICIAL = [
-    { id: 'paper-garden', name: 'The Paper Garden', kind: 'mail', every: 'month', style: 'poppy', art: 'mailclub',
+    { id: 'paper-garden', name: 'The Paper Garden', kind: 'mail', every: 'month', style: 'w-cutouts', art: 'mailclub',
       line: 'A themed set of paper to make and post every month.',
       about: 'Each month has a new flower theme. Everything matches, and a band keeps the set together in the envelope.',
       formats: ['letter', 'artprint', 'postcard', 'recipe', 'bookmark', 'envelope', 'bellyband'],
       arrives: 'The first week of each month', good: 'Anyone who loves getting real post', months: null },
-    { id: 'card-box', name: 'The Card Box', kind: 'swap', every: 'quarter', style: 'blossom', art: 'cards',
+    { id: 'card-box', name: 'The Card Box', kind: 'swap', every: 'quarter', style: 'w-parade', art: 'cards',
       line: 'Cards for the season ahead, ready before you need them.',
       about: 'Folded cards with envelopes, postcards and gift tags for the birthdays, thank-yous and holidays coming up that season.',
       formats: ['bifold', 'postcard', 'envelope', 'tag'],
       arrives: 'The start of March, June, September and December', good: 'Keeping a card on hand for every important date', months: [2, 5, 8, 11] },
-    { id: 'pen-pal-post', name: 'The Pen Pal Post', kind: 'penpal', every: 'month', style: 'provence', art: 'wrap',
+    { id: 'pen-pal-post', name: 'The Pen Pal Post', kind: 'penpal', every: 'month', style: 'w-snail', art: 'wrap',
       line: 'Writing paper to keep you writing to the people you love.',
       about: 'Letter sheets, envelopes, a postcard and stamp stickers, with a short prompt each month to get the first line down.',
       formats: ['letter', 'envelope', 'postcard', 'stampsticker'],
@@ -152,7 +152,9 @@ const Life = (() => {
   const saveDate = d => { const all = dates().filter(x => x.id !== d.id); all.unshift(d); write(DATE_KEY, all); };
 
   /* ---------- small pieces ---------- */
-  const art = key => el('img', { class: 'life-art', src: `assets/icons/cat-${key}.webp`, alt: '' });
+  // Playful Collector drawings for each kind of club (Dec 2026, in place of the watercolour shelf pictures)
+  const PIC = { mailclub: 'q-octopus', wrap: 'q-snail', cards: 'q-postbox', table: 'q-sardines', editorial: 'q-mouse', gifting: 'q-matisse', desk: 'q-hare' };
+  const art = key => el('img', { class: 'life-art', src: VECTOR_ART[PIC[key]] ? 'data:image/svg+xml,' + encodeURIComponent(VECTOR_ART[PIC[key]].svg) : `assets/icons/cat-${key}.webp`, alt: '', draggable: 'false' });
   const thumbCache = new Map();
   function pieceThumb(id, style, px = 120) {
     const f = FORMAT[id]; if (!f) return null;
@@ -534,10 +536,10 @@ const Life = (() => {
       el('header', { class: 'home-head' }, [el('h1', { class: 'title studio-title', text: 'Important dates' }), el('span', { class: 'grow' }),
         all.length ? el('button', { type: 'button', class: 'btn ghost life-ics', onclick: downloadICS, text: 'Add to my calendar' }) : null,
         el('button', { type: 'button', class: 'btn', onclick: () => dateForm(), text: '+ Add a date' })]),
-      el('p', { class: 'life-lede', text: 'Birthdays, anniversaries and holidays, with what to send for each. Letterstage reminds you in time to make it and post it.' }),
+      el('p', { class: 'life-lede', text: 'Birthdays, anniversaries and holidays, with what to send for each. Add them to your calendar and you’ll get a nudge in time to post.' }),
       due.length ? el('section', { class: 'date-sec due-sec' }, [el('h2', { class: 'proj-h', text: `To make now (${due.length})` }), ...due.map(dateRow)]) : null,
       ...[...groups].map(([m, xs]) => el('section', { class: 'date-sec' }, [el('h2', { class: 'month-h', text: m }), ...xs.map(dateRow)])),
-      !all.length ? el('div', { class: 'life-empty' }, [art('cards'), el('div', {}, [el('h2', { text: 'Nothing saved yet' }), el('p', { text: 'Add the birthdays and anniversaries you never want to miss. Each one says what to send and reminds you in time to post it.' })])]) : null,
+      !all.length ? el('div', { class: 'life-empty' }, [art('cards'), el('div', {}, [el('h2', { text: 'Nothing saved yet' }), el('p', { text: 'Add the birthdays and anniversaries you never want to miss. Each one says what to send. Add them to your calendar and you’ll get a nudge in time to post.' })])]) : null,
       el('h2', { class: 'proj-h life-sec', text: 'Add a holiday' }),
       el('div', { class: 'life-chips holiday-chips' }, HOLIDAYS.map(h => {
         const on = have.has(h.title);

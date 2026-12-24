@@ -309,6 +309,18 @@ function flatLay(p, w = 640, h = 480) {
   const url = c.toDataURL('image/jpeg', 0.86); layCache.set(key, url); return url;
 }
 
+// NEW stays on a few shelves only, so the word still means something (Dec 2026 audit): swap ids here
+const NEW_NOW = new Set(['seasons', 'vision', 'mailclub']);
+// phone home: the finished example suites sit right under the title
+function exampleStrip() {
+  const box = $('#ex-strip'); if (!box) return;
+  const ex = App.projects.filter(p => p.example && p.pieces.some(x => x.design));
+  box.innerHTML = ''; box.hidden = !!App.filter || !ex.length || !isPhone();
+  if (box.hidden) return;
+  box.append(el('h2', { text: 'Start from a finished suite' }), el('div', { class: 'ex-row' }, ex.map(p => el('button', { type: 'button', class: 'ex-card', 'aria-label': `Open the example ${p.name}`, onclick: () => { track('example_opened', { from: 'phone strip' }); openProject(p); } }, [
+    el('img', { src: flatLay(p, 360, 220), alt: '' }), el('span', {}, [el('b', { text: p.name }), el('small', { text: `${p.pieces.length} pieces` })])]))));
+}
+
 function renderHome() {
   show('home'); buildSidebar();
   const all = [...App.projects].sort((a, b) => b.updatedAt - a.updatedAt), top = all[0];
@@ -322,8 +334,9 @@ function renderHome() {
         lead ? el('img', { class: 'h-proj', src: pieceThumb(lead, 220), alt: `${top.name}: ${lead.name}` }) : null]));
   }
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
-  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), c.isNew ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
+  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), NEW_NOW.has(c.id) ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
   Season.month();
+  exampleStrip();
   renderProjectGrid();
   if (typeof Life !== 'undefined') Life.homeStrip(); // dates and club days coming up
   if (typeof Account !== 'undefined') Account.paint();
@@ -2297,7 +2310,7 @@ async function boot() {
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   renderHome();
   await window.LS_DRAWN; // let the wordmark finish writing
-  document.body.classList.add('ready'); setTimeout(lookArt, 1200); setTimeout(() => { const m = $('#boot-meadow'); if (m) { m.pause(); m.removeAttribute('src'); m.load(); } }, 900);
+  document.body.classList.add('ready'); setTimeout(lookArt, 1200);
   route();
   window.addEventListener('hashchange', route);
   if (!location.hash) maybeWelcome();

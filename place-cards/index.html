@@ -11,46 +11,51 @@
 <meta name="claude:search" content="A place card maker. Make folded place cards that stand up, with a name on both sides, or flat ones. Type your guests' names, pick a card shape such as a scalloped card, a bauble, an arch, a New Year's ticket or a snowy deckled card, choose a colour and a short greeting, and see every card at once. Save a print sheet laid out for cutting at home. Soft stationery look with cream paper, cobalt lettering and pastel cards, like a name card or table card generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600;1,700&family=Pinyon+Script&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600;1,700&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f8f1e4,#141a33);
---ink:light-dark(#2c3456,#f3ead8);
---soft:light-dark(#5d6380,#c3bca9);
---cobalt:light-dark(#2547a8,#9fb5f2);
---red:#d64a3a;
---panel:light-dark(#fffaf0,#1c2346);
---line:light-dark(#e3d6bd,#2f3866);
---table:light-dark(#ece0c8,#0f1430);
+:root{color-scheme:light;
+/* the studio's own paper and cobalt (Dec 2026): same values as the studio, one light look */
+--bg:#FBF4E8;
+--ink:#183DA4;
+--soft:rgba(24,61,164,.8);
+--cobalt:#183DA4;
+--red:#F57579;
+--panel:#FFFAF2;
+--line:#E8DCC6;
+--table:#F0E6D4;
+--title:"EB Garamond","Cormorant Garamond",Georgia,serif;
+--sans:Inter,system-ui,-apple-system,sans-serif;
 }
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Jost",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
 .band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 header{padding-top:22px;padding-bottom:6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1320px;margin:0 auto}
-.mark{font:34px/1 "Pinyon Script",cursive;color:var(--cobalt);text-decoration:none}
-h1{font:italic 600 clamp(32px,4.4vw,48px)/1.05 "Cormorant Garamond",Georgia,serif;margin:6px 0 0;color:var(--ink)}
+.mark{display:block;width:150px;height:48px;background:var(--cobalt);-webkit-mask:url(../assets/wordmark-mask.png) left center/contain no-repeat;mask:url(../assets/wordmark-mask.png) left center/contain no-repeat;text-indent:-999px;overflow:hidden}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:500 15px var(--sans);color:var(--cobalt);text-decoration:none}
+.back:hover{text-decoration:underline;text-underline-offset:3px}
+.topbar{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap}
+h1{font:400 clamp(34px,4.6vw,52px)/1.05 var(--title);margin:6px 0 0;color:var(--ink)}
 .sub{margin:6px 0 0;color:var(--soft);max-width:60ch}
 .sub::after{content:"";display:block;width:34px;height:2px;background:var(--red);margin-top:12px}
 main{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;padding-top:18px;padding-bottom:28px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 .controls{display:flex;flex-direction:column;gap:18px}
 fieldset{border:0;margin:0;padding:0}
-legend,label.l{font:italic 600 21px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--ink);padding:0;margin-bottom:8px;display:block}
+legend,label.l{font:400 22px/1.2 var(--title);color:var(--ink);padding:0;margin-bottom:8px;display:block}
 .hint{font-size:14px;color:var(--soft);margin:4px 0 0}
-textarea,input[type=text],select{width:100%;font:16px/1.5 "Jost",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea,input[type=text],select{width:100%;font:16px/1.5 var(--sans);color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
 textarea{min-height:150px;resize:vertical}
 textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.styles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;min-height:44px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font:14px/1.2 "Jost",system-ui,sans-serif;cursor:pointer}
+.styles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;min-height:44px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font:14px/1.2 var(--sans);cursor:pointer}
 .styles canvas{width:80px;height:53px}
 .styles button[aria-pressed=true],.pills button[aria-pressed=true]{border-color:var(--cobalt);box-shadow:0 0 0 2px var(--cobalt) inset}
 .swatches{display:flex;flex-wrap:wrap;gap:10px}
 .swatches button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);cursor:pointer;padding:0}
 .swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--cobalt)}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
-.pills button{min-height:44px;padding:6px 14px;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;color:var(--ink);font:16px "Jost",system-ui,sans-serif;cursor:pointer}
+.pills button{min-height:44px;padding:6px 14px;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;color:var(--ink);font:16px var(--sans);cursor:pointer}
 .pills button.script{font:24px/1 "Pinyon Script",cursive}
 .pills button.italic{font:italic 600 20px/1 "Cormorant Garamond",serif}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -58,8 +63,8 @@ textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid v
 .check input{width:22px;height:22px;margin-top:2px;accent-color:var(--cobalt)}
 .stage{background:var(--table);border-radius:18px;padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:16px;align-self:start}
 .stagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.count{font:italic 600 22px "Cormorant Garamond",serif;color:var(--ink)}
-.go{min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--cobalt);color:light-dark(#fff,#141a33);font:500 16px "Jost",system-ui,sans-serif;cursor:pointer}
+.count{font:400 22px var(--title);color:var(--ink)}
+.go{min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--cobalt);color:#fff;font:500 16px var(--sans);cursor:pointer}
 .go:disabled{opacity:.55;cursor:default}
 .note{font-size:14px;color:var(--soft);min-height:1.4em;margin:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 18px;justify-items:center}
@@ -71,7 +76,7 @@ textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid v
 footer{max-width:1320px;margin:0 auto;padding-bottom:36px}
 footer p{border-top:1px solid var(--line);padding-top:16px;margin:0;color:var(--soft);font-size:15px}
 footer a{color:var(--cobalt)}
-.turn{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px "Jost",system-ui,sans-serif;cursor:pointer;margin-left:auto}
+.turn{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px var(--sans);cursor:pointer;margin-left:auto}
 .pills button[aria-pressed=true]{font-weight:500}
 @media(max-width:860px){.go{position:fixed;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 10px 26px -8px rgba(20,30,80,.6)}footer{padding-bottom:96px}textarea{min-height:112px}
 main{display:flex;flex-direction:column}.controls{display:contents}.controls>*{order:3}.controls>:nth-child(1),.controls>:nth-child(2),.controls>:nth-child(3){order:1}.stage{order:2;align-self:stretch}.cards{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:14px;padding-bottom:6px;justify-items:start}.cards canvas{flex:0 0 78%;scroll-snap-align:center}}
@@ -82,7 +87,7 @@ main{display:flex;flex-direction:column}.controls{display:contents}.controls>*{o
 <div class="band">
 <header>
   <div>
-    <a class="mark" href="../">Letterstage</a>
+    <div class="topbar"><a class="mark" href="../" aria-label="Letterstage studio">Letterstage</a><a class="back" href="../">← Back to studio</a></div>
     <h1>Place cards</h1>
     <p class="sub">Type your guests' names and pick a card. Print, cut and fold: each one stands up by itself, with the name on both sides.</p>
   </div>
