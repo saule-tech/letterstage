@@ -158,6 +158,11 @@
   .seg button { border: 0; background: none; padding: 5px 13px; border-radius: 999px; font-size: 12.5px; color: var(--muted); }
   .seg button.on { background: var(--cobalt); color: var(--paper); }
   .seg.mode button { padding: 6px 16px; font-weight: 500; }
+  .align-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 6px; }
+  .align-pick button { display: grid; justify-items: center; gap: 4px; min-height: 58px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font: 500 12.5px var(--sans); cursor: pointer; }
+  .align-pick button svg { width: 24px; height: 24px; }
+  .align-pick button:hover { border-color: var(--cobalt); }
+  .align-pick button.on { background: var(--cobalt); border-color: var(--cobalt); color: var(--paper); }
   .ed-main { display: grid; grid-template-columns: 64px 250px minmax(0, 1fr) 272px; min-height: 0; }
   .rail { display: flex; flex-direction: column; gap: 4px; padding: 10px 6px; border-right: 1px solid var(--line); background: var(--paper); }
   .rail button { display: grid; justify-items: center; gap: 3px; border: 0; background: none; padding: 9px 2px; border-radius: 10px; font-size: 10.5px; color: var(--muted); }
@@ -913,7 +918,7 @@
     .ctx-bar { grid-row: 3; grid-column: 1; gap: 2px; overflow-x: auto; padding: 2px 6px max(6px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--paper); scrollbar-width: none; }
     .ctx-bar::-webkit-scrollbar { display: none; }
     .ed-main.has-sel:not(.mode3d) .ctx-bar { display: flex; }
-    .ctx-bar button { flex: none; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 58px; min-height: 54px; border: 0; background: none; border-radius: 12px; font: 500 10.5px var(--sans); color: var(--ink); }
+    .ctx-bar button { flex: none; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 50px; min-height: 54px; border: 0; background: none; border-radius: 12px; font: 500 10.5px var(--sans); color: var(--ink); }
     .ctx-bar button svg { width: 22px; height: 22px; }
     .ctx-bar button.on { background: rgba(24,61,164,.1); }
     .ctx-bar .danger { color: var(--danger); }
