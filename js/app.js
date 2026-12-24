@@ -2320,11 +2320,10 @@ function maybeWelcome() {
   if (seen) return;
   const dlg = $('#welcome'), ex = App.projects.find(p => p.example && p.name.startsWith('Jana')) || App.projects.find(p => p.example);
   const done = () => { try { localStorage.setItem('letterstage.welcomed', '1'); } catch { } if (dlg.open) dlg.close(); };
-  const art = $('#wel-art'); art.innerHTML = '';
-  const narrow = matchMedia('(max-width: 760px)').matches; // phones show a wide strip, so lay the cards out wide instead of cropping a tall picture
-  if (ex) art.append(el('img', { src: narrow ? flatLay(ex, 960, 540) : flatLay(ex, 560, 620), alt: `${ex.name}: an example suite laid out on a table` }));
+  const art = $('#wel-art');
+  if (!art.firstChild) art.append(el('img', { src: 'assets/studio/welcome-flatlay.webp', decoding: 'async', alt: 'Stationery laid out on linen: a scalloped supper invitation, a reply card, a details card, a gift tag and envelopes' }));
   $('#wel-example').hidden = !ex;
-  if (ex) $('#wel-example-sub').textContent = `${ex.name}: ${ex.pieces.length} matching pieces you can change`;
+  if (ex) $('#wel-example').title = `${ex.name}: ${ex.pieces.length} matching pieces you can change`;
   $('#wel-new').onclick = () => { done(); openNew('new'); };
   $('#wel-example').onclick = () => { done(); openProject(ex); };
   $('#wel-skip').onclick = done; $('#wel-x').onclick = done;
