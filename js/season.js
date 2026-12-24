@@ -27,7 +27,7 @@ const Season = (() => {
     [['The table with the extra chairs', 'The piano stool counts as a chair, and the children get the wobbly one.', 'tomato', ['invite', 'menu', 'placecard', 'recipe'], '#B8331F'],
       ['The card list', 'Write them now, with the good pen, before December starts running.', 'w-merry', ['bifold', 'envelope', 'tag', 'sticker'], '#2C4636', 'merry & bright']],
     [['The merry menagerie', 'The box comes down from the loft. Someone untangles the lights, someone puts a jumper on the bear.', 'w-merry', ['bifold', 'envelope', 'tag', 'sticker', 'wrapping'], '#2C4636', 'merry & bright'],
-      ['Biscuits for next door', 'Still warm, in a bag with a paper top, left on the step before anyone can say you shouldn’t have.', 'w-birthday', ['bagtopper', 'tag', 'recipe', 'jarlabel'], '#8C9A3C', 'for next door'],
+      ['Biscuits for next door', 'Still warm, in a bag with a paper top, left on the step before anyone can say you shouldn’t have.', 'w-birthday', ['bagtopper', 'tag', 'recipe', 'jarlabel'], '#5C7A2E', 'for next door'],
       ['Thank-you notes', 'Sit down on Boxing Day with the list your mother used to make you write.', 'w-snail', ['postcard', 'envelope', 'stampsticker', 'letter'], '#A9BCEB', 'thank you']],
   ];
   const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

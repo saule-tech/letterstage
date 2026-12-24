@@ -243,7 +243,7 @@ const CAT_TINT = { cards: '#F9D7D2', invites: '#FBE3A0', table: '#D3DEF3', tags:
 const catIcon = id => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${CAT_ICON[id]}</g>`);
 
 const CAT_ART = { gifting: 'gifting', cards: 'cards', invites: 'invites', table: 'table', tags: 'tags', planning: 'planning', editorial: 'editorial', wrap: 'wrap', business: 'business', digital: 'digital' };
-const catArt = id => `assets/icons/cat-${CAT_ART[id] || 'desk'}.png`;
+const catArt = id => `assets/icons/cat-${CAT_ART[id] || 'desk'}.webp`;
 
 /* collections: a shelf for projects (Weddings, Holidays…), plus favourites; kept in this browser */
 const Colls = {
@@ -322,7 +322,7 @@ function renderHome() {
         lead ? el('img', { class: 'h-proj', src: pieceThumb(lead, 220), alt: `${top.name}: ${lead.name}` }) : null]));
   }
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
-  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '' }), el('span', { text: c.name }), c.isNew ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
+  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), c.isNew ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
   Season.month();
   renderProjectGrid();
   if (typeof Life !== 'undefined') Life.homeStrip(); // dates and club days coming up
@@ -396,7 +396,7 @@ function openNew(mode = 'new', cat, coll = null) {
   NP.coll = coll; NP.link = null; // a club or an important date sets this after opening (js/clubs-dates.js)
   // choose a theme first, then what to make in it; coming from a format goes straight to the pieces
   Object.assign(NP, { group: 'all', completeDone: false, step: mode === 'new' && !cat ? 'theme' : 'pieces', themed: mode === 'add', mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
-  show('new');
+  show('new'); App.needLookArt?.();
   $('#new-title').textContent = mode === 'new' ? 'New project' : 'Add pieces';
   $('#np-name-row').hidden = mode !== 'new';
   $('#new-back').textContent = mode === 'new' ? '← Back to studio' : `← Back to ${App.project.name}`;
@@ -464,7 +464,7 @@ function renderNew() {
   append(el('h2', { class: 'new-h2', text: add ? `What else does ${App.project.name} need?` : 'What do you want to make?' }),
     el('p', { class: 'new-sub', text: 'Pick as many as you like, then create. You can add more any time.' }), themeStrip(),
     // on a phone, "Create" opens a grid of painted formats first (like the mockup), then the formats in one
-    isPhone() && NP.cat === 'popular' && !add ? el('div', { class: 'cat-tiles' }, CATEGORIES.map(c => el('button', { type: 'button', class: 'cat-tile', onclick: () => { NP.cat = c.id; renderNew(); window.scrollTo(0, 0); } }, [el('img', { src: catArt(c.id), alt: '' }), el('span', { text: c.name })]))) : null,
+    isPhone() && NP.cat === 'popular' && !add ? el('div', { class: 'cat-tiles' }, CATEGORIES.map(c => el('button', { type: 'button', class: 'cat-tile', onclick: () => { NP.cat = c.id; renderNew(); window.scrollTo(0, 0); } }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name })]))) : null,
     isPhone() && NP.cat !== 'popular' ? el('div', { class: 'cat-page' }, [el('button', { type: 'button', class: 'link back', onclick: () => { NP.cat = 'popular'; renderNew(); }, text: '← All formats' }), el('h2', { class: 'new-h2', text: CATEGORIES.find(c => c.id === NP.cat)?.name }), el('p', { class: 'new-sub cat-blurb', text: CATEGORIES.find(c => c.id === NP.cat)?.blurb + '.' })]) : null,
     el('div', { class: 'cat-chips' }, [['popular', 'Popular'], ...CATEGORIES.map(c => [c.id, c.name])].map(([k, l]) => el('button', { type: 'button', class: 'chip' + (NP.cat === k ? ' on' : ''), onclick: () => { NP.cat = k; renderNew(); }, text: l }))),
     NP.cat === 'gifting' ? foodFilters() : null,
@@ -615,13 +615,18 @@ function openEditor() {
   const pb = $('#ed-photo'); pb.hidden = !Preview.has(pc.formatId, photoOpts); pb.onclick = () => Preview.open(photoOpts);
   const names = sideNames(f);
   $$('[data-side]').forEach(b => { b.textContent = names[b.dataset.side]; });
+  // a phone opens on the front alone, big enough to read; Both is one tap away
+  if (isPhone() && App.both === undefined) App.both = false;
   syncSides();
   $('[data-mode="3d"]').textContent = f.digital ? 'Phone' : '3D';
-  $('#print-btn').textContent = isPhone() ? 'Share' : (f.digital ? 'Send & share' : 'Print · Send · Use');
+  $('#print-btn').textContent = isPhone() ? (f.digital ? 'Share' : 'Print or share') : (f.digital ? 'Send & share' : 'Print · Send · Use');
   if (!was) Stage.attach($('#stage'));
   setMode(App.mode === '3d' && was ? '3d' : 'flat');
   rebuildGeometry(false);
   renderStrip(); buildLeft(); buildInspector(); renderCalNav(); updateHistUI(); drawEditor(); updateZoomUI();
+  // the first time on a phone: say how editing works (the laptop says it in the side panel)
+  if (isPhone() && !was) { let seen = null; try { seen = localStorage.getItem('letterstage.tapHint'); } catch { }
+    if (!seen) setTimeout(() => { if (App.view !== 'editor') return; toast('Tap any words or pictures to change them.'); try { localStorage.setItem('letterstage.tapHint', '1'); } catch { } }, 700); }
 }
 // Shape or format changed: new dieline in 3D, new textures.
 function rebuildGeometry(draw = true) {
@@ -700,6 +705,8 @@ function editText() {
 }
 
 function setMode(m) {
+  // no 3D in this browser: stay on the flat view and say why (the phone preview for digital pieces still works)
+  if (m === '3d' && !Stage.ready && !F().digital) { toast('3D view isn’t available in this browser. Everything else works.'); m = 'flat'; }
   if (m === '3d' && App.mode !== '3d' && App.view === 'editor') trackEd('view_3d_opened', {});
   App.mode = m;
   $$('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
@@ -1812,9 +1819,11 @@ function openPrint() {
     ]),
     warn.length ? el('div', { class: 'warn' }, [el('b', { text: 'Check before printing' }), el('ul', {}, warn.slice(0, 4).map(w => el('li', { text: w })))]) : el('div', { class: 'ok', text: '✓ Nothing sits too close to a cut or fold.' }),
     el('ol', { class: 'steps' }, guideSteps(f, gsm).map(s => el('li', { text: s }))),
-    el('div', { class: 'row end' }, [svgBtn, suiteBtn, pdfBtn]), status,
+    isPhone() ? null : el('div', { class: 'row end' }, [svgBtn, suiteBtn, pdfBtn]), isPhone() ? null : status,
     suiteBtn ? el('p', { class: 'field-note', text: `“Whole suite” puts every printed piece of ${App.project.name} in one PDF, each on ${SHEETS[App.sheet].label} where it fits.` }) : null,
   ]));
+  // on a phone the download buttons stay pinned to the bottom of the panel, so nobody has to scroll two screens to find them
+  if (isPhone()) body.append(el('div', { class: 'print-actions' }, [el('div', { class: 'row end' }, [svgBtn, suiteBtn, pdfBtn]), status]));
   if (!dlg.open) dlg.showModal();
 }
 
@@ -1856,6 +1865,7 @@ function downloadRunner(status) {
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
     let msg;
     try {
+      await window.PDF_READY;
       const r = await fn();
       if (r === 'saved' || r === 'shared') track('piece_downloaded', { template: App.piece?.styleKey || suiteStyle(App.project) || 'unknown', format: App.piece?.formatId || 'suite', file: t.trim(), premium: isPremiumPiece(App.piece) });
       msg = {
@@ -1955,7 +1965,7 @@ function openSend() {
   setPrintTab('send');
   $('#print-title').textContent = f.digital ? 'Send & share' : 'Send without printing';
   body.innerHTML = '';
-  const views = sendViews(f, D()), hasPhoto = !f.digital;
+  const views = sendViews(f, D()), hasPhoto = !f.digital && Stage.ready;
   let pick = views[0].key, gifBlob = null, gifURL = null;
   const prevBox = el('div', { class: 'send-prev' }), cap = el('figcaption');
   const fig = el('figure', { class: 'send-fig' }, [prevBox, cap]);
@@ -2161,6 +2171,7 @@ async function openSuite() {
   const p = App.project, list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital);
   if (isPhone()) closeSheets();
   if (!list.length) { toast('Design a piece first to see it in 3D'); return; }
+  if (!Stage.ready) { toast('3D view isn’t available in this browser. Everything else works.'); return; }
   await loadUploads(p);
   show('suite');
   $('#suite-name').textContent = p.name;
@@ -2217,8 +2228,18 @@ async function boot() {
   }
   // painted art used by saved projects and by the templates loads before anything is drawn
   const styleArt = Object.values(STYLES).filter(st => st.brand !== 'oohbutter').flatMap(st => [st.art, st.small, st.full, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])]).filter(Boolean);
-  await Promise.all([...App.projects.flatMap(p => p.pieces.map(pc => ensureDesignArt(pc.design))), ...styleArt.map(ensureArt)]);
-  document.addEventListener('art-loaded', e => { delete artThumbs[e.detail]; if (App.view === 'editor') { changed(); refreshStripSoon(); } });
+  // the studio home only needs the art of the projects on it; the art for every look (several MB) follows once the page is up
+  await Promise.all(App.projects.flatMap(p => p.pieces.map(pc => ensureDesignArt(pc.design))));
+  await Promise.all([...new Set(App.projects.flatMap(p => p.pieces.flatMap(pc => designArt(pc.design))))].map(k => LATE_ART_LOADING[k]).filter(Boolean));
+  App.lookArt = null;
+  const lookArt = () => App.lookArt ||= Promise.all(styleArt.map(ensureArt));
+  App.needLookArt = lookArt;
+  let newRedraw = 0;
+  document.addEventListener('art-loaded', e => {
+    delete artThumbs[e.detail]; if (App.view === 'editor') { changed(); refreshStripSoon(); }
+    // theme pictures drawn before their art arrived get redrawn once it is in
+    if (App.view === 'new') { clearTimeout(newRedraw); newRedraw = setTimeout(() => { const y = scrollY; renderNew(); scrollTo(0, y); }, 250); }
+  });
   initEditor(); buildSidebar();
 
   // wiring
@@ -2261,7 +2282,7 @@ async function boot() {
     h.addEventListener('pointerup', e => { if (y0 != null && e.clientY - y0 > 40) closeSheets(); y0 = null; });
     h.addEventListener('pointercancel', () => { y0 = null; });
   });
-  matchMedia('(max-width: 760px)').addEventListener('change', () => { if (App.view === 'editor') { closeSheets(); buildInspector(); $('#print-btn').textContent = isPhone() ? 'Share' : (F().digital ? 'Send & share' : 'Print · Send · Use'); } });
+  matchMedia('(max-width: 760px)').addEventListener('change', () => { if (App.view === 'editor') { closeSheets(); buildInspector(); $('#print-btn').textContent = isPhone() ? (F().digital ? 'Share' : 'Print or share') : (F().digital ? 'Send & share' : 'Print · Send · Use'); } });
   $('#guides').onchange = e => { App.guides = e.target.checked; drawEditor(); };
   $('#print-btn').onclick = () => F().digital ? openSend() : openPrint();
   $('#share-btn').onclick = () => Share.open(App.project);
@@ -2276,7 +2297,7 @@ async function boot() {
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   renderHome();
   await window.LS_DRAWN; // let the wordmark finish writing
-  document.body.classList.add('ready'); setTimeout(() => { const m = $('#boot-meadow'); if (m) { m.pause(); m.removeAttribute('src'); m.load(); } }, 900);
+  document.body.classList.add('ready'); setTimeout(lookArt, 1200); setTimeout(() => { const m = $('#boot-meadow'); if (m) { m.pause(); m.removeAttribute('src'); m.load(); } }, 900);
   route();
   window.addEventListener('hashchange', route);
   if (!location.hash) maybeWelcome();

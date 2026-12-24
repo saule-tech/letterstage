@@ -3,6 +3,8 @@
    the same canvas the flat editor draws, so edits appear on the paper live. */
 
 const Stage = (() => {
+  // three.js missing (blocked or failed to download): the studio still opens, only the 3D views are off
+  if (typeof THREE === 'undefined') return stand_in();
   let renderer, scene, camera, controls, host, pmrem;
   let mottleTex, card, inner, fmt, texIn, texOut, grainTex, faceMats = [], edgeMat, groups = [], hingeData = [];
   let tOpen = 1, anim = null, thickness = 0.3, refCenter = new THREE.Vector3(), started = false, visible = false;
@@ -96,6 +98,13 @@ const Stage = (() => {
 
   /* ---------- init ---------- */
   function init(el) {
+    try { init3d(el); } catch (e) {
+      console.warn('3D view is off in this browser:', e.message);
+      try { renderer?.dispose(); renderer?.domElement?.remove(); } catch { }
+      started = false;
+    }
+  }
+  function init3d(el) {
     host = el;
     renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -631,5 +640,17 @@ const Stage = (() => {
 
   function snapshot() { if (fmt || suite) renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.85); }
 
-  return { init, build, buildSuite, flipAt, flipAll, flipOne, attach, applyPose, play, stop, setScene, setThickness, setStock, refreshTextures, frameCamera, setAutoRotate, setVisible, snapshot, record, photo, SCENES, get t() { return tOpen; }, get suite() { return suite; }, isStatic, get ready() { return started; }, onPose: null };
+  const api = { init, build, buildSuite, flipAt, flipAll, flipOne, attach, applyPose, play, stop, setScene, setThickness, setStock, refreshTextures, frameCamera, setAutoRotate, setVisible, snapshot, record, photo };
+  // before 3D has started (or when it never can), every call quietly does nothing
+  const out = { SCENES, isStatic, onPose: null, get t() { return tOpen; }, get suite() { return suite; }, get ready() { return started; } };
+  for (const [k, fn] of Object.entries(api)) out[k] = k === 'init' ? fn : (...a) => started ? fn(...a) : (k === 'record' ? Promise.resolve([]) : undefined);
+  return out;
 })();
+
+/* stand-in used when three.js could not load: same calls, no 3D */
+function stand_in() {
+  const noop = () => { }, out = { SCENES: {}, isStatic: f => !!(f && f.oneSided && !(f.hinges || []).length), onPose: null, t: 1, suite: null, ready: false };
+  for (const k of ['init', 'build', 'buildSuite', 'flipAt', 'flipAll', 'flipOne', 'attach', 'applyPose', 'play', 'stop', 'setScene', 'setThickness', 'setStock', 'refreshTextures', 'frameCamera', 'setAutoRotate', 'setVisible', 'snapshot', 'photo']) out[k] = noop;
+  out.record = () => Promise.resolve([]);
+  return out;
+}

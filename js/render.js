@@ -2,7 +2,7 @@
 
 const LIBRARY = 'assets/illustration-library.jpg';
 const ASSET_DEFS = {
-  bouquet:        { src: 'assets/garden-artwork.png', label: 'Bouquet', group: 'Paintings' },
+  bouquet:        { src: 'assets/garden-artwork.webp', label: 'Bouquet', group: 'Paintings' },
   'painting-1':   { src: 'assets/floral-bouquet.jpg', label: 'Painting I', group: 'Paintings', key: true },
   'painting-2':   { src: 'assets/floral-garden-party.jpg', label: 'Painting II', group: 'Paintings', key: true },
   flower:         { crop: [30, 236, 290, 412], label: 'Bloom', group: 'Florals' },
@@ -119,23 +119,29 @@ async function loadArt() {
   const lib = await loadImage(LIBRARY);
   await Promise.all(Object.entries(ASSET_DEFS).map(async ([key, def]) => {
     if (ART[key]) return; // the vector version wins
-    const c = document.createElement('canvas');
-    if (def.crop) {
-      const [x0, y0, x1, y1] = def.crop, s = 2;
-      c.width = (x1 - x0) * s; c.height = (y1 - y0) * s;
-      const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(lib, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
-      keyOut(c);
-    } else {
-      const im = await loadImage(def.src);
-      const iw = def.raster || im.naturalWidth, ih = def.raster ? def.raster * (im.naturalHeight / im.naturalWidth || 1) : im.naturalHeight;
-      c.width = iw; c.height = ih;
-      const ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, iw, ih);
-      if (def.tint) { ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = def.tint; ctx.fillRect(0, 0, iw, ih); }
-      if (def.key) keyOut(c, true);
-    }
-    ART[key] = { canvas: c, aspect: c.width / c.height };
+    // the three big paintings (about 2 MB) load after the studio is up; a project that uses one waits for it (js/app.js boot)
+    if (LATE_ART.has(key) && !LATE_ART_LOADING[key]) { LATE_ART_LOADING[key] = assetDef(key, def, lib).then(() => document.dispatchEvent(new CustomEvent('art-loaded', { detail: key }))).catch(e => console.warn('art', key, e)); return; }
+    return assetDef(key, def, lib);
   }));
+}
+const LATE_ART = new Set(['bouquet', 'painting-1', 'painting-2']), LATE_ART_LOADING = {};
+async function assetDef(key, def, lib) {
+  const c = document.createElement('canvas');
+  if (def.crop) {
+    const [x0, y0, x1, y1] = def.crop, s = 2;
+    c.width = (x1 - x0) * s; c.height = (y1 - y0) * s;
+    const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(lib, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+    keyOut(c);
+  } else {
+    const im = await loadImage(def.src);
+    const iw = def.raster || im.naturalWidth, ih = def.raster ? def.raster * (im.naturalHeight / im.naturalWidth || 1) : im.naturalHeight;
+    c.width = iw; c.height = ih;
+    const ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, iw, ih);
+    if (def.tint) { ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = def.tint; ctx.fillRect(0, 0, iw, ih); }
+    if (def.key) keyOut(c, true);
+  }
+  ART[key] = { canvas: c, aspect: c.width / c.height };
 }
 
 /* ---------- your own images ---------- */

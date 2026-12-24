@@ -35,7 +35,7 @@
     color-scheme: light;
     --cobalt: #183DA4; --cobalt-deep: #102C7E; --paper: #FFF2DD; --coral: #F57579; --marigold: #F5B52F; --cornflower: #8DA7D4; --sunlight: #FBE2A0;
     --bg: #FBF4E8; --panel: #FFFAF2; --card: #FFFFFF; --line: rgba(24,61,164,.14); --line-strong: rgba(24,61,164,.32);
-    --ink: #183DA4; --muted: rgba(24,61,164,.64); --workspace: #F0E6D4; --danger: #B8323A;
+    --ink: #183DA4; --muted: rgba(24,61,164,.8); /* was .64: too pale to read on cream (3.6:1); .8 is about 5.3:1 */ --workspace: #F0E6D4; --danger: #B8323A;
     /* Playful Collector brights and helpers (art direction, Dec 2026): swap here */
     --butter: #F6D36B; --lavender: #B7A6E0; --leaf: #5C7A2E; --coral-text: #B4404A; --ink-body: #1F2433; --card-line: #E8DCC6;
     --serif: "Cormorant Garamond", Georgia, serif; --sans: Inter, system-ui, -apple-system, sans-serif;
@@ -937,6 +937,15 @@
     .send-prev { height: 34vh; }
     .dlg-head { flex-wrap: wrap; padding-top: max(14px, env(safe-area-inset-top, 0px)); }
     #print-tabs { order: 3; margin-left: 0; }
+    /* the download buttons stay in view at the bottom of Print & make */
+    #print-body > .print-actions { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 2; margin: 0 -24px -24px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -10px 22px -16px rgba(16,44,126,.45); }
+    #print-body > .print-actions .row { flex-wrap: wrap; gap: 8px; } #print-body > .print-actions .btn:not(.ghost) { order: -1; flex: 1 1 100%; } #print-body > .print-actions .btn.ghost { flex: 1 1 0; padding-inline: 10px; font-size: 14px; white-space: nowrap; }
+    #print-body > .print-actions [role=status]:empty { display: none; }
+    #print-body > .print-actions [role=status] { margin: 8px 0 0; font-size: 13px; }
+    /* small text links get a finger-sized tap area without changing how they look */
+    .beta-bar a, .beta-bar .link, .ls-acts .link, .ls-acts a { position: relative; }
+    .beta-bar a::after, .beta-bar .link::after, .ls-acts .link::after, .ls-acts a::after { content: ""; position: absolute; inset: -12px -6px; }
+    .search { height: 44px; } .ls-acts .btn { min-height: 44px; }
     body[data-view="editor"] #toast { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px); }
   }
   .suite { height: 100vh; height: 100svh; }
@@ -1019,7 +1028,7 @@
   .fmt-btn img { width: 86px; height: 78px; object-fit: contain; transition: transform .2s; filter: drop-shadow(0 4px 5px rgba(60,40,10,.12)); }
   .fmt-btn:hover img { transform: translateY(-3px) rotate(-2deg); }
   .fmt-btn span { font: 600 9.5px/1.35 var(--sans); letter-spacing: .16em; text-transform: uppercase; max-width: 110px; }
-  .fmt-btn .new-pill { font: 600 8.5px var(--sans); letter-spacing: .08em; color: #fff; background: var(--coral); border-radius: 99px; padding: 1px 6px; margin-top: -4px; }
+  .fmt-btn .new-pill { font: 600 8.5px var(--sans); letter-spacing: .08em; color: #fff; background: var(--coral-text); border-radius: 99px; padding: 1px 6px; margin-top: -4px; }
   .proj-h { font: 400 32px var(--title); color: var(--cobalt); }
   .proj-h small { font: 400 22px var(--title); color: var(--ink); opacity: .7; }
   .proj-h .clear { font: 500 12.5px var(--sans); color: var(--muted); margin-left: 10px; vertical-align: middle; }
@@ -1116,7 +1125,7 @@
   .cat-tile img { width: 92px; height: 76px; object-fit: contain; }
   .cat-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .cat-page .back { margin-bottom: 4px; } .cat-blurb { font: italic 400 17px var(--title); color: var(--cobalt); }
-  @media (max-width: 760px) { .studio-title { font-size: 36px; } .round-btn, .avatar { width: 38px; height: 38px; } .home-head { gap: 6px; } #view-new .cat-chips { display: none; } }
+  @media (max-width: 760px) { .studio-title { font-size: 36px; } .round-btn, .avatar { width: 44px; height: 44px; } .home-head { gap: 6px; } #view-new .cat-chips { display: none; } }
   .layers { display: grid; gap: 4px; }
   .layer { display: grid; grid-template-columns: 22px 44px 1fr auto auto auto; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
   .layer.on { box-shadow: 0 0 0 2px var(--cobalt); }
@@ -1300,7 +1309,7 @@
   .date-row.sent { opacity: .7; }
   .date-badge { width: 54px; height: 58px; flex: none; border-radius: 12px; background: #F8EEDF; display: grid; place-items: center; align-content: center; line-height: 1; }
   .date-badge b { font: 400 26px var(--title); } .date-badge small { font: 600 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
-  .date-row.due .date-badge { background: var(--coral); color: #fff; } .date-row.due .date-badge small { color: rgba(255,255,255,.88); }
+  .date-row.due .date-badge { background: var(--coral-text); color: #fff; } .date-row.due .date-badge small { color: rgba(255,255,255,.88); }
   .date-txt { flex: 1; min-width: 0; } .date-txt h3 { font: 400 20px/1.15 var(--title); margin: 0; } .date-txt p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
   .date-send { display: flex; flex-wrap: wrap; gap: 4px 12px; } .date-send span:first-child { color: var(--ink); }
   .date-status.on { color: #B23A22; font-weight: 600; }
@@ -1656,7 +1665,8 @@ window.LS_DRAWN = new Promise(function (written) {
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- the PDF maker downloads alongside the studio instead of holding it up; downloads wait for it (js/app.js downloadRunner) -->
+<script>window.PDF_READY = new Promise(function (done) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.async = true; s.onload = s.onerror = done; document.head.appendChild(s); });</script>
 <script src="js/formats.js"></script>
 <script src="js/templates.js"></script>
 <script src="js/oohbutter.js"></script>

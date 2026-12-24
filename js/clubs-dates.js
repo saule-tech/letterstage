@@ -152,7 +152,7 @@ const Life = (() => {
   const saveDate = d => { const all = dates().filter(x => x.id !== d.id); all.unshift(d); write(DATE_KEY, all); };
 
   /* ---------- small pieces ---------- */
-  const art = key => el('img', { class: 'life-art', src: `assets/icons/cat-${key}.png`, alt: '' });
+  const art = key => el('img', { class: 'life-art', src: `assets/icons/cat-${key}.webp`, alt: '' });
   const thumbCache = new Map();
   function pieceThumb(id, style, px = 120) {
     const f = FORMAT[id]; if (!f) return null;
