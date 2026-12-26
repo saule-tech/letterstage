@@ -157,6 +157,11 @@
   .seg button { border: 0; background: none; padding: 5px 13px; border-radius: 999px; font-size: 12.5px; color: var(--muted); }
   .seg button.on { background: var(--cobalt); color: var(--paper); }
   .seg.mode button { padding: 6px 16px; font-weight: 500; }
+  .align-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 6px; }
+  .align-pick button { display: grid; justify-items: center; gap: 4px; min-height: 58px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font: 500 12.5px var(--sans); cursor: pointer; }
+  .align-pick button svg { width: 24px; height: 24px; }
+  .align-pick button:hover { border-color: var(--cobalt); }
+  .align-pick button.on { background: var(--cobalt); border-color: var(--cobalt); color: var(--paper); }
   .ed-main { display: grid; grid-template-columns: 64px 250px minmax(0, 1fr) 272px; min-height: 0; }
   .rail { display: flex; flex-direction: column; gap: 4px; padding: 10px 6px; border-right: 1px solid var(--line); background: var(--paper); }
   .rail button { display: grid; justify-items: center; gap: 3px; border: 0; background: none; padding: 9px 2px; border-radius: 10px; font-size: 10.5px; color: var(--muted); }
@@ -928,7 +933,7 @@
     .ctx-bar { grid-row: 3; grid-column: 1; gap: 2px; overflow-x: auto; padding: 2px 6px max(6px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--paper); scrollbar-width: none; }
     .ctx-bar::-webkit-scrollbar { display: none; }
     .ed-main.has-sel:not(.mode3d) .ctx-bar { display: flex; }
-    .ctx-bar button { flex: none; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 58px; min-height: 54px; border: 0; background: none; border-radius: 12px; font: 500 10.5px var(--sans); color: var(--ink); }
+    .ctx-bar button { flex: none; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 50px; min-height: 54px; border: 0; background: none; border-radius: 12px; font: 500 10.5px var(--sans); color: var(--ink); }
     .ctx-bar button svg { width: 22px; height: 22px; }
     .ctx-bar button.on { background: rgba(24,61,164,.1); }
     .ctx-bar .danger { color: var(--danger); }
@@ -1169,30 +1174,54 @@
   .month-pick canvas { width: 100%; height: auto; box-shadow: 0 2px 6px -2px rgba(30,25,10,.25); }
   .month-pick input { position: absolute; opacity: 0; pointer-events: none; }
   @media (max-width: 760px) { .cal-nav { bottom: 56px; } .cal-nav .seg { display: none; } }
-  #welcome { width: min(820px, 94vw); display: none; overflow: hidden; }
-  #welcome[open] { display: grid; grid-template-columns: 1fr 1.05fr; }
-  .wel-art { background: #EFE4D1; min-height: 360px; position: relative; overflow: hidden; }
-  .wel-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .wel-body { padding: 30px 30px 24px; display: grid; gap: 10px; align-content: center; }
-  .wel-body .logo { width: 140px; height: 42px; }
-  .wel-body h2 { font: 400 34px/1.1 var(--title); }
-  .wel-body p { margin: 0; color: rgba(24,61,164,.82); }
-  #welcome { position: relative; }
+  /* welcome: Jana's 24 Dec mockup. Cream sheet, stationery flat lay on linen up top fading into the cream,
+     script wordmark, Garamond words, one cobalt button, a plain "start from scratch" row, a quiet way out. */
+  #welcome { --wel-bg: #FDF4EA; --wel-ink: #0A30A8; --cobalt: var(--wel-ink); width: min(920px, 94vw); display: none; overflow: hidden; background: var(--wel-bg); color: var(--cobalt); position: relative; }
+  #welcome[open] { display: grid; grid-template-columns: 470px 1fr; }
+  @media (max-width: 1000px) { #welcome[open] { grid-template-columns: .92fr 1.08fr; } }
+  .wel-art { position: relative; overflow: hidden; background: var(--wel-bg); min-height: 560px; }
+  .wel-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .wel-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(253,244,234,0) 93%, var(--wel-bg) 100%); }
+  .wel-body { padding: 48px 40px 30px; display: flex; flex-direction: column; justify-content: center; text-align: left; }
+  .wel-body .logo { width: 168px; height: 50px; margin: 0 0 18px; -webkit-mask-position: left center; mask-position: left center; }
+  .wel-body h2 { font: 400 39px/1.05 var(--title); letter-spacing: -.005em; margin: 0 0 14px; color: var(--cobalt); }
   .wel-body h2:focus { outline: none; }
-  .wel-x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,250,240,.92); color: var(--ink); font-size: 15px; box-shadow: 0 2px 8px -3px rgba(30,25,10,.35); cursor: pointer; }
-  .wel-beta { font-size: 12.5px; color: var(--muted) !important; margin-top: 2px !important; }
-  .wel-opts { display: grid; gap: 8px; margin-top: 8px; }
-  .wel-opt { text-align: left; border: 0; border-radius: 14px; padding: 14px 16px; background: #fff; box-shadow: 0 0 0 1px var(--line); display: grid; gap: 2px; transition: box-shadow .15s, transform .15s; }
-  .wel-opt.primary { background: var(--cobalt); color: var(--paper); box-shadow: none; }
-  .wel-opt.primary small { color: rgba(255,242,221,.85); }
-  .wel-opt:hover { transform: translateY(-1px); box-shadow: 0 0 0 1.5px var(--cobalt), 0 12px 24px -16px rgba(24,61,164,.6); }
-  .wel-opt b { font: 400 21px var(--title); } .wel-opt small { color: rgba(24,61,164,.78); }
-  .wel-skip { justify-self: start; color: rgba(24,61,164,.78); font-weight: 500; padding: 6px 0; }
-  /* phones: picture on top, then the words straight under it. Plain stacking (not a two-row grid) and a set picture
-     height (16:9 of the 94vw card) rather than aspect-ratio: iPhone Safari sized the grid rows taller than their
-     content and the spare room showed up as a big empty band between the picture and the logo.
-     On short phones the picture shrinks a little and the card scrolls rather than cutting off the bottom. */
-  @media (max-width: 760px) { #welcome[open] { display: block; } #welcome { overflow-y: auto; overscroll-behavior: contain; } .wel-art { min-height: 0; height: 52.875vw; height: min(52.875vw, 27svh); } .wel-body { padding: 18px 20px 20px; align-content: start; } .wel-body h2 { font-size: 30px; } }
+  .wel-body p { margin: 0; color: var(--cobalt); }
+  .wel-lede { font: 400 18.5px/1.4 var(--title); }
+  .wel-lede em { font-style: italic; font-size: 1.07em; }
+  .wel-x { position: absolute; top: 14px; right: 14px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--cobalt); cursor: pointer; border-radius: 50%; }
+  .wel-x svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .wel-x:hover { background: rgba(24,61,164,.08); }
+  .wel-opts { display: grid; margin-top: 26px; }
+  .wel-arrow { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+  .wel-cta, .wel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 0; cursor: pointer; text-align: left; font: 400 21px/1.2 var(--title); }
+  .wel-cta { background: var(--cobalt); color: #FFF8EE; border-radius: 8px; padding: 14px 18px 14px 16px; min-height: 54px; box-shadow: 0 8px 18px -14px rgba(10,48,168,.7); transition: background .15s; }
+  .wel-cta:hover { background: #082684; }
+  .wel-row { background: transparent; color: var(--cobalt); font-weight: 500; border-top: 1px solid rgba(24,61,164,.35); margin-top: 18px; padding: 16px 18px 14px 12px; min-height: 58px; }
+  .wel-cta:hover .wel-arrow, .wel-row:hover .wel-arrow { transform: translateX(3px); }
+  .wel-cta[hidden] + .wel-row { border-top: 0; margin-top: 0; }
+  .wel-row.primary { background: var(--cobalt); color: #FFF8EE; border-radius: 8px; padding-left: 16px; }
+  .wel-skip { align-self: center; margin-top: 18px; padding: 10px 14px; font: italic 400 21px/1.2 var(--title); color: var(--cobalt); text-decoration: none; }
+  .wel-skip:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .wel-beta { align-self: center; text-align: center; margin-top: 8px !important; font: 400 13px/1.4 var(--sans); color: rgba(24,61,164,.8) !important; }
+  /* phones: a full-screen sheet like the mockup. Picture on top fading into the cream, wordmark sitting on the fade,
+     plain stacking (not grid rows: iPhone Safari padded grid rows, see f9fe805). Taller content scrolls. */
+  @media (max-width: 760px) {
+    #welcome { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; margin: 0; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; }
+    #welcome[open] { display: block; }
+    .wel-art { min-height: 0; height: 118.5vw; max-height: 54vh; max-height: 54svh; }
+    .wel-art img { object-position: 50% 72%; }
+    .wel-art::after { background: linear-gradient(180deg, rgba(253,244,234,0) 84%, var(--wel-bg) 100%); }
+    .wel-body { position: relative; margin-top: -44px; padding: 0 24px max(26px, env(safe-area-inset-bottom)); justify-content: flex-start; }
+    .wel-body .logo { align-self: center; width: 180px; height: 54px; margin-bottom: 12px; -webkit-mask-position: center; mask-position: center; }
+    .wel-body h2 { font-size: min(37px, 9.4vw); margin-bottom: 10px; }
+    .wel-lede { font-size: 17.5px; }
+    .wel-opts { margin-top: 22px; }
+    .wel-cta, .wel-row { font-size: 21px; }
+    .wel-row { margin-top: 18px; }
+    .wel-skip { margin-top: 12px; }
+    .wel-x { top: max(10px, env(safe-area-inset-top)); right: 10px; }
+  }
   /* 15 Dec fixes: header buttons sit together, equal-height project cards, send preview hugs the image, phone footer stacks */
   .home-head { justify-content: flex-start; gap: 8px; }
   .home-head .grow { flex: 1; }
@@ -1656,18 +1685,18 @@ window.LS_DRAWN = new Promise(function (written) {
 </dialog>
 
 <dialog id="welcome" aria-labelledby="welcome-title">
-  <button type="button" class="wel-x" id="wel-x" aria-label="Close">✕</button>
+  <button type="button" class="wel-x" id="wel-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <div class="wel-art" id="wel-art"></div>
   <div class="wel-body">
     <span class="logo" role="img" aria-label="Letterstage"></span>
     <h2 id="welcome-title" tabindex="-1" autofocus>Welcome to your studio</h2>
-    <p>Design invitations, menus, calendars and everything in between, then print them at home, send them or use them on screen.</p>
+    <p class="wel-lede"><em>Make something worth sending.</em><br>Design stationery to print, share or use on screen.</p>
     <div class="wel-opts">
-      <button type="button" class="wel-opt primary" id="wel-example"><b>Open an example suite</b><small id="wel-example-sub">A finished set you can change</small></button>
-      <button type="button" class="wel-opt" id="wel-new"><b>Start from scratch</b><small>Pick a look, then what to make</small></button>
+      <button type="button" class="wel-cta primary" id="wel-example"><span>Explore an example suite</span><svg class="wel-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
+      <button type="button" class="wel-row" id="wel-new"><span>Start from scratch</span><svg class="wel-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
     </div>
     <button type="button" class="link wel-skip" id="wel-skip">Just look around</button>
-    <p class="wel-beta">Free test version: nothing is charged, and projects are saved only in this browser.</p>
+    <p class="wel-beta">Free to explore. Projects stay in this browser.</p>
   </div>
 </dialog>
 <dialog id="share" aria-labelledby="share-title">

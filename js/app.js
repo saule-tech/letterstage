@@ -1552,19 +1552,20 @@ function slider({ id, label, min, max, step = 1, value, unit = '', scale = 1, de
 const ICON = {
   caps: '<path d="M3 18L7.5 6h1L13 18M4.6 14h6.8"/><path d="M15 18v-7.5h3.2a2 2 0 0 1 0 4H15h3.6a1.8 1.8 0 0 1 0 3.5z"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/>', font: '<path d="M5 19L11 5h2l6 14M8 13.5h8"/>', size: '<path d="M4 7V5h10v2M9 5v14M14 12v-1h6v1M17 11v8"/>',
-  style: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', colour: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', finish: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  style: '<path d="M4 18c2.5-7 13.5-7 16 0"/><path d="M8 9.5L7 7.5M12 7.5V5M16 9.5l1-2"/>', colour: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', finish: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
   arrange: '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   dup: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', del: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   flip: '<path d="M12 3v18M8.5 7L3 12l5.5 5zM15.5 7L21 12l-5.5 5z"/>', picture: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
   side: '<rect x="3" y="8" width="11" height="13" rx="1.5"/><path d="M10 8V4.5A1.5 1.5 0 0 1 11.5 3h8A1.5 1.5 0 0 1 21 4.5v10a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M6 14.5h5M9 12.5l2 2-2 2"/>',
-  words: '<path d="M4 7h16M4 12h10M4 17h13"/>', frame: '<rect x="4" y="4" width="16" height="16" rx="1"/><rect x="7.5" y="7.5" width="9" height="9"/>', done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  words: '<path d="M4 7h16M4 12h10M4 17h13"/>',
+  'align-left': '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>', 'align-center': '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', 'align-right': '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>', frame: '<rect x="4" y="4" width="16" height="16" rx="1"/><rect x="7.5" y="7.5" width="9" height="9"/>', done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 };
 const ico = k => svgIcon(`<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g>`);
 const itemTitle = it => it.type === 'wordgrid' ? (it.solved ? 'Word search answers' : 'Word search') : it.type === 'calgrid' ? ({ month: 'Month grid', year: 'Year grid', perpetual: 'Birthday grid', week: 'Week planner', habit: 'Habit grid', meal: 'Meal grid' }[it.view] || 'Calendar') : it.type === 'text' ? 'Text' : it.type === 'image' ? (VECTOR_ART_LABEL(it.key) || 'Graphic') : it.type === 'stamp' ? 'Stamp' : it.type === 'postmark' ? 'Postmark' : it.kind === 'frame' ? 'Frame' : 'Shape';
 const VECTOR_ART_LABEL = k => (typeof VECTOR_ART !== 'undefined' && VECTOR_ART[k]?.label) || ASSET_DEFS[k]?.label || ART[k]?.label;
 // Groups each kind of element offers, in the order the phone toolbar shows them.
 function groupsFor(it) {
-  if (it.type === 'text') return [['edit', 'Edit'], ['font', 'Font'], ['size', 'Size'], ['colour', 'Colour'], ['style', 'Style'], ['finish', 'Finish'], ['arrange', 'Rotate']];
+  if (it.type === 'text') return [['edit', 'Edit'], ['font', 'Font'], ['align', 'Align'], ['size', 'Size'], ['colour', 'Colour'], ['style', 'Style'], ['finish', 'Finish'], ['arrange', 'Rotate']];
   if (it.type === 'image') return [['size', 'Size'], ['finish', 'Finish'], ['arrange', 'Rotate']];
   if (it.type === 'stamp') return [['picture', 'Picture'], ['words', 'Words'], ['colour', 'Colour'], ['size', 'Size'], ['arrange', 'Rotate']];
   if (it.type === 'postmark') return [['words', 'Words'], ['size', 'Size'], ['colour', 'Ink'], ['arrange', 'Rotate']];
@@ -1572,12 +1573,20 @@ function groupsFor(it) {
   if (it.type === 'wordgrid') return [['edit', 'Words'], ['size', 'Size'], ['colour', 'Colour'], ['arrange', 'Rotate']];
   return [['size', 'Size'], ['colour', 'Colour'], ['finish', 'Finish'], ['arrange', 'Rotate']];
 }
+// Lining up the words in a text box: the box stays where it is, the lines move inside it.
+const ALIGNS = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']];
+const alignIcon = it => 'align-' + (ALIGNS.some(([a]) => a === it?.align) ? it.align : 'center');
+const alignPicker = (texts, onDone) => el('div', { class: 'align-pick', role: 'radiogroup', 'aria-label': 'Line up the words' }, ALIGNS.map(([a, label]) => {
+  const on = texts.every(t => (t.align || 'center') === a);
+  return el('button', { type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', class: on ? 'on' : '', title: `${label} aligned`,
+    onclick: () => { texts.forEach(t => { t.align = a; }); trackEd('text_aligned', { align: a, on: texts.length > 1 ? 'several' : 'one text box' }); commit(); changed(true); onDone?.(); } }, [ico('align-' + a), el('span', { text: label })]);
+}));
 function moveLayer(it, dir) { const items = D()[App.side].items, i = items.indexOf(it), j = i + dir; if (j < 0 || j >= items.length) return; items.splice(i, 1); items.splice(j, 0, it); commit(); changed(true); }
 function buildCtxBar(it) {
   const bar = $('#ctx-bar'); bar.innerHTML = '';
   if (!it) return;
   const btn = (k, label, fn, cls = '') => el('button', { type: 'button', class: cls, onclick: fn, 'aria-label': label }, [ico(k), el('span', { text: label })]);
-  for (const [g, label] of groupsFor(it)) { const b = btn(g === 'arrange' ? 'arrange' : g, label, () => openInspGroup(g), App.inspGroup === g ? 'on' : ''); b.dataset.g = g; bar.append(b);
+  for (const [g, label] of groupsFor(it)) { const b = btn(g === 'align' ? alignIcon(it) : g, label, () => openInspGroup(g), App.inspGroup === g ? 'on' : ''); b.dataset.g = g; bar.append(b);
     if (g === 'font') bar.append(btn('caps', it.upper ? 'Aa' : 'CAPS', () => { it.upper = !it.upper; commit(); changed(true); }, it.upper ? 'on' : '')); }
   if (it.type === 'image') bar.append(btn('flip', 'Flip', () => { it.flip = !it.flip; commit(); changed(); }));
   if (twoSided()) { const b = btn('side', 'Other side', () => moveToSide([it])); b.title = sideBtnLabel(); b.setAttribute('aria-label', sideBtnLabel()); bar.append(b); }
@@ -1607,6 +1616,8 @@ function groupInspector(box, grp) {
       btn('Middles', align(b => { b.i.y = (T + B) / 2; }, 'Lined up through the middle')),
       btn('Centre on the card', () => { const c = centreOfSide(), dx = c.x - (L + R) / 2; grp.forEach(i => { i.x += dx; }); commit(); changed(true); }),
     ]),
+    texts.length ? el('h4', { text: texts.length > 1 ? 'Line up the words in each box' : 'Line up the words' }) : '',
+    texts.length ? alignPicker(texts) : '',
     texts.length ? el('h4', { text: 'Colour of these words' }) : '',
     texts.length ? swatchRow(texts[0].color, (c, live) => { texts.forEach(t => { t.color = c; delete t.hues; }); if (!live) { commit(); trackEd('text_colour_picked', { colour: colourName(c), on: 'several' }); } changed(!live); }) : '',
     el('div', { class: 'quick-add', style: 'margin-top:14px' }, [
@@ -1717,6 +1728,7 @@ function buildInspector() {
     }, [el('span', { class: 'aa', style: `font:${v.css(20)}`, text: 'Aa' }), el('span', { class: 'fname', style: `font:${v.css(k === 'caps' || k === 'sans' || k === 'geo' ? 14 : 19)}`, text: v.label })]))),
       el('label', { class: 'btn ghost sm wide own-font' }, ['Add your own font', el('input', { type: 'file', accept: '.ttf,.otf,.woff,.woff2', class: 'vh', onchange: e => { addFont(e.target.files[0], it); e.target.value = ''; } })]),
       el('p', { class: 'field-note', text: 'It stays with this project. Please only add fonts you have the right to use.' })]);
+    sec('align', 'Line up the words', [alignPicker([it])]);
     sec('size', '', [
       slider({ id: 'insp-size', label: 'Size', min: 4, max: 80, step: 0.5, value: it.size, unit: ' pt', decimals: 1, onInput: v => set('size', v) }),
       slider({ id: 'insp-lh', label: 'Line height', min: 0.8, max: 2.2, step: 0.02, value: it.lh || 1.18, decimals: 2, onInput: v => set('lh', v) }),
@@ -1724,7 +1736,6 @@ function buildInspector() {
     sec('colour', 'Colour', [wordHues(it), swatchRow(App.hueFor === it.id && App.hueWords?.size ? it.hues?.[[...App.hueWords][0]] || it.color : it.color, pickTextColour(it)),
       el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => { const c = it.color; setAllText(x => { x.color = c; delete x.hues; }, n => `Used this colour on all ${n} text boxes`); }, text: 'Use this colour for all words' })]);
     sec('style', 'Style', [
-      field('Align', el('div', { class: 'seg' }, ['left', 'center', 'right'].map(a => el('button', { type: 'button', class: it.align === a ? 'on' : '', onclick: () => { it.align = a; commit(); changed(true); }, text: a[0].toUpperCase() + a.slice(1) })))),
       field('Case', el('div', { class: 'seg' }, [['As typed', false], ['ALL CAPS', true]].map(([l, v]) => el('button', { type: 'button', class: !!it.upper === v ? 'on' : '', onclick: () => { it.upper = v; commit(); changed(true); }, text: l })))),
       slider({ id: 'insp-curve', label: 'Curve', min: -1, max: 1, step: 0.05, value: it.curve || 0, scale: 100, unit: '', onInput: v => set('curve', Math.abs(v) < 0.04 ? 0 : v) }),
       el('p', { class: 'field-note', text: 'Drag right to arch the words like a rainbow, left to make a smile.' })]);
@@ -2322,11 +2333,10 @@ function maybeWelcome() {
   if (seen) return;
   const dlg = $('#welcome'), ex = App.projects.find(p => p.example && p.name.startsWith('Jana')) || App.projects.find(p => p.example);
   const done = () => { try { localStorage.setItem('letterstage.welcomed', '1'); } catch { } if (dlg.open) dlg.close(); };
-  const art = $('#wel-art'); art.innerHTML = '';
-  const narrow = matchMedia('(max-width: 760px)').matches; // phones show a wide strip, so lay the cards out wide instead of cropping a tall picture
-  if (ex) art.append(el('img', { src: narrow ? flatLay(ex, 960, 540) : flatLay(ex, 560, 620), alt: `${ex.name}: an example suite laid out on a table` }));
+  const art = $('#wel-art');
+  if (!art.firstChild) art.append(el('img', { src: 'assets/studio/welcome-flatlay.webp', decoding: 'async', alt: 'Stationery laid out on linen: a scalloped supper invitation, a reply card, a details card, a gift tag and envelopes' }));
   $('#wel-example').hidden = !ex;
-  if (ex) $('#wel-example-sub').textContent = `${ex.name}: ${ex.pieces.length} matching pieces you can change`;
+  if (ex) $('#wel-example').title = `${ex.name}: ${ex.pieces.length} matching pieces you can change`;
   $('#wel-new').onclick = () => { done(); openNew('new'); };
   $('#wel-example').onclick = () => { done(); openProject(ex); };
   $('#wel-skip').onclick = done; $('#wel-x').onclick = done;
