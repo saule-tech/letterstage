@@ -2,9 +2,42 @@
    The flat dieline becomes a tree of hinged panel meshes. Each face samples
    the same canvas the flat editor draws, so edits appear on the paper live. */
 
+/* three.js is about 200 KB and only the 3D views need it, so it downloads after the studio is up (Dec 2026):
+   Stage starts as a stand-in that quietly does nothing, Stage.init(host) remembers where to draw, and Stage.load()
+   fetches three.js and swaps in the real stage. If three.js never arrives, the studio works without 3D. */
+const STAGE_SCENES = {
+    linen:   { label: 'Linen', surface: 'linen', sky: ['#efe4d0', '#d8c7a8'], hemi: [0xfff6e6, 0xb39a76, 0.72], key: [0xfff0dc, 0.5], fill: 0.2, env: 0.35, props: ['envelope', 'vase', 'lemons'] },
+    oak:     { label: 'Oak desk', surface: 'oak', sky: ['#efe5d4', '#d6c4a6'], hemi: [0xfff4e4, 0x8a6440, 0.7], key: [0xffeccc, 0.52], fill: 0.2, env: 0.45, props: ['envelope', 'pencil', 'lemons'] },
+    marble:  { label: 'Marble', surface: 'marble', sky: ['#f3f1ed', '#d9d5cf'], hemi: [0xffffff, 0xb9b4ad, 0.75], key: [0xfffaf2, 0.48], fill: 0.22, env: 0.7, props: ['glass', 'envelope', 'lemons'] },
+    evening: { label: 'Evening', surface: 'linen', base: '#2a3f86', sky: ['#1a2b66', '#0d1638'], hemi: [0x9fb4ff, 0x1a1a2e, 0.3], key: [0xffd7a8, 0.22], fill: 0.06, env: 0.15, props: ['candle', 'envelope', 'glass'], candle: true },
+  };
+const THREE_URLS = ['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'];
 const Stage = (() => {
-  // three.js missing (blocked or failed to download): the studio still opens, only the 3D views are off
-  if (typeof THREE === 'undefined') return stand_in();
+  let impl = stand_in(), host = null, loading = null, onPose = null;
+  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.append(s); });
+  function load() {
+    return loading ||= (async () => {
+      try { if (typeof THREE === 'undefined') { await script(THREE_URLS[0]); await script(THREE_URLS[1]); } } catch (e) { console.warn('3D view is off: three.js did not load'); return false; }
+      if (typeof THREE === 'undefined') return false;
+      const real = makeStage(); real.onPose = onPose;
+      if (host) real.init(host);
+      impl = real; document.dispatchEvent(new CustomEvent('stage-ready', { detail: real.ready }));
+      return real.ready;
+    })();
+  }
+  return new Proxy({}, {
+    get(_, k) {
+      if (k === 'load') return load;
+      if (k === 'loading') return !!loading;
+      if (k === 'init') return h => { host = h; };
+      return impl[k];
+    },
+    set(_, k, v) { if (k === 'onPose') onPose = v; impl[k] = v; return true; },
+  });
+})();
+
+function makeStage() {
+  return (() => {
   let renderer, scene, camera, controls, host, pmrem;
   let mottleTex, card, inner, fmt, texIn, texOut, grainTex, faceMats = [], edgeMat, groups = [], hingeData = [];
   let tOpen = 1, anim = null, thickness = 0.3, refCenter = new THREE.Vector3(), started = false, visible = false;
@@ -62,12 +95,7 @@ const Stage = (() => {
     },
   };
   // Soft, low-contrast "window light" setups. surface = procedural table material.
-  const SCENES = {
-    linen:   { label: 'Linen', surface: 'linen', sky: ['#efe4d0', '#d8c7a8'], hemi: [0xfff6e6, 0xb39a76, 0.72], key: [0xfff0dc, 0.5], fill: 0.2, env: 0.35, props: ['envelope', 'vase', 'lemons'] },
-    oak:     { label: 'Oak desk', surface: 'oak', sky: ['#efe5d4', '#d6c4a6'], hemi: [0xfff4e4, 0x8a6440, 0.7], key: [0xffeccc, 0.52], fill: 0.2, env: 0.45, props: ['envelope', 'pencil', 'lemons'] },
-    marble:  { label: 'Marble', surface: 'marble', sky: ['#f3f1ed', '#d9d5cf'], hemi: [0xffffff, 0xb9b4ad, 0.75], key: [0xfffaf2, 0.48], fill: 0.22, env: 0.7, props: ['glass', 'envelope', 'lemons'] },
-    evening: { label: 'Evening', surface: 'linen', base: '#2a3f86', sky: ['#1a2b66', '#0d1638'], hemi: [0x9fb4ff, 0x1a1a2e, 0.3], key: [0xffd7a8, 0.22], fill: 0.06, env: 0.15, props: ['candle', 'envelope', 'glass'], candle: true },
-  };
+  const SCENES = STAGE_SCENES;
 
   function makeGrain(W, H) {
     const s = 3, w = Math.round(W * s), h = Math.round(H * s);
@@ -645,11 +673,12 @@ const Stage = (() => {
   const out = { SCENES, isStatic, onPose: null, get t() { return tOpen; }, get suite() { return suite; }, get ready() { return started; } };
   for (const [k, fn] of Object.entries(api)) out[k] = k === 'init' ? fn : (...a) => started ? fn(...a) : (k === 'record' ? Promise.resolve([]) : undefined);
   return out;
-})();
+  })();
+}
 
 /* stand-in used when three.js could not load: same calls, no 3D */
 function stand_in() {
-  const noop = () => { }, out = { SCENES: {}, isStatic: f => !!(f && f.oneSided && !(f.hinges || []).length), onPose: null, t: 1, suite: null, ready: false };
+  const noop = () => { }, out = { SCENES: STAGE_SCENES, isStatic: f => !!(f && f.oneSided && !(f.hinges || []).length), onPose: null, t: 1, suite: null, ready: false };
   for (const k of ['init', 'build', 'buildSuite', 'flipAt', 'flipAll', 'flipOne', 'attach', 'applyPose', 'play', 'stop', 'setScene', 'setThickness', 'setStock', 'refreshTextures', 'frameCamera', 'setAutoRotate', 'setVisible', 'snapshot', 'photo']) out[k] = noop;
   out.record = () => Promise.resolve([]);
   return out;

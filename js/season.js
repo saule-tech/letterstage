@@ -35,9 +35,10 @@ const Season = (() => {
   const art = (k, cls = '') => el('img', { class: cls, src: artURL(k), alt: '', draggable: 'false' });
   const editions = (m = new Date().getMonth()) => MONTHS[m].map(([title, story, style, formats, ground, greet]) => ({ title, story, style, formats: formats.filter(id => FORMAT[id]), ground, greet }));
   const thumbs = new Map();
+  const designs = new Map(), designOf = (id, style, greet) => { const k = [id, style, greet].join(); if (!designs.has(k)) designs.set(k, buildDesign(FORMAT[id], style, greet ? { greet } : null)); return designs.get(k); };
   function piece(id, style, greet, px) {
     const k = [id, style, greet, px].join(); if (!thumbs.has(k)) {
-      const f = FORMAT[id], c = thumbnail(f, buildDesign(f, style, greet ? { greet } : null), 'outside', px, false);
+      const f = FORMAT[id], c = thumbnail(f, designOf(id, style, greet), 'outside', px, false);
       // folded pieces show their front, the way they look on a table
       const r = f.kind === 'card' ? roleRect(f, 'cover') : f.kind === 'tent' ? roleRect(f, 'front') : f.kind === 'topper' ? roleRect(f, 'front') : null; let out = c;
       if (r) { const g = geom(f), a = c.width / g.W, b = c.height / g.H; out = document.createElement('canvas'); out.width = r.w * a; out.height = r.h * b; out.getContext('2d').drawImage(c, -r.x * a, -r.y * b); }
@@ -48,7 +49,7 @@ const Season = (() => {
   function card(e, big) {
     const dark = isDark(e.ground), same = STYLES[e.style]?.bg?.toLowerCase() === e.ground.toLowerCase();
     return el('button', { type: 'button', class: 'ed-card' + (big ? ' big' : '') + (dark ? ' dark' : ''), style: `background:${e.ground}`, onclick: () => start(e) }, [
-      el('span', { class: 'ed-fan' + (same ? ' lined' : ''), 'aria-hidden': 'true' }, e.formats.slice(0, big ? 4 : 3).map((id, i) => el('img', { class: 'f' + i, src: piece(id, e.style, e.greet, big ? 460 : 320), alt: '' }))),
+      el('span', { class: 'ed-fan' + (same ? ' lined' : ''), 'aria-hidden': 'true' }, e.formats.slice(0, big ? 4 : 3).map((id, i) => lazyImg({ class: 'f' + i, alt: '' }, () => piece(id, e.style, e.greet, big ? 460 : 320), () => ensureDesign(designOf(id, e.style, e.greet))))),
       el('span', { class: 'ed-words' }, [el('b', { text: e.title }), el('span', { text: e.story }), el('i', { text: 'Make it →' })])]);
   }
   function month() {
@@ -81,5 +82,6 @@ const Season = (() => {
       el('h3', { class: 'prof-h', text: 'Everything else' }), el('div', { class: 'prof-links' }, [...accountItems().map(([t, fn]) => fn ? item(t, fn) : el('p', { class: 'hint', text: t }))])]);
   }
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  return { month, hero, profile, art, artURL, editions, DPIC, CPIC };
+  const clear = () => thumbs.clear();
+  return { month, hero, profile, art, artURL, editions, DPIC, CPIC, clear };
 })();

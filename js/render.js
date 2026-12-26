@@ -81,6 +81,9 @@ async function loadPainted() {
 }
 // Load the pixels of painted art (once). Resolves when ready; drawing before then shows nothing.
 function ensureArt(key) {
+  // the three big paintings (about 2 MB) load only when something uses them
+  if (LATE_ART.has(key)) return LATE_ART_LOADING[key] ||= assetDef(key, ASSET_DEFS[key], null).then(() => document.dispatchEvent(new CustomEvent('art-loaded', { detail: key }))).catch(e => console.warn('art', key, e));
+  if (!ART[key] && typeof ASSET_DEFS !== 'undefined' && ASSET_DEFS[key]) return loadLibraryArt();
   const a = ART[key]; if (!a || !a.painted) return Promise.resolve(); // vector art is drawn full size when it's drawn big, see artNow
   return a.loaded ||= loadImage(a.src).then(im => { sizes(a, im, im.naturalWidth, im.naturalHeight, ART_MID_PX); document.dispatchEvent(new CustomEvent('art-loaded', { detail: key })); }).catch(e => console.warn(e));
 }
@@ -102,6 +105,14 @@ function artNow(key, px = Infinity) {
 const drawnPx = (ctx, w, a) => { const m = ctx.getTransform(); return w * Math.max(1, 1 / a.aspect) * Math.hypot(m.a, m.b); };
 const designArt = design => { const keys = new Set(); for (const s of ['outside', 'inside']) for (const it of design?.[s]?.items || []) { if (it.type === 'image') keys.add(it.key); if (it.type === 'stamp') keys.add(it.art); } return [...keys]; };
 const ensureDesignArt = design => Promise.all(designArt(design).map(ensureArt));
+// the fonts a design draws with, so a picture can wait for just those (Dec 2026)
+const designFonts = design => { const keys = new Set(['serif']); for (const s of ['outside', 'inside']) for (const it of design?.[s]?.items || []) for (const [k, v] of Object.entries(it)) if (/font$/i.test(k) && typeof v === 'string') keys.add(v); return [...keys]; };
+const fontLoads = {};
+async function ensureFonts(keys) {
+  if (window.GF_READY) await window.GF_READY;
+  await Promise.all(keys.filter(k => FONTS[k]).map(k => fontLoads[k] ||= document.fonts.load(FONTS[k].css(40), 'Aa').catch(() => { })));
+}
+const ensureDesign = design => Promise.all([ensureDesignArt(design), ensureFonts(designFonts(design))]);
 const VECTOR_PX = 1500, VECTOR_THUMB_PX = 240;
 async function loadVector(key, def) {
   const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(def.svg);
@@ -116,13 +127,20 @@ async function loadArt() {
     await Promise.all(Object.entries(VECTOR_ART).map(async ([key, def]) => { try { ART[key] = await loadVector(key, def); } catch (e) { console.warn('art', key, e); } }));
     for (const [old, now] of Object.entries(ART_ALIAS)) if (ART[now]) ART[old] = ART[now];
   }
+}
+// The illustration library (about 600 KB) and the big paintings load after the studio is up (Dec 2026): pictures that
+// use them are drawn again when they arrive ('art-loaded' with detail 'library').
+let LIBRARY_LOADING = null;
+function loadLibraryArt() {
+  return LIBRARY_LOADING ||= (async () => {
   const lib = await loadImage(LIBRARY);
   await Promise.all(Object.entries(ASSET_DEFS).map(async ([key, def]) => {
     if (ART[key]) return; // the vector version wins
-    // the three big paintings (about 2 MB) load after the studio is up; a project that uses one waits for it (js/app.js boot)
-    if (LATE_ART.has(key) && !LATE_ART_LOADING[key]) { LATE_ART_LOADING[key] = assetDef(key, def, lib).then(() => document.dispatchEvent(new CustomEvent('art-loaded', { detail: key }))).catch(e => console.warn('art', key, e)); return; }
+    if (LATE_ART.has(key)) return; // the big paintings load on their own (ensureArt)
     return assetDef(key, def, lib);
   }));
+  document.dispatchEvent(new CustomEvent('art-loaded', { detail: 'library' }));
+  })().catch(e => console.warn('art library', e));
 }
 const LATE_ART = new Set(['bouquet', 'painting-1', 'painting-2']), LATE_ART_LOADING = {};
 async function assetDef(key, def, lib) {
@@ -213,6 +231,7 @@ const FONTS = {
   feltpen:        { css: px => `400 ${px}px Kalam, cursive`, label: 'Felt Pen' },
 };
 async function loadFonts() {
+  if (window.GF_READY) await window.GF_READY; // the stylesheet loads without blocking the page; its faces must be known first
   await Promise.all(Object.values(FONTS).map(f => document.fonts.load(f.css(40), 'Aa')));
   await document.fonts.ready;
 }

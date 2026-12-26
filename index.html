@@ -25,7 +25,10 @@
 <meta name="apple-mobile-web-app-title" content="Letterstage">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&family=Homemade+Apple&family=La+Belle+Aurore&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Nothing+You+Could+Do&family=Dancing+Script:wght@500&family=Sacramento&family=Kalam&family=Give+You+Glory&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>window.GF_READY = new Promise(function (r) { window.GF_DONE = r; setTimeout(r, 10000); });</script>
+<!-- the fonts no longer hold up the first screen: the stylesheet loads alongside and the text swaps in (Dec 2026) -->
+<link id="gfonts" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&family=Homemade+Apple&family=La+Belle+Aurore&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Nothing+You+Could+Do&family=Dancing+Script:wght@500&family=Sacramento&family=Kalam&family=Give+You+Glory&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'; GF_DONE();" onerror="GF_DONE();">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Young+Serif&family=Grape+Nuts&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display&family=Bodoni+Moda:ital,wght@1,500&family=Fraunces:ital,wght@1,400&family=Italiana&family=Great+Vibes&family=Josefin+Sans:wght@400&family=Gochi+Hand&family=Homemade+Apple&family=La+Belle+Aurore&family=Mrs+Saint+Delafield&family=Reenie+Beanie&family=Nothing+You+Could+Do&family=Dancing+Script:wght@500&family=Sacramento&family=Kalam&family=Give+You+Glory&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="preload" as="image" href="assets/wordmark-mask.png">
 <style>
   /* Layout: app shell — slim brand header; each view is its own screen (dashboard grid, project folder, template wall, three-column editor).
@@ -672,6 +675,8 @@
   .side-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 14px; font-size: 13px; }
   .side-links a { color: var(--muted); text-decoration: none; } .side-links a:hover { color: var(--cobalt); text-decoration: underline; }
   .beta-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; background: #FFF6DF; border: 1px solid #f0cf74; border-radius: 14px; padding: 10px 14px; margin: 0 0 18px; font-size: 14px; color: var(--ink); }
+  /* a picture waiting to be drawn (js/app.js lazyImg): a soft paper tint holds its place */
+  img.drawing { background: rgba(24,61,164,.06); border-radius: 8px; }
   /* finished example suites, first thing on the phone home page (Dec 2026 audit) */
   .ex-strip { display: none; }
   @media (max-width: 760px) {
@@ -1459,7 +1464,7 @@
 window.LS_DRAWN = new Promise(function (written) {
   var box = document.getElementById('boot'), c = document.getElementById('boot-write'), ctx = c.getContext && c.getContext('2d');
   var W = 1480, H = 497, END = 1897, FADE = 220, finished = false;
-  var ended = false, HOLD = 1000; // after the last stroke, letterstage.com fades in and the wordmark rests a moment
+  var ended = false, HOLD = 300; // after the last stroke, letterstage.com fades in and the wordmark rests a moment
   // the app waits for this before it fades in
   var done = function (now) { if (ended) return; ended = true; box.classList.add('written'); setTimeout(function () { box.classList.add('slow'); }, 2600); if (now === true) written(); else setTimeout(written, HOLD); };
   box.addEventListener('click', function () { if (ended) written(); else { finished = true; if (img.complete && img.naturalWidth) { size(); draw(Infinity); } done(true); } }); // tap to skip
@@ -1574,7 +1579,7 @@ window.LS_DRAWN = new Promise(function (written) {
     </div>
     <div class="grid" id="projects"></div>
     <div class="empty" id="projects-empty" hidden><p>No projects yet. A project holds every piece for one occasion.</p><button class="btn" id="new-btn-2" type="button">Start your first project</button></div>
-    <img class="corner corner-bluebells" src="assets/studio/corner-bluebells.webp" alt="" aria-hidden="true">
+    <img class="corner corner-bluebells" src="assets/studio/corner-bluebells.webp" alt="" aria-hidden="true" loading="lazy">
   </main>
 
   <!-- Ooh Butter! : the recipe book's table settings (linked from the book's QR code: #ooh-butter) -->
@@ -1705,10 +1710,11 @@ window.LS_DRAWN = new Promise(function (written) {
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<!-- three.js loads after the studio is up, when the 3D views need it (js/stage.js) -->
 <!-- the PDF maker downloads alongside the studio instead of holding it up; downloads wait for it (js/app.js downloadRunner) -->
-<script>window.PDF_READY = new Promise(function (done) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.async = true; s.onload = s.onerror = done; document.head.appendChild(s); });</script>
+<script>/* jsPDF (about 110 KB) downloads when a file is made, or quietly once the studio is up */
+window.loadPdf = function () { return window.PDF_PROMISE || (window.PDF_PROMISE = new Promise(function (done) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.async = true; s.onload = s.onerror = done; document.head.appendChild(s); })); };
+Object.defineProperty(window, 'PDF_READY', { get: function () { return window.loadPdf(); } });</script>
 <script src="js/formats.js"></script>
 <script src="js/templates.js"></script>
 <script src="js/oohbutter.js"></script>

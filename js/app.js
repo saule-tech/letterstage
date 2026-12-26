@@ -58,6 +58,27 @@ function pieceThumb(piece, px = 240) {
 }
 
 const sideCache = new Map();
+
+// Pictures on the studio home are drawn once the fonts and art they use are in (Dec 2026), top of the page first and one
+// at a time, so the page shows and scrolls at once. Drawing them before would mean drawing them twice.
+const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+let drawReady = false, drawReadyDone = null, drawing = false;
+const DRAW_READY = new Promise(r => { drawReadyDone = r; }), drawQueue = [], lazyPending = [];
+function pumpDraws() {
+  if (drawing) return; drawing = true;
+  const step = () => { const job = drawQueue.shift(); if (!job) { drawing = false; return; } try { job(); } catch (e) { console.warn(e); } setTimeout(step, 0); };
+  step();
+}
+// make() draws the picture; needs() returns a promise for the fonts and art it uses, which load first
+function lazyImg(attrs, make, needs) {
+  if (drawReady && !needs) return el('img', { ...attrs, src: make() });
+  const im = el('img', { ...attrs, src: BLANK_IMG }); im.classList.add('drawing');
+  const job = () => { if (im.isConnected) { im.src = make(); im.classList.remove('drawing'); } };
+  if (needs) lazyPending.push(Promise.resolve().then(needs).catch(() => { }).then(() => { drawQueue.push(job); pumpDraws(); }));
+  else { drawQueue.push(job); DRAW_READY.then(pumpDraws); }
+  return im;
+}
+const projectNeeds = p => () => Promise.all(p.pieces.filter(pc => pc.design).map(pc => ensureDesign(pc.design)));
 function sideURLs(f, design, key) {
   if (key && sideCache.has(key)) return sideCache.get(key);
   const s = Math.min(3, 520 / geom(f).W);
@@ -318,7 +339,7 @@ function exampleStrip() {
   box.innerHTML = ''; box.hidden = !!App.filter || !ex.length || !isPhone();
   if (box.hidden) return;
   box.append(el('h2', { text: 'Start from a finished suite' }), el('div', { class: 'ex-row' }, ex.map(p => el('button', { type: 'button', class: 'ex-card', 'aria-label': `Open the example ${p.name}`, onclick: () => { track('example_opened', { from: 'phone strip' }); openProject(p); } }, [
-    el('img', { src: flatLay(p, 360, 220), alt: '' }), el('span', {}, [el('b', { text: p.name }), el('small', { text: `${p.pieces.length} pieces` })])]))));
+    lazyImg({ alt: '' }, () => flatLay(p, 520, 390), projectNeeds(p)), el('span', {}, [el('b', { text: p.name }), el('small', { text: `${p.pieces.length} pieces` })])]))));
 }
 
 function renderHome() {
@@ -331,7 +352,7 @@ function renderHome() {
     const lead = top.pieces.find(x => x.design);
     cont.append(el('div', { class: 'c-txt' }, [el('em', { text: top.example ? 'Start from an example' : 'Continue designing' }), el('h2', { text: top.name }), el('small', { text: meta(top) }), el('span', { class: 'link-arrow', text: 'Open project  →' })]),
       el('div', { class: 'c-art' }, [el('img', { class: 'h-bells', src: 'assets/studio/hero-bluebells.webp', alt: '' }), el('img', { class: 'h-env', src: 'assets/studio/hero-butterfly.webp', alt: '' }),
-        lead ? el('img', { class: 'h-proj', src: pieceThumb(lead, 220), alt: `${top.name}: ${lead.name}` }) : null]));
+        lead ? lazyImg({ class: 'h-proj', alt: `${top.name}: ${lead.name}` }, () => pieceThumb(lead, 220), () => ensureDesign(lead.design)) : null]));
   }
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
   for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), NEW_NOW.has(c.id) ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
@@ -396,7 +417,7 @@ function projectCard(p) {
   };
   return el('article', { class: 'proj', tabindex: 0, onclick: () => openProject(p), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openProject(p); } }, [heart,
     el('div', { class: 'sc-y' }, [el('div', { class: 'sc-x' }, [
-      el('div', { class: 'proj-art' }, p.pieces.some(x => x.design) ? [el('img', { src: flatLay(p, 520, 390), alt: '' })] : [el('span', { class: 'proj-empty', text: 'No pieces yet' })]),
+      el('div', { class: 'proj-art' }, p.pieces.some(x => x.design) ? [lazyImg({ alt: '' }, () => flatLay(p, 520, 390), projectNeeds(p))] : [el('span', { class: 'proj-empty', text: 'No pieces yet' })]),
       el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null, p.shared ? el('i', { class: 'pill sh-pill', text: 'Shared' }) : null]), el('small', { text: meta(p) })]), p.shared ? Share.avatars(p) : null, dots]),
     ])])]);
 }
@@ -719,7 +740,12 @@ function editText() {
 
 function setMode(m) {
   // no 3D in this browser: stay on the flat view and say why (the phone preview for digital pieces still works)
-  if (m === '3d' && !Stage.ready && !F().digital) { toast('3D view isn’t available in this browser. Everything else works.'); m = 'flat'; }
+  if (m === '3d' && !Stage.ready && !F().digital) {
+    // three.js may still be on its way: 3D opens once it arrives
+    toast('Getting the 3D view ready…');
+    Stage.load().then(ok => { if (!ok) toast('3D view isn’t available in this browser. Everything else works.'); else if (App.view === 'editor' && App.mode !== '3d') setMode('3d'); });
+    m = 'flat';
+  }
   if (m === '3d' && App.mode !== '3d' && App.view === 'editor') trackEd('view_3d_opened', {});
   App.mode = m;
   $$('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
@@ -2195,7 +2221,7 @@ async function openSuite() {
   const p = App.project, list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital);
   if (isPhone()) closeSheets();
   if (!list.length) { toast('Design a piece first to see it in 3D'); return; }
-  if (!Stage.ready) { toast('3D view isn’t available in this browser. Everything else works.'); return; }
+  if (!Stage.ready) { toast('Getting the 3D view ready…'); if (!(await Stage.load())) { toast('3D view isn’t available in this browser. Everything else works.'); return; } }
   await loadUploads(p);
   show('suite');
   $('#suite-name').textContent = p.name;
@@ -2236,7 +2262,10 @@ const iconTrash = () => svgIcon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0
    ====================================================================== */
 async function boot() {
   Stage.init($('#stage'));
-  await Promise.all([Store.init(), loadFonts(), loadArt()]);
+  // only what the first screen needs holds it up (Dec 2026): saved projects, the art list and the studio's own two fonts,
+  // and those fonts for 1.5 s at most. Canvas fonts, the illustration library, project art, 3D and PDF follow (lateLoad).
+  const uiFonts = () => Promise.race([(window.GF_READY || Promise.resolve()).then(() => Promise.all(['400 16px Inter', '500 16px Inter', '400 40px "EB Garamond"'].map(f => document.fonts.load(f)))), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
+  await Promise.all([Store.init(), uiFonts(), loadArt()]);
   App.projects = await Store.list();
   await Share.init(); App.projects.push(...await Share.projects());
   App.projects.forEach(registerLooks);
@@ -2252,19 +2281,20 @@ async function boot() {
   }
   // painted art used by saved projects and by the templates loads before anything is drawn
   const styleArt = Object.values(STYLES).filter(st => st.brand !== 'oohbutter').flatMap(st => [st.art, st.small, st.full, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])]).filter(Boolean);
-  // the studio home only needs the art of the projects on it; the art for every look (several MB) follows once the page is up
-  await Promise.all(App.projects.flatMap(p => p.pieces.map(pc => ensureDesignArt(pc.design))));
-  await Promise.all([...new Set(App.projects.flatMap(p => p.pieces.flatMap(pc => designArt(pc.design))))].map(k => LATE_ART_LOADING[k]).filter(Boolean));
   App.lookArt = null;
   const lookArt = () => App.lookArt ||= Promise.all(styleArt.map(ensureArt));
   App.needLookArt = lookArt;
   let newRedraw = 0;
   document.addEventListener('art-loaded', e => {
     delete artThumbs[e.detail]; if (App.view === 'editor') { changed(); refreshStripSoon(); }
+    // a picture drawn before its art arrived (an editor opened early) is drawn again next time
+    if (e.detail === 'library' || homeArt().has(e.detail)) { thumbCache.clear(); layCache.clear(); sideCache.clear(); }
     // theme pictures drawn before their art arrived get redrawn once it is in
     if (App.view === 'new') { clearTimeout(newRedraw); newRedraw = setTimeout(() => { const y = scrollY; renderNew(); scrollTo(0, y); }, 250); }
   });
   initEditor(); buildSidebar();
+  // three.js arrived after the editor opened: give the 3D view the piece on screen
+  document.addEventListener('stage-ready', () => { if (App.view === 'editor' && App.piece) { Stage.attach($('#stage')); rebuildGeometry(false); } });
 
   // wiring
   $('#home-link').onclick = e => { e.preventDefault(); goHome(); };
@@ -2321,10 +2351,27 @@ async function boot() {
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   renderHome();
   await window.LS_DRAWN; // let the wordmark finish writing
-  document.body.classList.add('ready'); setTimeout(lookArt, 1200);
+  document.body.classList.add('ready'); lateLoad(lookArt);
   route();
   window.addEventListener('hashchange', route);
   if (!location.hash) maybeWelcome();
+}
+
+/* ---------- after the first screen: the rest, most needed first (Dec 2026) ---------- */
+// art used by the projects on the studio home
+const homeArt = () => new Set(App.projects.flatMap(p => p.pieces.flatMap(pc => designArt(pc.design))));
+async function lateLoad(lookArt) {
+  // 1. what the pictures on screen need: the fonts drawn on cards, the illustration library and the projects' art
+  // (the pictures on the home page load just their own fonts and art: see lazyImg)
+  await Promise.allSettled(lazyPending); // the pictures on screen get the connection to themselves first
+  await Promise.all([loadFonts().catch(() => { }), loadLibraryArt(), ...[...homeArt()].map(k => ensureArt(k))]);
+  drawReady = true; drawReadyDone();
+  if (App.view === 'editor') { changed(); refreshStripSoon(); }
+  // 2. 3D, then the PDF maker, then the art for every theme (several MB, for the New project screen)
+  const idle = () => new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 1500 }));
+  await idle(); await Stage.load();
+  await idle(); await window.loadPdf();
+  await idle(); lookArt();
 }
 
 /* ---------- first visit: a warm hello and two ways in ---------- */
