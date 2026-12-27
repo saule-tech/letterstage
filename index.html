@@ -744,6 +744,13 @@
   .proj:hover .proj-art img { transform: scale(1.03); }
   .proj-meta h3 { font: 400 20px/1.15 var(--title); }
   .no-match { color: var(--muted); padding: 20px 0; }
+  .lm-ready { margin: 12px 0 4px; } .lm-ready h5 { margin: 0 0 6px; font-size: 13px; } .lm-ready-tpl { width: 132px; }
+  /* search on the home page also finds themes and ready-made sets (Easter, Dec 2026) */
+  .search-ideas { margin: 4px 0 22px; } .search-ideas .si-h { font: 600 15px/1.3 var(--sans, inherit); margin: 0 0 10px; color: var(--ink); }
+  .si-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; }
+  .si-row > * { flex: 0 0 170px; scroll-snap-align: start; } .si-row .theme small, .si-row .coll small { color: var(--muted); font-size: 13px; }
+  .si-row .theme .stand { height: 140px; } .si-row .theme .stand .t1 { height: 124px; }
+  @media (max-width: 760px) { .si-row > * { flex-basis: 150px; } }
 
   /* new project */
   .link.back { color: var(--cobalt); font-weight: 500; padding: 6px 0; }

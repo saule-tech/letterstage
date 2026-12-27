@@ -149,6 +149,69 @@
   add('q-tulips', 'Cut-out tulips', 'Sky & garden', '72 46 262 312', s('M140 160C142 220 168 280 196 344M204 140V344M270 166C264 226 236 284 212 344', K.olive, 9) + p('M192 320C140 310 106 270 100 230C148 240 182 274 196 320ZM216 320C268 306 300 270 308 226C260 238 224 274 212 320Z', K.leaf) + [[136, 124, K.coral, '#B23A26'], [204, 98, K.pink, K.coral], [272, 128, K.gold, '#B4621F']].map(([x, y, a, b]) => p(`M${x - 34} ${y - 34}Q${x - 18} ${y - 14} ${x - 14} ${y - 38}Q${x} ${y - 18} ${x + 14} ${y - 38}Q${x + 18} ${y - 14} ${x + 34} ${y - 34}C${x + 40} ${y + 18} ${x + 22} ${y + 42} ${x} ${y + 42}C${x - 22} ${y + 42} ${x - 40} ${y + 18} ${x - 34} ${y - 34}Z`, a) + s(`M${x} ${y - 6}V${y + 26}M${x - 14} ${y + 2}Q${x - 12} ${y + 18} ${x - 5} ${y + 26}M${x + 14} ${y + 2}Q${x + 12} ${y + 18} ${x + 5} ${y + 26}`, b, 4)).join(''));
   add('q-daisy', 'Big daisy', 'Sky & garden', '52 52 296 296', Array.from({ length: 11 }, (_, i) => e(200, 118, 28, 58, K.cream, 0).replace('/>', ` transform="rotate(${i * 360 / 11} 200 200)"/>`)).join('') + c(200, 200, 48, K.gold) + [[184, 188], [206, 182], [220, 200], [208, 220], [186, 214], [200, 202]].map(([x, y]) => c(x, y, 5, '#B4621F')).join(''));
 
+  /* ---------- Easter & spring (Dec 2026): a bunny, painted eggs, a chick and daffodils, in the same cut paper ---------- */
+  // a painted egg: shell colour, then bands clipped to the shell so nothing spills over the edge
+  const zig = (x0, x1, y, a, n) => { let d = `M${x0} ${y}`; const w = (x1 - x0) / n; for (let i = 0; i < n; i++) d += `L${(x0 + w * (i + 0.5)).toFixed(1)} ${y + (i % 2 ? a : -a)}L${(x0 + w * (i + 1)).toFixed(1)} ${y}`; return d; };
+  let eggN = 0;
+  const egg = (x, y, rx, ry, shell, look, rot = 0) => {
+    const id = 'qegg' + eggN++, d = `M${x} ${y - ry}C${x + rx * 0.82} ${y - ry} ${x + rx} ${y - ry * 0.05} ${x + rx} ${y + ry * 0.3}C${x + rx} ${y + ry * 0.78} ${x + rx * 0.55} ${y + ry} ${x} ${y + ry}C${x - rx * 0.55} ${y + ry} ${x - rx} ${y + ry * 0.78} ${x - rx} ${y + ry * 0.3}C${x - rx} ${y - ry * 0.05} ${x - rx * 0.82} ${y - ry} ${x} ${y - ry}Z`;
+    const [a, b, k] = look, L = x - rx - 4, R = x + rx + 4;
+    const bands = k === 'zig' ? s(zig(L, R, y + ry * 0.05, ry * 0.12, 6), a, ry * 0.16) + s(zig(L, R, y + ry * 0.5, ry * 0.1, 6), b, ry * 0.12)
+      : k === 'dots' ? [[-0.45, -0.3], [0.1, -0.45], [0.5, -0.1], [-0.2, 0.15], [0.35, 0.45], [-0.55, 0.5], [0.05, 0.72]].map(([u, v], i) => c(x + u * rx, y + v * ry, rx * 0.15, i % 2 ? b : a)).join('')
+      : k === 'stripes' ? s(`M${L} ${y - ry * 0.2}H${R}`, a, ry * 0.16) + s(`M${L} ${y + ry * 0.18}H${R}`, b, ry * 0.1) + s(`M${L} ${y + ry * 0.52}H${R}`, a, ry * 0.16)
+      : s(`M${L} ${y + ry * 0.12}H${R}`, a, ry * 0.26) + [-0.5, -0.16, 0.18, 0.52].map(u => c(x + u * rx, y + ry * 0.12, rx * 0.09, b)).join('') + s(zig(L, R, y - ry * 0.42, ry * 0.08, 5), b, ry * 0.07);
+    return `<g${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}><clipPath id="${id}"><path d="${d}"/></clipPath>${p(d, shell)}<g clip-path="url(#${id})">${bands}</g></g>`;
+  };
+  add('q-bunny', 'Bunny with a painted egg', 'Easter & spring', '70 20 252 338',
+    e(150, 92, 22, 64, K.sky, -12) + e(222, 90, 22, 64, K.sky, 13) + e(151, 98, 10, 46, K.pink, -12) + e(221, 96, 10, 46, K.pink, 13)
+    + c(258, 300, 22, K.blush) + c(252, 294, 9, '#fff')
+    + p('M120 330C104 284 112 224 186 214C260 224 268 284 252 330C240 350 132 350 120 330Z', K.sky)
+    + e(144, 338, 32, 15, K.sky) + e(228, 338, 32, 15, K.sky) + c(144, 340, 7, K.pink) + c(228, 340, 7, K.pink) + s('M128 334L130 342M160 334L158 342M212 334L214 342M244 334L242 342', '#7F97D4', 3)
+    + p('M124 166C124 122 152 104 186 104C220 104 248 122 248 166C248 206 222 226 186 226C150 226 124 206 124 166Z', K.sky)
+    + eye(164, 160, 7) + eye(208, 160, 7) + c(148, 184, 11, K.pink) + c(224, 184, 11, K.pink)
+    + p('M178 176H194L186 186Z', K.coral) + s('M186 186V194M186 194Q178 202 170 196M186 194Q194 202 202 196', K.ink, 3.4)
+    + s('M168 184L136 178M168 190L138 196M204 184L236 178M204 190L234 196', K.cobalt, 2.4)
+    + bow(186, 222, 0.5, K.coral, '#B23A26')
+    + egg(186, 286, 42, 52, K.butter, [K.coral, K.cobalt, 'zig'], -6)
+    + e(146, 278, 17, 13, K.sky, 30) + e(226, 278, 17, 13, K.sky, -30) + s('M140 272L146 284M226 284L232 272', '#7F97D4', 2.6));
+  add('q-eggbasket', 'Basket of painted eggs', 'Easter & spring', '40 40 320 300',
+    s('M92 196C92 70 308 70 308 196', '#B4621F', 14) + s('M92 196C92 82 308 82 308 196', K.gold, 6)
+    + egg(136, 154, 34, 44, K.cobalt, [K.butter, K.pink, 'dots'], -14) + egg(268, 152, 34, 44, K.pink, [K.cobalt, K.cream, 'stripes'], 12)
+    + egg(204, 136, 38, 50, K.coral, [K.butter, K.cream, 'zig'], 2) + egg(166, 176, 28, 36, K.butter, [K.coral, K.cobalt, 'band'], -4) + egg(240, 178, 28, 36, K.mint, [K.cobalt, K.coral, 'zig'], 8)
+    + s('M90 206L100 186M118 208L114 184M286 206L298 184M306 208L314 190M150 210L156 192M250 210L244 190', K.leaf, 6)
+    + p('M70 202H330L304 324C302 334 294 338 284 338H116C106 338 98 334 96 324Z', K.gold)
+    + s('M84 236H316M90 268H310M96 298H304', '#B4621F', 7) + s('M120 206L126 336M160 206L162 338M200 206V338M240 206L238 338M280 206L274 336', '#D98C25', 6)
+    + p('M62 196H338V218H62Z', '#B4621F') + s('M70 207H330', K.gold, 4));
+  add('q-egg', 'Painted egg', 'Easter & spring', '118 70 164 260',
+    egg(200, 200, 70, 92, K.cobalt, [K.butter, K.coral, 'zig']) + [168, 189, 211, 232].map((x, i) => c(x, 146 + (i % 3 ? -3 : 3), 6, i % 2 ? K.pink : K.cream)).join(''));
+  add('q-chick', 'Chick in an eggshell', 'Easter & spring', '72 36 256 318',
+    c(200, 196, 70, K.butter) + p('M176 136C170 110 186 98 196 116C198 98 214 94 214 116C228 104 236 120 222 134Z', K.gold)
+    + e(132, 214, 26, 14, K.gold, -30) + e(268, 214, 26, 14, K.gold, 30)
+    + eye(176, 186, 7) + eye(224, 186, 7) + c(160, 210, 10, K.pink) + c(240, 210, 10, K.pink)
+    + p('M188 204L212 204L200 222Z', K.coral) + p('M190 212L210 212L200 226Z', '#B23A26')
+    + p(`M104 236${zig(104, 296, 236, 14, 8).slice(`M104 236`.length)}C300 304 260 340 200 340C140 340 100 304 104 236Z`, K.sky)
+    + s(zig(108, 292, 286, 7, 10), K.cream, 7) + c(150, 312, 6, K.coral) + c(200, 318, 6, K.cobalt) + c(250, 312, 6, K.coral)
+    + `<g transform="translate(-6 58) rotate(-22 228 82)">${p(`M176 92C178 56 204 40 228 40C252 40 278 56 280 92${zig(176, 280, 92, 9, 6).replace(/^M176 92/, '').split('L').reverse().map((q, i) => (i ? 'L' : 'L') + q).join('')}Z`.replace(/LL/g, 'L'), K.sky)}</g>`);
+  add('q-daffodils', 'Daffodils in a jug', 'Easter & spring', '56 30 288 330',
+    s('M150 140C160 190 176 220 190 252M204 110V252M262 150C246 196 228 222 214 252M118 196C140 220 164 238 186 254', K.olive, 8)
+    + p('M196 250C170 200 170 150 186 120C196 170 204 206 204 250ZM212 250C236 210 254 176 286 168C266 206 240 232 216 252Z', K.leaf)
+    + [[146, 128, 1], [204, 92, 1.12], [266, 140, 0.96], [114, 186, 0.8]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})">${[0, 60, 120, 180, 240, 300].map(a => e(0, -24, 14, 24, K.butter).replace('/>', ` transform="rotate(${a})"/>`)).join('')}${c(0, 0, 17, K.gold)}${c(0, 0, 10, '#D9771F')}${s('M-12 -6Q0 -12 12 -6', K.coral, 3)}</g>`).join('')
+    + p('M130 250H270C276 250 280 256 278 262L262 336C260 346 252 352 242 352H158C148 352 140 346 138 336L122 262C120 256 124 250 130 250Z', K.cobalt)
+    + s('M270 268C306 266 312 312 268 318', K.cobalt, 14) + p('M124 250H276V266H124Z', '#1B3487')
+    + [[156, 290], [200, 284], [244, 290], [176, 322], [224, 322]].map(([x, y]) => c(x, y, 8, K.cream)).join('') + s('M140 304Q200 312 260 304', K.butter, 5));
+
+  // extra search words, so "rabbit", "eggs" or "spring" finds these in Graphics and in Describe your theme
+  Object.entries({
+    'q-bunny': 'bunny bunnies rabbit rabbits easter egg eggs spring hare',
+    'q-eggbasket': 'easter eggs egg hunt basket spring painted',
+    'q-egg': 'easter egg eggs spring painted',
+    'q-chick': 'easter chick chicks chicken egg eggs spring hatch baby',
+    'q-daffodils': 'daffodil daffodils spring flowers flower easter jug vase yellow',
+    'q-hare': 'rabbit bunny easter spring',
+    'q-tulips': 'spring flowers flower tulip easter',
+    'q-daisy': 'spring flower daisies',
+  }).forEach(([k, w]) => { if (VECTOR_ART[k]) VECTOR_ART[k].words = w; });
+
   /* ---------- loose shapes ---------- */
   add('q-ribbonframe', 'Ribbon frame', 'Shapes & ribbons', '34 6 336 500', s('M202 98C150 52 96 22 92 66C88 104 152 112 202 98C254 52 308 22 312 66C316 104 252 112 202 98M202 98C168 60 120 60 122 78C126 96 170 100 202 98C236 60 284 60 282 78C278 96 234 100 202 98', K.sky, 10) + s('M200 100C130 130 60 146 54 250C48 372 90 480 202 492C314 480 356 372 350 250C344 146 274 130 204 100', K.sky, 12) + s('M196 102C136 146 74 160 66 254C62 366 106 466 202 478C298 466 342 366 338 254C330 160 268 146 208 102', K.sky, 7) + c(202, 99, 12, K.cobalt) + s('M196 106C186 130 166 138 150 134M210 106C220 130 240 138 256 132', K.sky, 9));
   add('q-checkheart', 'Checked heart', 'Shapes & ribbons', '62 72 278 262', `<clipPath id="qch"><path d="M200 322C120 264 78 214 78 160C78 110 138 72 200 132C262 72 322 110 322 160C322 214 280 264 200 322Z"/></clipPath>` + p('M200 322C120 264 78 214 78 160C78 110 138 72 200 132C262 72 322 110 322 160C322 214 280 264 200 322Z', K.cream) + `<g clip-path="url(#qch)">${Array.from({ length: 81 }, (_, i) => [i % 9, Math.floor(i / 9)]).filter(([x, y]) => (x + y) % 2).map(([x, y]) => `<rect x="${70 + x * 29}" y="${72 + y * 29}" width="29" height="29" fill="${K.coral}"/>`).join('')}</g>`);

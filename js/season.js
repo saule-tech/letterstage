@@ -10,8 +10,7 @@ const Season = (() => {
       ['Pancake Tuesday', 'Lemon, sugar, and a race for the last one.', 'w-longdog', ['invite', 'menu', 'recipe', 'placecard'], '#F9DC8B']],
     [['The first warm Saturday', 'Windows open, radio on. Invite people before everyone’s weekends fill up.', 'w-sunrise', ['invite', 'menu', 'placecard', 'tag'], '#C9B6EC'],
       ['Seeds to swap', 'Saved in jam jars last autumn, posted to a friend with a garden.', 'w-cutouts', ['seedpacket', 'sticker', 'postcard', 'envelope'], '#EFA52F']],
-    [['The egg hunt edit', 'Clues under the flowerpots, and one egg nobody finds until June.', 'w-parade', ['invite', 'tag', 'bagtopper', 'placecard'], '#A9BCEB'],
-      ['Rainy day post', 'For the afternoons when the garden has to wait.', 'w-snail', ['letter', 'envelope', 'postcard', 'stampsticker'], '#E2543A']],
+    [['Rainy day post', 'For the afternoons when the garden has to wait.', 'w-snail', ['letter', 'envelope', 'postcard', 'stampsticker'], '#E2543A']],
     [['Breakfast for Mum', 'A wobbly tray, cold toast, and a card she’ll keep in a drawer for thirty years.', 'w-ribbon', ['bifold', 'menu', 'tag', 'envelope'], '#59612B', 'for you, Mum'],
       ['The street party', 'Trestle tables and someone’s uncle on the barbecue.', 'w-sunrise', ['invite', 'menu', 'nametag', 'tablenumber'], '#C9B6EC']],
     [['The long table', 'Candles in bottles, bare feet on the grass, nobody in a hurry to go home.', 'tomato', ['invite', 'menu', 'placecard', 'tablenumber'], '#B8331F'],
@@ -33,7 +32,12 @@ const Season = (() => {
   const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const artURL = k => 'data:image/svg+xml,' + encodeURIComponent(VECTOR_ART[k]?.svg || '');
   const art = (k, cls = '') => el('img', { class: cls, src: artURL(k), alt: '', draggable: 'false' });
-  const editions = (m = new Date().getMonth()) => MONTHS[m].map(([title, story, style, formats, ground, greet]) => ({ title, story, style, formats: formats.filter(id => FORMAT[id]), ground, greet }));
+  // Easter moves (22 March to 25 April), so its edition comes first in the five weeks before it, whichever month that is
+  const EASTER = ['The egg hunt edit', 'Clues under the flowerpots, and one egg nobody finds until June.', 'w-easter', ['invite', 'tag', 'bagtopper', 'placecard'], '#A9BCEB', 'happy easter'];
+  const easterDay = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
+  const nearEaster = (now = new Date()) => { const days = (easterDay(now.getFullYear()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5; return days >= 0 && days <= 35; };
+  const monthList = m => m === new Date().getMonth() && nearEaster() ? [EASTER, ...MONTHS[m].slice(0, 2)] : MONTHS[m];
+  const editions = (m = new Date().getMonth()) => monthList(m).map(([title, story, style, formats, ground, greet]) => ({ title, story, style, formats: formats.filter(id => FORMAT[id]), ground, greet }));
   const thumbs = new Map();
   const designs = new Map(), designOf = (id, style, greet) => { const k = [id, style, greet].join(); if (!designs.has(k)) designs.set(k, buildDesign(FORMAT[id], style, greet ? { greet } : null)); return designs.get(k); };
   function piece(id, style, greet, px) {

@@ -370,10 +370,35 @@ function renderProjectGrid() {
   const mine = list.filter(p => !p.example).length, ex = list.length - mine;
   h.append(F_ ? Colls.name(F_) || 'Projects' : 'Your projects', ' ', el('small', { text: `(${mine})` + (ex && !F_ ? ` · ${ex} example${ex === 1 ? '' : 's'}` : '') }), F_ ? el('button', { type: 'button', class: 'link clear', onclick: () => setFilter(null), text: 'Show all' }) : '');
   const grid = $('#projects'); grid.innerHTML = '';
+  searchIdeas(q, grid);
   $('#projects-empty').hidden = App.projects.length > 0;
   if (App.projects.length && !q) grid.append(newTile());
   for (const p of list) grid.append(projectCard(p));
   if (App.projects.length && !list.length) grid.append(el('p', { class: 'no-match', text: q ? `No projects match “${q}”.` : F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
+}
+// Searching the studio also finds themes and ready-made sets: "bunny" or "eggs" brings up Easter.
+const searchHay = (...parts) => parts.filter(Boolean).join(' ').toLowerCase();
+function searchMatches(q) {
+  const words = q.split(/\s+/).filter(w => w.length > 1), hit = hay => words.length && words.every(w => hay.includes(w) || (w.length > 3 && w.endsWith('s') && hay.includes(w.slice(0, -1))));
+  if (q.length < 3) return { themes: [], sets: [] };
+  const themes = [...WORLD_ORDER, ...EARLIER_THEMES].filter(k => STYLES[k] && hit(searchHay(STYLES[k].name, STYLES[k].words))).slice(0, 4);
+  const sets = COLLECTIONS.filter(c => hit(searchHay(c.name, c.blurb, c.words))).slice(0, 3);
+  return { themes, sets };
+}
+function startThemed(key, set) {
+  openNew('new'); Object.assign(NP, { style: key, themed: true, step: 'pieces' });
+  if (set) { NP.set = set; NP.picked = [...set.formats]; NP.details = set.details ? { ...DETAILS_DEFAULT } : null; }
+  renderNew(); window.scrollTo(0, 0);
+}
+function searchIdeas(q, grid) {
+  let box = $('#search-ideas'); if (!box) { box = el('section', { id: 'search-ideas', class: 'search-ideas', 'aria-live': 'polite' }); grid.before(box); }
+  box.innerHTML = ''; const m = searchMatches(q); box.hidden = !m.themes.length && !m.sets.length; if (box.hidden) return;
+  box.append(el('h3', { class: 'si-h', text: `Themes and sets for “${q}”` }),
+    el('div', { class: 'si-row' }, [
+      ...m.themes.map(k => { const t = themeTile(k); t.classList.add('si-theme'); t.onclick = () => { track('search_theme', { theme: k }); startThemed(k); }; t.append(el('small', { text: 'Theme' })); return t; }),
+      ...m.sets.map(c => el('button', { type: 'button', class: 'coll si-set', onclick: () => { track('search_set', { set: c.id }); startThemed(c.style || 'garden', c); } }, [
+        el('div', { class: 'coll-art' }, c.formats.slice(0, 4).map(id => el('img', { src: thumbnail(FORMAT[id], buildDesign(FORMAT[id], c.style || 'garden'), 'outside', 90).toDataURL(), alt: '' }))),
+        el('b', { text: c.name }), el('small', { text: 'Ready-made set' })]))]));
 }
 function newTile() {
   const go = () => openNew('new', undefined, App.filter && App.filter !== 'fav' ? App.filter : null);
@@ -1323,7 +1348,7 @@ function artLibrary() {
   const order = ['Painted florals', 'Watercolour florals', 'Flowers in vases', 'Folk birds & hands', 'Painted fruit', 'Butterflies & bows', 'Folk frames', 'Line frames', 'Painted frames & papers', 'Painted holiday', 'Vintage stamps'];
   const rank = g => { const i = order.indexOf(g); return i < 0 ? order.length : i; };
   const painted = PAINTED.filter(a => ART[a.key]).sort((a, b) => rank(a.group) - rank(b.group));
-  if (typeof VECTOR_ART !== 'undefined') { const v = Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group })), ours = a => a.key.startsWith('q-'); return [...v.filter(ours), ...painted, ...v.filter(a => !ours(a))]; } // our own drawings first
+  if (typeof VECTOR_ART !== 'undefined') { const v = Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group, words: v.words ? `${v.label} ${v.group} ${v.words}`.toLowerCase() : undefined })), ours = a => a.key.startsWith('q-'); return [...v.filter(ours), ...painted, ...v.filter(a => !ours(a))]; } // our own drawings first
   if (typeof VECTOR_ART !== 'undefined') return Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }));
   return Object.entries(ASSET_DEFS).filter(([k]) => ART[k]).map(([k, d]) => ({ key: k, label: d.label, group: d.group }));
 }

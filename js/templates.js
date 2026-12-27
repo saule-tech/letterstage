@@ -384,7 +384,7 @@ const tallFit = (key, w, h) => { const a = ART[key]?.aspect; return a && a < 0.8
 const CARD_NOTES = {
   birthday: 'Another year of you,\nand aren’t we lucky.\nHave the loveliest day.', anniversary: 'Here’s to the two of you,\nand to all the years\nstill to come.',
   valentine: 'Of all the post today,\nI hope this one\nmakes you smile.', mother: 'For every small thing\nyou did that I only\nunderstand now.', father: 'For the lifts, the advice\nand the terrible jokes.\nThank you.',
-  'christmas|merry': 'Wishing you a warm house,\na full table and\nsomeone to share it with.', 'new year': 'May it bring good news,\ngood company and\nplenty of post.', halloween: 'Come as you are,\nor as something\nmuch stranger.',
+  'christmas|merry': 'Wishing you a warm house,\na full table and\nsomeone to share it with.', 'new year': 'May it bring good news,\ngood company and\nplenty of post.', halloween: 'Come as you are,\nor as something\nmuch stranger.', easter: 'Wishing you a sunny\nmorning and one egg\nnobody else finds.',
 };
 function buildDesign(f, styleKey, details) {
   const look = styleFor(f, styleKey), st = details?.greet && !look.blank ? { ...look, greet: details.greet } : look;
@@ -407,6 +407,8 @@ function buildDesign(f, styleKey, details) {
     const note = Object.entries(CARD_NOTES).find(([k]) => new RegExp(k, 'i').test(details.greet))?.[1];
     if (note) d.inside.items.forEach(it => { if (it.type === 'text' && it.text.startsWith('For a wonderful evening')) it.text = note; });
   }
+  // a seasonal look can word the sample invitation for its own day (Easter says egg hunt, not June's fortieth)
+  if (st.sample && !made) for (const side of ['outside', 'inside']) d[side].items.forEach(it => { if (it.type === 'text') it.text = st.sample.reduce((t, [a, b]) => t.split(a).join(b), it.text); });
   return d;
 }
 // Print type that reads at arm's length: small capitals labels ≥ 7 pt, body ≥ 10 pt (less only on tiny pieces),

@@ -256,6 +256,7 @@ const COLLECTIONS = [
   { id: 'wedding-suite', name: 'Wedding suite', blurb: 'Invitation, RSVP, details card and envelope', formats: ['invite', 'rsvp', 'details', 'envelope'], style: 'poppy' },
   { id: 'dinner-party', name: 'Dinner party', blurb: 'Invitation, menu, place card and table number', formats: ['invite', 'menu', 'placecard', 'tablenumber'], style: 'tomato' },
   { id: 'gift-set', name: 'Gift wrap set', blurb: 'Wrapping paper, ribbon, gift tag and sticker', formats: ['wrapping', 'ribbon', 'tag', 'sticker'], style: 'bauble' },
+  { id: 'easter', name: 'Easter egg hunt', blurb: 'Egg hunt invitation, Easter card, gift tag, treat bag topper and place card', formats: ['invite', 'bifold', 'tag', 'bagtopper', 'placecard'], style: 'w-easter', words: 'easter egg eggs hunt bunny bunnies rabbit rabbits chick spring daffodil basket april' },
   { id: 'year-planner', name: 'Year of planning', blurb: 'Monthly calendar, year at a glance, weekly planner and habit tracker', formats: ['cal-month', 'cal-year', 'planner-week', 'planner-habit'], style: 'garden' },
 ];
 

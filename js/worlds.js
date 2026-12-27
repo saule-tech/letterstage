@@ -29,6 +29,18 @@
         if (!k.dense) { k.pic('q-partyhat', 0.49, y - 0.5 * s * k.ar * 2.36, { w: 0.12, rot: -8 }); k.pic('q-burst', 0.1, 0.08, { w: 0.2 }); k.pic('q-daisy', 0.92, 0.1, { w: 0.2 }); }
         return { x: 0.12, y: k.dense ? 0.06 : 0.1, w: 0.76, h: k.dense ? 0.68 : 0.46, boost: 1.2 };
       } },
+    'w-easter': { name: 'Easter egg hunt', bg: K.cream, inBg: K.sky, inPattern: 'dots', ink: K.cobalt, inInk: K.cobalt, art: 'q-bunny', small: 'q-egg', accent: K.coral, title: 'fraunces', hand: 'grapenuts', greet: 'happy easter',
+      words: 'easter egg eggs egg hunt bunny bunnies rabbit rabbits hare bunny rabbit chick chicks spring daffodil daffodils basket april hop hunt pastel',
+      sample: [['in honour of June’s fortieth', 'for an egg hunt in the garden'], ['A garden supper for\nJune’s fortieth', 'An egg hunt in\nthe garden'], ['June’s fortieth', 'the egg hunt'], ['Saturday 14 June', 'Sunday 28 March'], ['SATURDAY 14 JUNE', 'SUNDAY 28 MARCH'], ['7 PM', '10 AM'], ['Rosemary focaccia', 'Easter treats'], ['baked this morning', 'left by the bunny'], ['Warm for 5 minutes at 180°C.', 'Found in the garden.'], ['Best eaten today.', 'Share them nicely.']],
+      story: ['q-bunny', 'q-eggbasket', 'q-chick', 'q-daffodils'],
+      compose(k) {
+        if (k.wide) { k.box(0.5, 0.96, 1.1, 0.12, K.mint); k.pic('q-eggbasket', 0.6, 0.74, { h: 0.4 }); k.pic('q-bunny', 0.85, 0.55, { h: 0.82, mw: 0.26 }); k.pic('q-egg', 0.42, 0.14, { h: 0.18, rot: 14 }); return { x: 0.07, y: 0.16, w: 0.4, h: 0.68, align: 'left' }; }
+        if (k.dense) { k.pic('q-egg', 0.88, 0.09, { w: 0.14, rot: 14 }); k.pic('q-bunny', 0.8, 0.86, { w: 0.3 }); return { x: 0.1, y: 0.07, w: 0.66, h: 0.74, align: 'left' }; }
+        k.box(0.5, 0.97, 1.1, 0.1, K.mint);
+        k.pic('q-egg', 0.12, 0.08, { w: 0.13, rot: -16 }); k.pic('q-egg', 0.9, 0.1, { w: 0.1, rot: 18 });
+        k.pic('q-daffodils', 0.18, 0.82, { w: 0.34 }); k.pic('q-chick', 0.88, 0.89, { w: 0.2 }); k.stand('q-bunny', 0.58, 0.95, 0.42);
+        return { x: 0.1, y: 0.16, w: 0.8, h: 0.42, boost: 1.2 };
+      } },
     'w-longdog': { name: 'A very long dog', bg: K.butter, inBg: K.cream, inPattern: 'check', ink: K.brown, inInk: K.brown, art: 'q-dachshund', small: 'q-teacup', accent: K.coral, title: 'youngserif',
       story: ['q-dachshund', 'q-teacup', 'q-sun', 'q-bigbow'],
       compose(k) {
@@ -211,7 +223,7 @@
     const seen = new Set(); side.items.forEach(it => { if (seen.has(it.slot)) it.slot = 'w' + n++; seen.add(it.slot); });
     return d;
   };
-  window.WORLD_ORDER = ['w-leopard', 'w-ribbon', 'w-birthday', 'w-fox', 'tomato', 'w-parade', 'w-cutouts', 'w-cat', 'w-merry', 'w-sardine', 'w-swan', 'w-rocket', 'w-longdog', 'w-snail', 'w-sunrise'];
+  window.WORLD_ORDER = ['w-leopard', 'w-ribbon', 'w-birthday', 'w-fox', 'tomato', 'w-parade', 'w-easter', 'w-cutouts', 'w-cat', 'w-merry', 'w-sardine', 'w-swan', 'w-rocket', 'w-longdog', 'w-snail', 'w-sunrise'];
   // chosen first; the earlier look-alike themes stay for projects that use them and sit behind one button
   const old = STYLE_ORDER.filter(k => !WORLD_ORDER.includes(k) && k !== 'blank');
   STYLE_ORDER.splice(0, STYLE_ORDER.length, ...WORLD_ORDER, ...old, 'blank');
