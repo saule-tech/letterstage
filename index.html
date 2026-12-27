@@ -1462,6 +1462,67 @@
     .ctx-bar .done { box-shadow: none !important; border-left: 1px solid var(--line); border-radius: 0; background: var(--panel) !important; }
   }
 
+
+  /* ===== Clubs and Important dates in the Playful Collector look (design for Jana, 27 Dec) ===== */
+  .life-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; border-radius: 26px; overflow: hidden; min-height: 250px; margin: 0 0 30px; }
+  .life-hero .lh-txt { padding: 30px 8px 30px 40px; display: grid; gap: 12px; justify-items: start; }
+  .life-hero h1 { margin: 0; font-size: clamp(42px, 5vw, 64px); line-height: 1; color: inherit; }
+  .life-hero p { margin: 0; font-size: 16px; line-height: 1.5; max-width: 44ch; }
+  .lh-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 4px; }
+  .lh-acts .link { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  .lh-pic { width: 100%; max-height: 240px; object-fit: contain; padding: 14px 22px 14px 0; }
+  .club-hero { background: #F9DC8B; color: #16307F; }
+  .dates-hero { background: #2443A8; color: #FFF6E4; }
+  .lh-next { display: grid; gap: 2px; } .lh-next small { font: 600 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+  .lh-next b { font: 400 clamp(26px, 3vw, 34px)/1.1 var(--title); } .lh-next span { font-size: 15px; opacity: .92; }
+  .btn.cream { background: #FFF6E4; color: #16307F; } .btn.cream:hover { background: #fff; }
+  .btn.ghost-cream { background: transparent; color: #FFF6E4; border: 1.5px solid rgba(255,246,228,.6); }
+  .oc-head { margin: 6px 0 14px; } .oc-swipe { display: none; color: var(--muted); font-size: 13px; }
+  .pc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .oc-card.pc { background: var(--ground); border: 0; border-radius: 24px; padding: 0; gap: 0; color: #16307F; overflow: hidden; transition: transform .18s; }
+  .oc-card.pc:hover { transform: translateY(-3px); }
+  .oc-card.pc.dark { color: #FFF6E4; }
+  .oc-card.pc .oc-top { margin: 0; background: transparent; padding: 22px 12px 4px; min-height: 172px; }
+  .oc-card.pc .oc-fan img { width: 104px; height: 120px; filter: drop-shadow(0 10px 12px rgba(20,20,40,.28)); }
+  .oc-pic { position: absolute; right: 10px; bottom: -6px; width: 88px; height: 80px; object-fit: contain; z-index: 2; }
+  .oc-body { display: grid; gap: 8px; padding: 6px 22px 20px; }
+  .oc-card.pc .oc-name { font-size: 28px; } .oc-card.pc .oc-line { font-size: 15px; line-height: 1.45; margin: 0; color: inherit; }
+  .oc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+  .oc-chips span { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.55); }
+  .oc-card.pc.dark .oc-chips span { background: rgba(255,246,228,.16); }
+  .oc-card.pc .club-acts .link { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+  .oc-card.pc.dark .btn { background: #FFF6E4; color: #16307F; }
+  .pc-empty { display: flex; align-items: center; gap: 16px; background: #FFF6E4; border: 1.5px dashed #E8CFA4; border-radius: 22px; padding: 14px 20px; }
+  .pc-empty b { font: 400 21px var(--title); color: #16307F; } .pc-empty p { margin: 2px 0 0; color: var(--muted); font-size: 14px; max-width: 52ch; }
+  .pc-empty > div { flex: 1; } .pe-pic { width: 86px; height: 70px; object-fit: contain; flex: none; }
+  .ask-box.pc-ask { position: relative; background: #59612B; color: #FFF6E4; border: 0; border-radius: 26px; padding: 30px 230px 30px 36px; overflow: hidden; max-width: none; }
+  .pc-ask .ask-h { color: #FFF6E4; } .pc-ask .life-lede { color: #FFF6E4; opacity: .9; margin: 0 0 16px; }
+  .pc-ask .ask-foot { justify-content: flex-start; } .pc-ask .btn { background: #FFF6E4; color: #16307F; text-decoration: none; }
+  .ask-pic { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); width: 170px; height: 150px; object-fit: contain; }
+  .date-row.pc-row { border-radius: 22px; gap: 18px; padding: 14px 18px 14px 14px; }
+  .date-stamp { position: relative; flex: none; width: 76px; height: 86px; display: grid; justify-items: center; align-content: end; padding-bottom: 8px; color: #16307F; background: var(--ground);
+    -webkit-mask: radial-gradient(circle 4px at 50% 0, #0000 98%, #000) 50% -4px / 12px 100% repeat-x, radial-gradient(circle 4px at 50% 100%, #0000 98%, #000) 50% 4px / 12px 100% repeat-x; mask-composite: intersect; -webkit-mask-composite: source-in; border-radius: 4px; }
+  .date-stamp b { font: 400 28px/1 var(--title); } .date-stamp small { font: 600 10px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+  .ds-pic { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 40px; height: 30px; object-fit: contain; }
+  .date-row.pc-row .date-stamp b { margin-top: 30px; }
+  .date-row.pc-row.due { box-shadow: inset 0 0 0 2px #E2543A; }
+  @media (max-width: 1000px) { .pc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .life-hero { grid-template-columns: minmax(0, 1fr) 118px; min-height: 0; border-radius: 22px; margin-bottom: 24px; }
+    .life-hero .lh-txt { padding: 22px 0 22px 20px; gap: 10px; } .life-hero h1 { font-size: 40px; } .life-hero p { font-size: 14.5px; }
+    .lh-pic { padding: 0 10px 0 0; max-height: 130px; align-self: start; margin-top: 18px; }
+    .lh-acts { grid-column: 1 / -1; } .lh-acts .btn { padding: 10px 16px; }
+    .lh-next b { font-size: 25px; } .lh-next span { font-size: 13.5px; }
+    .oc-swipe { display: inline; }
+    .pc-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 84%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+    .pc-grid::-webkit-scrollbar { display: none; } .oc-card.pc { scroll-snap-align: start; }
+    .oc-card.pc .oc-top { min-height: 150px; } .oc-card.pc .oc-fan img { width: 90px; height: 104px; }
+    .pc-empty { flex-wrap: wrap; } .pc-empty .btn { margin-left: 102px; }
+    .ask-box.pc-ask { padding: 22px 20px 24px; } .ask-pic { position: static; transform: none; width: 110px; height: 90px; float: right; margin: -6px -6px 0 8px; }
+    .pc-ask .ask-foot .btn { width: auto; }
+    .date-row.pc-row { gap: 10px 14px; } .date-stamp { width: 62px; height: 72px; } .ds-pic { width: 32px; height: 24px; } .date-row.pc-row .date-stamp b { margin-top: 22px; font-size: 24px; }
+    .date-row.pc-row .date-acts { padding-left: 76px; }
+  }
 </style>
 </head>
 <body>

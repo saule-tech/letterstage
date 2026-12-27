@@ -155,6 +155,10 @@ const Life = (() => {
   // Playful Collector drawings for each kind of club (Dec 2026, in place of the watercolour shelf pictures)
   const PIC = { mailclub: 'q-octopus', wrap: 'q-snail', cards: 'q-postbox', table: 'q-sardines', editorial: 'q-mouse', gifting: 'q-matisse', desk: 'q-hare' };
   const art = key => el('img', { class: 'life-art', src: VECTOR_ART[PIC[key]] ? 'data:image/svg+xml,' + encodeURIComponent(VECTOR_ART[PIC[key]].svg) : `assets/icons/cat-${key}.webp`, alt: '', draggable: 'false' });
+  // a Playful Collector drawing by name, for the coloured blocks on Clubs and Important dates (Dec 27 design)
+  const q = (k, cls = '') => VECTOR_ART[k] ? el('img', { class: cls, src: 'data:image/svg+xml,' + encodeURIComponent(VECTOR_ART[k].svg), alt: '', draggable: 'false' }) : null;
+  const OC_LOOK = { 'paper-garden': { ground: '#59612B', dark: true, pic: 'q-daisy' }, 'card-box': { ground: '#A9BCEB', pic: 'q-postbox' }, 'pen-pal-post': { ground: '#F4A6A0', pic: 'q-snail' } };
+  const DATE_LOOK = { birthday: ['#F4A6A0', 'q-cake'], anniversary: ['#A9BCEB', 'q-swan'], holiday: ['#F9DC8B', 'q-bear'], thanks: ['#B9DCC8', 'q-postbox'], other: ['#F3E3C3', 'q-snail'] };
   const thumbCache = new Map();
   function pieceThumb(id, style, px = 120) {
     const f = FORMAT[id]; if (!f) return null;
@@ -302,20 +306,17 @@ const Life = (() => {
     return el('div', { class: 'oc-fan', 'aria-hidden': 'true' }, o.formats.filter(id => id !== 'envelope' && id !== 'bellyband').slice(0, n).map(id => pieceThumb(id, o.style, px)).filter(Boolean));
   }
   function officialCard(o) {
-    const mine = joinedOf(o);
-    return el('article', { class: 'oc-card' + (mine ? ' joined' : '') }, [
-      el('div', { class: 'oc-top' }, [fan(o), mine ? el('i', { class: 'pill oc-joined', text: '✓ Saved' }) : null]),
-      el('h3', { class: 'oc-name', text: o.name }),
-      el('p', { class: 'oc-line', text: o.line }),
-      el('dl', { class: 'club-facts oc-facts' }, [
-        el('div', {}, [el('dt', { text: 'What’s in it' }), el('dd', { text: pieceWords(o) })]),
-        el('div', {}, [el('dt', { text: 'How often' }), el('dd', { text: EVERY_WORDS[o.every] })]),
-        el('div', {}, [el('dt', { text: 'Post it' }), el('dd', { text: o.arrives })]),
-        el('div', {}, [el('dt', { text: 'Good for' }), el('dd', { text: o.good })]),
-      ]),
-      el('div', { class: 'club-acts' }, [
-        el('button', { type: 'button', class: 'btn sm', onclick: () => makeIdea(o), text: 'Make this set' }),
-        el('button', { type: 'button', class: 'link', onclick: () => officialDetail(o), text: 'See what’s inside' }),
+    const mine = joinedOf(o), look = OC_LOOK[o.id] || { ground: '#F3E3C3', pic: 'q-hare' };
+    return el('article', { class: 'oc-card pc' + (look.dark ? ' dark' : '') + (mine ? ' joined' : ''), style: `--ground:${look.ground}` }, [
+      el('div', { class: 'oc-top' }, [fan(o, 3, 140), q(look.pic, 'oc-pic'), mine ? el('i', { class: 'pill oc-joined', text: '✓ Saved' }) : null]),
+      el('div', { class: 'oc-body' }, [
+        el('h3', { class: 'oc-name', text: o.name }),
+        el('p', { class: 'oc-line', text: o.line }),
+        el('p', { class: 'oc-chips' }, [el('span', { text: EVERY_WORDS[o.every] }), el('span', { text: `${o.formats.length} pieces` })]),
+        el('div', { class: 'club-acts' }, [
+          el('button', { type: 'button', class: 'btn sm', onclick: () => makeIdea(o), text: 'Make this set' }),
+          el('button', { type: 'button', class: 'link', onclick: () => officialDetail(o), text: 'See what’s inside' }),
+        ]),
       ]),
     ]);
   }
@@ -402,7 +403,8 @@ const Life = (() => {
   // until the club form is connected, ideas go through the contact form, which does reach Jana
   const contactURL = /^https:\/\//.test((window.LETTERSTAGE_LINKS?.contact || '').trim()) ? window.LETTERSTAGE_LINKS.contact.trim() : '';
   function contactBox() {
-    return el('section', { class: 'ask-box', id: 'club-ask', 'aria-labelledby': 'club-ask-h' }, [
+    return el('section', { class: 'ask-box pc-ask', id: 'club-ask', 'aria-labelledby': 'club-ask-h' }, [
+      q('q-mouse', 'ask-pic'),
       el('h2', { class: 'ask-h', id: 'club-ask-h', text: 'Got an idea for a club?' }),
       el('p', { class: 'life-lede', text: 'Tell us what it is, who it’s for and what you’d love to make. We read every message.' }),
       el('div', { class: 'ask-foot' }, [el('a', { class: 'btn', href: contactURL, target: '_blank', rel: 'noopener', onclick: () => track('form_opened', { form: 'contact', from: 'clubs' }), text: 'Send us your idea' })]),
@@ -427,14 +429,23 @@ const Life = (() => {
     const showDone = last && !again && Date.now() - last.at < 30 * 60e3;
     if (again) sessionStorage.removeItem('letterstage.clubs.askAgain');
     put(v, 
-      el('header', { class: 'home-head' }, [el('h1', { class: 'title studio-title', text: 'Clubs' })]),
-      el('p', { class: 'life-lede', text: 'Ideas for clubs you can run yourself with paper you make here, and a place to keep track of the ones you’re in. You print and post everything yourself: Letterstage doesn’t run subscriptions yet.' }),
-      el('h2', { class: 'proj-h life-sec oc-h', text: 'Club ideas to make yourself' }),
-      el('div', { class: 'oc-grid' }, OFFICIAL.map(officialCard)),
+      el('section', { class: 'life-hero club-hero' }, [
+        el('div', { class: 'lh-txt' }, [
+          el('h1', { class: 'title studio-title', text: 'Clubs' }),
+          el('p', { text: 'Paper clubs to run with your people. Start from one of ours, keep track of the ones you’re in, or tell us the club you wish existed.' }),
+          el('div', { class: 'lh-acts' }, [el('button', { type: 'button', class: 'btn', onclick: () => clubForm(), text: '+ Add my club' }),
+            el('button', { type: 'button', class: 'link', onclick: () => $('#club-ask')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), text: 'Suggest a club' })]),
+        ]),
+        q('q-octopus', 'lh-pic'),
+      ]),
+      el('header', { class: 'life-sec-head oc-head' }, [el('h2', { class: 'proj-h', text: 'Club ideas to make yourself' }), el('span', { class: 'grow' }), el('small', { class: 'oc-swipe', text: 'Swipe for more' })]),
+      el('div', { class: 'oc-grid pc-grid' }, OFFICIAL.map(officialCard)),
+      el('p', { class: 'life-note', text: 'You print and post everything yourself. Letterstage doesn’t run subscriptions yet.' }),
       el('p', { class: 'life-note' }, ['Want Letterstage to handle subscribers and post one day? ', el('a', { href: 'mail-club/#waitlist', text: 'Join the mail club waitlist' }), '.']),
       el('header', { class: 'life-sec-head' }, [el('h2', { class: 'proj-h', text: 'My clubs' }), el('span', { class: 'grow' }), el('button', { type: 'button', class: 'btn sm ghost', onclick: () => clubForm(), text: '+ Add a club' })]),
       list.length ? el('div', { class: 'club-grid' }, list.map(clubCard))
-        : el('p', { class: 'life-note my-empty', text: 'Add a club you run or belong to, like pen pals or a supper club, and make its pieces from here.' }),
+        : el('div', { class: 'my-empty pc-empty' }, [q('q-hare', 'pe-pic'), el('div', {}, [el('b', { text: 'No clubs of your own yet' }), el('p', { text: 'Add a club you run or belong to, like pen pals or a supper club, and make its pieces from here.' })]),
+          el('button', { type: 'button', class: 'btn sm ghost', onclick: () => clubForm(), text: '+ Add a club' })]),
       !askLive && contactURL ? contactBox() : showDone ? requestDone(last) : requestForm(),
     );
   }
@@ -512,8 +523,9 @@ const Life = (() => {
     const status = sent ? 'Sent' : item.due ? (n === 0 ? 'It’s today' : 'Time to make it') : `Reminder on ${fmtDay(startOn, { day: 'numeric', month: 'short' })}`;
     const dots = el('button', { type: 'button', class: 'dots', 'aria-label': `More for ${d.title}`, text: '•••' });
     dots.onclick = () => popMenu(dots, [['Edit date', () => dateForm(d)], [sent ? 'Not sent yet' : 'Mark as sent', () => markSent(item, !sent)], ['Delete date', () => removeDate(d), 'danger']]);
-    return el('article', { class: 'date-row' + (item.due ? ' due' : '') + (sent ? ' sent' : '') }, [
-      el('div', { class: 'date-badge' }, [el('b', { text: at.getDate() }), el('small', { text: fmtDay(at, { month: 'short' }) })]),
+    const [ground, pic] = DATE_LOOK[d.kind] || DATE_LOOK.other;
+    return el('article', { class: 'date-row pc-row' + (item.due ? ' due' : '') + (sent ? ' sent' : '') }, [
+      el('div', { class: 'date-stamp', style: `--ground:${ground}` }, [q(pic, 'ds-pic'), el('b', { text: at.getDate() }), el('small', { text: fmtDay(at, { month: 'short' }) })]),
       el('div', { class: 'date-txt' }, [el('h3', {}, [d.title, el('i', { class: 'pill soft', text: k.name })]),
         el('p', { text: [age, `${fmtDay(at, { weekday: 'long' })} · ${inWords(n)}`].filter(Boolean).join(' · ') }),
         el('p', { class: 'date-send' }, [el('span', { text: `Send: ${listWords(names(d.send || k.send))}` }), el('span', { class: 'date-status' + (item.due ? ' on' : ''), text: status }), sent ? null : el('span', { class: 'date-post', text: postWords(item) })])]),
@@ -524,6 +536,23 @@ const Life = (() => {
     ]);
   }
 
+  function datesHero(all) {
+    const next = all.find(x => x.type !== 'club' && !x.sent);
+    const nk = next && (DKINDS[next.d.kind] || DKINDS.other);
+    return el('section', { class: 'life-hero dates-hero' }, [
+      el('div', { class: 'lh-txt' }, [
+        el('h1', { class: 'title studio-title', text: 'Important dates' }),
+        next ? el('div', { class: 'lh-next' }, [el('small', { text: next.due ? 'Time to make' : 'Coming up next' }), el('b', { text: next.d.title }),
+          el('span', { text: `${fmtDay(next.at, { weekday: 'short', day: 'numeric', month: 'short' })} · ${inWords(next.n)}${postOf(next.d) && daysBetween(today(), postDay(next)) > 0 ? ' · post by ' + fmtDay(postDay(next), { weekday: 'short', day: 'numeric', month: 'short' }) : ''}` })])
+          : el('p', { text: 'Birthdays, anniversaries and holidays, with what to send for each. Add them to your calendar and you’ll get a nudge in time to post.' }),
+        el('div', { class: 'lh-acts' }, [
+          next ? el('button', { type: 'button', class: 'btn cream', onclick: () => makeForDate(next), text: (next.made ? 'Open the ' : 'Make the ') + nk.what }) : null,
+          el('button', { type: 'button', class: 'btn' + (next ? ' ghost-cream' : ' cream'), onclick: () => dateForm(), text: '+ Add a date' }),
+          all.length ? el('button', { type: 'button', class: 'link life-ics', onclick: downloadICS, text: 'Add to my calendar' }) : null]),
+      ]),
+      q('q-moon', 'lh-pic'),
+    ]);
+  }
   function openDates() {
     show('dates'); go('dates'); refreshBadges();
     const v = $('#view-dates'); v.innerHTML = '';
@@ -533,10 +562,7 @@ const Life = (() => {
     for (const x of rest) { const k = fmtDay(x.at, { month: 'long', year: 'numeric' }); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
     const past = dates().filter(d => d.repeat === 'once' && !nextOf(d));
     put(v, 
-      el('header', { class: 'home-head' }, [el('h1', { class: 'title studio-title', text: 'Important dates' }), el('span', { class: 'grow' }),
-        all.length ? el('button', { type: 'button', class: 'btn ghost life-ics', onclick: downloadICS, text: 'Add to my calendar' }) : null,
-        el('button', { type: 'button', class: 'btn', onclick: () => dateForm(), text: '+ Add a date' })]),
-      el('p', { class: 'life-lede', text: 'Birthdays, anniversaries and holidays, with what to send for each. Add them to your calendar and you’ll get a nudge in time to post.' }),
+      datesHero(all),
       due.length ? el('section', { class: 'date-sec due-sec' }, [el('h2', { class: 'proj-h', text: `To make now (${due.length})` }), ...due.map(dateRow)]) : null,
       ...[...groups].map(([m, xs]) => el('section', { class: 'date-sec' }, [el('h2', { class: 'month-h', text: m }), ...xs.map(dateRow)])),
       !all.length ? el('div', { class: 'life-empty' }, [art('cards'), el('div', {}, [el('h2', { text: 'Nothing saved yet' }), el('p', { text: 'Add the birthdays and anniversaries you never want to miss. Each one says what to send. Add them to your calendar and you’ll get a nudge in time to post.' })])]) : null,
