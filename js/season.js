@@ -87,8 +87,8 @@ const Season = (() => {
     const nye = e.style === 'w-nye', n = nye ? daysTo(11, 31) : null;
     const go = () => start(e);
     return el('article', { class: 'mc' + (nye ? ' nye' : ''), onclick: go }, [
-      el('span', { class: 'mc-pic ed-fan', 'aria-hidden': 'true' }, e.formats.slice(0, 3).map((id, i) => lazyImg({ class: 'f' + i, alt: '', loading: 'lazy' }, () => piece(id, e.style, e.greet, 320), () => ensureDesign(designOf(id, e.style, e.greet))))),
-      el('div', { class: 'mc-words' }, [el('h3', { text: e.title }), nye ? el('small', { class: 'mc-meta', text: countdown(n) }) : el('p', { class: 'mc-story', text: e.story }),
+      el('span', { class: 'mc-pic art-slot', 'aria-hidden': 'true' }), // waits for Jana's own painting
+      el('div', { class: 'mc-words' }, [el('h3', { text: e.title }), nye ? el('small', { class: 'mc-meta', text: countdown(n) }) : null,
         el('div', { class: 'mc-acts' }, [el('button', { type: 'button', class: 'link mc-go', onclick: ev => { ev.stopPropagation(); go(); }, text: 'Make it →' })])])]);
   }
   function visionFeature() {

@@ -340,7 +340,7 @@ function flatLay(p, w = 640, h = 480) {
 const NEW_NOW = new Set(['seasons', 'vision', 'mailclub']);
 /* ---------- Studio home, Dec 28 design standard: Finished suites, Your projects, This month, Start with a format ---------- */
 // Finished suites: ready-made sets shown as finished suites (the two featured ones lead; Browse all opens every set)
-const FEATURED_SUITES = ['wedding-suite', 'dinner-party'];
+const FEATURED_SUITES = ['wedding-suite']; // Cocktail hour joins when its set exists; no stand-in
 const suitePreview = new Map();
 function suiteProject(c) {
   if (!suitePreview.has(c.id)) suitePreview.set(c.id, { id: 'suite-' + c.id, name: c.name, pieces: c.formats.filter(f => FORMAT[f]).map((f, i) => Object.assign(newPiece(f, c.style || 'garden'), { id: `s-${c.id}-${i}` })) });
@@ -357,7 +357,7 @@ function suitesSec() {
   for (const c of sets) {
     const p = suiteProject(c), n = p.pieces.length;
     row.append(el('button', { type: 'button', class: 'suite-card', 'aria-label': `${c.name}, ${n} pieces. Personalise this suite`, onclick: () => { track('suite_opened', { set: c.id, from: 'home' }); startThemed(c.style || 'garden', c); } }, [
-      lazyImg({ class: 'suite-pic', alt: '', width: 480, height: 400, loading: 'lazy' }, () => flatLay(p, 480, 400), projectNeeds(p)),
+      el('span', { class: 'suite-pic art-slot', 'aria-hidden': 'true' }), // waits for Jana's own painting
       el('span', { class: 'suite-txt' }, [el('b', { text: c.name }), el('small', { text: `${n} pieces` })])]));
   }
 }
@@ -370,7 +370,7 @@ function exampleStrip() {
   box.innerHTML = ''; box.hidden = !!App.filter || !!q || !ex.length;
   if (box.hidden) return;
   box.append(el('h3', { class: 'try-h', text: 'Try an example' }), el('div', { class: 'try-list' }, ex.map(p => el('article', { class: 'try-card', onclick: () => personalise(p) }, [
-    lazyImg({ class: 'try-pic', alt: '', width: 440, height: 300, loading: 'lazy' }, () => flatLay(p, 440, 300), projectNeeds(p)),
+    el('span', { class: 'try-pic art-slot', 'aria-hidden': 'true' }), // waits for Jana's own painting
     el('div', { class: 'try-txt' }, [el('b', { text: p.name }), el('small', { text: `${p.pieces.length} pieces` }),
       el('button', { type: 'button', class: 'link try-go', 'aria-label': `Personalise ${p.name}: opens your own copy`, onclick: e => { e.stopPropagation(); personalise(p); }, text: 'Personalise →' })])]))));
 }
@@ -483,7 +483,7 @@ function projectCard(p) {
   };
   return el('article', { class: 'proj', tabindex: 0, onclick: () => openProject(p), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openProject(p); } }, [heart,
     el('div', { class: 'sc-y' }, [el('div', { class: 'sc-x' }, [
-      el('div', { class: 'proj-art' }, p.pieces.some(x => x.design) ? [lazyImg({ alt: '' }, () => flatLay(p, 320, 240), projectNeeds(p))] : [el('span', { class: 'proj-empty', text: 'No pieces yet' })]),
+      el('div', { class: 'proj-art art-slot', 'aria-hidden': 'true' }),
       el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null, p.shared ? el('i', { class: 'pill sh-pill', text: 'Shared' }) : null]), el('small', { text: meta(p) })]), el('span', { class: 'proj-sep', 'aria-hidden': 'true' }), el('em', { class: 'proj-count', text: `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}` }), p.shared ? Share.avatars(p) : null, dots]),
     ])])]);
 }

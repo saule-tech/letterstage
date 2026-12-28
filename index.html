@@ -1813,6 +1813,10 @@
   :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; box-shadow: 0 0 0 5px var(--sky); }
   .bottom-nav button svg *, #bell-btn svg * { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #bell-btn svg { width: 24px; height: 24px; }
+  /* Empty art spots: plain white with a fine border until Jana's own paintings arrive. No fills, no icons, no stand-ins. */
+  .art-slot, .mc .mc-pic.art-slot, .mc.nye .mc-pic.art-slot, #projects .proj-art.art-slot { display: block; background: #fff !important; border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; }
+  .suite-pic.art-slot { border-width: 0 0 1px; border-radius: 0; }
+  .mc .mc-pic.art-slot, .try-pic.art-slot { border-width: 0 1px 0 0; border-radius: 0; min-height: 150px; }
 </style>
 </head>
 <body>
