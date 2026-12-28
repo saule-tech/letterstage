@@ -2470,6 +2470,9 @@ async function boot() {
   $('#new-back').onclick = () => NP.step === 'pieces' && NP.themed && NP.mode === 'new' ? (NP.step = 'theme', renderNew(), window.scrollTo(0, 0)) : NP.mode === 'add' && App.piece ? openEditor() : renderHome();
   $('#np-create').onclick = createFromNew;
   $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };
+  // on a phone the bell sits in the white header bar, on the right; on a computer it stays beside the title
+  { const bell = $('#bell-btn'), head = bell.parentNode, side = $('.side'), mq = matchMedia('(max-width: 760px)');
+    const place = () => mq.matches ? side.append(bell) : head.append(bell); place(); mq.addEventListener?.('change', place); }
   $('#bell-btn').onclick = () => typeof Life !== 'undefined' ? Life.bell() : toast('You’re all caught up. New templates arrive here.');
   $('#side-clubs').onclick = () => Life.openClubs(); $('#side-dates').onclick = () => Life.openDates();
   $('#acct-btn').onclick = () => Season.profile();
