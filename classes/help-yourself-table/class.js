@@ -11,7 +11,7 @@
   const track = (n, d) => { try { window.umami && window.umami.track(n, d); } catch (e) { } };
   const KEY = 'ls-class-hyt', DRAFT_FLAG = 'letterstage.classes';
   const ATLAS_SCREEN = 'art/summer-atlas.webp', ATLAS_PRINT = 'art/summer-atlas.png', TABLESCAPE = 'art/tablescape-ai-visualisation.webp';
-  let C, T, G, COL, CARDS = {}, CLIPS = {}, measure;
+  let C, T, G, COL, CARDS = {}, CLIPS = {}, MEDIA = {}, measure;
 
   /* ---------- the six designs ---------- */
   // first rule whose word appears in the dish name picks the design; otherwise designs take turns
@@ -187,8 +187,18 @@
     const v = clear('v-detail'), lk = look(null), demo = demoDishes()[0];
     const started = st.step > 0 && !st.done;
     const start = () => h('a', { class: 'go', href: '#step-' + (started ? st.step : 1), on: { click: () => track('class_start', { id: C.id }) } }, started ? `Carry on from step ${st.step}` : C.actions.start);
-    const photo = h('figure', { class: 'photo', style: 'margin:0' }, prismSVG({ dish: demo, i: 0, lk, aria: `A drawing of the finished sign reading ${demo.name}, standing on the table` }));
-    if (isDraft()) photo.append(h('span', { class: 'slot' }, 'Cover photo slot · drawing for now'));
+    const cov = MEDIA.cover, drawn = () => prismSVG({ dish: demo, i: 0, lk, aria: `A drawing of the finished sign reading ${demo.name}, standing on the table` });
+    const photo = h('figure', { class: 'photo' + (cov ? ' cover' : ''), style: 'margin:0' });
+    if (cov && cov.src) {
+      const img = h('img', { src: cov.src, srcset: cov.srcSmall ? `${cov.srcSmall} 720w, ${cov.src} 1080w` : null, sizes: '(max-width: 700px) 100vw, 45vw', width: cov.width, height: cov.height, alt: cov.alt, decoding: 'async', fetchpriority: 'high' });
+      // if the photo can't load, the drawing of the sign takes its place
+      img.addEventListener('error', () => { photo.classList.remove('cover'); photo.replaceChildren(drawn()); });
+      photo.append(img);
+      if (cov.ai && isDraft()) photo.append(h('span', { class: 'slot' }, 'Draft cover made with AI, for review'));
+    } else {
+      photo.append(drawn());
+      if (isDraft()) photo.append(h('span', { class: 'slot' }, 'Cover photo slot · drawing for now'));
+    }
     const status = h('p', { class: 'status', role: 'status' });
     v.append(
       topbar('../../', 'Classes'),
@@ -227,6 +237,39 @@
   const STEP_USES = { prepare: [0, 3, 1], score: [1, 2], front: [5], reverse: [5], fold: [2, 4], serve: [] };
   const STEP_SHOT = { prepare: 1, score: 2, front: 3, reverse: 4, fold: 5, serve: 6 };
 
+  // Spoken narration: never plays by itself. One press plays it (and starts the step's clip again from the
+  // beginning, so the words and the hands line up); a second press stops it. If the file can't load, the
+  // button goes and the step carries on as text. The exact words are one tap away under the button.
+  let playing = null;
+  const stopNarration = () => { if (playing) { playing.pause(); playing = null; } };
+  addEventListener('hashchange', stopNarration);
+  function listen(s, frame) {
+    const nar = MEDIA.narration && MEDIA.narration.steps && MEDIA.narration.steps[s.id];
+    if (!nar || !nar.src) return null;
+    const who = MEDIA.narration.voice || 'the narrator', secs = Math.max(1, Math.round(nar.seconds || 0));
+    const audio = h('audio', { src: nar.src, preload: 'none' });
+    const label = h('span', {}, 'Listen');
+    const btn = h('button', { type: 'button', class: 'listen', 'aria-pressed': 'false', 'aria-label': `Listen to this step, read by ${who}${secs ? `, ${secs} seconds` : ''}` },
+      h('span', { class: 'ico', 'aria-hidden': 'true' }), label, secs ? h('small', {}, ` · ${secs} sec`) : null);
+    const wrap = h('div', { class: 'narr' }, btn, audio,
+      h('details', {}, h('summary', {}, `What ${who} says`), h('p', {}, nar.script)),
+      MEDIA.narration.ai && isDraft() ? h('p', { class: 'clipslot made' }, `Draft narration, AI voice (${who}), for review.`) : null);
+    const set = on => { btn.setAttribute('aria-pressed', String(on)); btn.classList.toggle('on', on); label.textContent = on ? 'Stop' : 'Listen'; };
+    btn.addEventListener('click', () => {
+      if (!audio.paused) { audio.pause(); audio.currentTime = 0; set(false); playing = null; return; }
+      stopNarration();
+      const vid = frame && frame.querySelector('video');
+      if (vid) { try { vid.currentTime = 0; vid.play().catch(() => { }); } catch (e) { } }
+      audio.currentTime = 0; playing = audio; set(true);
+      audio.play().catch(() => { set(false); });
+      track('narration_play', { step: s.id });
+    });
+    audio.addEventListener('ended', () => { set(false); playing = null; });
+    audio.addEventListener('pause', () => { if (audio.currentTime === 0 || audio.ended) set(false); });
+    audio.addEventListener('error', () => { wrap.remove(); });
+    return wrap;
+  }
+
   function renderStep(n) {
     const s = C.steps[n - 1], v = clear('v-step'), lk = look(null), demo = demoDishes()[0];
     st.step = Math.max(st.step, n); save();
@@ -261,6 +304,7 @@
             !(clip && clip.src) && isDraft() && shot ? h('p', { class: 'clipslot' }, `Hand clip slot for this step: ${shot.action}`) : null),
           h('div', {},
             h('p', { class: 'do' }, s.instruction),
+            listen(s, clip && clip.src ? frame : null),
             h('p', { class: 'tip' }, s.tip),
             uses.length ? h('ul', { class: 'uses', 'aria-label': 'You will use' }, uses.map(u => h('li', {}, u))) : null,
             h('label', { class: 'check' }, box, h('span', {}, s.check)),
@@ -485,8 +529,8 @@
     show('loading');
     try {
       const get = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
-      const [c, t, col, clips] = await Promise.all([get('data/class.json'), get('data/template.json'), get('data/collection.json'), get('data/clips.json').catch(() => ({}))]);
-      C = S.deepFreeze(c); T = S.deepFreeze(t); COL = S.deepFreeze(col); CLIPS = clips && clips.steps || {};
+      const [c, t, col, clips, media] = await Promise.all([get('data/class.json'), get('data/template.json'), get('data/collection.json'), get('data/clips.json').catch(() => ({})), get('data/media.json').catch(() => ({}))]);
+      C = S.deepFreeze(c); T = S.deepFreeze(t); COL = S.deepFreeze(col); CLIPS = clips && clips.steps || {}; MEDIA = media || {};
       G = S.geometry(T);
       if (C.templateId !== T.id || COL.templateId !== T.id || COL.classId !== C.id || C.steps.length !== 6) throw new Error('class, template and collection do not match');
       COL.cards.forEach(card => { const r = card.sourceRectPx; if (r.x < 0 || r.y < 0 || r.x + r.width > COL.atlas.widthPx || r.y + r.height > COL.atlas.heightPx) throw new Error('crop outside atlas'); CARDS[card.id] = card; });

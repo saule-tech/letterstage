@@ -93,6 +93,18 @@ h2{font:700 clamp(28px,3.6vw,36px)/1.1 var(--display);font-style:italic;margin:0
 .lesson{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,5vw,60px);align-items:start;padding:6px 0 30px}
 .frame{position:relative;background:var(--linen);border-radius:6px;overflow:hidden;display:grid;place-items:center;padding:14px 12px}
 .frame>svg{width:100%;height:auto;max-height:62vh}
+.photo.cover{aspect-ratio:4/5;background:#E7DFCF}
+.photo.cover img{width:100%;height:100%;object-fit:cover;object-position:50% 58%}
+.narr{margin:4px 0 18px}
+.listen{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border:1px solid var(--cobalt);border-radius:999px;background:transparent;color:var(--cobalt);font:600 15px/1 var(--serif);cursor:pointer}
+.listen small{font-weight:400;color:var(--soft);font-size:13px}
+.listen .ico{width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.listen.on{background:var(--cobalt);color:#fff}.listen.on small{color:#fff;opacity:.85}
+.listen.on .ico{width:11px;height:11px;border:0;background:currentColor;border-radius:2px}
+.listen:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.narr details{margin-top:8px;font-size:14px;color:var(--soft)}
+.narr summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%}
+.narr details p{margin:6px 0 0;font-style:italic}
 .frame.has-clip{padding:0;aspect-ratio:4/5;background:#E7DFCF}
 .frame video{display:block;width:100%;height:100%;object-fit:cover}
 .mini-seg{margin-top:10px;width:220px}

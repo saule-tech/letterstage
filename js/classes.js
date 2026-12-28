@@ -14,7 +14,7 @@
 .cls-sec{margin:34px 0 30px}.cls-sec .proj-h{margin:0 0 14px}
 .cls-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px 28px;background:#EEE6D6;border-radius:24px;padding:22px 26px;color:#16307F;text-decoration:none;transition:transform .18s}
 .cls-card:hover{transform:translateY(-3px)}
-.cls-card img{width:100%;height:auto;display:block}
+.cls-card img{width:100%;height:auto;display:block;border-radius:14px}
 .cls-card small{display:block;font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
 .cls-card b{display:block;font:400 clamp(26px,3vw,36px)/1.05 var(--title,"EB Garamond",Georgia,serif);margin:8px 0 6px}
 .cls-card span{display:block;font-size:14.5px;line-height:1.45;max-width:46ch}
@@ -30,7 +30,7 @@
     sec.className = 'cls-sec'; sec.id = 'home-classes'; sec.setAttribute('aria-label', 'Classes');
     sec.innerHTML = '<h2 class="proj-h">Classes</h2>'
       + '<a class="cls-card" href="classes/help-yourself-table/">'
-      + '<img src="classes/help-yourself-table/card.webp" width="1200" height="760" alt="Draft drawing of a folded food sign reading Lemon potatoes, framed in cobalt with painted lemons">'
+      + '<img src="classes/help-yourself-table/card-cover.webp" width="1200" height="760" alt="A folded Lemon potatoes sign, painted with lemons inside a wavy cobalt border, standing beside a bowl of roasted potatoes" onerror="this.onerror=null;this.src=\'classes/help-yourself-table/card.webp\'">'
       + '<div><small>Hosting · Hands-on learning</small><b>The Help-Yourself Table</b>'
       + '<span>Turn a flat piece of card into a freestanding, double-sided food sign, so guests can find their favourites and you can enjoy the gathering too. About 5 minutes a sign.</span>'
       + '<i>Start the class</i><em>Draft</em></div></a>';

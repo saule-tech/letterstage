@@ -1,0 +1,23 @@
+{
+  "note": "Cover photo and spoken narration for the class. Narration is optional and only plays when the person presses Listen; the step text stays the readable version, and the script below is the exact words spoken. Both cover and narration are AI-made drafts, for review.",
+  "cover": {
+    "src": "art/cover.webp",
+    "srcSmall": "art/cover-720.webp",
+    "card": "card-cover.webp",
+    "width": 1080, "height": 1920,
+    "ai": true,
+    "alt": "A folded Lemon potatoes sign, painted with lemons inside a wavy cobalt border, standing on linen beside a bowl of roasted lemon potatoes"
+  },
+  "narration": {
+    "voice": "Brielle",
+    "ai": true,
+    "steps": {
+      "prepare": { "src": "narration/prepare.mp3", "seconds": 6.2, "script": "Start with a sturdy strip of card, ten centimetres wide and twenty-one long." },
+      "score": { "src": "narration/score.mp3", "seconds": 7.5, "script": "Mark seven and a half, fifteen and nineteen centimetres from the same end. Score across." },
+      "front": { "src": "narration/front.mp3", "seconds": 4.6, "script": "Write your dish name, with the top of the letters pointing toward the first fold." },
+      "reverse": { "src": "narration/reverse.mp3", "seconds": 5.7, "script": "Turn the strip around. Write the name again, pointing toward that same fold." },
+      "fold": { "src": "narration/fold.mp3", "seconds": 6.0, "script": "Fold along the scores, tape the little flap inside, and stand your sign upright." },
+      "serve": { "src": "narration/serve.mp3", "seconds": 4.6, "script": "Set a sign beside each dish, then let everyone help themselves." }
+    }
+  }
+}
