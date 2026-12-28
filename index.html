@@ -1764,7 +1764,7 @@
   .mc-story { margin: 0; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .mc-meta { color: var(--muted); }
   .mc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin-top: var(--s2); }
-  .mc-acts .btn { min-height: 40px; padding: 0 var(--s4) !important; border-radius: 999px; }
+  .mc-acts .btn { min-height: var(--tap); padding: 0 var(--s4) !important; border-radius: var(--radius); }
   .mc-acts .link, .mc-go { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 !important; font: var(--t-button) !important; color: inherit; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; }
   .mc.vision { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
   .mc.vision .mc-pic { background: var(--cobalt); } .mc.vision .mc-pic img { padding: var(--s3) var(--s2) var(--s3) var(--s3); transform: rotate(-3deg); }
@@ -1805,6 +1805,13 @@
     .bottom-nav .bn-disc svg { width: 18px; height: 18px; }
     .bottom-nav [data-tab="new"] .bn-disc path { stroke-width: 2.2; }
   }
+  /* Jana's component library (Dec 28): buttons, focus, disabled, icons. The written spec wins on sizes and radii. */
+  .btn { border-radius: var(--radius); min-height: var(--tap); padding-inline: var(--s5); }
+  .btn.ghost { background: #fff; color: var(--cobalt); border-color: var(--cobalt); }
+  .btn:disabled, .btn[aria-disabled="true"] { background: var(--line) !important; border-color: var(--line) !important; color: var(--muted) !important; cursor: default; transform: none; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; box-shadow: 0 0 0 5px var(--sky); }
+  .bottom-nav button svg *, #bell-btn svg * { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #bell-btn svg { width: 24px; height: 24px; }
 </style>
 </head>
 <body>
