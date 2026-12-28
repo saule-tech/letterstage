@@ -411,7 +411,7 @@ function renderProjectGrid() {
   $('#projects-empty').hidden = true;
   // examples are not saved projects: they sit under Try an example, and come up here only in a search
   if (!q) list = list.filter(p => !p.example);
-  $('#np-row').classList.toggle('empty', !mine && !F_);
+  $('#np-row').classList.toggle('is-empty', !mine && !F_);
   for (const p of list) grid.append(projectCard(p));
   if (q && !list.length) grid.append(el('p', { class: 'no-match', text: `No projects match “${q}”.` }));
   else if (F_ && !list.length) grid.append(el('p', { class: 'no-match', text: F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
