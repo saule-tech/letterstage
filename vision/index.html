@@ -97,7 +97,17 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .ghost{min-height:48px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--cobalt);background:var(--panel);color:var(--cobalt);font:500 16px var(--sans);cursor:pointer}
 .go:disabled,.ghost:disabled{opacity:.55;cursor:default}
 .note{font-size:14px;color:var(--soft);min-height:1.4em;margin:0;text-align:center}
-.sample{font-size:13px;color:var(--soft);margin:6px 0 0}
+.sample{font-size:14px;color:var(--ink);margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff6e0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;line-height:1.4}
+.fresh{min-height:40px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--cobalt);background:#fff;color:var(--cobalt);font:600 14px var(--sans);cursor:pointer}
+.fresh:hover{background:var(--cobalt);color:#fff}
+@media(max-width:900px){
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(251,244,232,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid rgba(0,0,0,.08);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+  .dock .actions{flex-wrap:nowrap}
+  .dock .go,.dock .ghost{min-height:46px}
+  .dock .note:empty{display:none}
+  .dock .note{margin-top:6px;font-size:13px}
+  body{padding-bottom:96px}
+}
 dialog{border:0;border-radius:20px;padding:20px;background:var(--panel);color:var(--ink);width:min(560px,94vw);max-height:86vh}
 dialog::backdrop{background:rgba(24,30,60,.35)}
 dialog h2{font:400 24px var(--title);margin:0 0 12px}
@@ -135,7 +145,7 @@ footer a{color:var(--cobalt)}
       <label class="l" for="word">Your word for the year</label>
       <input type="text" class="word" id="word" maxlength="18" autocomplete="off" spellcheck="false">
       <div class="pills ideas" id="ideas" aria-label="Word ideas"></div>
-      <p class="sample" id="samplenote">This is a sample board. Replace the words with your own.</p>
+      <p class="sample" id="samplenote">This is a sample board, so you can see how it looks. <button type="button" class="fresh" id="fresh">Start my own</button></p>
     </div>
     <div>
       <label class="l" for="line">A little line under it</label>
@@ -173,12 +183,14 @@ footer a{color:var(--cobalt)}
     <div class="view" id="v-phone" hidden><div class="phone"><div class="scr"><canvas id="c-phone" aria-label="Your board as a phone background"></canvas><div class="isle"></div><div class="clock" id="clock"><small id="date"></small>9:41</div></div></div></div>
     <div class="view" id="v-laptop" hidden><div class="laptop"><div class="lid"><canvas id="c-laptop" aria-label="Your board as a laptop background"></canvas></div><div class="base"></div></div></div>
     <div class="sizes" id="sizes"></div>
-    <div class="actions">
-      <button class="go" id="save" type="button">Save picture</button>
-      <button class="ghost" id="print" type="button">Print</button>
-      <button class="ghost" id="share" type="button">Share</button>
+    <div class="dock">
+      <div class="actions">
+        <button class="go" id="save" type="button">Save picture</button>
+        <button class="ghost" id="print" type="button">Print</button>
+        <button class="ghost" id="share" type="button">Share</button>
+      </div>
+      <p class="note" id="note" role="status"></p>
     </div>
-    <p class="note" id="note" role="status"></p>
   </section>
 </main>
 </div>
@@ -198,6 +210,7 @@ footer a{color:var(--cobalt)}
 
 <script>var VECTOR_ART = {};</script>
 <script src="../js/quirky.js"></script>
+<script src="../js/moment.js"></script>
 <script src="vision.js"></script>
 </body>
 </html>

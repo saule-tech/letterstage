@@ -51,6 +51,8 @@
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: .4; }
   :focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+  /* typing boxes take a calm cobalt ring, so a box that opens focused never looks like a mistake */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--cobalt); }
   h1, h2, h3, h4 { margin: 0; font-weight: 400; text-wrap: balance; }
   img { max-width: 100%; }
 
@@ -1113,6 +1115,37 @@
     body:not([data-view="home"]):not([data-view="ooh"]):not([data-view="clubs"]):not([data-view="dates"]) .bottom-nav { display: none; }
     .shell .page { padding-bottom: 96px; }
     body[data-view="new"] .shell .page { padding-bottom: 70px; }
+    body[data-view="new"][data-npstep="theme"] .bottom-nav { display: grid !important; }
+    body[data-view="new"][data-npstep="theme"] .shell .page { padding-bottom: 96px; }
+  }
+
+
+  /* the vision board's own spot near the top of the studio, 26 Dec to 31 Jan (Dec 2026) */
+  .vision-spot { margin: 0 0 22px; } .vision-spot[hidden] { display: none; }
+  .vs-card { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 22px; background: var(--cobalt); color: #FFF6E4; border-radius: 24px; padding: 16px 26px 16px 16px; text-decoration: none; transition: transform .18s; overflow: hidden; }
+  .vs-card:hover { transform: translateY(-3px); }
+  .vs-pic { display: block; background: #FBF4E8; border-radius: 14px; padding: 8px; transform: rotate(-3deg); box-shadow: 0 8px 18px rgba(0,0,0,.18); }
+  .vs-pic img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .vs-words { display: grid; gap: 6px; } .vs-words small { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #F9DC8B; }
+  .vs-words b { font: 400 28px/1.1 var(--title); } .vs-words span { font-size: 15.5px; line-height: 1.45; opacity: .92; max-width: 46ch; }
+  .vs-words i { font-style: normal; font-weight: 600; color: #F9DC8B; margin-top: 4px; }
+  .vision-link { display: block; margin: 0 0 16px; padding: 14px 18px; border-radius: 16px; background: #E4EAFB; color: var(--cobalt); text-decoration: none; font-size: 15px; line-height: 1.45; }
+  .vision-link b { font-weight: 600; display: block; }
+  .vision-link:hover { background: #d6def8; }
+  /* Made by you: a stamp for each thing saved (Dec 2026) */
+  .made-strip { margin: 0 0 32px; } .made-strip[hidden] { display: none; }
+  .made-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; } .made-head span { color: var(--muted); font-size: 15px; }
+  .stamps { display: flex; gap: 14px; overflow-x: auto; padding: 6px 4px 12px; scrollbar-width: none; } .stamps::-webkit-scrollbar { display: none; }
+  .stamp { flex: none; width: 104px; height: 124px; border: 0; padding: 7px; display: block; cursor: pointer; background: #fff; transition: transform .18s;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 4.5px, #0000 96%, #000) -6px -6px / 12px 12px round;
+    mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 4.5px, #0000 96%, #000) -6px -6px / 12px 12px round; }
+  .stamp img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 6px; background: #F6EFE2; box-shadow: inset 0 0 0 4px currentColor; color: inherit; }
+  .stamp.t0 { transform: rotate(-3deg); background: #F4A6A0; color: #fff; } .stamp.t1 { transform: rotate(2deg); background: #F9DC8B; color: #fff; } .stamp.t2 { transform: rotate(-1deg); background: #A9BCEB; color: #fff; } .stamp.t3 { transform: rotate(3deg); background: #B9DCC8; color: #fff; }
+  .stamp:hover { transform: rotate(0) translateY(-3px); }
+  @media (max-width: 760px) {
+    .vs-card { grid-template-columns: 96px 1fr; gap: 14px; padding: 14px 16px 14px 12px; border-radius: 20px; }
+    .vs-pic { padding: 5px; border-radius: 10px; } .vs-words b { font-size: 22px; } .vs-words span { font-size: 14px; } .vs-words small { font-size: 11.5px; }
+    .stamp { width: 88px; height: 106px; }
   }
 
   /* Ooh Butter! */
@@ -1730,7 +1763,9 @@ window.LS_DRAWN = new Promise(function (written) {
     <p class="beta-bar" role="note"><span><b>Free test version.</b><span class="beta-more"> Everything is free while we test. Your projects are saved in this browser, so</span> <button type="button" class="link" id="beta-backup">save a backup</button><span class="beta-more"> to keep a copy or move them to another device.</span></span><a id="beta-join" href="testers/" target="_blank" rel="noopener">Join<span class="beta-more"> the</span> testers →</a></p>
     <section class="ex-strip" id="ex-strip" aria-label="Finished examples" hidden></section>
     <section class="life-strip" id="life-strip" aria-label="Coming up" hidden></section>
+    <section class="vision-spot" id="vision-spot" aria-label="Your vision board" hidden></section>
     <section class="continue hero" id="continue" tabindex="0" aria-label="Continue designing" hidden></section>
+    <section class="made-strip" id="made-strip" aria-label="Made by you" hidden></section>
     <section class="this-month" id="this-month" aria-label="This month at Letterstage"></section>
     <h2 class="proj-h cats-h">Start with a format</h2>
     <div class="fmt-row" id="home-cats" role="list" aria-label="Start by format"></div>
@@ -1895,6 +1930,7 @@ Object.defineProperty(window, 'PDF_READY', { get: function () { return window.lo
 <script src="js/lookmaker.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/preview.js"></script>
+<script src="js/moment.js"></script>
 <script src="js/app.js"></script>
 <script src="js/mailclub-set.js"></script>
 <script src="js/hobby-set.js"></script>

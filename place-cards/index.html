@@ -177,6 +177,7 @@ main{display:flex;flex-direction:column}.controls{display:contents}.controls>*{o
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>window.VECTOR_ART = {}; var VECTOR_ART = window.VECTOR_ART;</script>
 <script src="../js/quirky.js"></script>
+<script src="../js/moment.js"></script>
 <script>
 {
 const W = 350, H = 233;
@@ -570,7 +571,7 @@ go.addEventListener("click", async () => {
   go.disabled = false; go.textContent = "Save the print sheet";
   const file = `place-cards-${standing() ? state.stand : state.style}.pdf`;
   if (downloads) {
-    try { await downloads.save({filename:file, data:blob}); note.textContent = "Saved. Open the PDF and print it at 100% (actual size)."; }
+    try { await downloads.save({filename:file, data:blob}); note.textContent = "Saved. Open the PDF and print it at 100% (actual size)."; readyMoment(); }
     catch (e) { note.textContent = e && e.code === "declined" ? "No file was saved." : "Saving didn't work here. Try opening this page on claude.ai in a web browser."; }
   } else {
     const url = URL.createObjectURL(blob);
@@ -579,8 +580,27 @@ go.addEventListener("click", async () => {
     track("piece_downloaded", {template: "place-cards-" + (standing() ? state.stand : state.style), format: "place-card-sheet", cards: names().length});
     note.textContent = "Saved to your downloads. Print it at 100% (actual size). ";
     note.append(a);
+    readyMoment();
   }
 });
+/* the moment after saving: the card slips into an envelope, three steps, and a menu to match (Dec 2026) */
+const WORLD_OF = {"s-leopard":"w-leopard","s-fox":"w-fox","s-cat":"w-cat","s-dog":"w-longdog","s-goose":"w-parade","s-swan":"w-swan","s-rocket":"w-rocket","s-bear":"w-merry","s-bow":"w-ribbon"};
+function readyMoment() {
+  if (!window.LSMoment) return;
+  const n = names().length, cv = document.createElement("canvas"), up = standing();
+  const first = names()[0] || "Guest", k = 1.2;
+  cv.width = Math.round(W * k); cv.height = Math.round((up ? SH : H) * k); // a standing card shows its front half
+  try { const ctx = cv.getContext("2d"); if (up) ctx.translate(0, -SH * k); (up ? drawStanding : drawCard)(ctx, k, first, opts()); } catch (e) {}
+  try { LSMoment.remember({id: "place-cards", name: "Place cards, " + (up ? (STAND.find(x => x.id === state.stand) || {}).name : "flat"), pic: LSMoment.stampPic(cv), href: "place-cards/"}); } catch (e) {}
+  const look = up ? WORLD_OF[state.stand] : null, q = new URLSearchParams({make:"menu", name:"Dinner menu"}); if (look) q.set("look", look);
+  const words = ["", "One place", "Two places", "Three places", "Four places", "Five places", "Six places", "Seven places", "Eight places", "Nine places", "Ten places", "Eleven places", "Twelve places"];
+  LSMoment.show({
+    title: (words[n] || n + " places") + ", all set!", text: "Your sheet is in your downloads. Print it at 100% (actual size).", pic: cv.toDataURL("image/png"),
+    steps: ["Print at 100%", "Cut on the lines", up ? "Fold and stand" : "Set the table"],
+    next: {label: "Make a matching menu", href: "../?" + q, onclick: () => track("place_cards_next_menu", {look: look || ""})},
+    alt: {label: "Back to my cards"},
+  });
+}
 
 renderAll();
 Promise.all([...new Set(STAND.flatMap(s => s.art.map(a => a[0])))].map(key => new Promise(done => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = 700; c.height = Math.round(700*im.naturalHeight/im.naturalWidth); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); PICS[key] = c; done(); }; im.onerror = done; im.src = "data:image/svg+xml," + encodeURIComponent(VECTOR_ART[key].svg); }))).then(renderAll);

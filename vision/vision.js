@@ -289,6 +289,11 @@
   $('line').addEventListener('input', e => { S.line = e.target.value; S.sample = false; save(); schedule(); });
   $('year').addEventListener('input', e => { S.year = e.target.value.replace(/\D/g, ''); save(); schedule(); });
   IDEAS.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => { S.word = t; $('word').value = t; S.sample = false; save(); schedule(); track('vision_word_idea', { word: t }); }); $('ideas').append(b); });
+  $('fresh').addEventListener('click', () => {
+    S.word = ''; S.line = ''; S.wishes = [{ t: '', pic: '' }, { t: '', pic: '' }, { t: '', pic: '' }]; S.sample = false; save();
+    $('word').value = ''; $('line').value = ''; wishList(); schedule(); track('vision_fresh_start');
+    $('word').focus({ preventScroll: true }); $('word').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   $('add').addEventListener('click', () => { if (S.wishes.length >= 8) return; S.wishes.push({ t: '', pic: '' }); save(); wishList(); $('wishes').lastElementChild.querySelector('input').focus(); });
   $('layouts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.layout = b.dataset.l; save(); schedule(); track('vision_layout', { layout: S.layout }); });
   PAPERS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.style.background = p.bg; b.setAttribute('aria-label', p.name + ' paper'); b.dataset.p = p.id; $('swatches').append(b); });
@@ -312,6 +317,20 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     note(tab === 'phone' ? 'Saved. On your phone, open it in Photos and choose Use as Wallpaper.' : tab === 'laptop' ? 'Saved. Set it as your desktop picture in your computer’s settings.' : 'Saved. It prints full size on A4 or Letter.');
     track('vision_saved', { kind: tab, layout: S.layout, paper: S.paper, wishes: wishes().length });
+    readyMoment();
+  }
+  // the moment after saving: the board slips into an envelope, three steps, and New Year cards to match (Dec 2026)
+  function readyMoment() {
+    if (!window.LSMoment) return;
+    try { LSMoment.remember({ id: 'vision-' + (S.year || YEAR), name: 'Your ' + (S.year || YEAR) + ' vision board', pic: LSMoment.stampPic(draw(document.createElement('canvas'), 'board', { scale: 300 / SIZES.board[0], noCredit: true })), href: 'vision/' }); } catch (e) {}
+    const y = S.year || YEAR, pic = draw(document.createElement('canvas'), 'board', { scale: 360 / SIZES.board[0], noCredit: true }).toDataURL('image/png');
+    const steps = tab === 'phone' ? ['Open it in Photos', 'Use as Wallpaper', 'See it every day'] : tab === 'laptop' ? ['Open Settings', 'Set it as your desktop', 'See it every day'] : ['Print on A4 or Letter', 'Pin it somewhere', 'Look at it often'];
+    const q = new URLSearchParams({ make: 'bifold,envelope', look: 'w-parade', greet: 'happy new year', name: 'New Year ' + y });
+    LSMoment.show({
+      title: 'Your ' + y + ' board is ready!', text: 'It’s in your downloads. Here’s to ' + (S.word?.trim() ? '“' + S.word.trim() + '”' : 'a good year') + '.', pic, steps,
+      next: { label: 'Make matching New Year cards', href: '../?' + q, onclick: () => track('vision_next_cards') },
+      alt: { label: 'Back to my board' },
+    });
   }
   $('save').addEventListener('click', savePic);
   $('print').addEventListener('click', () => {

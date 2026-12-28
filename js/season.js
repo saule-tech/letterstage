@@ -64,9 +64,20 @@ const Season = (() => {
       el('span', { class: 'vb-pic', 'aria-hidden': 'true' }, [el('img', { src: 'vision/sample-board.webp', alt: '', loading: 'lazy', width: 600, height: 848 })]),
       el('span', { class: 'ed-words' }, [el('b', { text: `Your ${y} vision board` }), el('span', { text: 'A word for the year and the things you want more of, each one held by a little paper animal. Print it for the fridge or save it as your phone background.' }), el('i', { text: 'Make yours →' })])]);
   }
+  // New Year: the vision board sits near the top of home, under the finished suites, from Boxing Day to the end of January
+  function spot() {
+    const box = $('#vision-spot'); if (!box) return; box.innerHTML = '';
+    box.hidden = !!App.filter || !visionTime(); if (box.hidden) return;
+    const y = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+    box.append(el('a', { class: 'vs-card', href: 'vision/', onclick: () => track('edition_started', { edition: 'vision board', from: 'home spotlight' }) }, [
+      el('span', { class: 'vs-pic', 'aria-hidden': 'true' }, [el('img', { src: 'vision/sample-board.webp', alt: '', width: 600, height: 848 })]),
+      el('span', { class: 'vs-words' }, [el('small', { text: 'New year, new board' }), el('b', { text: `Your ${y} vision board` }),
+        el('span', { text: 'A word for the year and the things you want more of, each held by a little paper animal.' }), el('i', { text: 'Make yours →' })])]));
+  }
   function month() {
     const box = $('#this-month'); if (!box) return; box.innerHTML = ''; box.hidden = !!App.filter; if (App.filter) return;
-    const vision = visionTime(), list = vision ? editions().slice(0, 2) : editions();
+    // the vision board has its own spot near the top while it's in season, so the month keeps its usual cards
+    const list = editions(), vision = false;
     box.append(el('div', { class: 'month-head' }, [el('h2', { class: 'proj-h', text: 'This month at Letterstage' }), el('span', { text: MONTH[new Date().getMonth()] })]),
       el('div', { class: 'ed-grid n' + (list.length + 1 + (vision ? 1 : 0)) }, [...(vision ? [visionCard()] : []), ...list.map((e, i) => card(e, !i && !vision)),
         el('a', { class: 'ed-card club', href: 'mail-club/' }, [art('q-octopus', 'ed-pic'), el('span', { class: 'ed-words' }, [el('b', { text: 'Start your own mail club' }), el('span', { text: 'Make a letter, a print and something small, then post them to your people each month. Subscriptions are still to come.' }), el('i', { text: 'See the idea →' })])])]));
@@ -95,5 +106,5 @@ const Season = (() => {
   }
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const clear = () => thumbs.clear();
-  return { month, hero, profile, art, artURL, editions, DPIC, CPIC, clear };
+  return { month, spot, visionTime, hero, profile, art, artURL, editions, DPIC, CPIC, clear };
 })();

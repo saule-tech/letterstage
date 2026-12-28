@@ -210,6 +210,12 @@ function fixContrast(design, sides) {
 
 /* ---------- example projects: a cohesive suite where every piece has its own shape ---------- */
 function styled(pc, fn) { fn(pc.design); fixContrast(pc.design, ['outside', 'inside']); return pc; }
+// The 50th example says whose fiftieth it is (the templates' sample words are for June's fortieth)
+const FIFTY_WORDS = [['June’s fortieth', 'Jana’s fiftieth'], ['JUNE’S FORTIETH', 'JANA’S FIFTIETH'], ['fortieth', 'fiftieth'], ['FORTIETH', 'FIFTIETH']];
+function fiftyWords(pc) {
+  for (const side of ['outside', 'inside']) for (const it of pc.design?.[side]?.items || []) if (it.type === 'text') { for (const [a, b] of FIFTY_WORDS) it.text = it.text.split(a).join(b); if (it.orig != null) for (const [a, b] of FIFTY_WORDS) it.orig = it.orig.split(a).join(b); }
+  return pc;
+}
 function exampleProjects() {
   const now = Date.now();
   return [
@@ -223,7 +229,7 @@ function exampleProjects() {
     { id: pid(), name: 'Jana’s 50th', example: 'v9', createdAt: now - 6e4, updatedAt: now - 6e4, pieces: [
       newPiece('wavyinvite', 'fifty', 'Invitation'), newPiece('cloudrsvp', 'fifty', 'RSVP'), newPiece('ticket', 'fifty', 'Details card'),
       newPiece('archtag', 'fifty', 'Favour tag'), newPiece('envelope', 'fifty', 'Envelope'),
-    ] },
+    ].map(fiftyWords) },
   ];
 }
 
@@ -286,7 +292,7 @@ function goHome() {
 }
 function buildSidebar() {
   const box = $('#side-cats'); box.innerHTML = '';
-  for (const c of CATEGORIES) box.append(el('button', { type: 'button', class: 'side-link', 'data-cat': c.id, onclick: () => App.view === 'new' && NP.mode === 'new' ? (NP.cat = c.id, NP.step = 'pieces', renderNew()) : openNew('new', c.id) }, [catIcon(c.id), c.name]));
+  for (const c of CATEGORIES) box.append(el('button', { type: 'button', class: 'side-link', 'data-cat': c.id, onclick: () => App.view === 'new' && NP.mode === 'new' ? (NP.cat = c.id, NP.step = 'pieces', renderNew()) : openShelf(c.id) }, [catIcon(c.id), c.name]));
   const cb = $('#side-colls'); cb.innerHTML = '';
   const n = id => App.projects.filter(p => id === 'fav' ? p.fav : p.coll === id).length;
   const link = (id, name, icon) => el('button', { type: 'button', class: 'side-link' + (App.view === 'home' && App.filter === id ? ' on' : ''), onclick: () => setFilter(App.filter === id ? null : id) }, [icon, name, n(id) ? el('span', { class: 'count', text: n(id) }) : null]);
@@ -342,6 +348,13 @@ function exampleStrip() {
     lazyImg({ alt: '' }, () => flatLay(p, 520, 390), projectNeeds(p)), el('span', {}, [el('b', { text: p.name }), el('small', { text: `${p.pieces.length} pieces` })])]))));
 }
 
+
+// The Vision board shelf opens the vision board page itself (word, wishes and paper animals); its separate pieces
+// (board page, word cards, goal cards) are still a tap away from that page and in the pieces step.
+function openShelf(id) {
+  if (id === 'vision') { track('vision_shelf_opened', {}); location.href = 'vision/'; return; }
+  openNew('new', id);
+}
 function renderHome() {
   show('home'); buildSidebar();
   const all = [...App.projects].sort((a, b) => b.updatedAt - a.updatedAt), top = all[0];
@@ -355,8 +368,8 @@ function renderHome() {
         lead ? lazyImg({ class: 'h-proj', alt: `${top.name}: ${lead.name}` }, () => pieceThumb(lead, 220), () => ensureDesign(lead.design)) : null]));
   }
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
-  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openNew('new', c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), NEW_NOW.has(c.id) ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
-  Season.month();
+  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openShelf(c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), NEW_NOW.has(c.id) ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
+  Season.month(); Season.spot?.(); madeStrip();
   exampleStrip();
   renderProjectGrid();
   if (typeof Life !== 'undefined') Life.homeStrip(); // dates and club days coming up
@@ -514,6 +527,7 @@ function fmtTile(f) {
 function renderNew() {
   const body = $('#new-body'), add = NP.mode === 'add'; body.innerHTML = '';
   $('#view-new').classList.toggle('pick-theme', NP.step === 'theme');
+  document.body.dataset.npstep = NP.step; // phone: the bottom bar shows on the theme step, the Create bar on the pieces step
   if (!add) $('#new-back').textContent = NP.step === 'pieces' && NP.themed ? '← Back to themes' : '← Back to studio';
   if (NP.step === 'theme') { $$('#side-cats .side-link').forEach(b => b.classList.remove('on')); renderThemes(); return; }
   // the book's paintings load when its themes are used, then the previews are drawn again
@@ -527,6 +541,7 @@ function renderNew() {
       el('p', { class: 'new-sub', text: 'Every piece an occasion needs, picked for you.' }), el('div', { class: 'coll-row' }, shownSets().map(setTile))]) : null,
     !add && NP.cat === 'popular' ? el('h2', { class: 'new-h2 sm pieces-h', text: 'Or pick pieces one by one' }) : null,
     el('div', { class: 'cat-chips' }, [['popular', 'Popular'], ...CATEGORIES.map(c => [c.id, c.name])].map(([k, l]) => el('button', { type: 'button', class: 'chip' + (NP.cat === k ? ' on' : ''), onclick: () => { NP.cat = k; renderNew(); }, text: l }))),
+    NP.cat === 'vision' && !add ? el('a', { class: 'vision-link', href: 'vision/' }, [el('b', { text: 'Looking for the vision board with the paper animals?' }), ' Make it on its own page, with your word and wishes →']) : null,
     NP.cat === 'gifting' ? foodFilters() : null,
     NP.cat === 'gifting' && NP.group === 'sets' ? el('div', { class: 'coll-grid food-sets' }, shownSets().filter(c => c.food).map(setTile))
       : el('div', { class: 'pick-grid' }, (NP.cat === 'popular' ? POPULAR.map(id => FORMAT[id]) : NP.cat === 'gifting' ? foodFormats().filter(f => !NP.group || NP.group === 'all' || f.group === NP.group) : FORMATS.filter(f => !f.hidden && (f.cat === NP.cat || f.also?.includes(NP.cat)))).map(fmtTile)),
@@ -539,6 +554,8 @@ function renderNew() {
     el('div', { class: 'coll-grid' }, shownSets().map(setTile)),
   ]));
   syncNewFoot();
+  // the chip for the section you're in comes into view, so the page says where you are
+  requestAnimationFrame(() => { const on = $('#view-new .cat-chips .chip.on'), row = on?.parentNode; if (row && on) row.scrollLeft = Math.max(0, on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2); });
 }
 
 // A ready-made set: every piece picked at once, in the set's look unless a theme is already chosen.
@@ -1917,7 +1934,7 @@ function openPrint() {
     el('div', { class: 'sc-acts' }, [el('button', { type: 'button', class: 'link', text: 'Change them', onclick: () => fixSample(samples[0]) }),
       el('button', { type: 'button', class: 'link quiet', text: 'Print as is', onclick: e => { (App.sampleOk ||= {})[pc.id] = true; e.target.closest('.sample-check').remove(); } })])])]) : null;
   const status = el('p', { class: 'hint', role: 'status' });
-  const dl = downloadRunner(status, r => readyMoment(f, pc, r));
+  const dl = downloadRunner(status, r => { rememberMade(f, pc); readyMoment(f, pc, r); });
   const pdfBtn = el('button', { type: 'button', class: 'btn', text: 'Download print PDF' }); pdfBtn.onclick = () => dl(() => exportPDF(f, D(), App.sheet, gsm, pc.name, fill), pdfBtn, 'Preparing…');
   const svgBtn = el('button', { type: 'button', class: 'btn ghost', text: 'Cut file (SVG)' }); svgBtn.onclick = () => dl(() => exportSVG(f, pc.name), svgBtn, 'Preparing…');
   const suiteN = suitePrintables().length;
@@ -1975,6 +1992,23 @@ function downloadSuite(fill = true) {
 
 // After a print file downloads: the piece slips into an envelope with a few sparkles, then the three steps
 // to finish it by hand and one next thing to make. Calm when someone has turned motion down.
+// each saved piece gets a stamp on the studio home ("Made by you"), Dec 2026
+function rememberMade(f, pc) {
+  try { const p = App.project; window.LSMoment?.remember({ id: p.id + ':' + pc.id, name: p.name + ' · ' + f.name, pic: LSMoment.stampPic(thumbnail(f, D(), 'outside', 240, false)), href: '#p=' + p.id }); } catch (e) { console.warn(e); }
+}
+function madeStrip() {
+  const box = $('#made-strip'); if (!box) return; box.innerHTML = '';
+  const list = window.LSMoment?.made() || [];
+  box.hidden = !!App.filter || !list.length; if (box.hidden) return;
+  const now = new Date(), thisMonth = list.filter(m => { const d = new Date(m.at); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).length;
+  const n = thisMonth || list.length, word = n === 1 ? 'thing' : 'things';
+  const open = m => {
+    const pid = (m.href || '').match(/^#p=(.+)$/)?.[1], p = pid && App.projects.find(x => x.id === pid);
+    if (p) openProject(p); else if (/^(vision|place-cards)\/$/.test(m.href)) location.href = m.href;
+  };
+  box.append(el('div', { class: 'made-head' }, [el('h2', { class: 'proj-h', text: 'Made by you' }), el('span', { text: `${n} ${word} made ${thisMonth ? 'this month' : 'so far'}` })]),
+    el('div', { class: 'stamps', role: 'list' }, list.slice(0, 10).map((m, i) => el('button', { type: 'button', class: 'stamp t' + (i % 4), role: 'listitem', title: m.name, 'aria-label': m.name, onclick: () => open(m) }, [el('img', { src: m.pic, alt: '' })]))));
+}
 function readyMoment(f, pc, how) {
   const dlg = $('#print'); if (!dlg?.open) return;
   dlg.querySelector('.ready-moment')?.remove();
@@ -2376,6 +2410,7 @@ async function boot() {
     if (!App.projects.some(p => p.example === 'v9')) for (const ex of exampleProjects()) { App.projects.push(ex); Store.save(ex); }
     try { localStorage.setItem('letterstage.examples', 'v9'); } catch { }
   }
+  try { if (localStorage.getItem('letterstage.fifty') !== '1') { for (const p of App.projects.filter(x => x.example && x.name === 'Jana’s 50th')) { p.pieces.forEach(fiftyWords); Store.save(p); } localStorage.setItem('letterstage.fifty', '1'); } } catch { }
   // painted art used by saved projects and by the templates loads before anything is drawn
   const styleArt = Object.values(STYLES).filter(st => st.brand !== 'oohbutter').flatMap(st => [st.art, st.small, st.full, ...Object.values(st.vary || {}).flatMap(v => [v.art, v.small])]).filter(Boolean);
   App.lookArt = null;
@@ -2409,7 +2444,14 @@ async function boot() {
   $('#acct-btn').onclick = () => Season.profile();
   $('#signin-btn').onclick = () => Account.signIn();
   $('#beta-backup').onclick = () => Account.backup();
-  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : Season.profile());
+  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : openAccount());
+  // Account lights its tab while its sheet is open, then the tab you came from lights again
+  function openAccount() {
+    Season.profile();
+    const dlg = $('#life-dlg'); if (!dlg?.open) return;
+    $$('#bottom-nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'acct'));
+    dlg.addEventListener('close', () => $$('#bottom-nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === App.view)), { once: true });
+  }
   $('#ooh-link').onclick = () => { location.hash = 'ooh-butter'; openOohButter(); };
   $('#proj-search').oninput = renderProjectGrid; $('#proj-sort').onchange = renderProjectGrid;
   $$('[data-go="home"]').forEach(b => b.onclick = () => goHome());
@@ -2451,7 +2493,24 @@ async function boot() {
   document.body.classList.add('ready'); lateLoad(lookArt);
   route();
   window.addEventListener('hashchange', route);
-  if (!location.hash) maybeWelcome();
+  if (!openFromLink() && !location.hash) maybeWelcome();
+}
+
+// ?make=card,envelope&look=w-parade&greet=happy new year: the "make matching pieces" links from the
+// vision board and place cards pages open straight on the pieces. Only known pieces, looks and plain words are used.
+function openFromLink() {
+  let q; try { q = new URLSearchParams(location.search); } catch { return false; }
+  if (!q.has('make')) return false;
+  const formats = q.get('make').split(',').filter(id => FORMAT[id]).slice(0, 6);
+  const style = STYLES[q.get('look')] ? q.get('look') : undefined;
+  const greet = (q.get('greet') || '').replace(/[^\p{L}\p{N} ,.!'’-]/gu, '').trim().slice(0, 40) || undefined;
+  const name = (q.get('name') || '').replace(/[^\p{L}\p{N} ,.!'’&-]/gu, '').trim().slice(0, 50) || 'New project';
+  q.delete('make'); q.delete('look'); q.delete('greet'); q.delete('name');
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+  if (!formats.length) return false;
+  Life.makeFor({ formats, style, name, title: name, greet, direct: true });
+  track('made_from_link', { formats: formats.join(','), look: style || '' });
+  return true;
 }
 
 /* ---------- after the first screen: the rest, most needed first (Dec 2026) ---------- */
