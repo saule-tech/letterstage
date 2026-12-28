@@ -63,17 +63,18 @@ const Season = (() => {
   }
   // New Year: from Boxing Day to the end of January the vision board leads the month, as the big card
   const visionTime = (d = new Date()) => (d.getMonth() === 11 && d.getDate() >= 26) || d.getMonth() === 0;
-  function visionCard() {
+  // after Christmas it follows the party and the thank-yous; from New Year's Day it leads, as the big card
+  function visionCard(big) {
     const y = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
-    return el('a', { class: 'ed-card big vision', href: 'vision/', onclick: () => track('edition_started', { edition: 'vision board' }) }, [
+    return el('a', { class: 'ed-card vision' + (big ? ' big' : ''), href: 'vision/', onclick: () => track('edition_started', { edition: 'vision board' }) }, [
       el('span', { class: 'vb-pic', 'aria-hidden': 'true' }, [el('img', { src: 'vision/sample-board.webp', alt: '', loading: 'lazy', width: 600, height: 848 })]),
       el('span', { class: 'ed-words' }, [el('b', { text: `Your ${y} vision board` }), el('span', { text: 'A word for the year and the things you want more of, each one held by a little paper animal. Print it for the fridge or save it as your phone background.' }), el('i', { text: 'Make yours →' })])]);
   }
   function month() {
     const box = $('#this-month'); if (!box) return; box.innerHTML = ''; box.hidden = !!App.filter; if (App.filter) return;
-    const vision = visionTime(), list = vision ? editions().slice(0, 2) : editions();
+    const vision = visionTime(), lead = vision && !afterChristmas(), list = vision ? editions().slice(0, 2) : editions();
     box.append(el('div', { class: 'month-head' }, [el('h2', { class: 'proj-h', text: 'This month at Letterstage' }), el('span', { text: MONTH[new Date().getMonth()] })]),
-      el('div', { class: 'ed-grid n' + (list.length + 1 + (vision ? 1 : 0)) }, [...(vision ? [visionCard()] : []), ...list.map((e, i) => card(e, !i && !vision)),
+      el('div', { class: 'ed-grid n' + (list.length + 1 + (vision ? 1 : 0)) }, [...(lead ? [visionCard(true)] : []), ...list.map((e, i) => card(e, !i && !lead)), ...(vision && !lead ? [visionCard(false)] : []),
         el('a', { class: 'ed-card club', href: 'mail-club/' }, [art('q-octopus', 'ed-pic'), el('span', { class: 'ed-words' }, [el('b', { text: 'Start your own mail club' }), el('span', { text: 'Make a letter, a print and something small, then post them to your people each month. Subscriptions are still to come.' }), el('i', { text: 'See the idea →' })])])]));
   }
   // before there is a project of their own: say hello, and offer the three ways in
