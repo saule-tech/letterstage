@@ -1426,6 +1426,7 @@
   .ed-fan.lined img { filter: drop-shadow(0 0 1px rgba(255,246,228,.75)) drop-shadow(0 7px 10px rgba(10,10,5,.45)); }
   .ed-card:not(.big) .f0 { height: 78%; left: 12%; top: 14%; transform: rotate(-6deg); z-index: 2; max-width: 46%; object-fit: contain; } .ed-card:not(.big) .f1 { height: 58%; right: 9%; top: 10%; transform: rotate(7deg); max-width: 42%; object-fit: contain; } .ed-card:not(.big) .f2 { height: 40%; right: 14%; bottom: 0; transform: rotate(-4deg); z-index: 3; max-width: 34%; object-fit: contain; }
   .ed-card.big .f0 { width: 46%; left: 9%; top: 9%; transform: rotate(-5deg); z-index: 3; } .ed-card.big .f1 { width: 50%; right: 4%; top: 7%; transform: rotate(8deg); z-index: 1; } .ed-card.big .f2 { width: 25%; right: 12%; bottom: 2%; transform: rotate(9deg); z-index: 4; } .ed-card.big .f3 { width: 24%; left: 42%; bottom: -1%; transform: rotate(-8deg); z-index: 5; }
+  .ed-card.vision { background: #183DA4; color: #FFF6E4; } .vb-pic { flex: 1; display: grid; place-items: center; padding: 26px 26px 6px; min-height: 0; } .vb-pic img { width: min(64%, 300px); height: auto; transform: rotate(-3deg); box-shadow: 0 12px 26px rgba(0,0,0,.3); border-radius: 2px; }
   .ed-words { display: grid; gap: 6px; padding: 14px 22px 20px; } .ed-words b { font: 400 22px/1.12 var(--title); } .ed-card.big .ed-words { padding: 10px 30px 28px; } .ed-card.big b { font-size: clamp(30px, 3.2vw, 42px); }
   .ed-words span { font-size: 14px; line-height: 1.45; max-width: 46ch; } .ed-card.big .ed-words span { font-size: 16px; } .ed-words i { font: 600 14px var(--sans); margin-top: 4px; text-decoration: underline; text-underline-offset: 4px; }
   /* coming up */
@@ -1535,6 +1536,34 @@
     .bn-disc { display: grid; place-items: center; width: 54px; height: 54px; margin-top: -26px; border-radius: 50%; background: var(--cobalt); color: #FFF6E4; box-shadow: 0 0 0 5px #FFFAF2, 0 8px 18px -6px rgba(24,61,164,.55); }
     .bottom-nav .bn-disc svg { width: 26px; height: 26px; }
   }
+
+  /* ===== spacing and alignment pass, 28 Dec ===== */
+  /* text links that sit under a block of text start on the same edge as the text above them */
+  .lh-acts .link, .moments + .link { padding-left: 0; padding-right: 0; }
+  /* sidebar: the small links at the bottom line up with the menu above */
+  .side-links { padding-left: 12px; column-gap: 10px; }
+  /* welcome: "Start from scratch" lines up with "Explore an example suite" */
+  .wel-row { padding-left: 16px; }
+  /* new project: theme names start on one line, whether they take one line or two */
+  .theme { align-content: start; }
+  /* studio home on a computer: Create, Explore and Plan titles sit on one line */
+  @media (min-width: 761px) { .way small { min-height: 2.7em; } }
+  /* Print & make on a computer: the page sits in the middle of its column and lines up with the settings at the top */
+  #print-body .sheets { justify-items: center; } #print-body .sheets > * { width: fit-content; max-width: 100%; }
+  #print-body .print-side > :first-child { margin-top: 0; }
+  @media (max-width: 760px) {
+    /* Clubs: the swipe row starts on the page edge, not flush against the screen */
+    .pc-grid { scroll-padding-inline: 16px; }
+    .oc-head { align-items: flex-end; } .oc-swipe { white-space: nowrap; padding-bottom: 8px; flex: none; }
+    /* Print & make: same side edges as the title, and the download bar sits right at the bottom */
+    #print-body { padding-left: 16px; padding-right: 16px; }
+    #print-body > .print-actions { bottom: -24px; margin: 0 -16px -24px; padding-left: 16px; padding-right: 16px; }
+  }
+  /* studio home, This month: the big card's pieces stay above its title instead of running over it */
+  .ed-card.big .ed-fan img { max-height: 88%; object-fit: contain; }
+  .ed-card.big .ed-words { position: relative; z-index: 4; }
+  /* account and other small windows: a little room between the title row and what follows */
+  .life-dlg-body > :first-child { margin-top: 8px; }
 </style>
 </head>
 <body>
