@@ -93,7 +93,10 @@ h2{font:700 clamp(28px,3.6vw,36px)/1.1 var(--display);font-style:italic;margin:0
 .lesson{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,5vw,60px);align-items:start;padding:6px 0 30px}
 .frame{position:relative;background:var(--linen);border-radius:6px;overflow:hidden;display:grid;place-items:center;padding:14px 12px}
 .frame>svg{width:100%;height:auto;max-height:62vh}
-.frame video{width:100%;height:100%;object-fit:cover;border-radius:4px}
+.frame.has-clip{padding:0;aspect-ratio:4/5;background:#E7DFCF}
+.frame video{display:block;width:100%;height:100%;object-fit:cover}
+.mini-seg{margin-top:10px;width:220px}
+.clipslot.made::before{border-style:solid;background:var(--butter);border-color:var(--butter)}
 .clipslot{margin:8px 0 0;font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:flex-start;font-style:italic;font-family:"HYT Note",Georgia,serif}
 .clipslot::before{content:"";flex:none;width:14px;height:14px;margin-top:3px;border:1.5px dashed var(--line);border-radius:3px}
 .do{font-size:21px;line-height:1.45;margin:0 0 14px}

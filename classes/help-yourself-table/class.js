@@ -232,13 +232,23 @@
     st.step = Math.max(st.step, n); save();
     const back = () => h('a', { class: 'ghost', href: n === 1 ? '#class' : '#step-' + (n - 1) }, 'Back');
     const next = () => n < 6 ? h('a', { class: 'go', href: '#step-' + (n + 1) }, 'Next step') : h('a', { class: 'go', href: '#make', on: { click: () => { st.done = true; save(); track('class_complete', { id: C.id }); } } }, C.actions.create);
-    // the clip slot: a real hand clip plays here once it exists; until then, the drawing of this step
-    const clip = CLIPS[s.id], frame = h('div', { class: 'frame' });
+    // the clip slot: the step's hand clip plays here (muted, looping); the drawing stays one tap away,
+    // and takes the clip's place if it can't load. Until a clip exists, the drawing fills the slot.
+    const clip = CLIPS[s.id], frame = h('div', { class: 'frame' }), drawing = () => STATE_FOR[s.previewState](demo, lk);
+    let clipCap = null, toggle = null;
     if (clip && clip.src) {
-      const vid = h('video', { src: clip.src, poster: clip.poster || null, controls: true, playsinline: true, muted: true, preload: 'metadata', 'aria-label': `Hands showing: ${s.title}` });
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const vid = h('video', { src: clip.src, poster: clip.poster || null, muted: true, loop: true, playsinline: true, autoplay: !still, controls: still, preload: 'metadata', 'aria-label': clip.alt || `Hands showing: ${s.title}`, class: 'clip' });
+      vid.muted = true; vid.defaultMuted = true;
       if (clip.captions) vid.append(h('track', { kind: 'captions', src: clip.captions, srclang: 'en', label: 'English', default: true }));
-      frame.append(vid);
-    } else frame.append(STATE_FOR[s.previewState](demo, lk));
+      const showDrawing = () => { frame.classList.remove('has-clip'); frame.replaceChildren(drawing()); if (toggle) toggle.remove(); };
+      vid.addEventListener('error', showDrawing);
+      frame.classList.add('has-clip'); frame.append(vid);
+      toggle = h('div', { class: 'seg mini-seg', role: 'group', 'aria-label': 'Show' },
+        h('button', { type: 'button', 'aria-pressed': 'true', on: { click: e => { if (frame.firstChild !== vid) { frame.classList.add('has-clip'); frame.replaceChildren(vid); if (!still) vid.play().catch(() => { }); } e.target.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.target))); } } }, 'Clip'),
+        h('button', { type: 'button', 'aria-pressed': 'false', on: { click: e => { vid.pause(); frame.classList.remove('has-clip'); frame.replaceChildren(drawing()); e.target.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.target))); } } }, 'Diagram'));
+      if (clip.ai && isDraft()) clipCap = h('p', { class: 'clipslot made' }, 'Draft clip made with AI video, for review. Not a real recording.');
+    } else frame.append(drawing());
     const shot = C.media && C.media.storyboard && C.media.storyboard[STEP_SHOT[s.id]];
     const box = h('input', { type: 'checkbox', checked: !!st.checks[s.id], on: { change: e => { st.checks[s.id] = e.target.checked; save(); } } });
     const uses = (STEP_USES[s.id] || []).map(i => C.materials[i] && C.materials[i].name).filter(Boolean);
@@ -247,7 +257,7 @@
       h('div', { class: 'wrap' },
         h('h1', { id: 'step-title' }, s.title),
         h('div', { class: 'lesson' },
-          h('div', {}, frame,
+          h('div', {}, frame, toggle, clipCap,
             !(clip && clip.src) && isDraft() && shot ? h('p', { class: 'clipslot' }, `Hand clip slot for this step: ${shot.action}`) : null),
           h('div', {},
             h('p', { class: 'do' }, s.instruction),

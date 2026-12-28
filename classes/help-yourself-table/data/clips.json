@@ -1,4 +1,11 @@
 {
-  "note": "Hand clips for the six lesson steps. Each step stays null until its real clip is approved. Use { \"src\": \"clips/score.mp4\", \"poster\": \"clips/score.jpg\", \"captions\": \"clips/score.vtt\" }: 9:16 or 4:3 MP4 (H.264), silent or with Brianne's narration, captions as WebVTT. No burned-in text.",
-  "steps": { "prepare": null, "score": null, "front": null, "reverse": null, "fold": null, "serve": null }
+  "note": "Hand clips for the six lesson steps, 720 x 1280 H.264, silent (sound removed), each with a poster frame. A step with null shows its drawing. Draft clips were made with AI video and are for review only. When a narrated clip arrives, add \"captions\": \"clips/<step>.vtt\" (WebVTT); never burn text into the video.",
+  "steps": {
+    "prepare": { "src": "clips/prepare.mp4", "poster": "clips/prepare.jpg", "ai": true, "alt": "Hands lay a long strip of printed card on the table and set a steel ruler beside it" },
+    "score": { "src": "clips/score.mp4", "poster": "clips/score.jpg", "ai": true, "alt": "Hands mark the strip with a pencil against a ruler, then run a bone folder along the ruler to score" },
+    "front": { "src": "clips/front.mp4", "poster": "clips/front.jpg", "ai": true, "alt": "A hand letters Lemon potatoes on one face of the strip with a blue pen" },
+    "reverse": { "src": "clips/reverse.mp4", "poster": "clips/reverse.jpg", "ai": true, "alt": "Hands turn the strip around and letter Lemon potatoes on the other face" },
+    "fold": null,
+    "serve": { "src": "clips/serve.mp4", "poster": "clips/serve.jpg", "ai": true, "alt": "A hand sets the Lemon potatoes sign beside the dish on a summer table and a spoon serves the potatoes" }
+  }
 }
