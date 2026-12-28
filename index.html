@@ -1680,7 +1680,8 @@
     #view-home .section-head { margin-bottom: 0; } #view-home .section-head .tools { margin-bottom: 16px; }
     .ex-strip:not([hidden]) { margin: 0 0 30px; }
     #view-home .grid, .ex-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    #view-home .grid { margin-bottom: 30px; }
+    #view-home .grid:not(:empty) { margin-bottom: 30px; }
+    .new-bar { margin-bottom: 26px !important; }
     /* one card for examples and your own projects */
     #view-home .proj { filter: none; transform: none; border: 1px solid var(--cobalt); border-radius: 14px; overflow: hidden; background: #FFFBF4; }
     #view-home .proj:hover, #view-home .proj:focus-visible { transform: none; filter: none; }
