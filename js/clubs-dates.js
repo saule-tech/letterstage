@@ -173,20 +173,24 @@ const Life = (() => {
   const go = hash => { if (location.hash !== '#' + hash) history.replaceState(null, '', location.pathname + location.search + '#' + hash); };
 
   /* ---------- making pieces from a club or a date: the normal New project screen, already filled ---------- */
-  function makeFor({ formats, style, name, event, link, title, greet }) {
+  // direct: the pieces are already picked for the occasion, so it opens straight on the card ("Add piece" is in the editor)
+  function makeFor({ formats, style, name, event, link, title, greet, direct }) {
     openNew('new');
     Object.assign(NP, { step: 'pieces', themed: false, cat: 'popular', picked: formats.filter(id => FORMAT[id]), style: STYLES[style] ? style : 'garden', event: event || {}, details: greet ? { greet } : null, link });
     $('#new-title').textContent = title || 'New project';
     $('#np-name').value = name;
+    if (direct && NP.picked.length) { createFromNew(); return; }
     renderNew();
   }
+  // the card's words for a holiday ("happy new year"); Christmas keeps its look's own greeting
+  const holidayGreet = title => /christmas/i.test(title) ? undefined : 'happy ' + title.toLowerCase();
   function makeForDate(item) {
     const { d, at, y } = item;
     if (item.made) { openProject(item.made); return; }
     const kind = DKINDS[d.kind] || DKINDS.other;
     track('date_pieces_started', { kind: d.kind });
     makeFor({ formats: d.send?.length ? d.send : kind.send, style: dateStyle(d), name: `${d.title} ${y}`, title: `For ${d.title}`,
-      event: { occasion: d.title, date: fmtLong(at) }, link: { forDate: d.id, forYear: y }, greet: d.kind === 'holiday' ? (/christmas/i.test(d.title) ? undefined : 'happy ' + d.title.toLowerCase()) : kind.greet });
+      event: { occasion: d.title, date: fmtLong(at) }, link: { forDate: d.id, forYear: y }, greet: d.kind === 'holiday' ? (/christmas/i.test(d.title) ? undefined : 'happy ' + d.title.toLowerCase()) : kind.greet, direct: true });
   }
   function makeForClub(c) {
     const k = KINDS[c.kind] || KINDS.other, at = clubNext(c);
@@ -638,8 +642,13 @@ const Life = (() => {
     const have = new Set(dates().map(d => d.title)), t = today();
     const h = HOLIDAYS.map(h => ({ h, at: nextOf(h, t) })).map(x => ({ ...x, n: daysBetween(t, x.at) })).filter(x => x.n <= 28 && !have.has(x.h.title)).sort((a, b) => a.n - b.n)[0];
     box.hidden = !h; if (!h) return;
+    // already made for this holiday (this year): say it's ready and open it on its print sheet
+    const yr = h.at.getFullYear(), made = App.projects.find(p => !p.example && ((p.forHoliday === h.h.title && p.forYear === yr) || p.name === `${h.h.title} ${yr}`));
+    if (made) return say(/christmas/i.test(h.h.title) ? 'q-bear' : 'q-postbox', `Your ${h.h.title} ${/christmas/i.test(h.h.title) ? 'cards are' : 'card is'} ready.`,
+      `${h.h.title} is ${inWords(h.n)}, so there’s still time to print and post.`, 'Print it', async () => { await openProject(made); setTimeout(() => { if (App.view === 'editor') openPrint(); }, 350); },
+      'Make another', () => makeFor({ formats: h.h.send, style: h.h.style, name: `${h.h.title} ${yr}`, title: `For ${h.h.title}`, greet: holidayGreet(h.h.title), link: { forHoliday: h.h.title, forYear: yr } }));
     say(/christmas/i.test(h.h.title) ? 'q-bear' : 'q-postbox', h.h.title, `is ${inWords(h.n)}.${h.n > 6 ? ' Make the cards this week and post them as soon as you can.' : ' Still time for something given by hand.'}`, h.h.title === 'Christmas' ? 'Make the cards' : 'Make a card',
-      () => makeFor({ formats: h.h.send, style: h.h.style, name: `${h.h.title} ${h.at.getFullYear()}`, title: `For ${h.h.title}` }), 'Remind me every year', () => { openDates(); dateForm({}, { kind: 'holiday', title: h.h.title, month: h.h.month, day: h.h.day, rule: h.h.rule, note: h.h.note, style: h.h.style, send: h.h.send, lead: 21 }); });
+      () => makeFor({ formats: h.h.send, style: h.h.style, name: `${h.h.title} ${yr}`, title: `For ${h.h.title}`, greet: holidayGreet(h.h.title), link: { forHoliday: h.h.title, forYear: yr }, direct: true }), 'Remind me every year', () => { openDates(); dateForm({}, { kind: 'holiday', title: h.h.title, month: h.h.month, day: h.h.day, rule: h.h.rule, note: h.h.note, style: h.h.style, send: h.h.send, lead: 21 }); });
   }
   function bell() {
     const due = dueNow();

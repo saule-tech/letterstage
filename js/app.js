@@ -522,9 +522,10 @@ function renderNew() {
   $$('#side-cats .side-link').forEach(b => b.classList.toggle('on', b.dataset.cat === NP.cat));
   append(el('h2', { class: 'new-h2', text: add ? `What else does ${App.project.name} need?` : 'What do you want to make?' }),
     el('p', { class: 'new-sub', text: 'Pick as many as you like, then create. You can add more any time.' }), themeStrip(),
-    // on a phone, "Create" opens a grid of painted formats first (like the mockup), then the formats in one
-    isPhone() && NP.cat === 'popular' && !add ? el('div', { class: 'cat-tiles' }, CATEGORIES.map(c => el('button', { type: 'button', class: 'cat-tile', onclick: () => { NP.cat = c.id; renderNew(); window.scrollTo(0, 0); } }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name })]))) : null,
-    isPhone() && NP.cat !== 'popular' ? el('div', { class: 'cat-page' }, [el('button', { type: 'button', class: 'link back', onclick: () => { NP.cat = 'popular'; renderNew(); }, text: '← All formats' }), el('h2', { class: 'new-h2', text: CATEGORIES.find(c => c.id === NP.cat)?.name }), el('p', { class: 'new-sub cat-blurb', text: CATEGORIES.find(c => c.id === NP.cat)?.blurb + '.' })]) : null,
+    // ready-made sets lead, as a row that swipes, in the theme just picked; single pieces follow (phone and laptop alike)
+    !add && NP.cat === 'popular' ? el('section', { class: 'sets-row' }, [el('h2', { class: 'new-h2 sm', text: NP.themed && STYLES[NP.style]?.name ? `Ready-made sets in ${STYLES[NP.style].name}` : 'Ready-made sets' }),
+      el('p', { class: 'new-sub', text: 'Every piece an occasion needs, picked for you.' }), el('div', { class: 'coll-row' }, shownSets().map(setTile))]) : null,
+    !add && NP.cat === 'popular' ? el('h2', { class: 'new-h2 sm pieces-h', text: 'Or pick pieces one by one' }) : null,
     el('div', { class: 'cat-chips' }, [['popular', 'Popular'], ...CATEGORIES.map(c => [c.id, c.name])].map(([k, l]) => el('button', { type: 'button', class: 'chip' + (NP.cat === k ? ' on' : ''), onclick: () => { NP.cat = k; renderNew(); }, text: l }))),
     NP.cat === 'gifting' ? foodFilters() : null,
     NP.cat === 'gifting' && NP.group === 'sets' ? el('div', { class: 'coll-grid food-sets' }, shownSets().filter(c => c.food).map(setTile))
@@ -532,7 +533,7 @@ function renderNew() {
     el('section', { class: 'complete-gift', id: 'np-complete', hidden: true }),
     el('section', { class: 'new-sec', id: 'np-looks' }));
   renderLooks();
-  if (!add) body.append(el('section', { class: 'new-sec' }, [
+  if (!add && NP.cat !== 'popular') body.append(el('section', { class: 'new-sec' }, [
     el('h2', { class: 'new-h2 sm', text: 'Or start from a ready-made set' }),
     el('p', { class: 'new-sub', text: 'Every piece an occasion needs, picked for you.' }),
     el('div', { class: 'coll-grid' }, shownSets().map(setTile)),
@@ -1091,6 +1092,7 @@ function initEditor() {
     changed();
   });
   const end = e => {
+    const pe = e;
     ed.pointers.delete(e.pointerId);
     if (!ed.drag) return;
     const dr = ed.drag, m = dr.mode; ed.drag = null; ed.canvas.style.cursor = ed.space ? 'grab' : 'default';
@@ -1111,6 +1113,8 @@ function initEditor() {
     if (m === 'move' || m === 'resize') { commit(); buildInspector(); }
     // tap words that are already selected to type straight away
     if (m === 'move' && !dr.moved && dr.wasSel && dr.it.type === 'text') editText();
+    // on a phone, the first tap on words opens their Words panel (with ideas to tap) without the keyboard; tap the box to type
+    else if (m === 'move' && !dr.moved && !dr.wasSel && dr.it.type === 'text' && isPhone() && pe.pointerType !== 'mouse') { const em = $('.ed-main'); if (!(App.inspGroup === 'edit' && em.classList.contains('sheet-insp'))) openInspGroup('edit'); }
   };
   ed.canvas.addEventListener('pointerup', end); ed.canvas.addEventListener('pointercancel', end);
   // trackpad: two-finger scroll pans, pinch (ctrl+wheel) zooms; mouse: ⌘/ctrl + wheel zooms
@@ -1773,7 +1777,7 @@ function buildInspector() {
     sec('dates', 'Dates', [el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => { App.sel = null; changed(true); }, text: 'Year, months and dates to remember' })]);
   } else if (it.type === 'text') {
     const ta = el('textarea', { id: 'insp-text', rows: 3, 'aria-label': 'Words', oninput: e => set('text', e.target.value || ' ') }); ta.value = it.text;
-    sec('edit', 'Words', [ta]);
+    sec('edit', 'Words', [ta, messageIdeas(it, t => { ta.value = t; set('text', t); trackEd('message_idea_used', {}); })]);
     sec('font', 'Typeface', [el('div', { class: 'font-list', role: 'listbox', 'aria-label': 'Typeface', id: 'insp-font' }, fontChoices().map(([k, v]) => el('button', {
       type: 'button', role: 'option', 'aria-selected': it.font === k ? 'true' : 'false', class: 'font-opt' + (it.font === k ? ' on' : ''), onclick: () => { it.font = k; trackEd('font_picked', { font: v.label }); commit(); changed(true); },
     }, [el('span', { class: 'aa', style: `font:${v.css(20)}`, text: 'Aa' }), el('span', { class: 'fname', style: `font:${v.css(k === 'caps' || k === 'sans' || k === 'geo' ? 14 : 19)}`, text: v.label })]))),
@@ -1837,6 +1841,35 @@ function buildInspector() {
   if (isPhone()) for (const s of $$('.ig', box)) s.hidden = s.dataset.g !== App.inspGroup;
 }
 
+
+// Ready lines for the occasion under the words box, for anyone who doesn't know what to write. One tap uses one.
+const IDEAS = [
+  ['new year', 'New Year', y => ['Happy New Year!', `Here’s to ${y}`, 'Cheers to a gentle year', 'With love for the year ahead', 'May it bring good news\nand plenty of post']],
+  ['birthday|make a wish', 'birthdays', () => ['Happy birthday!', 'Another year of you', 'Make a wish', 'Have the loveliest day', 'With love on your birthday']],
+  ['christmas|merry|xmas', 'Christmas', () => ['Merry Christmas', 'Merry & bright', 'Season’s greetings', 'Peace and joy', 'With love this Christmas']],
+  ['valentine', 'Valentine’s Day', () => ['Be mine', 'Yours, always', 'You make my heart sing', 'Happy Valentine’s Day']],
+  ['mother|\\bmum\\b|\\bmom\\b', 'Mother’s Day', () => ['Happy Mother’s Day', 'For the best mum', 'Thank you for everything', 'With all my love']],
+  ['father|\\bdad\\b', 'Father’s Day', () => ['Happy Father’s Day', 'For the best dad', 'Thanks for everything, Dad', 'With love on your day']],
+  ['easter|egg hunt|bunny', 'Easter', () => ['Happy Easter', 'Hoppy Easter!', 'Wishing you a sunny spring', 'Have an egg-cellent day']],
+  ['anniversary', 'anniversaries', () => ['Happy anniversary', 'Here’s to us', 'Still my favourite', 'To many more years']],
+  ['halloween', 'Halloween', () => ['Happy Halloween', 'Trick or treat', 'Boo!', 'Spooky wishes']],
+  ['thank', 'thank-yous', () => ['Thank you', 'Thank you so much', 'You made our day', 'With heartfelt thanks', 'For your kindness']],
+  ['invit|party|supper|dinner|wedding', 'invitations', () => ['You’re invited', 'Join us', 'Come and celebrate', 'Save the date']],
+];
+function messageIdeas(it, use) {
+  const t = String(it.text || '').trim();
+  // only for a message or greeting: not dates, addresses, labels in capitals or long paragraphs
+  if (!t || t.length > 70 || /\d|@|LETTERSTAGE/.test(t) || (t === t.toUpperCase() && /[A-Z]/.test(t))) return null;
+  const p = App.project || {}, d = new Date(), y = d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear();
+  const about = [p.details?.greet, p.name, STYLES[p.theme]?.name, t].filter(Boolean).join(' ').toLowerCase();
+  const hit = IDEAS.find(([k]) => new RegExp(k).test(about));
+  const lines = hit ? hit[2](y) : ['With love', 'Thinking of you', 'Just because', 'You made my day', 'Hello, friend'];
+  const occasion = hit ? hit[1] : '';
+  return el('div', { class: 'ideas' }, [el('small', { text: occasion ? `Ideas for ${occasion}` : 'Ideas' }),
+    el('div', { class: 'ideas-row', role: 'list' }, lines.map(l => el('button', { type: 'button', role: 'listitem', class: 'chip' + (l === t ? ' on' : ''), text: l.replace(/\n/g, ' '), onclick: e => {
+      use(l); e.currentTarget.parentNode.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === e.currentTarget)); } })))]);
+}
+
 /* ---------- print dialog ---------- */
 // A big piece: the whole piece with the sheet edges drawn over it.
 function tiledPreview(f, side, lay, label) {
@@ -1852,7 +1885,7 @@ function openPrint() {
   const f = F(), pc = App.piece, dlg = $('#print'), body = $('#print-body');
   if (f.digital) return openSend();
   if (D().cal) return openCalPrint();
-  setPrintTab('print');
+  setPrintTab('print'); dlg.querySelector('.ready-moment')?.remove();
   $('#print-title').textContent = 'Print & make';
   if (!SHEETS[App.sheet]) App.sheet = 'a4'; // every sheet works: big pieces print across several sheets
   body.innerHTML = '';
@@ -1875,8 +1908,16 @@ function openPrint() {
     previews.append(el('figure', { class: sheet.orient }, [c, el('figcaption', { text: label })]));
   }
   const warn = preflight(f, D());
+  // words still as the template wrote them: say which, with a way to change them or print anyway
+  const samples = App.sampleOk?.[pc.id] ? [] : sampleWords(f, D());
+  const fixSample = s => { dlg.close(); App.both = false; setSide(s.side); App.sel = s.it.id; drawEditor(); updateZoomUI(); buildInspector(); editText(); };
+  const sampleBox = samples.length ? el('div', { class: 'sample-check', role: 'status' }, [el('span', { class: 'sc-ic', 'aria-hidden': 'true', text: '✎' }), el('div', {}, [
+    el('b', { text: samples.length === 1 ? `The ${nm[samples[0].side].toLowerCase()} still has sample words` : `${samples.length} lines still have sample words` }),
+    el('p', { text: samples.slice(0, 2).map(s => `“${s.words.length > 46 ? s.words.slice(0, 44) + '…' : s.words}”${samples.length > 1 ? ` (${nm[s.side].toLowerCase()})` : ''}`).join(' · ') }),
+    el('div', { class: 'sc-acts' }, [el('button', { type: 'button', class: 'link', text: 'Change them', onclick: () => fixSample(samples[0]) }),
+      el('button', { type: 'button', class: 'link quiet', text: 'Print as is', onclick: e => { (App.sampleOk ||= {})[pc.id] = true; e.target.closest('.sample-check').remove(); } })])])]) : null;
   const status = el('p', { class: 'hint', role: 'status' });
-  const dl = downloadRunner(status);
+  const dl = downloadRunner(status, r => readyMoment(f, pc, r));
   const pdfBtn = el('button', { type: 'button', class: 'btn', text: 'Download print PDF' }); pdfBtn.onclick = () => dl(() => exportPDF(f, D(), App.sheet, gsm, pc.name, fill), pdfBtn, 'Preparing…');
   const svgBtn = el('button', { type: 'button', class: 'btn ghost', text: 'Cut file (SVG)' }); svgBtn.onclick = () => dl(() => exportSVG(f, pc.name), svgBtn, 'Preparing…');
   const suiteN = suitePrintables().length;
@@ -1894,11 +1935,11 @@ function openPrint() {
     ]),
     warn.length ? el('div', { class: 'warn' }, [el('b', { text: 'Check before printing' }), el('ul', {}, warn.slice(0, 4).map(w => el('li', { text: w })))]) : el('div', { class: 'ok', text: '✓ Nothing sits too close to a cut or fold.' }),
     el('ol', { class: 'steps' }, guideSteps(f, gsm).map(s => el('li', { text: s }))),
-    isPhone() ? null : el('div', { class: 'row end' }, [svgBtn, suiteBtn, pdfBtn]), isPhone() ? null : status,
+    isPhone() ? null : sampleBox, isPhone() ? null : el('div', { class: 'row end' }, [svgBtn, suiteBtn, pdfBtn]), isPhone() ? null : status,
     suiteBtn ? el('p', { class: 'field-note', text: `“Whole suite” puts every printed piece of ${App.project.name} in one PDF, each on ${SHEETS[App.sheet].label} where it fits.` }) : null,
   ]));
   // on a phone the download buttons stay pinned to the bottom of the panel, so nobody has to scroll two screens to find them
-  if (isPhone()) body.append(el('div', { class: 'print-actions' }, [el('div', { class: 'row end' }, [svgBtn, suiteBtn, pdfBtn]), status]));
+  if (isPhone()) body.append(el('div', { class: 'print-actions' }, [sampleBox, el('div', { class: 'row end' }, [svgBtn, suiteBtn, pdfBtn]), status]));
   if (!dlg.open) dlg.showModal();
 }
 
@@ -1931,17 +1972,46 @@ function downloadSuite(fill = true) {
   return exportSuitePDF(App.project.name, list, App.sheet || 'a4', fill);
 }
 
+
+// After a print file downloads: the piece slips into an envelope with a few sparkles, then the three steps
+// to finish it by hand and one next thing to make. Calm when someone has turned motion down.
+function readyMoment(f, pc, how) {
+  const dlg = $('#print'); if (!dlg?.open) return;
+  dlg.querySelector('.ready-moment')?.remove();
+  const p = App.project, hasEnv = p.pieces.some(x => /envelope/.test(x.formatId || '')), canEnv = !hasEnv && FORMAT.envelope && !/envelope|wrap|sticker/.test(f.id);
+  const words = /card|postcard|note/i.test(f.name) ? 'card' : f.name.toLowerCase();
+  const pic = el('img', { class: 'rm-card', alt: '', src: thumbnail(f, D(), 'outside', 420).toDataURL('image/png') });
+  const close = () => box.remove();
+  const box = el('div', { class: 'ready-moment', role: 'dialog', 'aria-label': `Your ${words} is ready` }, [el('div', { class: 'rm-sheet' }, [
+    el('div', { class: 'rm-stage', 'aria-hidden': 'true' }, [el('i', { class: 'rm-env back' }), pic, el('i', { class: 'rm-env front' }),
+      ...[0, 1, 2, 3, 4, 5].map(i => el('span', { class: 'rm-star s' + i, text: '✦' }))]),
+    el('h2', { text: `Your ${words} is ready!` }),
+    el('p', { text: how === 'unavailable' ? 'Preview only: on letterstage.com this shows once the file is in your downloads.' : 'It’s in your downloads. Someone is going to love this.' }),
+    el('ol', { class: 'rm-steps' }, [['Print at 100%', 'print'], ['Cut on the marks', 'cut'], [f.hinges.length ? 'Fold and post' : 'Pop it in the post', 'post']].map(([t, k]) => el('li', { class: 'rm-' + k, text: t }))),
+    canEnv ? el('button', { type: 'button', class: 'btn wide', text: 'Make the matching envelope', onclick: () => {
+      const style = suiteStyle(p) || pc.styleKey || p.theme || 'garden', added = newPieces(['envelope'], style, p.details);
+      p.pieces.push(...added); touch(); close(); dlg.close(); openPiece(added[0]); trackEd('ready_envelope_added', {}); toast('Added an envelope to match');
+    } }) : el('button', { type: 'button', class: 'btn wide', text: 'Keep designing', onclick: () => { close(); dlg.close(); } }),
+    el('button', { type: 'button', class: 'link rm-home', text: 'Back to my studio', onclick: () => { close(); dlg.close(); goHome(); } }),
+    el('button', { type: 'button', class: 'rm-x', 'aria-label': 'Close', text: '×', onclick: close }),
+  ])]);
+  box.addEventListener('click', e => { if (e.target === box) close(); });
+  dlg.addEventListener('close', close, { once: true });
+  dlg.append(box);
+  trackEd('ready_moment_shown', { format: f.id });
+}
+
 // Shared download handling: shows what happened, including when the viewer can't download here.
-function downloadRunner(status) {
+function downloadRunner(status, onDone) {
   return async (fn, btn, busy) => {
     const t = btn.textContent; btn.textContent = busy; btn.disabled = true; btn.classList.add('busy');
     status.textContent = 'Making your file. This takes a few seconds…';
     // let the button and message paint before the heavy work starts (it used to look like nothing happened)
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
-    let msg;
+    let msg, res;
     try {
       await window.PDF_READY;
-      const r = await fn();
+      const r = await fn(); res = r;
       if (r === 'saved' || r === 'shared') track('piece_downloaded', { template: App.piece?.styleKey || suiteStyle(App.project) || 'unknown', format: App.piece?.formatId || 'suite', file: t.trim(), premium: isPremiumPiece(App.piece) });
       msg = {
         saved: inClaude() ? 'Done. Claude may ask you to confirm the download: look for the prompt at the top of the window.' : 'Saved to your downloads.',
@@ -1952,6 +2022,8 @@ function downloadRunner(status) {
     } catch (e) { console.error(e); msg = 'Something went wrong making the file: ' + (e.message || e); }
     status.textContent = msg; toast(msg);
     btn.classList.remove('busy'); btn.disabled = false; btn.textContent = t;
+    // the ready moment: after a real download, or in the private preview (which can't save files) so it can be seen there
+    if (onDone && (res === 'saved' || res === 'shared' || (res === 'unavailable' && inClaude()))) onDone(res);
   };
 }
 async function dlNote(status) {
