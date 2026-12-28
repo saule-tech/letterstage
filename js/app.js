@@ -490,7 +490,10 @@ function projectCard(p) {
   };
   return el('article', { class: 'proj', tabindex: 0, onclick: () => openProject(p), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openProject(p); } }, [heart,
     el('div', { class: 'sc-y' }, [el('div', { class: 'sc-x' }, [
-      el('div', { class: 'proj-art art-slot', 'aria-hidden': 'true' }),
+      (() => { // the project's own first piece, as its maker designed it; empty if nothing is designed yet
+        const pc = p.pieces.find(x => x.design && !FORMAT[x.formatId]?.digital) || p.pieces.find(x => x.design);
+        return el('div', { class: 'proj-art' + (pc ? ' own' : ' art-slot'), 'aria-hidden': 'true' }, pc ? [lazyImg({ alt: '' }, () => thumbnail(pieceFormat(pc), pc.design, 'outside', 240, false).toDataURL(), () => ensureDesign(pc.design))] : []);
+      })(),
       el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null, p.shared ? el('i', { class: 'pill sh-pill', text: 'Shared' }) : null]), el('small', { text: meta(p) }), p.example ? null : el('button', { type: 'button', class: 'link proj-open', onclick: e => { e.stopPropagation(); openProject(p); }, text: 'Open project →' })]), el('span', { class: 'proj-sep', 'aria-hidden': 'true' }), el('em', { class: 'proj-count', text: `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}` }), p.shared ? Share.avatars(p) : null, dots]),
     ])])]);
 }

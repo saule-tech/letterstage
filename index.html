@@ -1832,6 +1832,12 @@
   .np-row.is-empty .np-art { width: 150px; max-width: 40%; margin-left: 0; }
   #projects .proj-open { display: inline-block; justify-self: start; align-self: start; text-align: left; margin-right: auto; margin-top: var(--s1); padding: 0; font: var(--t-body) !important; font-weight: 500 !important; color: var(--cobalt) !important; text-decoration: underline; text-underline-offset: 3px; min-height: 0; }
   #view-home .beta-bar .beta-more { display: none !important; }
+  /* saved project picture: the project's own first piece, whole, on white */
+  #projects .proj-art.own { background: #fff !important; border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; display: grid; place-items: center; }
+  #projects .proj-art.own img { width: 100% !important; height: 100% !important; object-fit: contain !important; padding: 6px; box-sizing: border-box; }
+  /* one finished suite on its own spans the row, so there is no empty half */
+  .suite-row:has(> .suite-card:only-child) { grid-template-columns: minmax(0, 1fr) !important; }
+  @media (min-width: 761px) { .suite-row:has(> .suite-card:only-child) { grid-template-columns: minmax(0, 692px) !important; } }
 </style>
 </head>
 <body>
