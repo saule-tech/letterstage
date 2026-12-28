@@ -405,7 +405,8 @@ function buildDesign(f, styleKey, details) {
     const stock = new Set([st.greet, 'thank you', 'greetings from the garden', 'with love'].filter(Boolean));
     for (const side of ['outside', 'inside']) d[side].items.forEach(it => { if (it.type === 'text' && stock.has(it.text)) it.text = details.greet; });
     const note = Object.entries(CARD_NOTES).find(([k]) => new RegExp(k, 'i').test(details.greet))?.[1];
-    if (note) d.inside.items.forEach(it => { if (it.type === 'text' && it.text.startsWith('For a wonderful evening')) it.text = note; });
+    // the sample message inside a card, or on the back of a postcard, becomes a short one for the occasion
+    if (note) d.inside.items.forEach(it => { if (it.type === 'text' && (it.text.startsWith('For a wonderful evening') || it.text.startsWith('Wish you\nwere here'))) it.text = note; });
   }
   // a seasonal look can word the sample invitation for its own day (Easter says egg hunt, not June's fortieth)
   if (st.sample && !made) for (const side of ['outside', 'inside']) d[side].items.forEach(it => { if (it.type === 'text') it.text = st.sample.reduce((t, [a, b]) => t.split(a).join(b), it.text); });

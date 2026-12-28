@@ -120,12 +120,18 @@ function preflight(f, design) {
       }
     }
   }
-  // example words from the templates that a tester could print without noticing
-  const SAMPLE = /\b(Maya|Alex|June’s|Linden Row|Orchard Lane|example\.com)\b/;
-  for (const side of ['outside', 'inside']) for (const it of design[side].items) {
-    if (it.type === 'text' && SAMPLE.test(it.text || '')) warn.unshift(`“${it.text.split('\n')[0].slice(0, 24)}” (${side}) still has example words from the template. Change them before printing.`);
-  }
   return [...new Set(warn)];
+}
+
+// Example words from the templates that someone could print without noticing: sample names and places,
+// and the stock messages a look starts with. The print sheet asks about these before the download.
+const SAMPLE_WORDS = /\b(Maya|Alex|June’s|Linden Row|Orchard Lane|example\.com)\b|greetings from the garden|lemons\s+are\s+ripe|wish you\s+were here|For a wonderful evening|Dear friend/i;
+function sampleWords(f, design) {
+  const out = [];
+  for (const side of ['outside', 'inside']) for (const it of design[side].items) {
+    if (it.type === 'text' && SAMPLE_WORDS.test(it.text || '')) out.push({ side, it, words: it.text.replace(/\s+/g, ' ').trim() });
+  }
+  return out;
 }
 
 function guideSteps(f, gsm) {
