@@ -761,6 +761,7 @@ function pieceMenu(anchor, pc) {
 /* ---------- phone sheets: tools and settings slide up under the canvas, never over it ---------- */
 // Describe your theme, from the pieces strip: the Design tab with the words box ready
 function openLookMaker() {
+  if (typeof tdOpen === 'function') return tdOpen();
   App.leftTab = 'templates'; buildLeft();
   const main = $('.ed-main');
   if (isPhone()) { main.classList.remove('sheet-insp'); main.classList.add('sheet-left'); $('#left').scrollTop = 0; }
@@ -1489,7 +1490,7 @@ function buildLeft() {
     box.append(el('h4', { text: 'Weight' }), el('div', { class: 'select' }, [sel]), el('p', { class: 'field-note', text: `${gsmToLb(pc.gsm || f.paper.rec)} lb cover · ${gsmToMm(pc.gsm || f.paper.rec)} mm thick · ${f.paper.min}–${f.paper.max} gsm works best` }),
       field('Card edges in 3D', el('div', { class: 'select' }, [stock])));
   } else if (tab === 'templates') {
-    box.append(lookMakerPanel());
+    box.append(typeof tdEntry === 'function' ? tdEntry() : lookMakerPanel());
     box.append(...measurePanel());
     box.append(...shapePicker('Shape'));
     const many = App.project.pieces.length > 1;

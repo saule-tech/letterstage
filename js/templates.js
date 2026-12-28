@@ -390,6 +390,8 @@ function buildDesign(f, styleKey, details) {
   const look = styleFor(f, styleKey), st = details?.greet && !look.blank ? { ...look, greet: details.greet } : look;
   const made = typeof obLayout === 'function' ? obLayout(f, styleKey, st) : null;
   const d = made || (st.blank ? blankDesign(st) : (LAYOUTS[f.kind] || LAYOUTS.flat)(f, st));
+  // Describe your theme can draw the lead illustration larger or smaller than the layout's size
+  if (st.artScale && st.artScale !== 1 && !made) for (const side of ['outside', 'inside']) d[side].items.forEach(it => { if (it.type === 'image' && it.key === st.art) { it.w *= st.artScale; if (it.h) it.h *= st.artScale; } });
   // remember each template slot and its original words, so switching templates can keep yours
   if (!st.blank && !made) for (const side of ['outside', 'inside']) declutter(f, side, d[side].items);
   if (!made && st.compose && typeof dressWorld === 'function') dressWorld(f, st, d, details);

@@ -494,6 +494,17 @@ function isDark(hex) {
 }
 function drawPattern(ctx, pattern, bg, x, y, w, h, pc) {
   if (!pattern || pattern === 'none') return;
+  // a small half-drop repeat of one of the hand-painted motifs (Describe your theme puts it on envelope liners)
+  if (pattern.startsWith('motif:')) {
+    const a = ART[pattern.slice(6)]; if (!a?.canvas || a.canvas.width < 3) return;
+    const s = Math.min(w, h) > 60 ? 15 : 11, gap = s * 1.55, ar = a.aspect || 1, tw = ar >= 1 ? s : s * ar, th = ar >= 1 ? s / ar : s;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    let row = 0;
+    for (let sy = y - gap / 2; sy < y + h + gap; sy += gap * 0.8, row++) for (let sx = x - gap / 2 + (row % 2 ? gap / 2 : 0), k = 0; sx < x + w + gap; sx += gap, k++) {
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(((row + k) % 2 ? 1 : -1) * 0.2); ctx.drawImage(a.canvas, -tw / 2, -th / 2, tw, th); ctx.restore();
+    }
+    ctx.restore(); return;
+  }
   const ink = isDark(bg) ? 'rgba(255,242,221,' : 'rgba(24,61,164,';
   ctx.save();
   if (pc && /^#[0-9a-f]{6}$/i.test(pc)) { // a chosen pattern colour

@@ -189,6 +189,7 @@ function lmArtIndex() {
     if (!a || a.upload || RETIRED_ART[key] || ART_ALIAS[key] || xmasAway('art', key)) continue;
     const p = painted.get(key);
     if (p && p.kind && p.kind !== 'motif') continue; // frames, papers and stamps don't sit well as a look's main art
+    if (!p) continue; // only Jana's hand-painted library: no code-drawn pictures in a theme
     let palette = p?.palette || null;
     if (!palette && typeof VECTOR_ART !== 'undefined' && VECTOR_ART[key]) {
       const n = {}; for (const m of VECTOR_ART[key].svg.matchAll(/fill="(#[0-9A-Fa-f]{6})"/g)) n[m[1].toUpperCase()] = (n[m[1].toUpperCase()] || 0) + 1;
