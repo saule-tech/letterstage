@@ -363,16 +363,16 @@ function suitesSec() {
       SUITE_ART[c.id] ? pic(SUITE_ART[c.id]) : el('span', { class: 'suite-pic art-slot', 'aria-hidden': 'true' }),
       el('span', { class: 'suite-txt' }, [el('b', { text: c.name }), el('small', { text: `${n} pieces` })])]));
   }
-  // Cocktail hour: Jana's painting is ready, the set itself is not built yet, so the card opens nothing
-  row.append(el('div', { class: 'suite-card soon' }, [pic('assets/studio/jana/cocktail-hour.webp'),
-    el('span', { class: 'suite-txt' }, [el('b', { text: 'Cocktail hour' }), el('small', { text: 'Coming soon' })])]));
+  // Cocktail hour waits until its set exists (Jana's painting is kept in assets/studio/jana/cocktail-hour.webp)
 }
 // Try an example: the two example suites, shown once. Personalise opens a copy, so the example stays as it is.
 function personalise(p) { const c = copyProject(p); c.name = p.name; Store.save(c); track('example_personalised', { from: 'home' }); openProject(c); }
 function exampleStrip() {
   const box = $('#ex-strip'); if (!box) return;
   const q = ($('#proj-search')?.value || '').trim();
-  const ex = App.projects.filter(p => p.example && p.pieces.some(x => x.design));
+  // an example hides once there is a saved project of the same name (a personalised copy), so it shows only once
+  const mineNames = new Set(App.projects.filter(p => !p.example).map(p => p.name));
+  const ex = App.projects.filter(p => p.example && p.pieces.some(x => x.design) && !mineNames.has(p.name));
   box.innerHTML = ''; box.hidden = !!App.filter || !!q || !ex.length;
   if (box.hidden) return;
   box.append(el('h3', { class: 'try-h', text: 'Try an example' }), el('div', { class: 'try-list' }, ex.map(p => el('article', { class: 'try-card', onclick: () => personalise(p) }, [
@@ -491,7 +491,7 @@ function projectCard(p) {
   return el('article', { class: 'proj', tabindex: 0, onclick: () => openProject(p), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openProject(p); } }, [heart,
     el('div', { class: 'sc-y' }, [el('div', { class: 'sc-x' }, [
       el('div', { class: 'proj-art art-slot', 'aria-hidden': 'true' }),
-      el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null, p.shared ? el('i', { class: 'pill sh-pill', text: 'Shared' }) : null]), el('small', { text: meta(p) })]), el('span', { class: 'proj-sep', 'aria-hidden': 'true' }), el('em', { class: 'proj-count', text: `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}` }), p.shared ? Share.avatars(p) : null, dots]),
+      el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null, p.shared ? el('i', { class: 'pill sh-pill', text: 'Shared' }) : null]), el('small', { text: meta(p) }), p.example ? null : el('button', { type: 'button', class: 'link proj-open', onclick: e => { e.stopPropagation(); openProject(p); }, text: 'Open project →' })]), el('span', { class: 'proj-sep', 'aria-hidden': 'true' }), el('em', { class: 'proj-count', text: `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}` }), p.shared ? Share.avatars(p) : null, dots]),
     ])])]);
 }
 

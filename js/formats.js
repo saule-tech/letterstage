@@ -266,7 +266,7 @@ function clampDims(f, dims) {
 const COLLECTIONS = [
   { id: 'giving', name: 'Homemade gifts', blurb: 'Jar lid, jar label, bag topper, box band, gift tag, ingredients card and recipe card', formats: ['jarlid', 'jarlabel', 'bagtopper', 'fudgeband', 'tag', 'ingredients', 'recipe'], style: 'folkmarket' },
   { id: 'business-set', name: 'Business set', blurb: 'Business card, notepad and letterhead that match', formats: ['bizcard', 'notepad', 'letterhead', 'compliment'], details: true, style: 'atelier' },
-  { id: 'wedding-suite', name: 'Wedding suite', blurb: 'Invitation, RSVP, details card and envelope', formats: ['invite', 'rsvp', 'details', 'envelope'], style: 'poppy' },
+  { id: 'wedding-suite', name: 'The wedding edit', blurb: 'Invitation, RSVP, details card and envelope', formats: ['invite', 'rsvp', 'details', 'envelope'], style: 'poppy' },
   { id: 'dinner-party', name: 'Dinner party', blurb: 'Invitation, menu, place card and table number', formats: ['invite', 'menu', 'placecard', 'tablenumber'], style: 'tomato' },
   { id: 'gift-set', name: 'Gift wrap set', blurb: 'Wrapping paper, ribbon, gift tag and sticker', formats: ['wrapping', 'ribbon', 'tag', 'sticker'], style: 'bauble' },
   { id: 'easter', name: 'Easter egg hunt', blurb: 'Egg hunt invitation, Easter card, gift tag, treat bag topper and place card', formats: ['invite', 'bifold', 'tag', 'bagtopper', 'placecard'], style: 'w-easter', words: 'easter egg eggs hunt bunny bunnies rabbit rabbits chick spring daffodil basket april' },

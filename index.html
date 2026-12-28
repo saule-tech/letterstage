@@ -1826,6 +1826,11 @@
   .mc .mc-pic.jana { display: flex; align-items: center; background: #fff !important; border-right: 1px solid var(--line); }
   .mc .mc-pic.jana img { position: static; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; padding: 0; transform: none; }
   img.try-pic { aspect-ratio: 3 / 2; height: auto; object-fit: cover; background: #fff; border-right: 1px solid var(--line); }
+  /* Jana's seven fixes (Dec 28) */
+  #view-home .try-h { font: var(--t-section) !important; color: var(--cobalt); margin: var(--s5) 0 var(--s3); }
+  .np-row.is-empty { align-items: center; justify-content: space-between; }
+  .np-row.is-empty .np-art { width: 150px; max-width: 40%; margin-left: 0; }
+  #projects .proj-open { display: inline-block; margin-top: var(--s1); padding: 0; font: var(--t-body) !important; font-weight: 500 !important; color: var(--cobalt) !important; text-decoration: underline; text-underline-offset: 3px; min-height: 0; }
 </style>
 </head>
 <body>
@@ -1923,7 +1928,6 @@ window.LS_DRAWN = new Promise(function (written) {
     <button type="button" class="side-link" id="ooh-link" data-go="ooh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z M5 16.5a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Ooh Butter! table</button>
     <div class="side-foot">
       <nav class="side-links" aria-label="About this test version"><a href="testers/" target="_blank" rel="noopener">Join the testers</a><a href="place-cards/">Place cards</a><a href="help/">Help &amp; contact</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a></nav></div>
-    <img class="corner corner-poppies" src="assets/studio/corner-snail.svg" alt="" aria-hidden="true">
   </aside>
 
   <!-- dashboard -->
@@ -1935,7 +1939,7 @@ window.LS_DRAWN = new Promise(function (written) {
       <button class="round-btn" id="bell-btn" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
       <button class="avatar" id="acct-btn" type="button" aria-label="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </header>
-    <p class="beta-bar" role="note"><span><b>Free test version.</b><span class="beta-more"> Everything is free while we test.</span></span><a id="beta-join" href="testers/" target="_blank" rel="noopener">Join<span class="beta-more"> the</span> testers →</a></p>
+    <p class="beta-bar" role="note"><span><b>Free test version</b><span class="beta-more"> Everything is free while we test.</span></span><a id="beta-join" href="testers/" target="_blank" rel="noopener">Join<span class="beta-more"> the</span> testers →</a></p>
     <section class="suites" id="suites" aria-labelledby="suites-h"><div class="sec-head"><h2 class="proj-h" id="suites-h">Finished suites</h2><button type="button" class="link sec-link" id="suites-all">Browse all →</button></div><div class="suite-row" id="suite-row"></div></section>
     <section class="projects-sec" id="projects-sec" aria-label="Your projects">
     <div class="section-head"><h2 class="proj-h" id="proj-h">Your projects</h2>
