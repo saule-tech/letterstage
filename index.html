@@ -1690,7 +1690,9 @@
   .shell .grid#projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
   #projects .proj { display: block; position: relative; filter: none !important; transform: none !important; border: 1px solid var(--card-line); border-radius: 14px; background: #fff; overflow: hidden; box-shadow: none; }
   #projects .proj:hover, #projects .proj:focus-visible { border-color: var(--cobalt); }
-  #projects .proj .sc-y, #projects .proj .sc-x { -webkit-mask: none !important; mask: none !important; background: none !important; display: grid !important; grid-template-columns: 96px minmax(0, 1fr); align-items: center; }
+  #projects .proj .sc-y, #projects .proj .sc-x { -webkit-mask: none !important; mask: none !important; background: none !important; }
+  #projects .proj .sc-y { display: block !important; }
+  #projects .proj .sc-x { display: grid !important; grid-template-columns: 106px minmax(0, 1fr); align-items: center; }
   #projects .proj-art { height: auto !important; width: 96px; aspect-ratio: 4 / 3 !important; padding: 0 !important; margin: 10px 0 10px 10px; border-radius: 8px; overflow: hidden; background: var(--workspace); }
   #projects .proj-art img { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; object-fit: cover; margin: 0 !important; transform: none !important; filter: none !important; }
   #projects .proj-meta { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px; padding: 10px 6px 10px 14px !important; min-width: 0; }
