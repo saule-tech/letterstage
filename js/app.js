@@ -338,16 +338,41 @@ function flatLay(p, w = 640, h = 480) {
 
 // NEW stays on a few shelves only, so the word still means something (Dec 2026 audit): swap ids here
 const NEW_NOW = new Set(['seasons', 'vision', 'mailclub']);
-// phone home: the finished example suites sit right under the title
+/* ---------- Studio home, Dec 28 design standard: Finished suites, Your projects, This month, Start with a format ---------- */
+// Finished suites: ready-made sets shown as finished suites (the two featured ones lead; Browse all opens every set)
+const FEATURED_SUITES = ['wedding-suite', 'dinner-party'];
+const suitePreview = new Map();
+function suiteProject(c) {
+  if (!suitePreview.has(c.id)) suitePreview.set(c.id, { id: 'suite-' + c.id, name: c.name, pieces: c.formats.filter(f => FORMAT[f]).map((f, i) => Object.assign(newPiece(f, c.style || 'garden'), { id: `s-${c.id}-${i}` })) });
+  return suitePreview.get(c.id);
+}
+function browseSets() {
+  track('suites_browse_all', {}); openNew('new'); Object.assign(NP, { step: 'pieces', cat: 'popular' }); renderNew(); window.scrollTo(0, 0);
+  setTimeout(() => $('.sets-row')?.scrollIntoView({ block: 'start' }), 60);
+}
+function suitesSec() {
+  const box = $('#suites'), row = $('#suite-row'); if (!box) return;
+  const sets = FEATURED_SUITES.map(id => shownSets().find(c => c.id === id)).filter(Boolean);
+  box.hidden = !!App.filter || !sets.length; row.innerHTML = ''; if (box.hidden) return;
+  for (const c of sets) {
+    const p = suiteProject(c), n = p.pieces.length;
+    row.append(el('button', { type: 'button', class: 'suite-card', 'aria-label': `${c.name}, ${n} pieces. Personalise this suite`, onclick: () => { track('suite_opened', { set: c.id, from: 'home' }); startThemed(c.style || 'garden', c); } }, [
+      lazyImg({ class: 'suite-pic', alt: '', width: 480, height: 400, loading: 'lazy' }, () => flatLay(p, 480, 400), projectNeeds(p)),
+      el('span', { class: 'suite-txt' }, [el('b', { text: c.name }), el('small', { text: `${n} pieces` })])]));
+  }
+}
+// Try an example: the two example suites, shown once. Personalise opens a copy, so the example stays as it is.
+function personalise(p) { const c = copyProject(p); c.name = p.name; Store.save(c); track('example_personalised', { from: 'home' }); openProject(c); }
 function exampleStrip() {
   const box = $('#ex-strip'); if (!box) return;
+  const q = ($('#proj-search')?.value || '').trim();
   const ex = App.projects.filter(p => p.example && p.pieces.some(x => x.design));
-  box.innerHTML = ''; box.hidden = true; // Dec 28 design standard: the examples sit in Your projects, as compact cards
+  box.innerHTML = ''; box.hidden = !!App.filter || !!q || !ex.length;
   if (box.hidden) return;
-  box.append(el('h2', { text: 'Example suites' }), el('div', { class: 'ex-list' }, ex.map(p => {
-    const c = projectCard(p); c.setAttribute('aria-label', `Open the example ${p.name}`);
-    c.addEventListener('click', () => track('example_opened', { from: 'phone strip' }), true); return c;
-  })));
+  box.append(el('h3', { class: 'try-h', text: 'Try an example' }), el('div', { class: 'try-list' }, ex.map(p => el('article', { class: 'try-card', onclick: () => personalise(p) }, [
+    lazyImg({ class: 'try-pic', alt: '', width: 440, height: 300, loading: 'lazy' }, () => flatLay(p, 440, 300), projectNeeds(p)),
+    el('div', { class: 'try-txt' }, [el('b', { text: p.name }), el('small', { text: `${p.pieces.length} pieces` }),
+      el('button', { type: 'button', class: 'link try-go', 'aria-label': `Personalise ${p.name}: opens your own copy`, onclick: e => { e.stopPropagation(); personalise(p); }, text: 'Personalise →' })])]))));
 }
 
 
@@ -359,22 +384,15 @@ function openShelf(id) {
 }
 function renderHome() {
   show('home'); buildSidebar();
-  const all = [...App.projects].sort((a, b) => b.updatedAt - a.updatedAt), top = all[0];
-  const cont = $('#continue'); cont.innerHTML = ''; cont.hidden = !!App.filter; cont.className = 'continue hero'; cont.tabIndex = 0;
-  if (!App.filter && (!top || App.projects.every(p => p.example))) Season.hero(cont);
-  else if (top && !App.filter) {
-    cont.onclick = () => openProject(top); cont.onkeydown = e => { if (e.key === 'Enter') openProject(top); };
-    const lead = top.pieces.find(x => x.design);
-    cont.append(el('div', { class: 'c-txt' }, [el('em', { text: top.example ? 'Start from an example' : 'Continue designing' }), el('h2', { text: top.name }), el('small', { text: meta(top) }), el('span', { class: 'link-arrow', text: 'Open project  →' })]),
-      el('div', { class: 'c-art' }, [el('img', { class: 'h-bells', src: 'assets/studio/hero-bluebells.webp', alt: '' }), el('img', { class: 'h-env', src: 'assets/studio/hero-butterfly.webp', alt: '' }),
-        lead ? lazyImg({ class: 'h-proj', alt: `${top.name}: ${lead.name}` }, () => pieceThumb(lead, 220), () => ensureDesign(lead.design)) : null]));
-  }
+  for (const id of ['continue', 'made-strip', 'vision-spot']) { const b = $('#' + id); if (b) { b.innerHTML = ''; b.hidden = true; } }
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
-  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openShelf(c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), NEW_NOW.has(c.id) ? el('i', { class: 'new-pill', text: 'NEW' }) : null]));
-  Season.month(); Season.spot?.(); madeStrip();
+  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openShelf(c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), null]));
+  $('.cats-head').hidden = !!App.filter;
+  suitesSec(); Season.month();
   exampleStrip();
   renderProjectGrid();
   if (typeof Life !== 'undefined') Life.homeStrip(); // dates and club days coming up
+  Season.merge?.(); // the New Year reminder joins the New Year's Eve card
   if (typeof Account !== 'undefined') Account.paint();
 }
 function renderProjectGrid() {
@@ -382,17 +400,22 @@ function renderProjectGrid() {
   let list = App.projects.filter(p => (!F_ || (F_ === 'fav' ? p.fav : p.coll === F_)) && (!q || p.name.toLowerCase().includes(q) || p.pieces.some(x => x.name.toLowerCase().includes(q))));
   list.sort(sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : sort === 'new' ? (a, b) => (b.createdAt || 0) - (a.createdAt || 0) : (a, b) => b.updatedAt - a.updatedAt);
   const h = $('#proj-h'); h.innerHTML = '';
-  const mine = list.filter(p => !p.example).length, ex = list.length - mine;
-  h.append(F_ ? Colls.name(F_) || 'Projects' : 'Your projects', ' ', el('small', { text: `(${mine})` + (ex && !F_ ? ` · ${ex} example${ex === 1 ? '' : 's'}` : '') }), F_ ? el('button', { type: 'button', class: 'link clear', onclick: () => setFilter(null), text: 'Show all' }) : '');
+  const mine = App.projects.filter(p => !p.example && (!F_ || (F_ === 'fav' ? p.fav : p.coll === F_))).length;
+  h.append(F_ ? Colls.name(F_) || 'Projects' : 'Your projects', F_ ? el('button', { type: 'button', class: 'link clear', onclick: () => setFilter(null), text: 'Show all' }) : '');
+  let n = $('#proj-n'); if (!n) { n = el('span', { id: 'proj-n', class: 'proj-n' }); h.after(n); }
+  n.textContent = `${mine} saved`;
+  // search and sort once the collection is big enough to need them (or while a search is typed)
+  $('#view-home .section-head .tools').hidden = mine < 7 && !q;
   const grid = $('#projects'); grid.innerHTML = '';
   searchIdeas(q, grid);
-  $('#projects-empty').hidden = App.projects.length > 0;
-  const phone = isPhone(), exAbove = phone && !q && !F_ && !$('#ex-strip').hidden;
-  if (exAbove) list = list.filter(p => !p.example);
-  $('#view-home .section-head').hidden = exAbove && !mine;
-
+  $('#projects-empty').hidden = true;
+  // examples are not saved projects: they sit under Try an example, and come up here only in a search
+  if (!q) list = list.filter(p => !p.example);
+  $('#np-row').classList.toggle('empty', !mine && !F_);
   for (const p of list) grid.append(projectCard(p));
-  if (App.projects.length && !list.length && !exAbove) grid.append(el('p', { class: 'no-match', text: q ? `No projects match “${q}”.` : F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
+  if (q && !list.length) grid.append(el('p', { class: 'no-match', text: `No projects match “${q}”.` }));
+  else if (F_ && !list.length) grid.append(el('p', { class: 'no-match', text: F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
+  exampleStrip();
 }
 // Searching the studio also finds themes and ready-made sets: "bunny" or "eggs" brings up Easter.
 const searchHay = (...parts) => parts.filter(Boolean).join(' ').toLowerCase();
@@ -2441,7 +2464,9 @@ async function boot() {
   window.addEventListener('popstate', e => { if (App.view === 'editor' && e.state?.ls !== 'editor') { App.sel = null; App.filter = null; renderHome(); } });
   $('#new-btn').onclick = () => openNew('new');
   $('#new-btn-2').onclick = () => openNew('new');
-  $('#new-bar').onclick = () => openNew('new', undefined, App.filter && App.filter !== 'fav' ? App.filter : null);
+  $('#np-btn').onclick = () => openNew('new', undefined, App.filter && App.filter !== 'fav' ? App.filter : null);
+  $('#suites-all').onclick = browseSets;
+  $('#all-formats').onclick = () => { openNew('new'); Object.assign(NP, { step: 'pieces', cat: 'popular' }); renderNew(); window.scrollTo(0, 0); };
   $('#new-back').onclick = () => NP.step === 'pieces' && NP.themed && NP.mode === 'new' ? (NP.step = 'theme', renderNew(), window.scrollTo(0, 0)) : NP.mode === 'add' && App.piece ? openEditor() : renderHome();
   $('#np-create').onclick = createFromNew;
   $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };

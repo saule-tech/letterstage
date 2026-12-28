@@ -80,14 +80,45 @@ const Season = (() => {
       el('span', { class: 'vs-words' }, [el('small', { text: 'New year, new board' }), el('b', { text: `Your ${y} vision board` }),
         el('span', { text: 'A word for the year and the things you want more of, on painted tiles with silver charms.' }), el('i', { text: 'Make yours →' })])]));
   }
+  // Dec 28 design standard: each feature is one quiet horizontal card, picture on the left, words on the right
+  const dayMs = 864e5, daysTo = (m, d) => { const t = new Date(), now = new Date(t.getFullYear(), t.getMonth(), t.getDate()); let at = new Date(t.getFullYear(), m, d); if (at < now) at = new Date(t.getFullYear() + 1, m, d); return Math.round((at - now) / dayMs); };
+  const countdown = n => n === 0 ? 'Tonight' : n === 1 ? 'Tomorrow' : `${n} days to go`;
+  function feature(e) {
+    const nye = e.style === 'w-nye', n = nye ? daysTo(11, 31) : null;
+    const go = () => start(e);
+    return el('article', { class: 'mc' + (nye ? ' nye' : ''), onclick: go }, [
+      el('span', { class: 'mc-pic ed-fan', 'aria-hidden': 'true' }, e.formats.slice(0, 3).map((id, i) => lazyImg({ class: 'f' + i, alt: '', loading: 'lazy' }, () => piece(id, e.style, e.greet, 320), () => ensureDesign(designOf(id, e.style, e.greet))))),
+      el('div', { class: 'mc-words' }, [el('h3', { text: e.title }), nye ? el('small', { class: 'mc-meta', text: countdown(n) }) : el('p', { class: 'mc-story', text: e.story }),
+        el('div', { class: 'mc-acts' }, [el('button', { type: 'button', class: 'link mc-go', onclick: ev => { ev.stopPropagation(); go(); }, text: 'Make it →' })])])]);
+  }
+  function visionFeature() {
+    const y = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+    return el('a', { class: 'mc vision', href: 'vision/', onclick: () => track('edition_started', { edition: 'vision board', from: 'this month' }) }, [
+      el('span', { class: 'mc-pic', 'aria-hidden': 'true' }, [el('img', { src: 'vision/sample-board.webp', alt: '', loading: 'lazy', width: 600, height: 848 })]),
+      el('div', { class: 'mc-words' }, [el('h3', { text: `Your ${y} vision board` }), el('span', { class: 'mc-go', text: 'Make yours →' })])]);
+  }
+  function clubFeature() {
+    return el('a', { class: 'mc club', href: 'mail-club/' }, [
+      el('span', { class: 'mc-pic', 'aria-hidden': 'true' }, [el('img', { src: 'assets/icons/cat-mailclub.webp', alt: '', loading: 'lazy', width: 300, height: 300 })]),
+      el('div', { class: 'mc-words' }, [el('h3', { text: 'Start your own mail club' }), el('span', { class: 'mc-go', text: 'Explore the idea →' }), el('small', { class: 'mc-meta', text: 'Subscriptions coming later' })])]);
+  }
   function month() {
     const box = $('#this-month'); if (!box) return; box.innerHTML = ''; box.hidden = !!App.filter; if (App.filter) return;
-    // the vision board has its own spot near the top of home while it's in season, so the month shows its own cards
-    // (after Christmas: the New Year's Eve party and the thank-yous lead)
-    const list = editions(), vision = false, lead = false;
-    box.append(el('div', { class: 'month-head' }, [el('h2', { class: 'proj-h', text: 'This month at Letterstage' }), el('span', { text: MONTH[new Date().getMonth()] })]),
-      el('div', { class: 'ed-grid n' + (list.length + 1 + (vision ? 1 : 0)) }, [...(lead ? [visionCard(true)] : []), ...list.map((e, i) => card(e, !i && !lead)), ...(vision && !lead ? [visionCard(false)] : []),
-        el('a', { class: 'ed-card club', href: 'mail-club/' }, [art('q-octopus', 'ed-pic'), el('span', { class: 'ed-words' }, [el('b', { text: 'Start your own mail club' }), el('span', { text: 'Make a letter, a print and something small, then post them to your people each month. Subscriptions are still to come.' }), el('i', { text: 'See the idea →' })])])]));
+    // after Christmas: the New Year's Eve party (with the New Year reminder folded in), the vision board, the thank-yous, then the mail club
+    const list = editions(), cards = list.map(feature);
+    if (visionTime()) cards.splice(Math.min(1, cards.length), 0, visionFeature());
+    box.append(el('div', { class: 'month-head sec-head' }, [el('h2', { class: 'proj-h', text: 'This month' }), el('span', { class: 'proj-n', text: MONTH[new Date().getMonth()] })]),
+      el('div', { class: 'mc-list' }, [...cards, clubFeature()]));
+  }
+  // the New Year nudge from Important dates joins the New Year's Eve card instead of standing as a second module
+  function merge() {
+    const ls = $('#life-strip'), nye = $('#this-month .mc.nye'); if (!ls || !nye || ls.hidden || ls.dataset.holiday !== 'New Year') return;
+    const acts = ls.querySelector('.ls-acts'); if (!acts) return;
+    const box = nye.querySelector('.mc-acts'); box.replaceChildren(...acts.children);
+    box.querySelectorAll('button').forEach(b => { const fn = b.onclick; b.onclick = ev => { ev.stopPropagation(); fn?.(ev); }; });
+    box.querySelector('.btn')?.classList.add('sm');
+    const t = ls.querySelector('p b')?.textContent || ''; if (/ready/i.test(t)) nye.querySelector('.mc-meta').textContent += ' · your card is ready';
+    ls.hidden = true; ls.innerHTML = '';
   }
   // before there is a project of their own: say hello, and offer the three ways in
   function hero(cont) {
@@ -113,5 +144,5 @@ const Season = (() => {
   }
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const clear = () => thumbs.clear();
-  return { month, spot, visionTime, hero, profile, art, artURL, editions, DPIC, CPIC, clear };
+  return { month, merge, spot, visionTime, hero, profile, art, artURL, editions, DPIC, CPIC, clear };
 })();

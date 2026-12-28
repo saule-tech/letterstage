@@ -630,7 +630,7 @@ const Life = (() => {
   function homeStrip() {
     refreshBadges();
     const box = $('#life-strip'); if (!box) return;
-    box.innerHTML = ''; const due = dueNow(); box.hidden = !!App.filter; if (App.filter) return;
+    box.innerHTML = ''; delete box.dataset.holiday; const due = dueNow(); box.hidden = !!App.filter; if (App.filter) return;
     const say = (pic, title, rest, btn, fn, link, fn2) => box.append(Season.art(pic, 'ls-pic'), el('p', {}, [el('b', { text: title }), ' ' + rest]), el('div', { class: 'ls-acts' }, [el('button', { type: 'button', class: 'btn', onclick: fn, text: btn }), el('button', { type: 'button', class: 'link', onclick: fn2, text: link })]));
     if (due.length) {
       const x = due[0], more = due.length > 1 ? ` ${due.length - 1} more coming up.` : '';
@@ -642,6 +642,7 @@ const Life = (() => {
     const have = new Set(dates().map(d => d.title)), t = today();
     const h = HOLIDAYS.map(h => ({ h, at: nextOf(h, t) })).map(x => ({ ...x, n: daysBetween(t, x.at) })).filter(x => x.n <= 28 && !have.has(x.h.title)).sort((a, b) => a.n - b.n)[0];
     box.hidden = !h; if (!h) return;
+    box.dataset.holiday = h.h.title;
     // already made for this holiday (this year): say it's ready and open it on its print sheet
     const yr = h.at.getFullYear(), made = App.projects.find(p => !p.example && ((p.forHoliday === h.h.title && p.forYear === yr) || p.name === `${h.h.title} ${yr}`));
     if (made) return say(/christmas/i.test(h.h.title) ? 'q-bear' : 'q-postbox', `Your ${h.h.title} ${/christmas/i.test(h.h.title) ? 'cards are' : 'card is'} ready.`,
