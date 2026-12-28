@@ -695,11 +695,9 @@
     .beta-bar { flex-wrap: nowrap; padding: 9px 14px; font-size: 13.5px; margin-bottom: 14px; }
     .beta-bar span { flex: 1 1 auto; white-space: nowrap; }
     .beta-bar .beta-more { display: none; }
-    .beta-bar #beta-backup::first-letter { text-transform: uppercase; }
   }
   .beta-bar b { font-weight: 600; } .beta-bar span { flex: 1 1 260px; }
   .beta-bar a { font-weight: 600; color: var(--cobalt); white-space: nowrap; }
-  .beta-bar .link { font: inherit; font-weight: 600; color: var(--cobalt); padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 2px; }
   /* account: where your work is saved, backups, and sign-in once accounts exist */
   .acct-card { border: 1px solid var(--card-line); border-radius: 24px; padding: 16px; margin: 0 0 8px; background: var(--panel); }
   .acct-card p { margin: 8px 0 16px; font-size: 14.5px; line-height: 1.45; }
@@ -977,8 +975,8 @@
     #print-body > .print-actions [role=status]:empty { display: none; }
     #print-body > .print-actions [role=status] { margin: 8px 0 0; font-size: 13px; }
     /* small text links get a finger-sized tap area without changing how they look */
-    .beta-bar a, .beta-bar .link, .ls-acts .link, .ls-acts a { position: relative; }
-    .beta-bar a::after, .beta-bar .link::after, .ls-acts .link::after, .ls-acts a::after { content: ""; position: absolute; inset: -12px -6px; }
+    .beta-bar a, .ls-acts .link, .ls-acts a { position: relative; }
+    .beta-bar a::after, .ls-acts .link::after, .ls-acts a::after { content: ""; position: absolute; inset: -12px -6px; }
     .search { height: 44px; } .ls-acts .btn { min-height: 44px; }
     body[data-view="editor"] #toast { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 32px); }
   }
@@ -1760,7 +1758,7 @@ window.LS_DRAWN = new Promise(function (written) {
       <button class="round-btn" id="bell-btn" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
       <button class="avatar" id="acct-btn" type="button" aria-label="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </header>
-    <p class="beta-bar" role="note"><span><b>Free test version.</b><span class="beta-more"> Everything is free while we test. Your projects are saved in this browser, so</span> <button type="button" class="link" id="beta-backup">save a backup</button><span class="beta-more"> to keep a copy or move them to another device.</span></span><a id="beta-join" href="testers/" target="_blank" rel="noopener">Join<span class="beta-more"> the</span> testers →</a></p>
+    <p class="beta-bar" role="note"><span><b>Free test version.</b><span class="beta-more"> Everything is free while we test.</span></span><a id="beta-join" href="testers/" target="_blank" rel="noopener">Join<span class="beta-more"> the</span> testers →</a></p>
     <section class="ex-strip" id="ex-strip" aria-label="Finished examples" hidden></section>
     <section class="life-strip" id="life-strip" aria-label="Coming up" hidden></section>
     <section class="vision-spot" id="vision-spot" aria-label="Your vision board" hidden></section>

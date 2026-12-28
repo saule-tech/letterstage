@@ -2443,7 +2443,6 @@ async function boot() {
   $('#side-clubs').onclick = () => Life.openClubs(); $('#side-dates').onclick = () => Life.openDates();
   $('#acct-btn').onclick = () => Season.profile();
   $('#signin-btn').onclick = () => Account.signIn();
-  $('#beta-backup').onclick = () => Account.backup();
   $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : openAccount());
   // Account lights its tab while its sheet is open, then the tab you came from lights again
   function openAccount() {
