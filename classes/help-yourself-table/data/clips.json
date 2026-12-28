@@ -1,0 +1,4 @@
+{
+  "note": "Hand clips for the six lesson steps. Each step stays null until its real clip is approved. Use { \"src\": \"clips/score.mp4\", \"poster\": \"clips/score.jpg\", \"captions\": \"clips/score.vtt\" }: 9:16 or 4:3 MP4 (H.264), silent or with Brianne's narration, captions as WebVTT. No burned-in text.",
+  "steps": { "prepare": null, "score": null, "front": null, "reverse": null, "fold": null, "serve": null }
+}

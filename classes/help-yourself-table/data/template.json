@@ -200,7 +200,7 @@
     ]
   },
   "branding": {
-    "status": "proposed episode palette; resolve production brand assets",
+    "status": "approved visual direction; use reconstructed asset atlas with editable text; validate production quality",
     "palette": {
       "ivory": "#F9F3E6",
       "cornflower": "#4269B5",
@@ -208,6 +208,6 @@
       "coral": "#E88979",
       "olive": "#78834A"
     },
-    "artwork": null
+    "artwork": "data/collection.json"
   }
 }

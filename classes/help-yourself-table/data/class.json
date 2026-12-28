@@ -95,21 +95,42 @@
       "name": "Lemon potatoes",
       "note": "Serve with lemon",
       "quantity": 1,
-      "motifRequest": "approved lemon artwork, if available"
+      "artworkId": "lemon-potatoes"
     },
     {
       "id": "demo-2",
       "name": "Herbed roast chicken",
       "note": "",
       "quantity": 1,
-      "motifRequest": "approved olive or herb artwork, if available"
+      "artworkId": "herbed-roast-chicken"
     },
     {
       "id": "demo-3",
       "name": "Citrus cake",
       "note": "",
       "quantity": 1,
-      "motifRequest": "approved citrus artwork, if available"
+      "artworkId": "citrus-cake"
+    },
+    {
+      "id": "demo-4",
+      "name": "Tomato salad",
+      "note": "",
+      "quantity": 1,
+      "artworkId": "tomato-salad"
+    },
+    {
+      "id": "demo-5",
+      "name": "Warm sourdough",
+      "note": "",
+      "quantity": 1,
+      "artworkId": "warm-sourdough"
+    },
+    {
+      "id": "demo-6",
+      "name": "Sparkling lemonade",
+      "note": "",
+      "quantity": 1,
+      "artworkId": "sparkling-lemonade"
     }
   ],
   "actions": {
@@ -210,5 +231,7 @@
         "voiceover": null
       }
     ]
-  }
+  },
+  "collectionId": "a-little-taste-of-summer",
+  "collectionReference": "references/Collection_Approved_Tablescape.png"
 }

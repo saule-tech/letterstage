@@ -1,0 +1,251 @@
+{
+  "schemaVersion": "2.0",
+  "collectionId": "a-little-taste-of-summer",
+  "title": "A Little Taste of Summer",
+  "classId": "hosting-help-yourself-table",
+  "templateId": "buffet-sign-triangle-100-210-v1",
+  "status": "approved visual direction; editable reconstruction and print proofs require production approval",
+  "sourceReferences": {
+    "letteredBoard": "references/Collection_Approved_Artwork.png",
+    "assembledPhoto": "references/Collection_Approved_Tablescape.png"
+  },
+  "atlas": {
+    "file": "artwork/Editable_Face_Art_Atlas.png",
+    "widthPx": 1536,
+    "heightPx": 1024,
+    "cropCoordinates": "top-left absolute px; x,y,w,h; crop contains no original words",
+    "fit": "contain",
+    "faceInsetMm": 2,
+    "nativeSourceNote": "approx 130 dpi at final face scale; suitable for on-screen previews and physical prototype only; high-resolution art validation required before marketed fine-print quality",
+    "status": "AI-assisted text-removal reconstruction, visually compared to approved reference; not original vector/hand-painted scan"
+  },
+  "typography": {
+    "fontToken": "existing Letterstage licensed script/display family",
+    "proofFallback": "Z003 Medium Italic; exact approved font not included",
+    "namePt": 31,
+    "minNamePt": 14,
+    "notePt": 13,
+    "minNotePt": 10,
+    "lineHeightFactor": 0.95,
+    "noteColor": "#475021",
+    "layout": "Position text with normalized boxes relative to contained artwork; editable title and note layers, wrap then fit; blank fields allowed. When a note is nonempty, use nameWithNoteBoxNorm and noteBoxNorm."
+  },
+  "cards": [
+    {
+      "id": "lemon-potatoes",
+      "name": "Lemon potatoes",
+      "nameLines": [
+        "Lemon",
+        "potatoes"
+      ],
+      "note": "Serve with lemon",
+      "quantity": 1,
+      "sourceRectPx": {
+        "x": 23,
+        "y": 107,
+        "width": 487,
+        "height": 384
+      },
+      "nameBoxNorm": {
+        "x": 0.35,
+        "y": 0.22,
+        "width": 0.57,
+        "height": 0.43
+      },
+      "noteBoxNorm": {
+        "x": 0.3,
+        "y": 0.7,
+        "width": 0.6,
+        "height": 0.11
+      },
+      "ink": "#17449D",
+      "motif": "cobalt scallop frame, lemon branch, cream lilac blossoms",
+      "nameWithNoteBoxNorm": {
+        "x": 0.35,
+        "y": 0.22,
+        "width": 0.57,
+        "height": 0.43
+      }
+    },
+    {
+      "id": "herbed-roast-chicken",
+      "name": "Herbed roast chicken",
+      "nameLines": [
+        "Herbed",
+        "roast chicken"
+      ],
+      "note": "",
+      "quantity": 1,
+      "sourceRectPx": {
+        "x": 535,
+        "y": 107,
+        "width": 466,
+        "height": 384
+      },
+      "nameBoxNorm": {
+        "x": 0.09,
+        "y": 0.08,
+        "width": 0.82,
+        "height": 0.46
+      },
+      "noteBoxNorm": {
+        "x": 0.19,
+        "y": 0.42,
+        "width": 0.62,
+        "height": 0.1
+      },
+      "ink": "#475021",
+      "motif": "rosemary sprig, ribbon, cobalt corner brush marks",
+      "nameWithNoteBoxNorm": {
+        "x": 0.09,
+        "y": 0.08,
+        "width": 0.82,
+        "height": 0.33
+      }
+    },
+    {
+      "id": "citrus-cake",
+      "name": "Citrus cake",
+      "nameLines": [
+        "Citrus",
+        "cake"
+      ],
+      "note": "",
+      "quantity": 1,
+      "sourceRectPx": {
+        "x": 1026,
+        "y": 107,
+        "width": 485,
+        "height": 384
+      },
+      "nameBoxNorm": {
+        "x": 0.16,
+        "y": 0.1,
+        "width": 0.68,
+        "height": 0.42
+      },
+      "noteBoxNorm": {
+        "x": 0.17,
+        "y": 0.42,
+        "width": 0.66,
+        "height": 0.1
+      },
+      "ink": "#C53A24",
+      "motif": "butter-yellow striping, citrus slices",
+      "nameWithNoteBoxNorm": {
+        "x": 0.16,
+        "y": 0.1,
+        "width": 0.68,
+        "height": 0.31
+      }
+    },
+    {
+      "id": "tomato-salad",
+      "name": "Tomato salad",
+      "nameLines": [
+        "Tomato",
+        "salad"
+      ],
+      "note": "",
+      "quantity": 1,
+      "sourceRectPx": {
+        "x": 23,
+        "y": 535,
+        "width": 487,
+        "height": 385
+      },
+      "nameBoxNorm": {
+        "x": 0.12,
+        "y": 0.11,
+        "width": 0.76,
+        "height": 0.43
+      },
+      "noteBoxNorm": {
+        "x": 0.18,
+        "y": 0.42,
+        "width": 0.64,
+        "height": 0.1
+      },
+      "ink": "#475021",
+      "motif": "coral scallop frame, tomato vine",
+      "nameWithNoteBoxNorm": {
+        "x": 0.12,
+        "y": 0.11,
+        "width": 0.76,
+        "height": 0.3
+      }
+    },
+    {
+      "id": "warm-sourdough",
+      "name": "Warm sourdough",
+      "nameLines": [
+        "Warm",
+        "sourdough"
+      ],
+      "note": "",
+      "quantity": 1,
+      "sourceRectPx": {
+        "x": 535,
+        "y": 535,
+        "width": 466,
+        "height": 385
+      },
+      "nameBoxNorm": {
+        "x": 0.26,
+        "y": 0.1,
+        "width": 0.67,
+        "height": 0.43
+      },
+      "noteBoxNorm": {
+        "x": 0.27,
+        "y": 0.44,
+        "width": 0.65,
+        "height": 0.1
+      },
+      "ink": "#17449D",
+      "motif": "cobalt checker corner, loaf, olive sprig",
+      "nameWithNoteBoxNorm": {
+        "x": 0.26,
+        "y": 0.1,
+        "width": 0.67,
+        "height": 0.33
+      }
+    },
+    {
+      "id": "sparkling-lemonade",
+      "name": "Sparkling lemonade",
+      "nameLines": [
+        "Sparkling",
+        "lemonade"
+      ],
+      "note": "",
+      "quantity": 1,
+      "sourceRectPx": {
+        "x": 1026,
+        "y": 535,
+        "width": 485,
+        "height": 385
+      },
+      "nameBoxNorm": {
+        "x": 0.13,
+        "y": 0.1,
+        "width": 0.77,
+        "height": 0.46
+      },
+      "noteBoxNorm": {
+        "x": 0.23,
+        "y": 0.45,
+        "width": 0.58,
+        "height": 0.1
+      },
+      "ink": "#17449D",
+      "motif": "yellow citrus curl, olive sprig, cobalt waves",
+      "nameWithNoteBoxNorm": {
+        "x": 0.13,
+        "y": 0.1,
+        "width": 0.77,
+        "height": 0.34
+      }
+    }
+  ]
+}

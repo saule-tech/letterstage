@@ -66,13 +66,17 @@
   }
 
   /* Lettering choices: the studio's own web fonts (Google Fonts, open licence). */
+  /* Lettering: the studio's own open-licence fonts (SIL OFL), bundled in fonts/ so the screen, the measuring and the
+     PDF all use the very same files. `pdf` is the name the PDF writer knows each one by. */
   const LETTERING = {
-    italic: { label: 'Italic', family: 'Cormorant Garamond', style: 'italic', weight: 600, base: 36, lh: 1.04 },
-    serif: { label: 'Serif', family: 'EB Garamond', style: 'normal', weight: 400, base: 30, lh: 1.1 },
-    script: { label: 'Script', family: 'Pinyon Script', style: 'normal', weight: 400, base: 40, lh: 1.16 },
+    italic: { label: 'Italic', family: 'HYT Italic', style: 'italic', weight: 700, base: 36, lh: 1.04, design: { base: 50, lh: 0.95 }, file: 'CormorantGaramond-BoldItalic.ttf', pdf: 'HYTItalic' },
+    serif: { label: 'Serif', family: 'HYT Serif', style: 'normal', weight: 400, base: 30, lh: 1.1, design: { base: 40, lh: 1.0 }, file: 'EBGaramond-Regular.ttf', pdf: 'HYTSerif' },
+    script: { label: 'Script', family: 'HYT Script', style: 'normal', weight: 400, base: 40, lh: 1.16, design: { base: 52, lh: 1.0 }, file: 'PinyonScript-Regular.ttf', pdf: 'HYTScript' },
   };
-  const NOTE_FONT = { family: 'EB Garamond', style: 'italic', weight: 400, lh: 1.2 };
+  const NOTE_FONT = { family: 'HYT Note', style: 'italic', weight: 400, lh: 1.2, file: 'EBGaramond-Italic.ttf', pdf: 'HYTNote' };
+  const FONT_FILES = [...Object.values(LETTERING), NOTE_FONT];
   const INKS = {
+    design: { label: 'As designed', hex: null },
     cobalt: { label: 'Cobalt', hex: '#183DA4' },
     ink: { label: 'Ink', hex: '#24211D' },
     olive: { label: 'Olive', hex: '#56602E' },
@@ -81,9 +85,75 @@
   const MOTIF_H = [17, 14, 11]; // mm, biggest first
   const GAP_MOTIF = 3, GAP_NOTE = 2.4;
 
-  const clean = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  const clean = (s, max) => String(s == null ? '' : s).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
   function cssFont(f, px) { return `${f.style} ${f.weight} ${px}px "${f.family}", Georgia, serif`; }
+
+  /* ---------- the summer collection: painted face + live lettering ----------
+     Each design is a source rectangle of the text-free atlas, drawn "contain" inside the face with a 2 mm inset,
+     never cropped beyond its rectangle. Name and note sit in boxes given relative to that drawn picture,
+     trimmed to the 8 mm safe area. The painting and the words stay separate layers. */
+  function artRect(card, inset) {
+    const r = card.sourceRectPx, a = r.width / r.height, bw = 100 - 2 * inset, bh = 75 - 2 * inset;
+    const w = a > bw / bh ? bw : bh * a, h = w / a;
+    return { x: inset + (bw - w) / 2, y: inset + (bh - h) / 2, w, h };
+  }
+  function boxIn(art, nb, safe) {
+    const x0 = Math.max(art.x + nb.x * art.w, safe.x), y0 = Math.max(art.y + nb.y * art.h, safe.y);
+    const x1 = Math.min(art.x + (nb.x + nb.width) * art.w, safe.x + safe.w), y1 = Math.min(art.y + (nb.y + nb.height) * art.h, safe.y + safe.h);
+    return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+  }
+  // fit text into one box: wrap, then shrink to the floor; null if it cannot fit
+  // the same words on the same number of lines, broken so the lines are as even as they can be
+  function balance(lines, pt, font, measure) {
+    const words = lines.join(' ').split(' '), n = lines.length;
+    if (n < 2 || n > 3 || words.length > 14) return lines;
+    let best = lines, bestW = Math.max(...lines.map(l => measure(l, font, pt)));
+    const tryCut = cuts => { const out = []; let a = 0; for (const c of [...cuts, words.length]) { out.push(words.slice(a, c).join(' ')); a = c; } const w = Math.max(...out.map(l => measure(l, font, pt))); if (w < bestW - 1e-6) { best = out; bestW = w; } };
+    for (let i = 1; i < words.length; i++) { if (n === 2) tryCut([i]); else for (let j = i + 1; j < words.length; j++) tryCut([i, j]); }
+    return best;
+  }
+  // prefer: the design's own line split for its default name (a layout hint only, never stored in the name)
+  function fitBox(text, font, start, min, lh, maxLines, box, measure, prefer) {
+    const fits = (ls, pt) => ls && ls.length <= maxLines && ls.every(l => measure(l, font, pt) <= box.w + 1e-9) && ls.length * pt * PT * lh <= box.h + 1e-9;
+    let free = null, pref = null;
+    for (let pt = start; pt >= min - 1e-9 && !free; pt -= 0.5) {
+      let lines = wrap(text, pt, font, box.w, measure);
+      if (!lines || lines.length > maxLines) continue;
+      lines = balance(lines, pt, font, measure);
+      if (fits(lines, pt)) free = { pt, lines };
+    }
+    if (prefer) for (let pt = start; pt >= min - 1e-9 && !pref; pt -= 0.5) if (fits(prefer, pt)) pref = { pt, lines: prefer };
+    // the designed split wins unless it would make the name much smaller
+    return pref && (!free || pref.pt >= free.pt - 6) ? pref : free;
+  }
+  function layoutDesign(dish, card, opts, measure, G, collection) {
+    const typo = (collection && collection.typography) || { namePt: 31, minNamePt: 14, notePt: 13, minNotePt: 10, noteColor: '#475021' };
+    const inset = (collection && collection.atlas && collection.atlas.faceInsetMm) || 2;
+    const safe = (G && G.faces.back.safe) || { x: 8, y: 8, w: 84, h: 59 };
+    const font = LETTERING[opts.lettering] || LETTERING.italic, d = font.design;
+    const name = clean(dish.name, 60), note = clean(dish.note, 80);
+    const art = artRect(card, inset);
+    const atl = (collection && collection.atlas) || { widthPx: 1536, heightPx: 1024 };
+    const items = [{ type: 'art', card: card.id, src: card.sourceRectPx, aw: atl.widthPx, ah: atl.heightPx, x: art.x, y: art.y, w: art.w, h: art.h }];
+    const nameInk = opts.ink || card.ink, noteInk = opts.ink || typo.noteColor;
+    const nBox = boxIn(art, note ? card.nameWithNoteBoxNorm : card.nameBoxNorm, safe);
+    const start = d.base * (typo.namePt / 31);
+    const place = (fit, f, lh, box, ink, role) => {
+      const size = fit.pt * PT, lineH = size * lh;
+      let y = box.y + (box.h - fit.lines.length * lineH) / 2;
+      fit.lines.forEach(text => { items.push({ type: 'text', role, text, x: box.x + box.w / 2, y: y + (lineH - size) / 2 + size * 0.8, size, pt: fit.pt, font: f, ink }); y += lineH; });
+    };
+    let nFit = null, tFit = null;
+    if (name) { nFit = fitBox(name, font, start, typo.minNamePt, d.lh, 3, nBox, measure, Array.isArray(card.nameLines) && card.nameLines.join(' ') === name ? card.nameLines : null); if (!nFit) return { ok: false, overflow: 'name', items: [] }; place(nFit, font, d.lh, nBox, nameInk, 'name'); }
+    if (note) {
+      const tBox = boxIn(art, card.noteBoxNorm, safe);
+      tFit = fitBox(note, NOTE_FONT, typo.notePt, typo.minNotePt, 1.12, 2, tBox, measure);
+      if (!tFit) return { ok: false, overflow: 'note', items: [] };
+      place(tFit, NOTE_FONT, 1.12, tBox, noteInk, 'note');
+    }
+    return { ok: true, items, namePt: nFit && nFit.pt, notePt: tFit && tFit.pt, art, nameBox: nBox };
+  }
 
   // greedy word wrap; null if one word is wider than the line at this size (words are never cut)
   function wrap(text, sizePt, font, width, measure) {
@@ -172,9 +242,14 @@
   // draw one face's items into a <g> in face coordinates; user text goes in through textContent only
   function faceSVG(g, layout, ink, imgUrl) {
     for (const it of layout.items) {
-      if (it.type === 'motif') { const url = imgUrl(it.key); if (url) el('image', { href: url, x: it.x, y: it.y, width: it.w, height: it.h, preserveAspectRatio: 'xMidYMid meet' }, g); }
+      if (it.type === 'art') {
+        // the design's own rectangle of the atlas, nothing outside it: a nested viewport clips it exactly
+        const r = it.src, v = el('svg', { x: it.x, y: it.y, width: it.w, height: it.h, viewBox: `${r.x} ${r.y} ${r.width} ${r.height}`, preserveAspectRatio: 'xMidYMid meet', overflow: 'hidden' }, g);
+        const url = imgUrl('atlas'); if (url) el('image', { href: url, x: 0, y: 0, width: it.aw || 1536, height: it.ah || 1024 }, v);
+      }
+      else if (it.type === 'motif') { const url = imgUrl(it.key); if (url) el('image', { href: url, x: it.x, y: it.y, width: it.w, height: it.h, preserveAspectRatio: 'xMidYMid meet' }, g); }
       else {
-        const t = el('text', { x: it.x, y: it.y, 'text-anchor': 'middle', fill: ink, 'font-family': `"${it.font.family}", Georgia, serif`, 'font-style': it.font.style, 'font-weight': it.font.weight, 'font-size': it.size.toFixed(3) }, g);
+        const t = el('text', { x: it.x, y: it.y, 'text-anchor': 'middle', fill: it.ink || ink, 'font-family': `"${it.font.family}", Georgia, serif`, 'font-style': it.font.style, 'font-weight': it.font.weight, 'font-size': it.size.toFixed(3) }, g);
         t.textContent = it.text;
       }
     }
@@ -195,17 +270,35 @@
   }
 
   /* ---------- PDF ----------
-     One sign per portrait page, one page per copy, at 100% scale. Cut outline, score lines, labels and the 50 mm
-     calibration line are vector; lettering and paintings are drawn at 12 px per mm (about 305 dpi), the same way
-     the studio's own print-at-home PDFs are made, so the fonts print exactly as they look on screen. */
+     One sign per portrait page, one page per copy, at 100% scale. Lettering is real vector text in the bundled fonts,
+     turned 180° on the first face (a rotation, never a mirror). Each painting is placed at its native pixel size from
+     its own rectangle of the atlas, never enlarged in pixels. Cut, scores, labels and the 50 mm line are vector.
+     ctx: { layouts: { [pageKey]: layout }, fonts: { file: base64 }, art: (cardId, turned) => PNG data URL } */
   const PX = 12;
-  function buildPdf(jsPDF, G, pages, fmtId, render) {
+  function hexRGB(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); const n = m ? parseInt(m[1], 16) : 0x183DA4; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function registerFonts(doc, fonts) {
+    FONT_FILES.forEach(f => { if (fonts[f.file]) { doc.addFileToVFS(f.file, fonts[f.file]); doc.addFont(f.file, f.pdf, 'normal'); } });
+  }
+  // characters the lettering can't draw, so nothing prints as an empty box
+  function missingGlyphs(doc, layouts) {
+    const out = new Set();
+    Object.values(layouts).forEach(L => L.items.forEach(it => {
+      if (it.type !== 'text') return;
+      const m = doc.internal.getFont(it.font.pdf, 'normal').metadata, map = m && m.cmap && m.cmap.unicode && m.cmap.unicode.codeMap;
+      if (!map) return;
+      for (const ch of it.text) if (ch !== ' ' && map[ch.codePointAt(0)] == null) out.add(ch);
+    }));
+    return [...out];
+  }
+  function buildPdf(jsPDF, G, pages, fmtId, ctx) {
     const fmt = G.print.formats.find(f => f.id === fmtId) || G.print.formats[0];
     const doc = new jsPDF({ unit: 'mm', format: [fmt.width, fmt.height], orientation: 'portrait', compress: true });
+    registerFonts(doc, ctx.fonts);
+    const bad = missingGlyphs(doc, ctx.layouts);
+    if (bad.length) { const e = new Error('missing glyphs'); e.glyphs = bad; throw e; }
     const x0 = (fmt.width - G.W) / 2, y0 = G.print.pageTopMm;
     const gray = [128, 128, 128], cobalt = [24, 61, 164], soft = [90, 90, 90];
     const label = fmt.id === 'A4' ? 'A4' : 'US Letter';
-    const cache = {};
     pages.forEach((pg, i) => {
       if (i) doc.addPage([fmt.width, fmt.height], 'portrait');
       doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(...cobalt);
@@ -215,11 +308,19 @@
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...soft);
       doc.text(pg.caption, 12, 29.5);
       doc.text('Print at 100% / Actual size, single-sided', fmt.width - 12, 29.5, { align: 'right' });
-      // lettering: each face drawn once per distinct sign, reused for every copy
+      const L = ctx.layouts[pg.key];
       ['front', 'back'].forEach(id => {
-        const f = G.faces[id], key = pg.key + '|' + id;
-        if (!cache[key]) cache[key] = render(pg, id === 'front');
-        if (cache[key]) doc.addImage(cache[key], 'PNG', x0 + f.rect.x, y0 + f.rect.y, f.rect.w, f.rect.h, key, 'FAST');
+        const f = G.faces[id], T = faceTransform(f), turn = f.rot === 180;
+        L.items.forEach(it => {
+          if (it.type === 'art') {
+            const a = T.map(it.x, it.y), b = T.map(it.x + it.w, it.y + it.h), data = ctx.art(it.card, turn);
+            if (data) doc.addImage(data, 'PNG', x0 + Math.min(a[0], b[0]), y0 + Math.min(a[1], b[1]), it.w, it.h, 'art-' + it.card + (turn ? '-t' : ''), 'NONE');
+          } else if (it.type === 'text') {
+            doc.setFont(it.font.pdf, 'normal'); doc.setFontSize(it.pt); doc.setTextColor(...hexRGB(it.ink || ctx.ink));
+            const w = doc.getTextWidth(it.text), p = T.map(it.x - w / 2, it.y);
+            doc.text(it.text, x0 + p[0], y0 + p[1], turn ? { angle: 180 } : undefined);
+          }
+        });
       });
       // cut outline (solid) and scores (dashed)
       doc.setDrawColor(...gray); doc.setLineWidth(0.3);
@@ -227,14 +328,12 @@
       doc.setLineDashPattern([1.2, 1.2], 0);
       G.scores.forEach(s => doc.line(x0, y0 + s, x0 + G.W, y0 + s));
       doc.setLineDashPattern([], 0);
-      // labels outside the trim
-      doc.setFontSize(6); doc.setTextColor(...soft);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(...soft);
       doc.text('END A', x0 - 3, y0 + 4, { align: 'right' });
       const lx = x0 + G.W + 3;
       [['FRONT (prints upside down)', 37.5], ['75 mm  ·  ridge', G.scores[0]], ['BACK', 112.5], ['150 mm  ·  base fold', G.scores[1]], ['BASE  ·  40 mm', 170], ['190 mm  ·  flap fold', G.scores[2]], ['FLAP  ·  tape on this side', 200]]
         .forEach(([t, y]) => doc.text(t, lx, y0 + y + 1));
       doc.text('210 mm', x0 - 3, y0 + G.H, { align: 'right' });
-      // instructions and the 50 mm calibration line, below the cut
       const yb = y0 + G.H + 7;
       doc.setFontSize(7); doc.setTextColor(...soft);
       doc.text('Cut the solid outline. Score the dashed lines. Fold with the lettering outside, then tape the flap inside the front panel.', 12, yb);
@@ -280,5 +379,5 @@
     };
   }
 
-  return { PT, geometry, deepFreeze, faceTransform, layoutFace, wrap, clean, canvasMeasure, cssFont, LETTERING, NOTE_FONT, INKS, el, faceSVG, drawFaceCanvas, buildPdf, pagesFor, validQuantity, prismView, PX, NS };
+  return { PT, geometry, deepFreeze, faceTransform, layoutFace, layoutDesign, artRect, boxIn, FONT_FILES, missingGlyphs, wrap, clean, canvasMeasure, cssFont, LETTERING, NOTE_FONT, INKS, el, faceSVG, drawFaceCanvas, buildPdf, pagesFor, validQuantity, prismView, PX, NS };
 });

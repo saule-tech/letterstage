@@ -1,71 +1,45 @@
-/* Letterstage class: The Help-Yourself Table (draft, Dec 2026).
-   Class detail → six lesson steps → make my signs (editor + preview) → print-ready PDF → finished.
-   Content comes from data/class.json, paper geometry from data/template.json (frozen, never edited).
-   Lesson progress and sign sets stay in this browser (localStorage), like the vision board and place cards. */
+/* Letterstage class: The Help-Yourself Table, with the summer collection "A Little Taste of Summer" (draft, Dec 2026).
+   Four moments, like a little interactive stationery magazine:
+   1 Discover (#class)  2 Learn by doing (#step-1 … #step-6)  3 Make it yours (#make)  4 Set the table (#table)
+   Content: data/class.json · paper geometry: data/template.json (frozen) · six faces: data/collection.json.
+   The painted faces come from one text-free atlas, each drawn only from its own rectangle; names and notes are
+   live text layers on top, linked to both faces. Lesson progress and sign sets stay in this browser. */
 (() => {
   'use strict';
   const S = window.HYTSign;
   const $ = id => document.getElementById(id);
   const track = (n, d) => { try { window.umami && window.umami.track(n, d); } catch (e) { } };
-  const ART = '../../assets/cm/';
-  const KEY = 'ls-class-hyt';
-  const DRAFT_FLAG = 'letterstage.classes';
-  let C, T, G, measure;
+  const KEY = 'ls-class-hyt', DRAFT_FLAG = 'letterstage.classes';
+  const ATLAS_SCREEN = 'art/summer-atlas.webp', ATLAS_PRINT = 'art/summer-atlas.png', TABLESCAPE = 'art/tablescape-ai-visualisation.webp';
+  let C, T, G, COL, CARDS = {}, CLIPS = {}, measure;
 
-  /* ---------- paintings from the studio's collection ---------- */
-  const MOTIFS = [
-    { key: 'vignette-lemon-blossom', file: 'vignette-lemon-blossom.png', label: 'Lemons', aspect: 666 / 453 },
-    { key: 'ob-olive', file: 'ob-olive.webp', label: 'Olives', aspect: 1000 / 955 },
-    { key: 'flower-yellow-sprig', file: 'flower-yellow-sprig.png', label: 'Yellow sprig', aspect: 507 / 900 },
-    { key: 'fruit-pear-green', file: 'fruit-pear-green.png', label: 'Pear', aspect: 466 / 900 },
-    { key: 'fruit-strawberry', file: 'fruit-strawberry.png', label: 'Strawberry', aspect: 448 / 900 },
-    { key: 'fruit-blackberries', file: 'fruit-blackberries.png', label: 'Blackberries', aspect: 1 },
-    { key: 'leaf-eucalyptus', file: 'leaf-eucalyptus.png', label: 'Leaves', aspect: 672 / 900 },
-    { key: 'vignette-olive-wreath', file: 'vignette-olive-wreath.png', label: 'Olive wreath', aspect: 627 / 444 },
-    { key: 'garland-laurel-swag', file: 'garland-laurel-swag.png', label: 'Laurel', aspect: 751 / 306 },
-    { key: 'poppy-peach-head', file: 'poppy-peach-head.png', label: 'Poppy', aspect: 1 },
-  ];
-  const MO = Object.fromEntries(MOTIFS.map(m => [m.key, m]));
-  // first rule whose word appears in the dish name wins (puddings first, so "citrus cake" is not a lemon)
+  /* ---------- the six designs ---------- */
+  // first rule whose word appears in the dish name picks the design; otherwise designs take turns
   const RULES = [
-    ['flower-yellow-sprig', 'cake cakes sponge dessert pudding tart tarts trifle cupcake cupcakes biscuit biscuits cookies'],
-    ['fruit-strawberry', 'strawberry strawberries berries pavlova eton mess cream scones'],
-    ['fruit-blackberries', 'blackberry blackberries crumble cobbler jam'],
-    ['fruit-pear-green', 'pear pears cheese cheeses cheeseboard pie'],
-    ['vignette-lemon-blossom', 'lemon lemons citrus potato potatoes fish salmon prawns lemonade'],
-    ['ob-olive', 'olive olives chicken roast herb herbs herbed bread focaccia lamb antipasti tapenade pasta'],
-    ['leaf-eucalyptus', 'salad salads greens slaw vegetables veg leaves beans rice grains'],
-    ['poppy-peach-head', 'drinks punch cocktail cocktails wine fizz spritz juice'],
+    ['sparkling-lemonade', 'lemonade drink drinks punch juice fizz spritz cocktail cocktails wine water cordial'],
+    ['citrus-cake', 'cake cakes citrus orange tart tarts dessert pudding sponge biscuits cookies trifle pavlova'],
+    ['warm-sourdough', 'bread sourdough focaccia rolls loaf toast cheese cheeses crackers'],
+    ['tomato-salad', 'tomato tomatoes salad salads greens slaw vegetables veg caprese beans'],
+    ['herbed-roast-chicken', 'chicken roast herb herbs herbed lamb rosemary turkey pork beef meat'],
+    ['lemon-potatoes', 'lemon lemons potato potatoes fish salmon prawns'],
   ];
-  const FALLBACK = ['vignette-olive-wreath', 'leaf-eucalyptus', 'garland-laurel-swag'];
-  function autoMotif(name, i) {
-    const w = ' ' + String(name || '').toLowerCase().replace(/[^a-z\u00C0-\u024F ]+/g, ' ') + ' ';
-    if (!w.trim()) return FALLBACK[i % FALLBACK.length];
+  function autoArt(name, i) {
+    const ids = COL.cards.map(c => c.id), w = ' ' + String(name || '').toLowerCase().replace(/[^a-z\u00C0-\u024F ]+/g, ' ') + ' ';
     for (const [k, words] of RULES) if (words.split(' ').some(x => w.includes(' ' + x + ' '))) return k;
-    return FALLBACK[i % FALLBACK.length];
+    return ids[i % ids.length];
   }
-  const motifOf = (d, i) => d.motif === 'none' ? null : (d.motif && MO[d.motif] ? d.motif : autoMotif(d.name, i));
-  const imgs = {};
-  function img(key, onload) {
-    if (!imgs[key]) {
-      const im = new Image(); im.decoding = 'async';
-      im.onload = () => { if (im.naturalWidth) MO[key].aspect = im.naturalWidth / im.naturalHeight; schedule(); };
-      im.onerror = () => { MO[key].failed = true; schedule(); };
-      im.src = ART + MO[key].file; imgs[key] = im;
-    }
-    return imgs[key];
-  }
-  const imgUrl = key => (MO[key] && !MO[key].failed) ? ART + MO[key].file : null;
-  const allLoaded = keys => Promise.all(keys.map(k => new Promise(r => { const im = img(k); if (im.complete) r(); else { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); } })));
+  const artOf = (d, i) => d.art === 'none' ? null : (CARDS[d.art] ? d.art : autoArt(d.name, i));
+  let atlasOk = true;
+  const imgUrl = k => k === 'atlas' && atlasOk ? ATLAS_SCREEN : null;
 
   /* ---------- saved state ---------- */
   const uid = () => Math.random().toString(36).slice(2, 10);
-  let st = load();
+  let st = {};
   function load() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
     if (!s || typeof s !== 'object') s = {};
-    s.v = 1; s.step = Number.isInteger(s.step) && s.step >= 1 && s.step <= 6 ? s.step : 0;
+    s.v = 2; s.step = Number.isInteger(s.step) && s.step >= 1 && s.step <= 6 ? s.step : 0;
     s.checks = s.checks && typeof s.checks === 'object' ? s.checks : {};
     s.sets = Array.isArray(s.sets) ? s.sets.filter(x => x && Array.isArray(x.dishes)).map(fixSet) : [];
     if (!s.sets.find(x => x.id === s.current)) s.current = s.sets[0] ? s.sets[0].id : null;
@@ -75,8 +49,9 @@
   function fixSet(x) {
     return {
       id: String(x.id || uid()), title: S.clean(x.title, 40) || 'My table', updated: x.updated || Date.now(),
-      look: { lettering: S.LETTERING[x.look && x.look.lettering] ? x.look.lettering : 'italic', ink: S.INKS[x.look && x.look.ink] ? x.look.ink : 'cobalt' },
-      dishes: x.dishes.slice(0, 30).map(d => ({ id: String(d.id || uid()), name: S.clean(d.name, 60), note: S.clean(d.note, 80), quantity: S.validQuantity(d.quantity) || 1, motif: d.motif === 'none' || MO[d.motif] ? d.motif : null })),
+      look: { lettering: S.LETTERING[x.look && x.look.lettering] ? x.look.lettering : 'italic', ink: S.INKS[x.look && x.look.ink] ? x.look.ink : 'design' },
+      // earlier drafts kept a studio painting in `motif`; those dishes now pick a summer design by their name
+      dishes: x.dishes.slice(0, 30).map(d => ({ id: String(d.id || uid()), name: S.clean(d.name, 60), note: S.clean(d.note, 80), quantity: S.validQuantity(d.quantity) || 1, art: d.art === 'none' || (d.art && typeof d.art === 'string') ? d.art : null })),
     };
   }
   let saveT = 0;
@@ -88,408 +63,391 @@
     const s = fixSet({ id: uid(), title: title || 'My table', dishes: dishes || [{ name: '', note: '', quantity: 1 }] });
     st.sets.unshift(s); st.current = s.id; save(); return s;
   }
+  const demoDishes = () => C.demoMenu.map(d => ({ id: uid(), name: d.name, note: d.note, quantity: d.quantity, art: CARDS[d.artworkId] ? d.artworkId : null }));
 
   /* ---------- drawing ---------- */
-  const look = set => ({ lettering: set ? set.look.lettering : 'italic', ink: S.INKS[set ? set.look.ink : 'cobalt'].hex });
+  const look = set => ({ lettering: set ? set.look.lettering : 'italic', ink: set ? S.INKS[set.look.ink].hex : null });
+  const FALL_INK = '#17449D';
   function layoutFor(d, i, lk) {
-    const m = motifOf(d, i);
-    if (m) img(m);
-    return S.layoutFace(d, { lettering: lk.lettering, motif: m, motifAspect: m && !MO[m].failed ? MO[m].aspect : 0 }, measure, G);
+    const a = artOf(d, i);
+    if (a) return S.layoutDesign(d, CARDS[a], { lettering: lk.lettering, ink: lk.ink }, measure, G, COL);
+    return S.layoutFace(d, { lettering: lk.lettering, motifAspect: 0 }, measure, G);
   }
   const el = S.el;
-  function svgRoot(vb, label) {
-    const s = el('svg', { viewBox: vb.join(' '), role: 'img', 'aria-label': label, xmlns: S.NS });
-    return s;
-  }
-  const txt = (parent, x, y, text, size, attrs = {}) => { const t = el('text', Object.assign({ x, y, 'font-size': size, fill: 'rgba(24,61,164,.78)', 'font-family': 'Inter, system-ui, sans-serif' }, attrs), parent); t.textContent = text; return t; };
+  const svgRoot = (vb, label) => el('svg', { viewBox: vb.join(' '), role: 'img', 'aria-label': label, xmlns: S.NS });
+  const txt = (parent, x, y, text, size, attrs = {}) => { const t = el('text', Object.assign({ x, y, 'font-size': size, fill: '#6E675D', 'font-family': '"HYT Serif", Georgia, serif' }, attrs), parent); t.textContent = text; return t; };
   const PAPER = '#FFFBF2';
+  const nameOf = d => S.clean(d.name, 60);
+  const drawFace = (g, L, lk) => S.faceSVG(g, L, lk.ink || FALL_INK, imgUrl);
 
-  // the flat strip, artwork side up; o: { dish, i, lk, front, back, guides, labels, measures, highlight }
-  function flatSVG(o) {
-    const lab = o.labels !== false;
-    const vb = lab ? [-34, -14, 196, 240] : [-4, -4, 108, 218];
-    const name = o.dish && S.clean(o.dish.name, 60);
-    const s = svgRoot(vb, `The flat strip, 100 by 210 millimetres.${o.front && name ? ` The first face reads ${name}, upside down on purpose.` : ''}${o.back && name ? ` The second face reads ${name}, upright.` : ''}`);
-    el('rect', { x: 1.2, y: 2, width: 100, height: 210, fill: 'rgba(60,40,10,.12)', rx: .6 }, s);
-    el('rect', { x: 0, y: 0, width: 100, height: 210, fill: PAPER, stroke: 'rgba(60,50,30,.35)', 'stroke-width': .35 }, s);
-    if (o.highlight) { const r = G.faces[o.highlight].rect; el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, fill: 'rgba(245,211,107,.28)' }, s); }
+  // the strip lying flat, turned on its side so it reads like the diagram in a magazine: end A on the left
+  function flatH(o) {
+    const lab = o.labels !== false, top = lab ? 19 : 3, bottom = lab ? 19 : 3;
+    const s = svgRoot([-6, -top, 222, 100 + top + bottom], `The flat strip, 210 by 100 millimetres, end A on the left.${o.front && nameOf(o.dish) ? ` The first face reads ${nameOf(o.dish)}, upside down on purpose.` : ''}${o.back && nameOf(o.dish) ? ` The second face reads it upright.` : ''}`);
+    el('rect', { x: 1.2, y: 1.4, width: 210, height: 100, fill: 'rgba(60,40,10,.10)', rx: .6 }, s);
+    // the strip's own coordinates (x across 100 mm, y along 210 mm) turned a quarter: a rotation, not a mirror
+    const g = el('g', { transform: 'matrix(0 -1 1 0 0 100)' }, s);
+    el('rect', { x: 0, y: 0, width: 100, height: 210, fill: PAPER, stroke: 'rgba(60,50,30,.35)', 'stroke-width': .35 }, g);
+    if (o.highlight) { const r = G.faces[o.highlight].rect; el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, fill: 'rgba(245,211,107,.25)' }, g); }
     if (o.dish && (o.front || o.back)) {
       const L = layoutFor(o.dish, o.i || 0, o.lk);
-      ['front', 'back'].forEach(id => {
-        if (!o[id] || !L.ok) return;
-        const g = el('g', { transform: S.faceTransform(G.faces[id]).svg }, s);
-        S.faceSVG(g, L, o.lk.ink, imgUrl);
-      });
+      if (L.ok) ['front', 'back'].forEach(id => { if (o[id]) drawFace(el('g', { transform: S.faceTransform(G.faces[id]).svg }, g), L, o.lk); });
     }
     if (o.guides !== false) {
-      G.scores.forEach(y => el('line', { x1: 0, y1: y, x2: 100, y2: y, stroke: 'rgba(60,50,30,.55)', 'stroke-width': .35, 'stroke-dasharray': '1.4 1.2' }, s));
-      if (o.safe) ['front', 'back'].forEach(id => { const f = G.faces[id], m = S.faceTransform(f).map, a = m(f.safe.x, f.safe.y), b = m(f.safe.x + f.safe.w, f.safe.y + f.safe.h); el('rect', { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: f.safe.w, height: f.safe.h, fill: 'none', stroke: 'rgba(66,105,181,.45)', 'stroke-width': .3, 'stroke-dasharray': '.8 1' }, s); });
-      if (o.flapTape) el('rect', { x: 14, y: 193, width: 72, height: 14, rx: 1, fill: 'rgba(232,137,121,.22)', stroke: 'rgba(232,137,121,.7)', 'stroke-width': .3 }, s);
+      G.scores.forEach(y => el('line', { x1: 0, y1: y, x2: 100, y2: y, stroke: 'rgba(60,50,30,.6)', 'stroke-width': .35, 'stroke-dasharray': '1.4 1.2' }, g));
+      if (o.safe) ['front', 'back'].forEach(id => { const f = G.faces[id], m = S.faceTransform(f).map, a = m(f.safe.x, f.safe.y), b = m(f.safe.x + f.safe.w, f.safe.y + f.safe.h); el('rect', { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: f.safe.w, height: f.safe.h, fill: 'none', stroke: 'rgba(27,63,160,.45)', 'stroke-width': .3, 'stroke-dasharray': '.8 1' }, g); });
+      if (o.tape) el('rect', { x: 12, y: 193, width: 76, height: 14, rx: 1, fill: 'rgba(232,137,121,.22)', stroke: 'rgba(232,137,121,.75)', 'stroke-width': .3 }, g);
     }
     if (lab) {
-      const R = 105;
-      const rows = [['Front', 37.5, 'prints upside down'], ['Back', 112.5, ''], ['Base', 170, '40 mm'], ['Flap', 200, o.flapTape ? 'tape this side' : '20 mm']];
-      rows.forEach(([a, y, b]) => { txt(s, R, y, a, 6, { 'font-weight': 600 }); if (b) txt(s, R, y + 6.5, b, 5); });
-      if (o.measures !== false) {
-        txt(s, -3, 4, 'End A', 5, { 'text-anchor': 'end' });
-        [0, ...G.scores, 210].forEach(y => { el('line', { x1: -8, y1: y, x2: -2, y2: y, stroke: 'rgba(24,61,164,.6)', 'stroke-width': .35 }, s); if (y) txt(s, -10, y + 1.8, y + ' mm', 5, { 'text-anchor': 'end' }); });
-        el('line', { x1: -5, y1: 0, x2: -5, y2: 210, stroke: 'rgba(24,61,164,.35)', 'stroke-width': .3 }, s);
-        if (o.width) { el('line', { x1: 0, y1: -6, x2: 100, y2: -6, stroke: 'rgba(24,61,164,.6)', 'stroke-width': .35 }, s); txt(s, 50, -8.5, '100 mm', 5, { 'text-anchor': 'middle' }); }
-      }
-      if (o.ridgeArrows) {
-        // both tops point at the ridge
-        [[96, 50, 1, o.front], [96, 100, -1, o.back]].forEach(([x, y, dir, on]) => { if (!on) return; const p = `M${x} ${y} l0 ${dir * 18} m-2.2 ${-dir * 3} l2.2 ${dir * 3} l2.2 ${-dir * 3}`; el('path', { d: p, stroke: '#E88979', 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round', opacity: .9 }, s); });
-        txt(s, R, 75 + 2, 'Ridge', 6, { 'font-weight': 600, fill: '#B5533F' });
+      // measurements along the top, panel names along the bottom
+      const segs = [[0, 75], [75, 150], [150, 190], [190, 210]];
+      segs.forEach(([a, b]) => {
+        el('path', { d: `M${a + .6} -6 H${b - .6} M${a} -8.5 V-3.5 M${b} -8.5 V-3.5`, stroke: '#2B2925', 'stroke-width': .35, fill: 'none' }, s);
+        txt(s, (a + b) / 2, -10.5, `${b - a} mm`, 7, { 'text-anchor': 'middle', fill: '#2B2925' });
+      });
+      [['Front', 37.5, o.front ? 'upside down' : ''], ['Back', 112.5, ''], ['Base', 170, ''], ['Flap', 200, o.tape ? 'tape' : '']].forEach(([a, x, b]) => txt(s, x, 111, b && x < 150 ? `${a} · ${b}` : a, 6.5, { 'text-anchor': 'middle' }));
+      txt(s, -4, 117, 'End A', 5, { 'text-anchor': 'start' });
+      if (o.ridge) {
+        [[50, 1, o.front], [100, -1, o.back]].forEach(([x, dir, on]) => { if (!on) return; const p = `M${x} 95 l${dir * 18} 0 m${-dir * 3} -2.2 l${dir * 3} 2.2 l${-dir * 3} 2.2`; el('path', { d: p, stroke: '#E88979', 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round' }, s); });
+        txt(s, 75, 117, 'ridge', 6, { 'text-anchor': 'middle', fill: '#B5533F', 'font-style': 'italic' });
       }
     }
     return s;
   }
 
-  // the real prism, cabinet view; side: 'front' | 'back' (the faces carry the same words; turning shows the other)
+  // the real prism, standing: 100 mm long, 75/75 mm faces, 40 mm base, about 72.3 mm tall
   function prismSVG(o) {
     const pv = S.prismView(G), [x0, y0, x1, y1] = pv.box, pad = 4;
-    const s = o.into || svgRoot([x0 - pad, y0 - pad - (o.label ? 8 : 0), x1 - x0 + 2 * pad, y1 - y0 + 2 * pad + (o.label ? 8 : 0)], o.aria || 'The folded sign standing on the table');
+    const s = o.into || svgRoot([x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad], o.aria || 'The folded sign standing on the table');
     const g = el('g', { transform: o.at ? `translate(${o.at[0]} ${o.at[1]})` : null }, s);
     const pts = a => a.map(p => p.join(',')).join(' ');
     el('polygon', { points: pts(pv.shadow), fill: 'rgba(60,40,10,.10)' }, g);
     el('polygon', { points: pts(pv.end), fill: '#EFE5D2', stroke: 'rgba(60,50,30,.35)', 'stroke-width': .35, 'stroke-linejoin': 'round' }, g);
     el('polygon', { points: pts(pv.front), fill: PAPER, stroke: 'rgba(60,50,30,.35)', 'stroke-width': .35, 'stroke-linejoin': 'round' }, g);
-    if (o.dish) {
-      const L = layoutFor(o.dish, o.i || 0, o.lk);
-      if (L.ok) S.faceSVG(el('g', { transform: `matrix(${pv.face.map(n => n.toFixed(5)).join(' ')})` }, g), L, o.lk.ink, imgUrl);
-    }
+    if (o.dish) { const L = layoutFor(o.dish, o.i || 0, o.lk); if (L.ok) drawFace(el('g', { transform: `matrix(${pv.face.map(n => n.toFixed(5)).join(' ')})` }, g), L, o.lk); }
     el('line', { x1: pv.ridge[0][0], y1: pv.ridge[0][1], x2: pv.ridge[1][0], y2: pv.ridge[1][1], stroke: 'rgba(60,50,30,.4)', 'stroke-width': .35 }, g);
-    if (o.label) txt(g, 50, y0 - 4, o.label, 4.6, { 'text-anchor': 'middle', 'font-weight': 500 });
     return s;
   }
-
-  // end-on: the triangle with its real measurements, the flap hidden inside the first face
   function endSVG() {
-    const P = G.prism, h = P.height, s = svgRoot([-30, -h - 12, P.base + 60, h + 26], `End-on: a triangle with a ${P.base} millimetre base, two ${P.side} millimetre sides and about ${h.toFixed(1)} millimetres tall. The flap is hidden inside.`);
+    const P = G.prism, h = P.height, s = svgRoot([-30, -h - 10, P.base + 62, h + 22], `End-on: a triangle with a ${P.base} millimetre base, two ${P.side} millimetre sides and about ${h.toFixed(1)} millimetres tall. The flap is hidden inside.`);
     el('polygon', { points: `0,0 ${P.base},0 ${P.base / 2},${-h}`, fill: '#EFE5D2', stroke: 'rgba(60,50,30,.55)', 'stroke-width': .6, 'stroke-linejoin': 'round' }, s);
-    // flap: 20 mm up the inside of the front face from its bottom edge
     const ux = (P.base / 2) / P.side, uy = -h / P.side, fx = P.flap * ux, fy = P.flap * uy;
     el('line', { x1: 1.6, y1: -.9, x2: fx + 1.6, y2: fy - .1, stroke: '#E88979', 'stroke-width': 1.1, 'stroke-linecap': 'round' }, s);
-    txt(s, P.base / 2, 7, `${P.base} mm base`, 4.4, { 'text-anchor': 'middle' });
-    txt(s, -2, -h / 2, `${P.side} mm`, 4.4, { 'text-anchor': 'end' });
-    txt(s, P.base + 3, -h / 2, `${h.toFixed(1)} mm tall`, 4.4);
-    txt(s, fx + 4, fy + 4, 'flap inside', 3.8, { fill: '#B5533F' });
+    txt(s, P.base / 2, 8, `${P.base} mm base`, 5, { 'text-anchor': 'middle' });
+    txt(s, -2, -h / 2, `${P.side} mm`, 5, { 'text-anchor': 'end' });
+    txt(s, P.base + 3, -h / 2, `${h.toFixed(1)} mm tall`, 5);
+    txt(s, fx + 4, fy + 4, 'flap inside', 4.2, { fill: '#B5533F', 'font-style': 'italic' });
     return s;
   }
-
-  // one face, seen head-on once the sign stands (slightly foreshortened by the slope)
-  function faceSVG(o) {
-    const k = G.prism.height / G.prism.side, name = S.clean(o.dish.name, 60);
-    const s = svgRoot([-6, -14, 112, 75 * k + 26], `${o.side === 'front' ? 'Front' : 'Back'} of the standing sign${name ? ', reading ' + name : ''}, upright`);
-    txt(s, 50, -6, o.side === 'front' ? 'Front, as guests see it' : 'Back, from the other side', 4.6, { 'text-anchor': 'middle', 'font-weight': 500 });
-    el('rect', { x: -4, y: 75 * k - 1, width: 108, height: 5, rx: 2.5, fill: 'rgba(60,40,10,.10)' }, s);
-    el('rect', { x: 0, y: 0, width: 100, height: 75 * k, fill: PAPER, stroke: 'rgba(60,50,30,.35)', 'stroke-width': .35 }, s);
+  // one face seen straight on; `stand` foreshortens it the way the sloping face looks on the table
+  function faceCard(o) {
+    const k = o.stand ? G.prism.height / G.prism.side : 1, name = nameOf(o.dish);
+    const s = svgRoot([-1, -1, 102, 75 * k + (o.stand ? 6 : 2)], o.aria || `${name || 'Blank sign'}${o.side === 'back' ? ', back' : ''}`);
+    if (o.stand) el('rect', { x: -1, y: 75 * k - 1, width: 102, height: 5, rx: 2.5, fill: 'rgba(60,40,10,.10)' }, s);
+    el('rect', { x: 0, y: 0, width: 100, height: 75 * k, fill: PAPER, stroke: 'rgba(60,50,30,.25)', 'stroke-width': .3 }, s);
     const L = layoutFor(o.dish, o.i || 0, o.lk);
-    if (L.ok) S.faceSVG(el('g', { transform: `scale(1 ${k.toFixed(5)})` }, s), L, o.lk.ink, imgUrl);
+    if (L.ok) drawFace(el('g', { transform: k === 1 ? null : `scale(1 ${k.toFixed(5)})` }, s), L, o.lk);
     return s;
   }
-
-  // several signs standing in a row
   function tableSVG(dishes, lk, aria) {
-    const pv = S.prismView(G), [x0, y0, x1, y1] = pv.box, w = x1 - x0 + 8, n = dishes.length;
-    const s = svgRoot([x0 - 4, y0 - 6, w * n, y1 - y0 + 12], aria);
+    const pv = S.prismView(G), [x0, y0, x1, y1] = pv.box, w = x1 - x0 + 8;
+    const s = svgRoot([x0 - 4, y0 - 6, w * dishes.length, y1 - y0 + 12], aria);
     dishes.forEach((d, i) => prismSVG({ into: s, at: [i * w, (i % 2) * 6 - 3], dish: d, i, lk }));
     return s;
   }
+  // a design's painting alone, for the picker
+  function designThumb(card) {
+    const r = card.sourceRectPx, s = svgRoot([r.x, r.y, r.width, r.height], card.name + ' design');
+    s.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    if (imgUrl('atlas')) el('image', { href: imgUrl('atlas'), x: 0, y: 0, width: COL.atlas.widthPx, height: COL.atlas.heightPx }, s);
+    return s;
+  }
 
-  /* ---------- views ---------- */
-  const views = ['loading', 'oops', 'detail', 'step', 'make', 'done'];
+  /* ---------- page pieces ---------- */
+  const views = ['loading', 'oops', 'detail', 'step', 'make', 'table'];
   function show(v) { views.forEach(n => $('v-' + n).classList.toggle('on', n === v)); }
-  function clear(n) { const e = $(n); while (e.firstChild) e.removeChild(e.firstChild); return e; }
+  function clear(n) { const e = typeof n === 'string' ? $(n) : n; while (e.firstChild) e.removeChild(e.firstChild); return e; }
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
-    for (const k in attrs || {}) { const v = attrs[k]; if (v == null || v === false) continue; if (k === 'on') for (const ev in v) e.addEventListener(ev, v[ev]); else if (k === 'text') e.textContent = v; else e.setAttribute(k, v === true ? '' : v); }
+    for (const k in attrs || {}) { const v = attrs[k]; if (v == null || v === false) continue; if (k === 'on') for (const ev in v) e.addEventListener(ev, v[ev]); else e.setAttribute(k, v === true ? '' : v); }
     kids.flat().forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c)));
     return e;
   }
-  const demoDishes = () => C.demoMenu.map(d => ({ name: d.name, note: d.note, quantity: d.quantity }));
-  function dock(...btns) { const d = clear('dock'); if (!btns.length) { d.hidden = true; return; } btns.forEach(b => d.append(b)); d.hidden = false; }
+  const chevron = () => { const s = el('svg', { viewBox: '0 0 12 20', 'aria-hidden': 'true' }); el('path', { d: 'M10 2 2 10l8 8', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, s); return s; };
+  const topbar = (href, label, right, progress) => h('div', { class: 'wrap' },
+    h('div', { class: 'bar' }, h('a', { class: 'back', href }, chevron(), label), h('div', { class: 'right' }, right || '')),
+    progress != null ? h('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Lesson progress', 'aria-valuemin': 1, 'aria-valuemax': 6, 'aria-valuenow': progress }, h('i', { style: `width:${progress / 6 * 100}%` })) : null);
+  function dock(btns, two) { const d = clear('dock'); d.classList.toggle('two', !!two); if (!btns.length) { d.hidden = true; return; } btns.forEach(b => d.append(b)); d.hidden = false; }
   const focusHead = id => { const e = $(id); if (e) { e.setAttribute('tabindex', '-1'); e.focus({ preventScroll: true }); } };
+  const isDraft = () => C.status === 'draft';
+  const fmtSeg = (onPick) => h('div', { class: 'seg', role: 'group', 'aria-label': 'Paper size' }, [['A4', 'A4'], ['US_Letter', 'US Letter']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(st.fmt === k), on: { click: e => { st.fmt = k; save(); e.target.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.target))); if (onPick) onPick(); } } }, l)));
 
+  /* ---------- 1 discover ---------- */
   function renderDetail() {
     const v = clear('v-detail'), lk = look(null), demo = demoDishes()[0];
     const started = st.step > 0 && !st.done;
-    const startBtn = () => h('a', { class: 'go', href: '#step-' + (started ? st.step : 1), on: { click: () => track('class_start', { id: C.id }) } }, started ? `Carry on from step ${st.step}` : C.actions.start);
-    const blankBtn = h('button', { class: 'link', type: 'button', on: { click: () => openPrint('blank') } }, C.actions.blank);
-    const plate = h('div', { class: 'plate' });
-    plate.append(prismSVG({ dish: demo, i: 0, lk, aria: `A draft drawing of the finished sign reading ${demo.name}, standing on the table` }));
-    plate.append(h('p', { class: 'cap' }, 'Draft template preview. The photograph of the real sign comes once it is made.'));
+    const start = () => h('a', { class: 'go', href: '#step-' + (started ? st.step : 1), on: { click: () => track('class_start', { id: C.id }) } }, started ? `Carry on from step ${st.step}` : C.actions.start);
+    const photo = h('figure', { class: 'photo', style: 'margin:0' }, prismSVG({ dish: demo, i: 0, lk, aria: `A drawing of the finished sign reading ${demo.name}, standing on the table` }));
+    if (isDraft()) photo.append(h('span', { class: 'slot' }, 'Cover photo slot · drawing for now'));
+    const status = h('p', { class: 'status', role: 'status' });
     v.append(
-      h('div', { class: 'hero' },
-        h('div', {},
-          h('p', { class: 'kicker' }, `${C.category} · ${C.series}`),
-          h('h1', { id: 'd-title' }, C.title),
-          h('p', { class: 'promise' }, C.subtitle),
-          h('p', { class: 'lede' }, C.description),
-          h('ul', { class: 'meta' }, h('li', {}, `About ${C.estimatedMinutesPerSign} minutes a sign`), h('li', {}, 'Six short steps'), h('li', {}, 'Print at home or write by hand')),
-          h('div', { class: 'acts detail-acts' }, startBtn(), blankBtn),
-          st.done ? h('p', { class: 'resume' }, 'You have finished this class. ', h('a', { href: '#make' }, 'Open your signs')) : null),
-        plate),
-      h('div', { class: 'section' },
-        h('h2', {}, 'What you’ll need'),
-        h('p', { class: 'sub' }, C.learningOutcome),
-        h('ul', { class: 'mats' }, C.materials.map(m => h('li', {}, h('b', {}, m.name), h('span', {}, m.detail))))),
-      h('div', { class: 'section' },
-        h('h2', {}, 'The six steps'),
-        h('p', { class: 'sub' }, 'Follow along one step at a time, or read them all here.'),
-        h('ol', { class: 'steps-list' }, C.steps.map((s, i) => h('li', {}, h('div', {}, h('b', {}, h('a', { href: '#step-' + (i + 1), style: 'color:inherit;text-decoration:none' }, s.title)), h('p', {}, s.instruction), h('p', { class: 'tip' }, s.tip))))),
-        C.media && C.media.video ? null : h('p', { class: 'film-note' }, 'The class film is still being made. Everything you need is in the steps above.'))
-    );
-    dock(startBtn());
+      topbar('../../', 'Classes'),
+      h('div', { class: 'wrap' },
+        h('div', { class: 'hero' },
+          h('div', {},
+            h('p', { class: 'label' }, C.category),
+            h('h1', { id: 'd-title' }, C.title),
+            h('p', { class: 'dek' }, C.subtitle),
+            h('p', {}, C.description),
+            h('p', { class: 'meta' }, `6 steps · ${C.estimatedMinutesPerSign} min per sign · six summer designs`),
+            h('div', { class: 'detail-go', style: 'margin-top:22px' }, start()),
+            st.done ? h('p', { class: 'meta' }, 'You finished this class. ', h('a', { href: '#make' }, 'Open your signs')) : null),
+          photo),
+        h('hr', { class: 'rule' }),
+        h('div', { class: 'cols' },
+          h('div', {}, h('h2', {}, 'What you’ll need'),
+            h('ul', { class: 'need' }, C.materials.map(m => h('li', {}, h('div', {}, m.name, h('span', {}, m.detail))))),
+            h('div', { class: 'byhand' }, h('p', {}, 'Prefer to letter by hand? The blank template works without the sign maker.'),
+              h('div', { class: 'row' }, fmtSeg(), h('button', { class: 'link', type: 'button', on: { click: () => makePdf('blank', status) } }, C.actions.blank)), status)),
+          h('div', {}, h('h2', {}, 'The six steps'),
+            h('ol', { class: 'steps-list' }, C.steps.map((s, i) => h('li', {}, h('div', {}, h('a', { href: '#step-' + (i + 1) }, s.title), h('p', {}, s.instruction))))),
+            C.media && C.media.video ? null : h('p', { class: 'cap' }, 'The class film is still being made. Everything you need is in these steps.')))));
+    dock([start()]);
   }
 
+  /* ---------- 2 learn by doing ---------- */
   const STATE_FOR = {
-    'flat-blank': () => flatSVG({ width: true, guides: false }),
-    'flat-guides': () => flatSVG({ width: true }),
-    'flat-front-lettered': (d, lk) => flatSVG({ dish: d, lk, front: true, highlight: 'front', ridgeArrows: true }),
-    'flat-both-lettered': (d, lk) => flatSVG({ dish: d, lk, front: true, back: true, ridgeArrows: true }),
-    'folded': (d, lk) => { const w = h('div', {}); w.append(prismSVG({ dish: d, lk, i: 0 })); const e = endSVG(); e.style.maxWidth = '62%'; e.style.margin = '6px auto 0'; w.append(e); return w; },
-    'finished-use': (d, lk) => tableSVG(demoDishes(), lk, 'Three folded signs standing in a row: ' + C.demoMenu.map(x => x.name).join(', ')),
+    'flat-blank': () => flatH({ guides: false }),
+    'flat-guides': () => flatH({}),
+    'flat-front-lettered': (d, lk) => flatH({ dish: d, lk, front: true, highlight: 'front', ridge: true }),
+    'flat-both-lettered': (d, lk) => flatH({ dish: d, lk, front: true, back: true, ridge: true }),
+    'folded': (d, lk) => { const s = svgRoot([0, 0, 200, 186], 'The sign folded into a triangle, standing, and seen end-on with the flap hidden inside'); const a = prismSVG({ dish: d, lk }), b = endSVG(); a.setAttribute('x', 10); a.setAttribute('y', 0); a.setAttribute('width', 180); a.setAttribute('height', 96); b.setAttribute('x', 30); b.setAttribute('y', 100); b.setAttribute('width', 140); b.setAttribute('height', 84); s.append(a, b); return s; },
+    'finished-use': (d, lk) => tableSVG(demoDishes().slice(0, 3), lk, 'Three folded signs standing in a row: ' + C.demoMenu.slice(0, 3).map(x => x.name).join(', ')),
   };
   const STEP_USES = { prepare: [0, 3, 1], score: [1, 2], front: [5], reverse: [5], fold: [2, 4], serve: [] };
+  const STEP_SHOT = { prepare: 1, score: 2, front: 3, reverse: 4, fold: 5, serve: 6 };
 
   function renderStep(n) {
     const s = C.steps[n - 1], v = clear('v-step'), lk = look(null), demo = demoDishes()[0];
-    st.step = Math.max(st.step, n); if (n === 6) st.done = st.done || false; save();
+    st.step = Math.max(st.step, n); save();
     const back = () => h('a', { class: 'ghost', href: n === 1 ? '#class' : '#step-' + (n - 1) }, 'Back');
     const next = () => n < 6 ? h('a', { class: 'go', href: '#step-' + (n + 1) }, 'Next step') : h('a', { class: 'go', href: '#make', on: { click: () => { st.done = true; save(); track('class_complete', { id: C.id }); } } }, C.actions.create);
-    const proof = h('div', { class: 'proof' });
-    const pic = STATE_FOR[s.previewState](demo, lk); proof.append(pic);
-    proof.append(h('p', { class: 'cap' }, n >= 3 && n <= 5 ? `Shown with the demo dish, ${demo.name}.` : n === 6 ? 'The demo menu, set out.' : 'Actual proportions, 100 × 210 mm.'));
+    // the clip slot: a real hand clip plays here once it exists; until then, the drawing of this step
+    const clip = CLIPS[s.id], frame = h('div', { class: 'frame' });
+    if (clip && clip.src) {
+      const vid = h('video', { src: clip.src, poster: clip.poster || null, controls: true, playsinline: true, muted: true, preload: 'metadata', 'aria-label': `Hands showing: ${s.title}` });
+      if (clip.captions) vid.append(h('track', { kind: 'captions', src: clip.captions, srclang: 'en', label: 'English', default: true }));
+      frame.append(vid);
+    } else frame.append(STATE_FOR[s.previewState](demo, lk));
+    const shot = C.media && C.media.storyboard && C.media.storyboard[STEP_SHOT[s.id]];
     const box = h('input', { type: 'checkbox', checked: !!st.checks[s.id], on: { change: e => { st.checks[s.id] = e.target.checked; save(); } } });
     const uses = (STEP_USES[s.id] || []).map(i => C.materials[i] && C.materials[i].name).filter(Boolean);
-    v.append(h('div', { class: 'lesson' },
-      h('div', {},
-        h('p', { class: 'count' }, h('span', {}, `Step ${n} of 6`), h('span', { class: 'bar', role: 'progressbar', 'aria-label': 'Class progress', 'aria-valuemin': 1, 'aria-valuemax': 6, 'aria-valuenow': n }, h('i', { style: `width:${n / 6 * 100}%` }))),
+    v.append(
+      topbar(n === 1 ? '#class' : '#step-' + (n - 1), 'Lesson', `${n} of 6`, n),
+      h('div', { class: 'wrap' },
         h('h1', { id: 'step-title' }, s.title),
-        h('p', { class: 'do' }, s.instruction),
-        h('p', { class: 'tipbox' }, s.tip),
-        uses.length ? h('ul', { class: 'uses', 'aria-label': 'You will use' }, uses.map(u => h('li', {}, u))) : null,
-        h('label', { class: 'check' }, box, h('span', {}, s.check)),
-        h('div', { class: 'nav' }, back(), next())),
-      proof));
-    dock(back(), next());
+        h('div', { class: 'lesson' },
+          h('div', {}, frame,
+            !(clip && clip.src) && isDraft() && shot ? h('p', { class: 'clipslot' }, `Hand clip slot for this step: ${shot.action}`) : null),
+          h('div', {},
+            h('p', { class: 'do' }, s.instruction),
+            h('p', { class: 'tip' }, s.tip),
+            uses.length ? h('ul', { class: 'uses', 'aria-label': 'You will use' }, uses.map(u => h('li', {}, u))) : null,
+            h('label', { class: 'check' }, box, h('span', {}, s.check)),
+            h('div', { class: 'nav' }, back(), next())))));
+    dock([back(), next()], true);
     focusHead('step-title');
   }
 
-  /* ---------- make my signs ---------- */
-  let sel = 0, mode = matchMedia('(max-width: 900px)').matches ? 'folded' : 'flat', turned = false, guides = true;
+  /* ---------- 3 make it yours ---------- */
+  let sel = 0, mode = 'folded', turned = false, guides = true;
   const badQty = new Set();
   function renderMake() {
     if (!cur()) newSet();
     const set = cur(); sel = Math.min(sel, set.dishes.length - 1);
     const v = clear('v-make');
+    const saveBtn = h('button', { class: 'save', type: 'button', on: { click: e => { flush(); e.target.textContent = 'Saved'; setTimeout(() => { if (e.target.isConnected) e.target.textContent = 'Save'; }, 1800); } } }, 'Save');
     v.append(
-      h('div', { class: 'make-head' },
-        h('div', {}, h('a', { class: 'back', href: '#class' }, '← The class'), h('h1', { id: 'm-title' }, C.actions.create))),
-      h('div', { class: 'work' },
-        h('div', { class: 'stage', id: 'stage' },
-          h('div', { class: 'seg', role: 'group', 'aria-label': 'Preview' }, ['flat', 'front', 'back', 'folded'].map(m => h('button', { type: 'button', 'aria-pressed': String(mode === m), on: { click: () => { mode = m; renderStage(); } } }, m[0].toUpperCase() + m.slice(1)))),
-          h('div', { class: 'viewer', id: 'viewer' }),
-          h('div', { class: 'stage-foot', id: 'stage-foot' })),
-        h('div', { class: 'panel', id: 'panel' })));
+      topbar('#class', 'My signs', saveBtn),
+      h('div', { class: 'wrap' },
+        h('h1', { id: 'm-title' }, 'Make it yours'),
+        h('div', { class: 'work' },
+          h('div', { class: 'stage', id: 'stage' },
+            h('div', { class: 'viewer', id: 'viewer' }),
+            h('div', { class: 'seg', role: 'group', 'aria-label': 'Preview' }, ['flat', 'front', 'back', 'folded'].map(m => h('button', { type: 'button', 'data-m': m, 'aria-pressed': String(mode === m), on: { click: () => { mode = m; renderStage(); } } }, m[0].toUpperCase() + m.slice(1)))),
+            h('div', { class: 'stage-foot', id: 'stage-foot' })),
+          h('div', { class: 'panel', id: 'panel' }))));
     renderPanel(); renderStage();
-    const go = () => h('button', { class: 'go', type: 'button', on: { click: () => openPrint('set') } }, C.actions.print);
-    dock(go());
+    dock([h('a', { class: 'go', href: '#table' }, 'Preview & print')]);
   }
 
   function renderStage() {
     const set = cur(), d = set.dishes[sel] || set.dishes[0], lk = look(set);
-    document.querySelectorAll('#stage .seg button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent.toLowerCase() === mode)));
+    document.querySelectorAll('#stage .seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
     const vw = clear('viewer');
-    if (mode === 'flat') vw.append(flatSVG({ dish: d, i: sel, lk, front: true, back: true, guides, safe: guides, flapTape: guides, labels: true, measures: guides }));
-    else if (mode === 'front' || mode === 'back') vw.append(faceSVG({ dish: d, i: sel, lk, side: mode }));
-    else vw.append(prismSVG({ dish: d, i: sel, lk, label: turned ? 'Turned around: the back' : 'Standing: the front', aria: `The folded sign standing on the table${d.name ? ', reading ' + S.clean(d.name, 60) : ''}, ${turned ? 'seen from the back' : 'seen from the front'}` }));
-    // on phones, a small live picture of the front sits right under the fields being typed in
-    document.querySelectorAll('#panel .mini').forEach(m => m.replaceChildren());
-    const mini = $('mini-' + d.id);
-    if (mini && matchMedia('(max-width: 900px)').matches) mini.append(faceSVG({ dish: d, i: sel, lk, side: 'front' }));
+    if (mode === 'flat') vw.append(flatH({ dish: d, i: sel, lk, front: true, back: true, guides, safe: guides, tape: guides, labels: true }));
+    else if (mode === 'front' || mode === 'back') vw.append(faceCard({ dish: d, i: sel, lk, side: mode, stand: true, aria: `${mode === 'front' ? 'Front' : 'Back'} of the standing sign${nameOf(d) ? ', reading ' + nameOf(d) : ''}, upright` }));
+    else vw.append(prismSVG({ dish: d, i: sel, lk, aria: `The folded sign standing on the table${nameOf(d) ? ', reading ' + nameOf(d) : ''}, seen from the ${turned ? 'back' : 'front'}` }));
     const foot = clear('stage-foot');
-    foot.append(h('span', {}, set.dishes.length > 1 ? `Sign ${sel + 1} of ${set.dishes.length}: ${S.clean(d.name, 60) || 'blank, for handwriting'}` : (S.clean(d.name, 60) ? '' : 'Blank, for handwriting')));
-    if (mode === 'flat') foot.append(h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: guides, on: { change: e => { guides = e.target.checked; renderStage(); } } }), 'Show folds and guides'));
-    if (mode === 'folded') foot.append(h('button', { class: 'ghost', type: 'button', on: { click: () => { turned = !turned; renderStage(); } } }, 'Turn it around'));
+    foot.append(h('span', {}, mode === 'folded' ? (turned ? 'Turned around: the back reads the same' : 'Standing: the front') : mode === 'flat' ? 'Flat, artwork side up' : mode === 'front' ? 'The front, as guests see it' : 'The back, from the other side'));
+    if (mode === 'flat') foot.append(h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: guides, on: { change: e => { guides = e.target.checked; renderStage(); } } }), 'Folds and guides'));
+    if (mode === 'folded') foot.append(h('button', { class: 'link', type: 'button', on: { click: () => { turned = !turned; renderStage(); } } }, 'Turn it around'));
   }
 
-  function checkDish(i) {
-    const set = cur(), d = set.dishes[i], L = layoutFor(d, i, look(set)), p = $('err-' + d.id);
-    const msg = badQty.has(d.id) ? 'Choose a whole number of copies from 1 to 20.' : !L.ok ? (L.overflow === 'name' ? 'This name is too long to fit, even at the smallest size. Shorten it, or move some words into the serving note.' : 'This serving note is too long to fit. Shorten it a little.') : '';
-    if (p) { p.textContent = msg; p.hidden = !msg; }
-    return msg;
+  function problem(i) {
+    const set = cur(), d = set.dishes[i], L = layoutFor(d, i, look(set));
+    if (badQty.has(d.id)) return 'Choose a whole number of copies from 1 to 20.';
+    if (!L.ok) return L.overflow === 'name' ? 'This name is too long for the lettering space on this design, even at the smallest size. Shorten it, try another design, or move some words into the serving note.' : 'This serving note is too long for this design. Shorten it a little.';
+    return '';
   }
-  function issues() { const set = cur(); return set.dishes.map((d, i) => ({ d, i, msg: checkDish(i) })).filter(x => x.msg); }
-  function touch() { const set = cur(); set.updated = Date.now(); save(); renderSummary(); }
+  function showProblem() {
+    const p = $('err'), msg = problem(sel); if (p) { p.textContent = msg; p.hidden = !msg; }
+    document.querySelectorAll('#chips button[data-i]').forEach(b => b.classList.toggle('bad', !!problem(Number(b.dataset.i))));
+  }
+  function issues() { return cur().dishes.map((d, i) => ({ d, i, msg: problem(i) })).filter(x => x.msg); }
+  function touch() { cur().updated = Date.now(); save(); }
 
   function renderPanel(focusSel) {
-    const set = cur(), p = clear('panel'), lk = set.look;
-    const list = h('ol', { class: 'dishes', 'aria-label': 'Your signs' });
-    set.dishes.forEach((d, i) => {
-      const m = motifOf(d, i);
-      const nameIn = h('input', { type: 'text', class: 'name', value: d.name, maxlength: 60, 'aria-label': `Dish name, sign ${i + 1}`, placeholder: 'Dish name', 'data-k': 'name', on: { input: e => { d.name = e.target.value; refreshPic(i); afterEdit(i); }, focus: () => select(i) } });
-      const noteIn = h('input', { type: 'text', value: d.note, maxlength: 80, 'aria-label': `Serving note, sign ${i + 1}`, placeholder: 'Serving note (optional)', 'data-k': 'note', on: { input: e => { d.note = e.target.value; afterEdit(i); }, focus: () => select(i) } });
-      const qIn = h('input', { type: 'text', inputmode: 'numeric', value: String(d.quantity), 'aria-label': `Copies of sign ${i + 1}`, on: { input: e => setQty(i, e.target.value), focus: () => select(i) } });
-      const step = by => () => { const n = (S.validQuantity(qIn.value) || d.quantity) + by; if (n >= 1 && n <= 20) { qIn.value = n; setQty(i, String(n)); } else { badQty.delete(d.id); checkDish(i); } };
-      const li = h('li', { class: 'dish' + (i === sel ? ' sel' : ''), 'data-i': i },
-        h('button', { class: 'pic', type: 'button', 'aria-label': `Painting: ${m ? MO[m].label : 'none'}. Change it`, on: { click: () => openMotif(i) } }, m ? h('img', { src: ART + MO[m].file, alt: '' }) : h('span', { class: 'none' }, 'No painting')),
-        nameIn, noteIn,
-        h('div', { class: 'mini', id: 'mini-' + d.id, 'aria-hidden': 'true' }),
-        h('div', { class: 'row' },
-          h('span', { class: 'qty', role: 'group', 'aria-label': 'Copies' }, h('button', { type: 'button', 'aria-label': 'One fewer copy', on: { click: step(-1) } }, '−'), qIn, h('button', { type: 'button', 'aria-label': 'One more copy', on: { click: step(1) } }, '+')),
-          h('span', { class: 'hint', style: 'margin:0' }, d.quantity === 1 ? 'copy' : 'copies'),
-          h('span', { class: 'tools' },
-            h('button', { type: 'button', 'aria-label': `Move sign ${i + 1} up`, disabled: i === 0, on: { click: () => move(i, -1) } }, '↑'),
-            h('button', { type: 'button', 'aria-label': `Move sign ${i + 1} down`, disabled: i === set.dishes.length - 1, on: { click: () => move(i, 1) } }, '↓'),
-            h('button', { type: 'button', 'aria-label': `Duplicate sign ${i + 1}`, disabled: set.dishes.length >= 30, on: { click: () => dup(i) } }, 'Duplicate'),
-            h('button', { type: 'button', 'aria-label': `Remove sign ${i + 1}`, on: { click: () => remove(i) } }, 'Remove'))),
-        h('p', { class: 'err', id: 'err-' + d.id, role: 'alert', hidden: true }));
-      list.append(li);
-    });
-    const allBlank = set.dishes.every(d => !d.name && !d.note);
+    const set = cur(), p = clear('panel'), lk = set.look, d = set.dishes[sel];
+    const chips = h('div', { class: 'chips', id: 'chips', role: 'group', 'aria-label': 'Your signs' },
+      set.dishes.map((x, i) => h('button', { type: 'button', 'data-i': i, 'aria-pressed': String(i === sel), on: { click: () => { sel = i; renderPanel(); renderStage(); } } }, nameOf(x) || 'Blank sign', x.quantity > 1 ? h('span', { class: 'x2' }, '×' + x.quantity) : null)),
+      set.dishes.length < 30 ? h('button', { class: 'add', type: 'button', on: { click: add } }, '+ Add a dish') : null);
+    const nameIn = h('input', { type: 'text', id: 'f-name', value: d.name, maxlength: 60, autocomplete: 'off', on: { input: e => { d.name = e.target.value.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').slice(0, 60); if (e.target.value !== d.name) e.target.value = d.name; afterEdit(); } } });
+    const noteIn = h('input', { type: 'text', id: 'f-note', value: d.note, maxlength: 80, autocomplete: 'off', on: { input: e => { d.note = e.target.value.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').slice(0, 80); if (e.target.value !== d.note) e.target.value = d.note; afterEdit(); } } });
+    const qIn = h('input', { type: 'text', id: 'f-qty', inputmode: 'numeric', value: String(d.quantity), 'aria-label': 'Copies', on: { input: e => setQty(e.target.value) } });
+    const step = by => () => { const n = (S.validQuantity(qIn.value) || d.quantity) + by; if (n >= 1 && n <= 20) { qIn.value = n; setQty(String(n)); } };
+    const now = d.art === 'none' ? 'none' : artOf(d, sel);
+    const designs = h('div', { class: 'designs', role: 'group', 'aria-label': 'Design' },
+      COL.cards.map(c => h('button', { type: 'button', 'aria-pressed': String(now === c.id), 'aria-label': c.name + ' design', title: c.name, on: { click: () => { d.art = c.id; touch(); renderPanel(['.designs [aria-pressed=true]']); renderStage(); } } }, designThumb(c))),
+      h('button', { type: 'button', 'aria-pressed': String(now === 'none'), 'aria-label': 'Blank, words only', on: { click: () => { d.art = 'none'; touch(); renderPanel(['.designs [aria-pressed=true]']); renderStage(); } } }, h('span', { class: 'blank' }, 'Blank')));
+    const allBlank = set.dishes.every(x => !x.name && !x.note);
     p.append(
-      h('div', {}, h('label', { class: 'lbl', for: 'set-title' }, 'This table'), h('input', { type: 'text', id: 'set-title', value: set.title, maxlength: 40, on: { input: e => { set.title = S.clean(e.target.value, 40) || 'My table'; touch(); renderSets(); } } })),
-      h('fieldset', {}, h('legend', {}, 'Your dishes'),
-        list,
-        h('p', { class: 'hint' }, 'One name prints on both faces. Leave a name blank to write it by hand.'),
-        h('div', { class: 'adds', style: 'margin-top:10px' },
-          h('button', { class: 'add', type: 'button', disabled: set.dishes.length >= 30, on: { click: add } }, '+ Add a dish'),
-          h('button', { class: 'link', type: 'button', on: { click: useDemo } }, allBlank ? 'Use the demo menu' : 'Add the demo menu'))),
-      h('fieldset', {}, h('legend', {}, 'Lettering'),
-        h('div', { class: 'pills' }, Object.entries(S.LETTERING).map(([k, f]) => h('button', { type: 'button', class: 'f-' + k, 'aria-pressed': String(lk.lettering === k), on: { click: () => { set.look.lettering = k; touch(); renderPanel(); renderStage(); } } }, f.label)))),
-      h('fieldset', {}, h('legend', {}, 'Ink'),
-        h('div', { class: 'pills' }, Object.entries(S.INKS).map(([k, c]) => h('button', { type: 'button', 'aria-pressed': String(lk.ink === k), on: { click: () => { set.look.ink = k; touch(); renderPanel(); renderStage(); } } }, h('span', { class: 'swatch', style: `background:${c.hex}` }), c.label)))),
-      h('div', { class: 'dockgo' }, h('p', { class: 'summary', id: 'summary' }), h('button', { class: 'go make-go', type: 'button', on: { click: () => openPrint('set') } }, C.actions.print)),
-      h('div', { id: 'sets' }));
-    set.dishes.forEach((d, i) => checkDish(i));
-    renderSummary(); renderSets();
-    if (focusSel) { const e = list.querySelector(`li[data-i="${focusSel[0]}"] ${focusSel[1]}`); if (e) e.focus(); }
-  }
-  function refreshPic(i) {
-    const d = cur().dishes[i]; if (d.motif) return;
-    const li = document.querySelector(`#panel li[data-i="${i}"] .pic`), m = motifOf(d, i);
-    if (li) { li.replaceChildren(m ? h('img', { src: ART + MO[m].file, alt: '' }) : h('span', { class: 'none' }, 'No painting')); li.setAttribute('aria-label', `Painting: ${m ? MO[m].label : 'none'}. Change it`); }
-  }
-  function select(i) {
-    if (sel === i) return; sel = i;
-    document.querySelectorAll('#panel .dish').forEach(li => li.classList.toggle('sel', Number(li.dataset.i) === i));
-    renderStage();
+      h('div', {}, h('span', { class: 'flabel' }, 'Your signs'), chips,
+        h('button', { class: 'link', type: 'button', on: { click: useDemo } }, allBlank ? 'Use the demo menu' : 'Add the demo menu')),
+      h('div', { class: 'field' }, h('label', { for: 'f-name' }, 'Dish name'), nameIn),
+      h('div', { class: 'field' }, h('label', { for: 'f-note' }, 'Serving note'), noteIn),
+      h('p', { class: 'err', id: 'err', role: 'alert', hidden: true }),
+      h('div', {}, h('span', { class: 'flabel' }, 'Design'), designs),
+      h('div', { class: 'qtyrow' }, h('span', { class: 'qty', role: 'group', 'aria-label': 'Copies of this sign' }, h('button', { type: 'button', 'aria-label': 'One fewer copy', on: { click: step(-1) } }, '−'), qIn, h('button', { type: 'button', 'aria-label': 'One more copy', on: { click: step(1) } }, '+')), h('span', { id: 'qlabel' }, d.quantity === 1 ? 'copy of this sign' : 'copies of this sign')),
+      h('div', { class: 'tools' },
+        h('button', { class: 'link', type: 'button', disabled: sel === 0, on: { click: () => move(-1) } }, 'Move earlier'),
+        h('button', { class: 'link', type: 'button', disabled: sel === set.dishes.length - 1, on: { click: () => move(1) } }, 'Move later'),
+        h('button', { class: 'link', type: 'button', disabled: set.dishes.length >= 30, on: { click: dup } }, 'Duplicate'),
+        h('button', { class: 'link', type: 'button', on: { click: remove } }, 'Remove')),
+      h('div', {}, h('span', { class: 'flabel' }, 'Lettering'), h('div', { class: 'pills' }, Object.entries(S.LETTERING).map(([k, f]) => h('button', { type: 'button', class: 'f-' + k, 'aria-pressed': String(lk.lettering === k), on: { click: () => { set.look.lettering = k; touch(); renderPanel(); renderStage(); } } }, f.label)))),
+      h('div', {}, h('span', { class: 'flabel' }, 'Ink'), h('div', { class: 'pills' }, Object.entries(S.INKS).map(([k, c]) => h('button', { type: 'button', 'aria-pressed': String(lk.ink === k), on: { click: () => { set.look.ink = k; touch(); renderPanel(); renderStage(); } } }, h('span', { class: 'swatch', style: c.hex ? `background:${c.hex}` : null }), c.label)))),
+      h('div', { class: 'make-go' }, h('a', { class: 'go', href: '#table', style: 'width:100%' }, 'Preview & print')),
+      h('div', { class: 'saved', id: 'sets' }));
+    showProblem(); renderSets();
+    if (focusSel) { const e = p.querySelector(focusSel[0]); if (e) e.focus(); }
+    const chip = chips.querySelector('[aria-pressed=true]'); if (chip && chip.scrollIntoView) chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   let stageT = 0;
-  function afterEdit(i) { const d = cur().dishes[i]; d.name = d.name.slice(0, 60); d.note = d.note.slice(0, 80); sel = i; checkDish(i); touch(); clearTimeout(stageT); stageT = setTimeout(renderStage, 60); }
-  function setQty(i, raw) {
-    const d = cur().dishes[i], q = S.validQuantity(raw);
+  function afterEdit() {
+    const b = document.querySelector(`#chips button[data-i="${sel}"]`), d = cur().dishes[sel];
+    if (b) b.firstChild.textContent = nameOf(d) || 'Blank sign';
+    if (!d.art) { const now = artOf(d, sel); document.querySelectorAll('.designs button').forEach((x, j) => x.setAttribute('aria-pressed', String(COL.cards[j] ? COL.cards[j].id === now : false))); }
+    touch(); showProblem(); clearTimeout(stageT); stageT = setTimeout(renderStage, 60);
+  }
+  function setQty(raw) {
+    const d = cur().dishes[sel], q = S.validQuantity(raw);
     if (q) { d.quantity = q; badQty.delete(d.id); } else badQty.add(d.id);
-    const lab = document.querySelector(`#panel li[data-i="${i}"] .row .hint`); if (lab) lab.textContent = d.quantity === 1 ? 'copy' : 'copies';
-    checkDish(i); touch();
+    $('qlabel').textContent = d.quantity === 1 ? 'copy of this sign' : 'copies of this sign';
+    const b = document.querySelector(`#chips button[data-i="${sel}"]`); if (b) { const x = b.querySelector('.x2'); if (x) x.remove(); if (d.quantity > 1) b.append(h('span', { class: 'x2' }, '×' + d.quantity)); }
+    touch(); showProblem();
   }
-  function add() { const set = cur(); if (set.dishes.length >= 30) return; set.dishes.push({ id: uid(), name: '', note: '', quantity: 1, motif: null }); sel = set.dishes.length - 1; touch(); renderPanel([sel, 'input.name']); renderStage(); }
-  function dup(i) { const set = cur(); if (set.dishes.length >= 30) return; set.dishes.splice(i + 1, 0, Object.assign({}, set.dishes[i], { id: uid() })); sel = i + 1; touch(); renderPanel([sel, 'input.name']); renderStage(); }
-  function remove(i) {
-    const set = cur(), gone = set.dishes.splice(i, 1)[0]; badQty.delete(gone.id);
-    if (!set.dishes.length) set.dishes.push({ id: uid(), name: '', note: '', quantity: 1, motif: null });
-    sel = Math.min(i, set.dishes.length - 1); touch(); renderPanel([sel, 'input.name']); renderStage();
+  function add() { const set = cur(); if (set.dishes.length >= 30) return; set.dishes.push({ id: uid(), name: '', note: '', quantity: 1, art: null }); sel = set.dishes.length - 1; touch(); renderPanel(['#f-name']); renderStage(); }
+  function dup() { const set = cur(); if (set.dishes.length >= 30) return; set.dishes.splice(sel + 1, 0, Object.assign({}, set.dishes[sel], { id: uid() })); sel++; touch(); renderPanel(['#f-name']); renderStage(); }
+  function remove() {
+    const set = cur(), gone = set.dishes.splice(sel, 1)[0]; badQty.delete(gone.id);
+    if (!set.dishes.length) set.dishes.push({ id: uid(), name: '', note: '', quantity: 1, art: null });
+    sel = Math.min(sel, set.dishes.length - 1); touch(); renderPanel(['#f-name']); renderStage();
   }
-  function move(i, by) { const set = cur(), j = i + by; if (j < 0 || j >= set.dishes.length) return; const [d] = set.dishes.splice(i, 1); set.dishes.splice(j, 0, d); sel = j; touch(); renderPanel([j, `.tools button:nth-child(${by < 0 ? 1 : 2})`]); renderStage(); }
+  function move(by) { const set = cur(), j = sel + by; if (j < 0 || j >= set.dishes.length) return; const [d] = set.dishes.splice(sel, 1); set.dishes.splice(j, 0, d); sel = j; touch(); renderPanel(); renderStage(); }
   function useDemo() {
-    const set = cur(), demo = demoDishes().map(d => Object.assign({ id: uid(), motif: null }, d));
+    const set = cur(), demo = demoDishes();
     if (set.dishes.every(d => !d.name && !d.note)) set.dishes = demo; else set.dishes.push(...demo.slice(0, 30 - set.dishes.length));
     sel = 0; touch(); renderPanel(); renderStage(); track('class_demo_menu');
   }
-  function renderSummary() {
-    const set = cur(), e = $('summary'); if (!e) return;
-    const signs = set.dishes.reduce((n, d) => n + d.quantity, 0), n = set.dishes.length;
-    e.textContent = `${n} ${n === 1 ? 'dish' : 'dishes'} · ${signs} ${signs === 1 ? 'sign' : 'signs'}, one on each page`;
-  }
   function renderSets() {
-    const box = clear('sets'), others = st.sets.filter(x => x.id !== st.current);
-    box.append(h('p', { class: 'lbl', style: 'margin-bottom:6px' }, 'Saved in this browser'));
-    if (others.length) box.append(h('ul', { class: 'sets' }, others.slice(0, 8).map(x => h('li', {}, h('span', {}, h('b', {}, x.title), ` · ${x.dishes.length} ${x.dishes.length === 1 ? 'dish' : 'dishes'}`), h('span', {}, h('button', { class: 'link', type: 'button', on: { click: () => { st.current = x.id; sel = 0; save(); renderMake(); } } }, 'Open'), h('button', { class: 'link', type: 'button', 'aria-label': `Delete ${x.title}`, on: { click: () => { if (confirmDelete(x)) { st.sets = st.sets.filter(y => y.id !== x.id); save(); renderSets(); } } } }, 'Delete'))))));
-    else box.append(h('p', { class: 'hint', style: 'margin:0 0 6px' }, 'Your signs save here as you type.'));
-    box.append(h('div', { class: 'adds' },
-      h('button', { class: 'link', type: 'button', on: { click: () => { const c = cur(); newSet(c.dishes.map(d => Object.assign({}, d, { id: uid() }))); cur().title = (c.title + ' (copy)').slice(0, 40); cur().look = Object.assign({}, c.look); save(); renderMake(); } } }, 'Save a copy'),
-      h('button', { class: 'link', type: 'button', on: { click: () => { newSet(null, 'New table'); sel = 0; renderMake(); } } }, 'Start a new table')));
-  }
-  let pendingDelete = null;
-  function confirmDelete(x) { if (pendingDelete === x.id) { pendingDelete = null; return true; } pendingDelete = x.id; const b = [...document.querySelectorAll('#sets button')].find(e => e.getAttribute('aria-label') === `Delete ${x.title}`); if (b) { b.textContent = 'Tap again to delete'; setTimeout(() => { if (b.isConnected) b.textContent = 'Delete'; pendingDelete = null; }, 3500); } return false; }
-
-  /* ---------- painting picker ---------- */
-  let motifFor = 0;
-  function openMotif(i) {
-    motifFor = i; const d = cur().dishes[i], now = d.motif === 'none' ? 'none' : motifOf(d, i), box = clear('motifs');
-    const pick = k => () => { d.motif = k; touch(); $('dlg-motif').close(); renderPanel([i, '.pic']); renderStage(); };
-    MOTIFS.forEach(m => box.append(h('button', { type: 'button', 'aria-pressed': String(now === m.key), on: { click: pick(m.key) } }, h('img', { src: ART + 'thumbs/' + m.key + '.webp', alt: '', on: { error: e => { e.target.src = ART + m.file; } } }), m.label)));
-    box.append(h('button', { type: 'button', 'aria-pressed': String(now === 'none'), on: { click: pick('none') } }, h('span', { class: 'blank' }, 'Words only'), 'None'));
-    $('dlg-motif').showModal();
+    const box = clear('sets'), set = cur(), others = st.sets.filter(x => x.id !== st.current);
+    box.append(
+      h('div', { class: 'field' }, h('label', { for: 'set-title' }, 'Name this table'), h('input', { type: 'text', id: 'set-title', value: set.title, maxlength: 40, on: { input: e => { set.title = S.clean(e.target.value, 40) || 'My table'; touch(); } } })),
+      others.length ? h('ul', { class: 'sets', 'aria-label': 'Other tables saved in this browser' }, others.slice(0, 8).map(x => h('li', {}, h('span', {}, x.title, ` · ${x.dishes.length} ${x.dishes.length === 1 ? 'dish' : 'dishes'}`), h('span', {},
+        h('button', { class: 'link', type: 'button', on: { click: () => { st.current = x.id; sel = 0; save(); renderMake(); } } }, 'Open'),
+        h('button', { class: 'link', type: 'button', 'aria-label': `Delete ${x.title}`, on: { click: e => { if (e.target.dataset.sure) { st.sets = st.sets.filter(y => y.id !== x.id); save(); renderSets(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to delete'; } } } }, 'Delete'))))) : h('p', { class: 'cap' }, 'Your signs save in this browser as you type.'),
+      h('div', { class: 'tools' },
+        h('button', { class: 'link', type: 'button', on: { click: () => { const c = cur(); newSet(c.dishes.map(d => Object.assign({}, d, { id: uid() }))); cur().title = (c.title + ' (copy)').slice(0, 40); cur().look = Object.assign({}, c.look); save(); renderMake(); } } }, 'Save a copy'),
+        h('button', { class: 'link', type: 'button', on: { click: () => { newSet(null, 'New table'); sel = 0; renderMake(); } } }, 'Start a new table')));
   }
 
-  /* ---------- print ---------- */
-  let printMode = 'set';
-  function openPrint(m) {
-    printMode = m;
-    const dlg = $('dlg-print'), blocked = clear('pr-blocked');
-    $('pr-title').textContent = m === 'blank' ? 'Blank template' : 'Print-ready PDF';
-    $('pr-blank').hidden = m === 'blank'; $('pr-status').textContent = '';
-    document.querySelectorAll('#dlg-print [data-fmt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fmt === st.fmt)));
-    let can = true;
-    if (m === 'set') {
-      const set = cur(), list = issues(), pages = S.pagesFor(set.dishes).length;
-      $('pr-summary').textContent = `${set.dishes.length} ${set.dishes.length === 1 ? 'dish' : 'dishes'}, ${pages} ${pages === 1 ? 'page' : 'pages'}: each page is one sign at actual size, 100 × 210 mm.`;
-      if (list.length) {
-        can = false;
-        blocked.append(h('div', { class: 'blocked', role: 'alert' }, 'Some signs need a change before they can print:',
-          h('ul', {}, list.map(x => h('li', {}, `${S.clean(x.d.name, 60) || 'Sign ' + (x.i + 1)}: ${x.msg} `, h('button', { class: 'link', type: 'button', on: { click: () => { dlg.close(); sel = x.i; renderPanel([x.i, 'input.name']); renderStage(); } } }, 'Edit'))))));
-      }
-    } else $('pr-summary').textContent = 'One page with an empty sign, ready to letter by hand. Works without the editor.';
-    $('pr-go').textContent = m === 'blank' ? 'Download blank template' : 'Download PDF';
-    $('pr-go').setAttribute('aria-disabled', String(!can));
-    dlg.showModal();
+  /* ---------- 4 set the table ---------- */
+  function renderTable() {
+    if (!cur()) newSet(demoDishes());
+    const v = clear('v-table'), set = cur(), lk = look(set), status = h('p', { class: 'status', id: 't-status', role: 'status' });
+    const signs = set.dishes.reduce((n, d) => n + d.quantity, 0);
+    const list = issues();
+    const fig = h('figure', { class: 'photo', style: 'margin:0' }, h('img', { src: TABLESCAPE, alt: 'An AI visualisation of the six summer signs standing among dishes on a sunny table', width: 1536, height: 1024, loading: 'lazy' }));
+    const dl = id => h('button', { class: 'go', type: 'button', id: id || null, 'aria-disabled': String(!!list.length), on: { click: () => makePdf('set', $('t-status')) } }, 'Download PDF');
+    v.append(
+      topbar('#make', 'My signs'),
+      h('div', { class: 'wrap' }, h('div', { class: 'table' },
+        h('h1', { id: 't-title' }, C.actions.complete),
+        fig, h('p', { class: 'cap' }, 'An AI visualisation of the collection, not a photograph. The real photo comes once the signs are made.'),
+        h('div', { class: 'grid', role: 'list', 'aria-label': 'Your signs' }, set.dishes.map((d, i) => h('figure', { role: 'listitem' }, faceCard({ dish: d, i, lk }), d.quantity > 1 ? h('figcaption', {}, '×' + d.quantity) : null))),
+        list.length ? h('div', { class: 'blocked', role: 'alert' }, 'Some signs need a change before they can print:',
+          h('ul', {}, list.map(x => h('li', {}, `${nameOf(x.d) || 'Sign ' + (x.i + 1)}: ${x.msg} `, h('a', { href: '#make', on: { click: () => { sel = x.i; } } }, 'Edit'))))) : null,
+        h('div', { class: 'printrow' }, h('span', {}, `${signs} ${signs === 1 ? 'sign' : 'signs'} · Actual size`), fmtSeg()),
+        h('ol', { class: 'howto' }, h('li', {}, 'Print at 100% / Actual size, single-sided, on 250–300 gsm card.'), h('li', {}, 'Measure the 50 mm line on the first page.'), h('li', {}, 'One sign on each page: cut the solid line, score the dashed ones.')),
+        h('div', { class: 'dl' }, dl('pr-go'), status),
+        h('div', { class: 'after' }, h('a', { class: 'link', href: '#make' }, 'Edit my signs'), h('a', { class: 'link', href: '#class' }, 'Back to the class'), h('button', { class: 'link', type: 'button', on: { click: () => makePdf('blank', $('t-status')) } }, C.actions.blank)))));
+    dock([dl()]);
+    focusHead('t-title');
   }
-  async function makePdf(kind) {
-    const status = $('pr-status');
-    if ($('pr-go').getAttribute('aria-disabled') === 'true' && kind === 'set') { status.textContent = 'Change the signs marked above first.'; return; }
-    status.textContent = 'Making your PDF…';
+
+  /* ---------- PDF ---------- */
+  let fontData = null, printAtlas = null;
+  const b64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+  async function getFonts() {
+    if (!fontData) fontData = Promise.all(S.FONT_FILES.map(f => fetch('fonts/' + f.file).then(r => { if (!r.ok) throw new Error(f.file); return r.arrayBuffer(); }).then(b => [f.file, b64(b)]))).then(Object.fromEntries);
+    return fontData;
+  }
+  function getAtlas() {
+    if (!printAtlas) printAtlas = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = ATLAS_PRINT; });
+    return printAtlas;
+  }
+  async function makePdf(kind, status) {
+    const say = t => { if (status) status.textContent = t; };
+    if (kind === 'set' && issues().length) { say('Change the signs marked above first.'); return; }
+    say('Making your PDF…');
     try {
-      await window.loadJsPDF();
-      await fontsReady();
       const set = kind === 'set' ? cur() : null, lk = look(set);
-      const dishes = set ? set.dishes : [{ name: '', note: '', quantity: 1, motif: 'none' }];
-      const pages = S.pagesFor(dishes);
-      await allLoaded([...new Set(dishes.map((d, i) => motifOf(d, i)).filter(Boolean))]);
-      const layouts = dishes.map((d, i) => layoutFor(d, i, lk));
-      if (layouts.some(L => !L.ok)) { status.textContent = 'A sign no longer fits. Close this and check the marked signs.'; return; }
-      const render = (pg, turn) => {
-        const i = Number(pg.key.slice(1)); if (!layouts[i].items.length) return null; const c = document.createElement('canvas'); c.width = 100 * S.PX; c.height = 75 * S.PX;
-        S.drawFaceCanvas(c.getContext('2d'), layouts[i], lk.ink, S.PX, imgs, turn);
-        return c.toDataURL('image/png');
+      const dishes = set ? set.dishes : [{ name: '', note: '', quantity: 1, art: 'none' }];
+      const [, fonts, atlas] = await Promise.all([window.loadJsPDF(), getFonts(), dishes.some((d, i) => artOf(d, i)) ? getAtlas() : null, fontsReady()]);
+      const layouts = {};
+      dishes.forEach((d, i) => { layouts['d' + i] = layoutFor(d, i, lk); });
+      if (Object.values(layouts).some(L => !L.ok)) { say('A sign no longer fits. Check the marked signs.'); return; }
+      const artCache = {};
+      // each painting at its native pixels, from its own rectangle only; the first face gets a 180° turn
+      const art = (id, turn) => {
+        const k = id + turn; if (artCache[k]) return artCache[k];
+        const r = CARDS[id].sourceRectPx, c = document.createElement('canvas'); c.width = r.width; c.height = r.height;
+        const x = c.getContext('2d'); if (turn) { x.translate(r.width, r.height); x.rotate(Math.PI); }
+        x.drawImage(atlas, r.x, r.y, r.width, r.height, 0, 0, r.width, r.height);
+        return (artCache[k] = c.toDataURL('image/png'));
       };
-      const doc = S.buildPdf(window.jspdf.jsPDF, G, pages, st.fmt, render);
+      const pages = S.pagesFor(dishes);
+      let doc;
+      try { doc = S.buildPdf(window.jspdf.jsPDF, G, pages, st.fmt, { layouts, fonts, art, ink: FALL_INK }); }
+      catch (e) { if (e.glyphs) { say(`The lettering can't print ${e.glyphs.map(g => '“' + g + '”').join(' ')}. Change or remove ${e.glyphs.length === 1 ? 'that character' : 'those characters'}, then try again.`); return; } throw e; }
       const fname = `Letterstage-${kind === 'set' ? (S.clean(set.title, 40).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'signs') : 'blank-sign'}-${st.fmt === 'A4' ? 'A4' : 'Letter'}.pdf`;
       doc.save(fname);
+      if (kind === 'set') { st.done = true; st.printed = Date.now(); save(); }
       track('class_pdf', { kind, fmt: st.fmt, pages: pages.length });
-      status.textContent = `Saved ${fname}, ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}.`;
-      if (kind === 'set') setTimeout(() => { if (!$('dlg-print').open) return; $('dlg-print').close(); location.hash = '#done'; }, 900);
+      say(`Saved ${fname}, ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}. Cut, score and fold each one, then set a sign by every dish.`);
     } catch (e) {
-      status.textContent = 'The PDF couldn’t be made just now. Check your connection and try again.';
+      say('The PDF couldn’t be made just now. Check your connection and try again.');
     }
-  }
-
-  function renderDone() {
-    const v = clear('v-done'), set = cur(), lk = look(set);
-    const named = set ? set.dishes.filter(d => d.name).slice(0, 3) : [];
-    const ds = named.length ? named : demoDishes();
-    v.append(h('div', { class: 'done' },
-      tableSVG(ds, lk, 'Your signs standing in a row: ' + ds.map(d => d.name).join(', ')),
-      h('h1', { id: 'done-title' }, C.actions.complete),
-      h('p', {}, 'Cut, score and fold each page, then set a sign by every dish.'),
-      h('div', { class: 'acts' },
-        h('a', { class: 'go', href: '#make' }, 'View or print my signs'),
-        h('a', { class: 'ghost', href: '#class' }, 'Back to the class'),
-        h('a', { class: 'link', href: '../../' }, 'More in the studio'))));
-    dock();
-    focusHead('done-title');
   }
 
   /* ---------- routing ---------- */
@@ -497,20 +455,18 @@
   function schedule() { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => route(true)); }
   function route(redraw) {
     if (!C) return;
-    if (!redraw) document.querySelectorAll('dialog[open]').forEach(d => d.close());
     const hsh = location.hash.replace('#', '');
     const m = /^step-([1-6])$/.exec(hsh);
     if (m) { show('step'); renderStep(Number(m[1])); }
     else if (hsh === 'make') { show('make'); if (redraw && $('viewer')) renderStage(); else renderMake(); }
-    else if (hsh === 'done') { show('done'); renderDone(); }
+    else if (hsh === 'table' || hsh === 'done') { show('table'); renderTable(); }
     else { show('detail'); renderDetail(); }
     if (!redraw) window.scrollTo(0, 0);
   }
-
   let fontsP = null;
   function fontsReady() {
     if (!fontsP) fontsP = !document.fonts ? Promise.resolve() : Promise.race([
-      Promise.all([...Object.values(S.LETTERING), S.NOTE_FONT].map(f => document.fonts.load(S.cssFont(f, 24), 'Aa'))).catch(() => { }),
+      Promise.all(S.FONT_FILES.map(f => document.fonts.load(S.cssFont(f, 24), 'Aa'))).catch(() => { }),
       new Promise(r => setTimeout(r, 6000))]);
     return fontsP;
   }
@@ -518,10 +474,15 @@
   async function boot() {
     show('loading');
     try {
-      const [c, t] = await Promise.all(['data/class.json', 'data/template.json'].map(u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
-      C = S.deepFreeze(c); T = S.deepFreeze(t); G = S.geometry(T);
-      if (C.templateId !== T.id || C.steps.length !== 6) throw new Error('class and template do not match');
+      const get = u => fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+      const [c, t, col, clips] = await Promise.all([get('data/class.json'), get('data/template.json'), get('data/collection.json'), get('data/clips.json').catch(() => ({}))]);
+      C = S.deepFreeze(c); T = S.deepFreeze(t); COL = S.deepFreeze(col); CLIPS = clips && clips.steps || {};
+      G = S.geometry(T);
+      if (C.templateId !== T.id || COL.templateId !== T.id || COL.classId !== C.id || C.steps.length !== 6) throw new Error('class, template and collection do not match');
+      COL.cards.forEach(card => { const r = card.sourceRectPx; if (r.x < 0 || r.y < 0 || r.x + r.width > COL.atlas.widthPx || r.y + r.height > COL.atlas.heightPx) throw new Error('crop outside atlas'); CARDS[card.id] = card; });
     } catch (e) { show('oops'); return; }
+    st = load();
+    const probe = new Image(); probe.onerror = () => { atlasOk = false; schedule(); }; probe.onload = () => schedule(); probe.src = ATLAS_SCREEN;
     measure = S.canvasMeasure();
     await fontsReady();
     measure = S.canvasMeasure(); // fresh widths with the real fonts
@@ -530,10 +491,6 @@
   }
 
   $('retry').addEventListener('click', boot);
-  document.querySelectorAll('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-  document.querySelectorAll('#dlg-print [data-fmt]').forEach(b => b.addEventListener('click', () => { st.fmt = b.dataset.fmt; save(); document.querySelectorAll('#dlg-print [data-fmt]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
-  $('pr-go').addEventListener('click', () => makePdf(printMode));
-  $('pr-blank').addEventListener('click', () => makePdf('blank'));
   try { if (/[?&]classes\b/.test(location.search)) localStorage.setItem(DRAFT_FLAG, 'on'); } catch (e) { }
   boot();
 })();

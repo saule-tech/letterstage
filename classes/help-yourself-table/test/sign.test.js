@@ -11,6 +11,7 @@ const dir = path.join(__dirname, '..', 'data');
 const read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const T = S.deepFreeze(read('template.json'));
 const C = read('class.json');
+const COL = S.deepFreeze(read('collection.json'));
 const G = S.geometry(T);
 // a stand-in for canvas measuring: every character is 0.5 em wide
 const measure = (text, font, pt) => text.length * 0.5 * pt * S.PT;
@@ -21,7 +22,9 @@ test('class and template agree', () => {
   assert.deepEqual(C.steps.map(s => s.id), ['prepare', 'score', 'front', 'reverse', 'fold', 'serve']);
   assert.equal(C.status, 'draft');
   assert.equal(C.episodeNumber, null);
-  assert.equal(C.demoMenu.length, 3);
+  assert.equal(C.demoMenu.length, 6);
+  assert.equal(COL.templateId, T.id); assert.equal(COL.classId, C.id);
+  assert.deepEqual(C.demoMenu.map(d => d.artworkId), COL.cards.map(c => c.id), 'each demo dish has its matching design');
   assert.equal(C.actions.start, 'Start making');
   assert.equal(C.actions.print, 'Download print-ready PDF');
   assert.ok(Object.isFrozen(T) && Object.isFrozen(T.panels[0].rect), 'master template is frozen');
@@ -119,4 +122,65 @@ test('X01 print formats from the template', () => {
   assert.deepEqual(T.print.formats.map(f => [f.id, f.width, f.height]), [['A4', 210, 297], ['US_Letter', 215.9, 279.4]]);
   assert.equal(T.print.pageTopMm, 35); assert.equal(T.print.calibrationMm, 50); assert.equal(T.print.scale, 1);
   for (const f of T.print.formats) assert.ok(T.print.pageTopMm + 210 + 15 + 3 < f.height, 'strip, notes and calibration fit on ' + f.id);
+});
+
+test('V2 the six designs sit inside the atlas and never overlap', () => {
+  const W = COL.atlas.widthPx, H = COL.atlas.heightPx;
+  assert.equal(COL.cards.length, 6);
+  const rs = COL.cards.map(c => c.sourceRectPx);
+  for (const r of rs) assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= W && r.y + r.height <= H);
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+    const a = rs[i], b = rs[j], apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+    assert.ok(apart, `${COL.cards[i].id} and ${COL.cards[j].id}`);
+  }
+  // the atlas file really is that size (PNG header)
+  const png = fs.readFileSync(path.join(__dirname, '..', 'art', 'summer-atlas.png'));
+  assert.equal(png.readUInt32BE(16), W); assert.equal(png.readUInt32BE(20), H);
+});
+
+test('V2 painting is drawn contain with a 2 mm inset, aspect kept, never cropped', () => {
+  for (const c of COL.cards) {
+    const a = S.artRect(c, COL.atlas.faceInsetMm), r = c.sourceRectPx;
+    assert.ok(near(a.w / a.h, r.width / r.height, 1e-9));
+    assert.ok(a.x >= 2 - 1e-9 && a.y >= 2 - 1e-9 && a.x + a.w <= 98 + 1e-9 && a.y + a.h <= 73 + 1e-9);
+    assert.ok(near(a.w, 96) || near(a.h, 71), 'touches the inset box on one side');
+  }
+});
+
+test('V2 default names and notes fit their design boxes, inside the safe area, on both faces', () => {
+  for (const c of COL.cards) {
+    const L = S.layoutDesign({ name: c.name, note: c.note }, c, { lettering: 'italic' }, measure, G, COL);
+    assert.ok(L.ok, c.id);
+    assert.equal(L.items[0].type, 'art'); assert.deepEqual(L.items[0].src, c.sourceRectPx);
+    const names = L.items.filter(i => i.role === 'name');
+    assert.equal(names.map(i => i.text).join(' '), c.name);
+    assert.deepEqual(names.map(i => i.text), c.nameLines, 'the design’s own line split is used for its default name');
+    for (const it of L.items.filter(i => i.type === 'text')) {
+      const w = measure(it.text, it.font, it.pt);
+      assert.ok(it.x - w / 2 >= 8 - 1e-6 && it.x + w / 2 <= 92 + 1e-6, `${c.id}: ${it.text}`);
+      assert.ok(it.y <= 67 + 1e-6 && it.y - it.size * 0.8 >= 8 - 1e-6, `${c.id}: ${it.text} vertical`);
+    }
+    if (c.note) assert.ok(L.items.some(i => i.role === 'note'), 'note placed');
+    assert.equal(L.items.find(i => i.role === 'name').ink, c.ink, 'designed ink colour');
+  }
+});
+
+test('V2 a note switches the name into its smaller box; long names wrap or warn on every design', () => {
+  for (const c of COL.cards) {
+    const a = S.layoutDesign({ name: 'Roast squash', note: '' }, c, { lettering: 'italic' }, measure, G, COL);
+    const b = S.layoutDesign({ name: 'Roast squash', note: 'Vegetarian, served warm' }, c, { lettering: 'italic' }, measure, G, COL);
+    assert.ok(a.ok && b.ok, c.id);
+    assert.ok(b.nameBox.h <= a.nameBox.h + 1e-9, c.id + ' uses nameWithNoteBoxNorm');
+    const long = S.layoutDesign({ name: 'Slow-roasted lamb with salsa verde and greens', note: '' }, c, { lettering: 'serif' }, measure, G, COL);
+    if (long.ok) assert.equal(long.items.filter(i => i.role === 'name').map(i => i.text).join(' '), 'Slow-roasted lamb with salsa verde and greens');
+    else assert.equal(long.overflow, 'name');
+    const huge = S.layoutDesign({ name: 'Supercalifragilisticexpialidociousandmorewords', note: '' }, c, { lettering: 'italic' }, measure, G, COL);
+    assert.equal(huge.ok, false);
+    const blank = S.layoutDesign({ name: '', note: '' }, c, { lettering: 'italic' }, measure, G, COL);
+    assert.ok(blank.ok && blank.items.length === 1 && blank.items[0].type === 'art', 'blank keeps the painting for hand lettering');
+  }
+});
+
+test('emoji are left out of names, since the lettering cannot print them', () => {
+  assert.equal(S.clean('Crème brûlée 🍮', 60), 'Crème brûlée');
 });
