@@ -57,7 +57,8 @@ Object.assign(CAT_ICON, {
   artprints: '<rect x="4" y="3" width="16" height="18" rx="1"/><rect x="7" y="6" width="10" height="9"/><path d="M8 18h8"/>',
   seasons: '<circle cx="12" cy="14" r="6"/><path d="M12 8V4M10 4h4"/>',
 });
-Object.assign(CAT_ART, { weddingday: 'weddingday', vision: 'vision', artprints: 'artprints', seasons: 'seasons' });
+// the Seasons shelf shows its wreath card in Christmas season, and a spring card the rest of the year
+Object.assign(CAT_ART, { weddingday: 'weddingday', vision: 'vision', artprints: 'artprints', seasons: XMAS.on() ? 'seasons' : 'seasons-spring' });
 
 const ALSO = {
   weddingday: ['placecard', 'tablenumber', 'menu', 'wavymenu', 'programme', 'coaster', 'bottlelabel', 'nametag', 'tag'],
