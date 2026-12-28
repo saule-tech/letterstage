@@ -306,7 +306,7 @@ function buildSidebar() {
   cb.append(add);
 }
 
-const meta = p => p.example ? `Example suite · ${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} to change and make your own`
+const meta = p => p.example ? `Example · ${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}`
   : `${p.shared ? `Shared with ${p.shared.members.length - 1 || 'nobody yet'} · ` : ''}${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'} · edited ${ago(p.updatedAt)}`;
 
 // A flat-lay photo of a project: its pieces scattered on a linen tablecloth.
@@ -342,7 +342,7 @@ const NEW_NOW = new Set(['seasons', 'vision', 'mailclub']);
 function exampleStrip() {
   const box = $('#ex-strip'); if (!box) return;
   const ex = App.projects.filter(p => p.example && p.pieces.some(x => x.design));
-  box.innerHTML = ''; box.hidden = !!App.filter || !ex.length || !isPhone();
+  box.innerHTML = ''; box.hidden = true; // Dec 28 design standard: the examples sit in Your projects, as compact cards
   if (box.hidden) return;
   box.append(el('h2', { text: 'Example suites' }), el('div', { class: 'ex-list' }, ex.map(p => {
     const c = projectCard(p); c.setAttribute('aria-label', `Open the example ${p.name}`);
@@ -390,7 +390,7 @@ function renderProjectGrid() {
   const phone = isPhone(), exAbove = phone && !q && !F_ && !$('#ex-strip').hidden;
   if (exAbove) list = list.filter(p => !p.example);
   $('#view-home .section-head').hidden = exAbove && !mine;
-  if (App.projects.length && !q && !phone) grid.append(newTile());
+
   for (const p of list) grid.append(projectCard(p));
   if (App.projects.length && !list.length && !exAbove) grid.append(el('p', { class: 'no-match', text: q ? `No projects match “${q}”.` : F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
 }
@@ -460,7 +460,7 @@ function projectCard(p) {
   };
   return el('article', { class: 'proj', tabindex: 0, onclick: () => openProject(p), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openProject(p); } }, [heart,
     el('div', { class: 'sc-y' }, [el('div', { class: 'sc-x' }, [
-      el('div', { class: 'proj-art' }, p.pieces.some(x => x.design) ? [lazyImg({ alt: '' }, () => isPhone() ? flatLay(p, 800, 400) : flatLay(p, 520, 390), projectNeeds(p))] : [el('span', { class: 'proj-empty', text: 'No pieces yet' })]),
+      el('div', { class: 'proj-art' }, p.pieces.some(x => x.design) ? [lazyImg({ alt: '' }, () => flatLay(p, 320, 240), projectNeeds(p))] : [el('span', { class: 'proj-empty', text: 'No pieces yet' })]),
       el('div', { class: 'proj-meta' }, [el('div', {}, [el('h3', {}, [p.name, p.example ? el('i', { class: 'pill soft', text: 'Example' }) : null, p.shared ? el('i', { class: 'pill sh-pill', text: 'Shared' }) : null]), el('small', { text: meta(p) })]), el('span', { class: 'proj-sep', 'aria-hidden': 'true' }), el('em', { class: 'proj-count', text: `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}` }), p.shared ? Share.avatars(p) : null, dots]),
     ])])]);
 }

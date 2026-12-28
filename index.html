@@ -1650,55 +1650,83 @@
   @keyframes rm-twinkle { 0% { opacity: 0; transform: scale(.4) rotate(0); } 40% { opacity: 1; transform: scale(1.25) rotate(20deg); } 100% { opacity: .9; transform: scale(1) rotate(0); } }
   @media (prefers-reduced-motion: reduce) { .ready-moment, .rm-sheet, .rm-card, .rm-star { animation: none !important; } .rm-star { opacity: .9; } }
 
-  /* ===== Studio home on phone, 28 Dec (Jana's "after" design) =====
-     Your studio + one line, a full-width New project bar, then full-width cards: wide photo, name | pieces | •••.
-     The rest of the home (seasonal cards, formats, test-version note) follows below. Desktop is unchanged. */
+  /* ===== Letterstage type system and white canvas, 28 Dec (Jana's design standard) =====
+     Five levels, two families plus the logo:
+       page title   EB Garamond 400 32px      section heading  EB Garamond 400 22px
+       card title   Inter 500 16px            body and buttons Inter 400/500 14px
+       metadata and navigation  Inter 400/500 12px
+     No italic UI headings, no oversized promotional type, no all-caps labels, no extra decorative fonts.
+     The stationery itself is drawn on canvas, so it keeps its own expressive lettering. */
+  :root {
+    --t-page: 400 32px/1.15 var(--title); --t-section: 400 22px/1.25 var(--title);
+    --t-card: 500 16px/1.3 var(--sans); --t-body: 400 14px/1.45 var(--sans); --t-button: 500 14px/1.3 var(--sans);
+    --t-meta: 400 12px/1.35 var(--sans); --t-nav: 500 12px/1.2 var(--sans);
+    --bg: #FFFFFF; --panel: #FFFFFF; --paper: #FFFFFF; --card-line: rgba(24,61,164,.16);
+  }
+  body { background: #fff; font: var(--t-body); }
+  /* level 1: page titles */
+  :is(.shell, dialog) h1, .title, .studio-title, .proj-title, .ooh-title { font: var(--t-page) !important; font-style: normal !important; letter-spacing: 0 !important; text-transform: none !important; }
+  /* level 2: section headings (also the old big promo headlines, now calm) */
+  :is(.shell, dialog, .ready-moment) h2, .proj-h, .new-h2, .new-h2.sm, .month-h, .ask-h, .dlg-head h2, #life-dlg-title, .hello-txt h2, .c-txt h2, .ex-strip h2, .rm-sheet h2 { font: var(--t-section) !important; font-style: normal !important; letter-spacing: 0 !important; text-transform: none !important; }
+  .proj-h small { font: var(--t-meta) !important; opacity: 1; }
+  /* level 3: card titles */
+  :is(.shell, dialog, .ready-moment) :is(h3, h4), .proj-meta h3, .ed-card b, .ed-card:not(.big) b, .way b, .ex-card b, .theme b, .coll b, .oc-name, .life-h3, .prof-h, .theme-h, .si-h, .dlg-sub, .sh-h, .sh-h3, .club-card b, .date-txt b, .c-txt h2 + small, .vision-spot b, .vision-spot h2, .vision-spot h3, .made-strip h3 { font: var(--t-card) !important; font-style: normal !important; letter-spacing: 0 !important; text-transform: none !important; }
+  /* level 4: body and buttons */
+  .btn, .btn.big, .btn.sm, .btn.ghost, .link, .link-arrow, .pill, .chip, .seg button, .fmt-btn span, .side-link, .hello-txt p, .ed-words span, .c-txt p, .life-strip p, .beta-bar, .no-match, .empty p, .new-sub, .life-lede, .life-note, .field-note { font-size: 14px !important; letter-spacing: 0 !important; text-transform: none !important; font-style: normal; }
+  .btn, .btn.big, .btn.sm, .link, .link-arrow, .pill, .chip, .seg button, .fmt-btn span { font-weight: 500 !important; font-family: var(--sans) !important; }
+  .side-link { font-weight: 400 !important; }
+  /* level 5: metadata and navigation */
+  :is(.shell, dialog) :is(small, h5, h6), .side-h, .count, .new-pill, .pill.soft, .sh-pill, .coll-tag, .proj-empty, .ed-card em, .ed-card i, .c-txt em, .way small, .ex-card small, .club-kind, .date-status, .date-badge, .hint, .bottom-nav button, .vision-spot :is(small, em, i, span) { font: var(--t-meta) !important; font-style: normal !important; letter-spacing: 0 !important; text-transform: none !important; }
+  .bottom-nav button, .side-h, .new-pill { font: var(--t-nav) !important; }
+  /* no all-caps labels anywhere in the interface */
+  .shell *, dialog * { text-transform: none !important; }
+  /* text fields stay 16px on phones and tablets: iPhone zooms the page in on anything smaller */
+  @media (pointer: coarse) { input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select { font-size: 16px !important; } }
+  /* the favourite heart is always visible on touch screens (there is no hover there) */
+  @media (hover: none) { .proj .heart { opacity: 1; } }
+
+  /* ===== Studio: Your projects as compact horizontal cards (your own and the two examples, one list) ===== */
   .studio-sub, .new-bar, .proj-sep, .proj-count { display: none; }
+  .shell .grid#projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
+  #projects .proj { display: block; position: relative; filter: none !important; transform: none !important; border: 1px solid var(--card-line); border-radius: 14px; background: #fff; overflow: hidden; box-shadow: none; }
+  #projects .proj:hover, #projects .proj:focus-visible { border-color: var(--cobalt); }
+  #projects .proj .sc-y, #projects .proj .sc-x { -webkit-mask: none !important; mask: none !important; background: none !important; display: grid !important; grid-template-columns: 96px minmax(0, 1fr); align-items: center; }
+  #projects .proj-art { height: auto !important; width: 96px; aspect-ratio: 4 / 3 !important; padding: 0 !important; margin: 10px 0 10px 10px; border-radius: 8px; overflow: hidden; background: var(--workspace); }
+  #projects .proj-art img { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; object-fit: cover; margin: 0 !important; transform: none !important; filter: none !important; }
+  #projects .proj-meta { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px; padding: 10px 6px 10px 14px !important; min-width: 0; }
+  #projects .proj-meta > div:first-child { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  #projects .proj-meta h3 { color: var(--ink-body, #1F2433); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #projects .proj-meta h3 .pill { display: none; }
+  #projects .proj-meta small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #projects .proj .dots { flex: none; width: 44px; height: 44px; color: var(--cobalt); }
+  #projects .proj .heart { top: 14px; left: 14px; right: auto; width: 28px; height: 28px; }
+  #projects .proj .heart:not(.on) { display: none; }
+  .proj.new-tile { display: none !important; }
   @media (max-width: 760px) {
     .shell { align-content: start; }
-    .side { background: var(--bg); border-bottom: 0; }
-    .side::after { content: ''; position: absolute; left: 28px; right: 28px; bottom: 0; border-top: 1.5px solid var(--cobalt); }
+    .side { background: #fff; }
     #view-home { display: flex; flex-direction: column; }
-    #view-home .home-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; text-align: center; gap: 2px; margin: 4px 0 22px; position: relative; }
+    #view-home .home-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; text-align: center; gap: 4px; margin: 2px 0 18px; position: relative; }
     #view-home .home-head .grow { display: none; }
-    #view-home .studio-title { font: 400 46px/1.05 var(--title); color: var(--cobalt); padding: 0 48px; margin: 0; }
-    .studio-sub { display: block; margin: 0; font: italic 400 22px/1.25 var(--serif); color: var(--cobalt); }
-    #view-home #bell-btn { position: absolute; top: 2px; right: -6px; background: none; border: 0; }
-    #view-home .home-head #signin-btn { margin-top: 10px; }
-    .new-bar { order: 1; display: flex; align-items: center; gap: 18px; width: 100%; min-height: 80px; margin: 14px 0 30px; padding: 8px 22px 8px 16px; border: 1px solid var(--cobalt); border-radius: 14px; background: #F4EFE6; color: var(--cobalt); font: inherit; text-align: left; cursor: pointer; }
-    .new-bar img { width: 82px; height: auto; flex: none; margin: -30px 0 -6px; filter: drop-shadow(0 3px 4px rgba(60,40,10,.12)); }
-    .new-bar b { flex: 1; font: 500 27px/1.1 var(--title); }
-    .new-bar .nb-plus { font: 300 40px/1 var(--sans); margin-top: -4px; }
-    .new-bar:active { background: #EDE5D7; }
+    #view-home .studio-title { padding: 0 48px; margin: 0; color: var(--cobalt); }
+    .studio-sub { display: block; margin: 0; font: var(--t-body); color: var(--muted); }
+    #view-home #bell-btn { position: absolute; top: -4px; right: -6px; background: none; border: 0; }
+    #view-home .home-head #signin-btn { margin-top: 8px; }
+    .new-bar { order: 1; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 10px 0 26px; padding: 6px 18px 6px 12px; border: 1px solid var(--cobalt); border-radius: 14px; background: #fff; color: var(--cobalt); text-align: left; cursor: pointer; font: var(--t-card); }
+    .new-bar img { width: 60px; height: auto; flex: none; margin: -18px 0 -4px; }
+    .new-bar b { flex: 1; font: var(--t-card); }
+    .new-bar .nb-plus { font: 300 28px/1 var(--sans); }
+    .new-bar:active { background: #F6F7FB; }
     #view-home .section-head { order: 2; } #view-home #search-ideas { order: 3; } #view-home #projects, #view-home #projects-empty { order: 4; }
     #view-home .ex-strip { order: 5; } #view-home .life-strip { order: 6; } #view-home .vision-spot { order: 7; } #view-home > #continue { order: 8; }
     #view-home .made-strip { order: 9; } #view-home .this-month { order: 10; } #view-home .cats-h { order: 11; } #view-home #home-cats { order: 12; } #view-home .beta-bar { order: 13; margin: 26px 0 0; }
-    /* section labels: italic serif with a rule running to the edge */
-    #view-home .proj-h, .ex-strip h2 { display: flex; align-items: center; gap: 16px; font: italic 400 30px/1.15 var(--title); color: var(--cobalt); letter-spacing: 0; text-transform: none; margin: 0 0 16px; }
-    #view-home .proj-h::after, .ex-strip h2::after { content: ''; flex: 1; border-top: 1.5px solid var(--cobalt); }
-    #view-home #proj-h small { display: none; }
-    #view-home .section-head { margin-bottom: 0; } #view-home .section-head .tools { margin-bottom: 16px; }
-    .ex-strip:not([hidden]) { margin: 0 0 30px; }
-    #view-home .grid, .ex-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    #view-home .grid:not(:empty) { margin-bottom: 30px; }
-    .new-bar { margin-bottom: 26px !important; }
-    /* one card for examples and your own projects */
-    #view-home .proj { filter: none; transform: none; border: 1px solid var(--cobalt); border-radius: 14px; overflow: hidden; background: #FFFBF4; }
-    #view-home .proj:hover, #view-home .proj:focus-visible { transform: none; filter: none; }
-    #view-home .proj .sc-y, #view-home .proj .sc-x { -webkit-mask: none; mask: none; background: none; }
-    #view-home .proj-art { aspect-ratio: 2 / 1; padding: 0; border-bottom: 1px solid var(--cobalt); }
-    #view-home .proj .heart:not(.on), #view-home .proj-meta .pill, #view-home .proj-meta small { display: none; }
-    #view-home .proj-meta { flex-direction: row; align-items: center; gap: 0; padding: 8px 6px 8px 20px; min-height: 64px; }
-    #view-home .proj-meta > div:first-child { min-width: 0; flex: 0 1 auto; }
-    #view-home .proj-meta h3 { font: 400 25px/1.15 var(--title); color: var(--cobalt); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    #view-home .proj-sep { display: block; flex: none; width: 1px; align-self: stretch; margin: 6px 18px; background: var(--cobalt); opacity: .7; }
-    #view-home .proj-count { display: block; flex: none; font: italic 400 19px/1.2 var(--serif); color: var(--cobalt); white-space: nowrap; }
-    #view-home .proj .dots { margin-left: auto; flex: none; width: 48px; height: 48px; color: var(--cobalt); font-size: 20px; letter-spacing: 2px; }
-    #view-home .proj .sh-av, #view-home .proj .avatars { margin-left: 10px; }
+    #view-home .section-head { margin-bottom: 10px; }
+    #view-home #projects:not(:empty) { margin-bottom: 30px; }
+    .fmt-btn { background: #F7F5F0; }
     /* bottom nav: flat, a plain + for Create, thin rule above */
-    .bottom-nav { background: var(--bg) !important; box-shadow: none !important; border-top: 1px solid rgba(24,61,164,.55) !important; align-items: center; padding-top: 6px !important; }
-    .bottom-nav button, .bottom-nav [data-tab="new"] { color: var(--cobalt) !important; font-weight: 400; }
-    .bottom-nav button.on { font-weight: 600; }
+    .bottom-nav { background: #fff !important; box-shadow: none !important; border-top: 1px solid var(--card-line) !important; align-items: center; padding-top: 6px !important; }
+    .bottom-nav button, .bottom-nav [data-tab="new"] { color: var(--muted) !important; }
+    .bottom-nav button.on { color: var(--cobalt) !important; font-weight: 600 !important; }
     .bottom-nav button.on::after { display: none; }
     .bn-disc { width: auto; height: auto; margin: 0; border-radius: 0; background: none; color: inherit; box-shadow: none; }
     .bottom-nav .bn-disc svg { width: 24px; height: 24px; }
