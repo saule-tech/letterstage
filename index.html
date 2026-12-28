@@ -1795,7 +1795,7 @@
     #view-home .home-head #new-btn { display: none; }
     /* the bell sits in the header bar, on the right */
     .side > #bell-btn { position: absolute; z-index: 2; right: max(8px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); width: var(--tap); height: var(--tap); background: none; border: 0; color: var(--cobalt); }
-    body:not([data-view="home"]) .side > #bell-btn { display: none; }
+    body[data-view="home"] .side > #bell-btn { display: grid !important; }
     /* bottom nav: compact white bar, a smaller blue Create circle inside it */
     .bottom-nav { background: #fff !important; box-shadow: none !important; border-top: 1px solid var(--line) !important; align-items: center; padding-top: 4px !important; }
     .bottom-nav button { color: var(--cobalt) !important; padding: 4px 2px !important; min-height: var(--tap); }
