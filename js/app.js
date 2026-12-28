@@ -341,6 +341,7 @@ const NEW_NOW = new Set(['seasons', 'vision', 'mailclub']);
 /* ---------- Studio home, Dec 28 design standard: Finished suites, Your projects, This month, Start with a format ---------- */
 // Finished suites: ready-made sets shown as finished suites (the two featured ones lead; Browse all opens every set)
 const FEATURED_SUITES = ['wedding-suite']; // Cocktail hour joins when its set exists; no stand-in
+const SUITE_ART = { 'wedding-suite': 'assets/studio/jana/wedding-suite.webp' }; // Jana's own paintings
 const suitePreview = new Map();
 function suiteProject(c) {
   if (!suitePreview.has(c.id)) suitePreview.set(c.id, { id: 'suite-' + c.id, name: c.name, pieces: c.formats.filter(f => FORMAT[f]).map((f, i) => Object.assign(newPiece(f, c.style || 'garden'), { id: `s-${c.id}-${i}` })) });
@@ -354,12 +355,16 @@ function suitesSec() {
   const box = $('#suites'), row = $('#suite-row'); if (!box) return;
   const sets = FEATURED_SUITES.map(id => shownSets().find(c => c.id === id)).filter(Boolean);
   box.hidden = !!App.filter || !sets.length; row.innerHTML = ''; if (box.hidden) return;
+  const pic = src => el('img', { class: 'suite-pic', src, alt: '', width: 960, height: 800, loading: 'lazy', decoding: 'async' });
   for (const c of sets) {
     const p = suiteProject(c), n = p.pieces.length;
     row.append(el('button', { type: 'button', class: 'suite-card', 'aria-label': `${c.name}, ${n} pieces. Personalise this suite`, onclick: () => { track('suite_opened', { set: c.id, from: 'home' }); startThemed(c.style || 'garden', c); } }, [
-      el('span', { class: 'suite-pic art-slot', 'aria-hidden': 'true' }), // waits for Jana's own painting
+      SUITE_ART[c.id] ? pic(SUITE_ART[c.id]) : el('span', { class: 'suite-pic art-slot', 'aria-hidden': 'true' }),
       el('span', { class: 'suite-txt' }, [el('b', { text: c.name }), el('small', { text: `${n} pieces` })])]));
   }
+  // Cocktail hour: Jana's painting is ready, the set itself is not built yet, so the card opens nothing
+  row.append(el('div', { class: 'suite-card soon' }, [pic('assets/studio/jana/cocktail-hour.webp'),
+    el('span', { class: 'suite-txt' }, [el('b', { text: 'Cocktail hour' }), el('small', { text: 'Coming soon' })])]));
 }
 // Try an example: the two example suites, shown once. Personalise opens a copy, so the example stays as it is.
 function personalise(p) { const c = copyProject(p); c.name = p.name; Store.save(c); track('example_personalised', { from: 'home' }); openProject(c); }

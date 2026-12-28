@@ -1817,6 +1817,14 @@
   .art-slot, .mc .mc-pic.art-slot, .mc.nye .mc-pic.art-slot, #projects .proj-art.art-slot { display: block; background: #fff !important; border: 1px solid var(--line); border-radius: 8px; box-sizing: border-box; }
   .suite-pic.art-slot { border-width: 0 0 1px; border-radius: 0; }
   .mc .mc-pic.art-slot, .mc.nye .mc-pic.art-slot, .try-pic.art-slot { border-width: 0 1px 0 0; border-radius: 0; min-height: 150px; }
+  /* Jana's own paintings (Dec 28), shown whole at the ratio she painted */
+  .np-art { display: none; width: 46%; max-width: 240px; height: auto; margin-left: auto; }
+  .np-row.is-empty .np-art { display: block; }
+  img.suite-pic { aspect-ratio: 1374 / 1145; object-fit: cover; background: #fff; }
+  .suite-card.soon { cursor: default; }
+  .suite-card.soon:hover { border-color: var(--line); }
+  .mc .mc-pic.jana { display: flex; align-items: center; background: #fff !important; border-right: 1px solid var(--line); }
+  .mc .mc-pic.jana img { position: static; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; padding: 0; transform: none; }
 </style>
 </head>
 <body>
@@ -1935,7 +1943,7 @@ window.LS_DRAWN = new Promise(function (written) {
         <div class="select"><select id="proj-sort" aria-label="Sort projects"><option value="recent">Last edited</option><option value="new">Newest</option><option value="name">Name A–Z</option></select></div>
       </div>
     </div>
-    <div class="np-row" id="np-row"><button class="btn ghost np-btn" id="np-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>New project</button></div>
+    <div class="np-row" id="np-row"><button class="btn ghost np-btn" id="np-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>New project</button><img class="np-art" src="assets/studio/jana/scissors-and-paper.webp" alt="" width="900" height="600" loading="lazy"></div>
     <div class="grid" id="projects"></div>
     <div class="empty" id="projects-empty" hidden><p>No projects yet. A project holds every piece for one occasion.</p><button class="btn" id="new-btn-2" type="button">Start your first project</button></div>
     <section class="ex-strip" id="ex-strip" aria-label="Try an example" hidden></section>

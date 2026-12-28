@@ -85,9 +85,11 @@ const Season = (() => {
   const countdown = n => n === 0 ? 'Tonight' : n === 1 ? 'Tomorrow' : `${n} days to go`;
   function feature(e) {
     const nye = e.style === 'w-nye', n = nye ? daysTo(11, 31) : null;
+    const art = { 'w-nye': 'assets/studio/jana/new-years-eve.webp', 'w-thanks': 'assets/studio/jana/thank-you.webp' }[e.style]; // Jana's own paintings
     const go = () => start(e);
     return el('article', { class: 'mc' + (nye ? ' nye' : ''), onclick: go }, [
-      el('span', { class: 'mc-pic art-slot', 'aria-hidden': 'true' }), // waits for Jana's own painting
+      art ? el('span', { class: 'mc-pic jana', 'aria-hidden': 'true' }, [el('img', { src: art, alt: '', width: 900, height: 600, loading: 'lazy', decoding: 'async' })])
+        : el('span', { class: 'mc-pic art-slot', 'aria-hidden': 'true' }), // waits for Jana's own painting
       el('div', { class: 'mc-words' }, [el('h3', { text: e.title }), nye ? el('small', { class: 'mc-meta', text: countdown(n) }) : null,
         el('div', { class: 'mc-acts' }, [el('button', { type: 'button', class: 'link mc-go', onclick: ev => { ev.stopPropagation(); go(); }, text: 'Make it →' })])])]);
   }
