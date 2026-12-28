@@ -392,7 +392,7 @@ function renderProjectGrid() {
   $('#view-home .section-head').hidden = exAbove && !mine;
   if (App.projects.length && !q && !phone) grid.append(newTile());
   for (const p of list) grid.append(projectCard(p));
-  if (App.projects.length && !list.length) grid.append(el('p', { class: 'no-match', text: q ? `No projects match “${q}”.` : F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
+  if (App.projects.length && !list.length && !exAbove) grid.append(el('p', { class: 'no-match', text: q ? `No projects match “${q}”.` : F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
 }
 // Searching the studio also finds themes and ready-made sets: "bunny" or "eggs" brings up Easter.
 const searchHay = (...parts) => parts.filter(Boolean).join(' ').toLowerCase();
