@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0",
+  "id": "buffet-sign-triangle-100-210-v1",
+  "title": "Fold-up buffet food sign",
+  "units": "mm",
+  "coordinateSystem": "top-left origin, x right, y down; artwork-side up; y=0 is end A",
+  "trim": {
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 210
+  },
+  "scoreLines": [
+    {
+      "x1": 0,
+      "y1": 75,
+      "x2": 100,
+      "y2": 75,
+      "role": "ridge"
+    },
+    {
+      "x1": 0,
+      "y1": 150,
+      "x2": 100,
+      "y2": 150,
+      "role": "base-fold"
+    },
+    {
+      "x1": 0,
+      "y1": 190,
+      "x2": 100,
+      "y2": 190,
+      "role": "glue-fold"
+    }
+  ],
+  "panels": [
+    {
+      "id": "front",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 75
+      },
+      "safeRect": {
+        "x": 8,
+        "y": 8,
+        "width": 84,
+        "height": 59
+      },
+      "rotationDeg": 180,
+      "center": {
+        "x": 50,
+        "y": 37.5
+      },
+      "bind": [
+        "name",
+        "note"
+      ],
+      "topTowardsY": 75
+    },
+    {
+      "id": "back",
+      "rect": {
+        "x": 0,
+        "y": 75,
+        "width": 100,
+        "height": 75
+      },
+      "safeRect": {
+        "x": 8,
+        "y": 83,
+        "width": 84,
+        "height": 59
+      },
+      "rotationDeg": 0,
+      "center": {
+        "x": 50,
+        "y": 112.5
+      },
+      "bind": [
+        "name",
+        "note"
+      ],
+      "topTowardsY": 75
+    },
+    {
+      "id": "base",
+      "rect": {
+        "x": 0,
+        "y": 150,
+        "width": 100,
+        "height": 40
+      },
+      "printArt": false
+    },
+    {
+      "id": "flap",
+      "rect": {
+        "x": 0,
+        "y": 190,
+        "width": 100,
+        "height": 20
+      },
+      "printArt": false,
+      "adhesive": "outside of flap to inside front near free bottom edge"
+    }
+  ],
+  "assembled": {
+    "shape": "triangular-prism",
+    "extrusionWidth": 100,
+    "equalSides": 75,
+    "baseDepth": 40,
+    "height": 72.284,
+    "crossSectionVerticesXY": [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        20,
+        72.284
+      ]
+    ],
+    "flapHidden": true
+  },
+  "stock": {
+    "weightGsm": [
+      250,
+      300
+    ],
+    "grain": "parallel to score lines where practical"
+  },
+  "print": {
+    "formats": [
+      {
+        "id": "A4",
+        "width": 210,
+        "height": 297
+      },
+      {
+        "id": "US_Letter",
+        "width": 215.9,
+        "height": 279.4
+      }
+    ],
+    "orientation": "portrait",
+    "pageTopMm": 35,
+    "horizontalAlignment": "center",
+    "oneSignPerPage": true,
+    "calibrationMm": 50,
+    "scale": 1,
+    "bleed": 0,
+    "color": "RGB",
+    "guides": {
+      "cut": "solid gray",
+      "score": "dashed gray",
+      "safe": "editor only, no print"
+    },
+    "exportFileType": "PDF",
+    "printSides": "single-sided"
+  },
+  "editor": {
+    "editableFields": [
+      {
+        "id": "name",
+        "type": "string",
+        "required": false,
+        "allowBlankForHandwriting": true
+      },
+      {
+        "id": "note",
+        "type": "string",
+        "required": false
+      },
+      {
+        "id": "quantity",
+        "type": "integer",
+        "min": 1,
+        "max": 20,
+        "default": 1
+      }
+    ],
+    "bindBothFaces": true,
+    "textFit": {
+      "wrap": true,
+      "minNamePt": 14,
+      "minNotePt": 10,
+      "overflow": "block export with edit message; never clip or truncate"
+    },
+    "previewStates": [
+      "flat",
+      "front",
+      "back",
+      "folded"
+    ]
+  },
+  "branding": {
+    "status": "proposed episode palette; resolve production brand assets",
+    "palette": {
+      "ivory": "#F9F3E6",
+      "cornflower": "#4269B5",
+      "butter": "#F5D36B",
+      "coral": "#E88979",
+      "olive": "#78834A"
+    },
+    "artwork": null
+  }
+}

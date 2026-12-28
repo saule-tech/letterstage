@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Help-Yourself Table · A Letterstage class</title>
+<!-- Draft class (Dec 2026): not linked from the public studio and kept out of search until it is approved. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A hands-on Letterstage class: turn a flat strip of card into a freestanding, double-sided food sign for every dish on a help-yourself table.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/app/favicon-32.png?v=dove">
+<link rel="apple-touch-icon" href="../../assets/icons/app/apple-touch-icon.png?v=dove">
+<meta name="theme-color" content="#FBF4E8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+/* the studio's paper and cobalt, with this class's proposed accents (butter, coral, cornflower, olive) used only as decoration */
+--bg:#FBF4E8;--ink:#183DA4;--soft:rgba(24,61,164,.8);--cobalt:#183DA4;--panel:#FFFAF2;--line:#E8DCC6;--table:#F0E6D4;
+--ivory:#F9F3E6;--butter:#F5D36B;--coral:#E88979;--corn:#4269B5;--olive:#78834A;--warn:#A3341F;
+--title:"EB Garamond","Cormorant Garamond",Georgia,serif;--display:"Cormorant Garamond","EB Garamond",Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif;
+--bar:0px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:16px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;overflow-wrap:anywhere}
+a{color:var(--cobalt)}
+button{font:inherit;color:inherit}
+.band{padding-left:max(4vw,18px);padding-right:max(4vw,18px)}
+.wrap{max-width:1240px;margin:0 auto}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+
+/* header (same wordmark as the other studio pages) */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;padding-top:18px}
+.mark{display:block;width:150px;height:48px;margin-left:-10px;background:var(--cobalt);-webkit-mask:url(../../assets/wordmark-mask.png) left center/contain no-repeat;mask:url(../../assets/wordmark-mask.png) left center/contain no-repeat;text-indent:-999px;overflow:hidden}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:500 15px var(--sans);color:var(--cobalt);text-decoration:none}
+.back:hover{text-decoration:underline;text-underline-offset:3px}
+.draft{display:inline-block;font:500 12px/1.3 var(--sans);letter-spacing:.04em;color:#6B4A0E;background:#FBE7A6;border-radius:999px;padding:5px 12px}
+
+/* buttons */
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--cobalt);color:#fff;font:500 16px var(--sans);cursor:pointer;text-decoration:none}
+.go:hover{background:#12307f}
+.go[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px var(--sans);cursor:pointer;text-decoration:none}
+.ghost:hover{border-color:var(--cobalt)}
+.link{background:none;border:0;padding:10px 4px;min-height:44px;color:var(--cobalt);font:500 15px var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* views */
+.view{display:none}
+.view.on{display:block}
+.loading,.oops{padding:80px 0;text-align:center;color:var(--soft)}
+
+/* ---------- class detail ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(18px,4vw,48px) 0 clamp(28px,5vw,56px)}
+.kicker{font:500 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:0}
+.hero h1{font:400 clamp(42px,6vw,76px)/1 var(--title);margin:14px 0 10px;letter-spacing:-.01em}
+.promise{font:italic 500 clamp(22px,2.4vw,28px)/1.25 var(--display);margin:0 0 16px}
+.lede{max-width:46ch;margin:0 0 22px;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 26px;padding:0;list-style:none;font-size:15px;color:var(--soft)}
+.meta li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--coral);margin-right:8px;vertical-align:2px}
+.meta li:nth-child(2)::before{background:var(--butter)}.meta li:nth-child(3)::before{background:var(--olive)}
+.acts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.resume{font-size:14px;color:var(--soft);margin:12px 0 0}
+.plate{position:relative;background:var(--table);border-radius:28px;padding:clamp(20px,4vw,44px) clamp(14px,3vw,36px) 18px;overflow:hidden}
+.plate::before{content:"";position:absolute;left:-12%;right:-12%;bottom:-40%;height:70%;background:radial-gradient(closest-side,rgba(255,255,255,.55),transparent);pointer-events:none}
+.plate svg{display:block;width:100%;height:auto;position:relative}
+.cap{position:relative;margin:10px 0 0;font-size:13px;color:var(--soft);text-align:center}
+.section{padding:clamp(28px,5vw,60px) 0;border-top:1px solid var(--line)}
+.section h2{font:400 clamp(28px,3vw,38px)/1.1 var(--title);margin:0 0 6px}
+.section .sub{color:var(--soft);margin:0 0 24px;max-width:60ch}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 36px;margin:0;padding:0;list-style:none}
+.mats li{padding:14px 0;border-bottom:1px solid var(--line)}
+.mats b{display:block;font:500 20px/1.2 var(--title);margin-bottom:2px}
+.mats span{font-size:15px;color:var(--soft)}
+.steps-list{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 36px}
+.steps-list li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.steps-list li::before{content:counter(s);font:italic 500 30px/1 var(--display);color:var(--coral)}
+.steps-list b{display:block;font:500 20px/1.2 var(--title);margin-bottom:4px}
+.steps-list p{margin:0;font-size:15px;color:var(--soft)}
+.steps-list .tip{margin-top:6px;font-style:italic}
+details.read{margin-top:22px}
+details.read summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font:500 15px var(--sans);color:var(--cobalt)}
+.film-note{font-size:14px;color:var(--soft);margin:18px 0 0}
+
+/* ---------- lesson ---------- */
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(22px,5vw,64px);align-items:start;padding:clamp(14px,3vw,36px) 0 40px}
+.count{display:flex;align-items:center;gap:14px;font:500 14px var(--sans);color:var(--soft);margin:0 0 14px}
+.bar{flex:1;max-width:220px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cobalt);transition:width .3s}
+.lesson h1{font:400 clamp(34px,4.4vw,54px)/1.05 var(--title);margin:0 0 14px;outline:none}
+.do{font-size:18px;line-height:1.55;margin:0 0 14px;max-width:44ch}
+.tipbox{border-left:3px solid var(--butter);padding:4px 0 4px 14px;font:italic 400 18px/1.45 var(--title);margin:0 0 18px;max-width:46ch}
+.uses{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.uses li{font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:16px;padding:14px 16px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;cursor:pointer;max-width:44ch}
+.check input{width:24px;height:24px;margin:0;accent-color:var(--cobalt);flex:none}
+.nav{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.proof{background:var(--table);border-radius:26px;padding:clamp(16px,3vw,32px);position:sticky;top:14px}
+.proof svg{display:block;width:100%;height:auto;max-height:66vh}
+.proof .cap{margin-top:8px}
+
+/* ---------- make ---------- */
+.make-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:clamp(10px,2vw,24px) 0 14px}
+.make-head h1{font:400 clamp(32px,4vw,48px)/1.05 var(--title);margin:4px 0 0;outline:none}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:start;padding-bottom:40px}
+.stage{background:var(--table);border-radius:26px;padding:clamp(14px,2.4vw,28px);position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;gap:4px;background:var(--panel);border-radius:999px;padding:4px;align-self:center;flex-wrap:wrap;justify-content:center}
+.seg button{min-height:40px;min-width:64px;padding:6px 14px;border:0;border-radius:999px;background:none;cursor:pointer;font:500 15px var(--sans);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+.viewer{display:flex;justify-content:center;align-items:center;min-height:240px}
+.viewer svg{display:block;width:100%;height:auto;max-height:62vh}
+.stage-foot{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--cobalt)}
+.panel{display:flex;flex-direction:column;gap:22px}
+fieldset{border:0;margin:0;padding:0}
+legend,.lbl{font:400 22px/1.2 var(--title);padding:0;margin:0 0 10px;display:block}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+input[type=text],input[type=number]{width:100%;font:16px/1.4 var(--sans);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+input:focus{outline:3px solid var(--cobalt);outline-offset:1px}
+.dishes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.dish{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 12px}
+.dish.sel{border-color:var(--cobalt);box-shadow:0 0 0 1.5px var(--cobalt) inset}
+.dish .pic{grid-row:span 2;width:52px;height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:4px;cursor:pointer}
+.dish .pic img{width:100%;height:100%;object-fit:contain;display:block}
+.dish .pic .none{font-size:11px;color:var(--soft);line-height:1.1}
+.dish .name{font:italic 600 20px/1.2 var(--display)}
+.dish .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;grid-column:1/-1}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.qty button{width:40px;height:40px;border:0;background:none;font-size:20px;cursor:pointer;border-radius:50%}
+.qty input{width:48px;border:0;text-align:center;padding:6px 0;background:none;-moz-appearance:textfield}
+.qty input::-webkit-inner-spin-button{-webkit-appearance:none}
+.tools{display:flex;gap:2px;margin-left:auto}
+.tools button{min-width:40px;height:40px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--soft);font-size:14px;padding:0 8px}
+.tools button:hover{background:#fff;color:var(--ink)}
+.tools button:disabled{opacity:.35;cursor:default}
+.dish .mini{display:none}
+@media(max-width:900px){.dish.sel .mini{display:block;grid-column:1/-1;max-width:240px;width:100%;margin:2px auto 0}.dish .mini svg{display:block;width:100%;height:auto}}
+.err{grid-column:1/-1;color:var(--warn);font-size:14px;margin:0;display:flex;gap:6px}
+.err::before{content:"!";flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--warn);color:#fff;font:600 12px var(--sans);margin-top:1px}
+.err[hidden]{display:none}
+.adds{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.add{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px dashed var(--cobalt);background:none;color:var(--cobalt);font:500 15px var(--sans);cursor:pointer}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{min-height:44px;padding:6px 16px;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font:16px var(--sans)}
+.pills button[aria-pressed=true]{border-color:var(--cobalt);box-shadow:0 0 0 2px var(--cobalt) inset;font-weight:500}
+.pills .f-italic{font:italic 600 21px/1 var(--display)}.pills .f-serif{font:400 19px/1 "EB Garamond",serif}.pills .f-script{font:24px/1 "Pinyon Script",cursive}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.sets{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.sets li{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:15px;border-bottom:1px solid var(--line);padding:4px 0}
+.sets li b{font-weight:500}
+.summary{font-size:15px;color:var(--soft);margin:0}
+.dockgo{display:flex;flex-direction:column;gap:6px}
+
+/* motif picker + print sheet */
+dialog{border:0;border-radius:24px;padding:0;max-width:min(560px,calc(100% - 24px));width:100%;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px rgba(20,26,51,.3)}
+dialog::backdrop{background:rgba(20,26,51,.42)}
+.dlg{padding:22px 22px 24px;position:relative}
+.dlg h2{font:400 28px/1.1 var(--title);margin:0 40px 6px 0}
+.dlg .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(24,61,164,.08);font-size:24px;cursor:pointer;color:var(--cobalt)}
+.motifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:14px}
+.motifs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:#fff;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;font-size:13px;min-height:44px}
+.motifs img{width:64px;height:64px;object-fit:contain}
+.motifs .blank{width:64px;height:64px;display:grid;place-items:center;color:var(--soft);font-size:12px}
+.motifs button[aria-pressed=true]{border-color:var(--cobalt);box-shadow:0 0 0 2px var(--cobalt) inset}
+.motif-note{font-size:13px;color:var(--soft);margin:12px 0 0}
+.formats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.formats button{padding:14px 12px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;text-align:left;min-height:44px}
+.formats button b{display:block;font:500 20px var(--title)}
+.formats button span{font-size:13px;color:var(--soft)}
+.formats button[aria-pressed=true]{border-color:var(--cobalt);box-shadow:0 0 0 2px var(--cobalt) inset}
+.howto{margin:0 0 16px;padding-left:20px;font-size:15px}
+.howto li{margin:4px 0}
+.blocked{background:#FBE9E4;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;color:var(--warn)}
+.blocked ul{margin:6px 0 0;padding-left:18px}
+.blocked button{color:var(--warn)}
+.status{min-height:1.4em;font-size:14px;color:var(--soft);margin:10px 0 0}
+
+/* ---------- done ---------- */
+.done{max-width:640px;margin:0 auto;text-align:center;padding:clamp(30px,7vw,80px) 0}
+.done h1{font:400 clamp(38px,5.4vw,62px)/1.05 var(--title);margin:12px 0 14px;outline:none}
+.done p{color:var(--soft);font-size:17px;margin:0 0 24px}
+.done svg{width:min(100%,420px);height:auto;margin:0 auto 10px;display:block}
+.done .acts{justify-content:center}
+
+footer{border-top:1px solid var(--line);margin-top:20px;padding:18px 0 calc(28px + var(--bar));font-size:14px;color:var(--soft)}
+
+/* sticky action bar on phones: one primary action, never over the words or the preview */
+.dock{display:none}
+@media(max-width:900px){
+  .hero,.lesson,.work{grid-template-columns:minmax(0,1fr)}
+  .hero .plate{order:-1}
+  .proof,.stage{position:static}
+  .lesson .proof{order:-1}
+  .lesson .nav{display:none}
+  .detail-acts .go,.make-go{display:none}
+  body{--bar:86px}
+  .dock{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom,0px));background:rgba(251,244,232,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .dock .go{flex:1}
+  .dock .ghost{flex:0 0 auto}
+  .dock[hidden]{display:none}
+}
+@media(max-width:420px){.hero h1{font-size:44px}.formats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap top">
+  <a class="mark" href="../../" aria-label="Letterstage studio">Letterstage</a>
+  <span class="draft" title="This class is a draft. It is not linked from the studio yet.">Draft class · not public yet</span>
+</div></div>
+
+<main class="band" id="main"><div class="wrap">
+  <div class="view on loading" id="v-loading" aria-live="polite">Setting out the paper…</div>
+  <div class="view oops" id="v-oops" role="alert"><p>The class didn't load. Check your connection and try again.</p><button class="go" type="button" id="retry">Try again</button></div>
+  <section class="view" id="v-detail" aria-labelledby="d-title"></section>
+  <section class="view" id="v-step" aria-live="polite"></section>
+  <section class="view" id="v-make" aria-labelledby="m-title"></section>
+  <section class="view" id="v-done" aria-labelledby="done-title"></section>
+</div></main>
+
+<div class="band"><footer class="wrap">A Letterstage hosting class. Labels name the dishes; they don't replace ingredient information. <a href="../../">Back to the studio</a></footer></div>
+
+<div class="dock" id="dock" hidden></div>
+
+<dialog id="dlg-motif" aria-labelledby="mo-title"><div class="dlg">
+  <h2 id="mo-title">Painting for this sign</h2>
+  <p class="hint">Paintings from the studio's own collection. Pick one or none.</p>
+  <div class="motifs" id="motifs"></div>
+  <p class="motif-note">Draft: these are existing studio paintings, not yet approved artwork for this class.</p>
+  <button class="x" type="button" data-close aria-label="Close">×</button>
+</div></dialog>
+
+<dialog id="dlg-print" aria-labelledby="pr-title"><div class="dlg">
+  <h2 id="pr-title">Print-ready PDF</h2>
+  <div id="pr-blocked"></div>
+  <p class="summary" id="pr-summary"></p>
+  <div class="formats" role="group" aria-label="Paper size">
+    <button type="button" data-fmt="A4" aria-pressed="false"><b>A4</b><span>210 × 297 mm</span></button>
+    <button type="button" data-fmt="US_Letter" aria-pressed="false"><b>US Letter</b><span>8.5 × 11 in</span></button>
+  </div>
+  <ol class="howto">
+    <li>Print at <b>100% / Actual size</b>, single-sided, on 250–300 gsm card. Turn off "fit to page".</li>
+    <li>Measure the 50 mm line on the first page before you cut.</li>
+    <li>One sign on each page: cut the solid outline, score the dashed lines.</li>
+  </ol>
+  <div class="acts">
+    <button class="go" type="button" id="pr-go">Download PDF</button>
+    <button class="link" type="button" id="pr-blank">Download blank template</button>
+  </div>
+  <p class="status" id="pr-status" role="status"></p>
+  <button class="x" type="button" data-close aria-label="Close">×</button>
+</div></dialog>
+
+<script>/* jsPDF loads only when a PDF is made */
+window.loadJsPDF = () => window.jspdf ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });</script>
+<script src="sign.js"></script>
+<script src="class.js"></script>
+</body>
+</html>

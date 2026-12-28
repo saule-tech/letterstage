@@ -1,0 +1,214 @@
+{
+  "schemaVersion": "1.0",
+  "id": "hosting-help-yourself-table",
+  "slug": "the-help-yourself-table",
+  "category": "Hosting",
+  "series": "Hands-on learning",
+  "status": "draft",
+  "episodeNumber": null,
+  "title": "The Help-Yourself Table",
+  "subtitle": "Make a little sign for every dish.",
+  "description": "Turn a flat piece of card into a freestanding, double-sided food sign, so guests can find their favourites and you can enjoy the gathering too.",
+  "learningOutcome": "Measure, score, letter and assemble a sturdy triangular paper food sign with both faces readable.",
+  "estimatedMinutesPerSign": 5,
+  "format": "self-paced",
+  "templateId": "buffet-sign-triangle-100-210-v1",
+  "materials": [
+    {
+      "name": "Ivory cardstock",
+      "detail": "One 100 × 210 mm strip per sign, 250–300 gsm; grain parallel to score lines when possible."
+    },
+    {
+      "name": "Ruler and pencil",
+      "detail": "To mark all folds from the same end."
+    },
+    {
+      "name": "Scoring tool or bone folder",
+      "detail": "To make neat, deliberate folds."
+    },
+    {
+      "name": "Scissors or paper trimmer",
+      "detail": "To cut the outer rectangle."
+    },
+    {
+      "name": "Double-sided paper tape",
+      "detail": "15–18 mm wide, for the 20 mm flap."
+    },
+    {
+      "name": "Pen or approved printed illustration",
+      "detail": "Write clearly; allow painted motifs to dry before folding."
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare",
+      "title": "Prepare your paper",
+      "instruction": "Cut a 100 × 210 mm strip of sturdy card. Lay it lengthwise with the artwork side up.",
+      "tip": "Print at 100% actual size if using the template. Measure the calibration line first.",
+      "previewState": "flat-blank",
+      "check": "My strip is 100 × 210 mm."
+    },
+    {
+      "id": "score",
+      "title": "Score three folds",
+      "instruction": "From the same short end, mark 75, 150 and 190 mm. Score each line across the entire 100 mm width.",
+      "tip": "Use a ruler and a scoring tool, not a cutting blade.",
+      "previewState": "flat-guides",
+      "check": "I have three score lines."
+    },
+    {
+      "id": "front",
+      "title": "Letter the first face",
+      "instruction": "Write the dish name on the first 75 mm panel. Point the top of the lettering towards the shared ridge at 75 mm.",
+      "tip": "Leave 8 mm around edges and folds, with space for a tiny serving note.",
+      "previewState": "flat-front-lettered",
+      "check": "The top of the name points toward the ridge."
+    },
+    {
+      "id": "reverse",
+      "title": "Letter the other face",
+      "instruction": "Rotate the strip 180 degrees. Write the same dish name on the second 75 mm panel, with the top of the name pointing towards the same ridge.",
+      "tip": "The two names face opposite directions while flat. Both will be upright when folded.",
+      "previewState": "flat-both-lettered",
+      "check": "Both names point towards the ridge."
+    },
+    {
+      "id": "fold",
+      "title": "Fold and secure",
+      "instruction": "Crease the three scores to form a triangular prism, with lettering outside. Apply tape to the outer face of the narrow flap and press it to the inside of the first panel, near its bottom edge.",
+      "tip": "Keep the 40 mm base flat and the 20 mm flap hidden inside.",
+      "previewState": "folded",
+      "check": "My sign stands and reads upright on both sides."
+    },
+    {
+      "id": "serve",
+      "title": "Set the table",
+      "instruction": "Repeat for each dish. Place signs on stable, dry surfaces near the meals. Add an accurate serving note when helpful.",
+      "tip": "Labels identify dishes; they do not replace ingredient information. Make no unverified dietary claims.",
+      "previewState": "finished-use",
+      "check": "Each dish has a readable sign."
+    }
+  ],
+  "demoMenu": [
+    {
+      "id": "demo-1",
+      "name": "Lemon potatoes",
+      "note": "Serve with lemon",
+      "quantity": 1,
+      "motifRequest": "approved lemon artwork, if available"
+    },
+    {
+      "id": "demo-2",
+      "name": "Herbed roast chicken",
+      "note": "",
+      "quantity": 1,
+      "motifRequest": "approved olive or herb artwork, if available"
+    },
+    {
+      "id": "demo-3",
+      "name": "Citrus cake",
+      "note": "",
+      "quantity": 1,
+      "motifRequest": "approved citrus artwork, if available"
+    }
+  ],
+  "actions": {
+    "start": "Start making",
+    "create": "Make my signs",
+    "print": "Download print-ready PDF",
+    "blank": "Download blank template",
+    "complete": "Your table, made a little easier."
+  },
+  "media": {
+    "video": null,
+    "poster": null,
+    "captionFile": null,
+    "status": "awaiting-approved-assets",
+    "aspectRatio": "9:16",
+    "widthPx": 1080,
+    "heightPx": 1920,
+    "fps": 24,
+    "plannedLessonSeconds": 58,
+    "plannedOutroSeconds": 4,
+    "plannedTotalSeconds": 62,
+    "outroAssetName": "Letterstage_Outro_Wildflower_Meadow.mp4",
+    "outroAssetVerified": false,
+    "voiceRequested": "Brianne",
+    "voicePresetVerified": false,
+    "voiceDirection": "Warm, natural, conversational, practical. Record first; align visuals to actual timing.",
+    "storyboard": [
+      {
+        "startSeconds": 0,
+        "endSeconds": 5,
+        "title": "The opening",
+        "framing": "45° medium close-up",
+        "action": "Hand slides blank strip beside lemon potato dish; no full-suite reveal. Cut on movement.",
+        "voiceover": "Hosting a help-yourself supper? Give every dish its own little sign."
+      },
+      {
+        "startSeconds": 5,
+        "endSeconds": 12,
+        "title": "The materials",
+        "framing": "Locked overhead",
+        "action": "Lay down measured strip, ruler, pen, scoring tool; all edges visible.",
+        "voiceover": "Start with a strip of sturdy card, ten by twenty-one centimetres."
+      },
+      {
+        "startSeconds": 12,
+        "endSeconds": 20,
+        "title": "The mechanics",
+        "framing": "Overhead macro",
+        "action": "Measure all three score lines from end A, then score. Show real contact.",
+        "voiceover": "Score three folds, at seven and a half, fifteen and nineteen centimetres."
+      },
+      {
+        "startSeconds": 20,
+        "endSeconds": 27,
+        "title": "The artwork",
+        "framing": "Tight top-down",
+        "action": "Letter first face, top toward ridge; add approved painted lemon cue beside text.",
+        "voiceover": "Write the dish name on one large panel, with room for a little detail."
+      },
+      {
+        "startSeconds": 27,
+        "endSeconds": 33,
+        "title": "The second side",
+        "framing": "Overhead",
+        "action": "Physically rotate strip 180 degrees; letter second face toward same ridge.",
+        "voiceover": "Turn the card around and write the name on the other side."
+      },
+      {
+        "startSeconds": 33,
+        "endSeconds": 42,
+        "title": "The transformation",
+        "framing": "45° macro then low side",
+        "action": "Peel tape; crease all lines; bring base around and press flap to inside first face. Show triangular end and stand upright.",
+        "voiceover": "Fold it into a little triangle. Tape the narrow flap inside the first panel."
+      },
+      {
+        "startSeconds": 42,
+        "endSeconds": 49,
+        "title": "The collection",
+        "framing": "Medium overhead",
+        "action": "Introduce two additional signs; add an accurate serving note on one name.",
+        "voiceover": "Make one for each dish, adding a helpful serving note if you like."
+      },
+      {
+        "startSeconds": 49,
+        "endSeconds": 58,
+        "title": "The payoff",
+        "framing": "Low table-height close-up, gentle reveal",
+        "action": "Place three signs by serving dishes; hands use spoons; show reverse legibility. Full set only now.",
+        "voiceover": "Now guests can find their favourites with one glance, and you can enjoy the evening, too."
+      },
+      {
+        "startSeconds": 58,
+        "endSeconds": 62,
+        "title": "Letterstage signature",
+        "framing": "Approved existing master",
+        "action": "Hard cut to exact four-second Wildflower Meadow outro; no altered composition.",
+        "voiceover": null
+      }
+    ]
+  }
+}
