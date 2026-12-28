@@ -1806,7 +1806,8 @@
     .bottom-nav [data-tab="new"] .bn-disc path { stroke-width: 2.2; }
   }
   /* Jana's component library (Dec 28): buttons, focus, disabled, icons. The written spec wins on sizes and radii. */
-  .btn { border-radius: var(--radius); min-height: var(--tap); padding-inline: var(--s5); }
+  .btn { border-radius: var(--radius); }
+  #view-home .btn:not(.sm), .mc-acts .btn { min-height: var(--tap); padding-inline: var(--s5); }
   .btn.ghost { background: #fff; color: var(--cobalt); border-color: var(--cobalt); }
   .btn:disabled, .btn[aria-disabled="true"] { background: var(--line) !important; border-color: var(--line) !important; color: var(--muted) !important; cursor: default; transform: none; }
   :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; box-shadow: 0 0 0 5px var(--sky); }
