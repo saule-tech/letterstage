@@ -41,7 +41,9 @@ const note = t => { $('#note').textContent = t; };
 /* ---------- controls ---------- */
 function renderThemes() {
   const box = $('#themes'); box.innerHTML = '';
-  for (const t of HOBBY_THEMES) box.append(h('button', { type: 'button', class: 'theme' + (t.id === S.theme ? ' on' : ''), 'aria-pressed': String(t.id === S.theme), onclick: () => {
+  // the Christmas craft night rests from Boxing Day to Halloween (back on 1 November); a night already picked stays listed
+  const d = new Date(), xmas = new URLSearchParams(location.search).has('christmas') || d.getMonth() === 10 || (d.getMonth() === 11 && d.getDate() <= 25);
+  for (const t of HOBBY_THEMES.filter(t => xmas || t.id !== 'christmas' || t.id === S.theme)) box.append(h('button', { type: 'button', class: 'theme' + (t.id === S.theme ? ' on' : ''), 'aria-pressed': String(t.id === S.theme), onclick: () => {
     S.theme = t.id; if (opt('colour').pics) S.opt.colour.pics = null; if (opt('cbn').pics) S.opt.cbn.pics = null;
     renderThemes(); renderActs(); $('#night').placeholder = t.name; changed();
   } }, [h('span', { class: 'art', style: `background:${t.tint}` }, h('img', { src: paintSrc(t.art[0]), alt: '', loading: 'lazy' })), h('b', { text: t.name }), h('small', { text: t.blurb })]));

@@ -104,6 +104,8 @@ const lmWords = s => String(s || '').toLowerCase().replace(/[’']/g, '').replac
 const lmSingular = w => w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 3 && w.endsWith('es') && /(ch|sh|x|ss|o)es$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
 
 // Read the words: colours (with their modifiers), moods, and anything asked for by name.
+// out of season, Christmas words don't pull a Christmas look (js/formats.js)
+if (!XMAS.on()) { const i = LM_MOODS.findIndex(m => m.id === 'festive'); if (i >= 0) LM_MOODS.splice(i, 1); }
 function lmReadWords(text) {
   const raw = lmWords(text), joined = raw.join(' '), out = { colours: [], moods: {}, pattern: null, edge: null, type: null, texture: null, subjects: [], things: {}, dark: false, light: false, words: raw };
   for (let i = 0; i < raw.length; i++) {
@@ -184,7 +186,7 @@ function lmArtIndex() {
   const rows = [];
   const painted = new Map((typeof PAINTED !== 'undefined' ? PAINTED : []).map(p => [p.key, p]));
   for (const [key, a] of Object.entries(ART)) {
-    if (!a || a.upload || RETIRED_ART[key] || ART_ALIAS[key]) continue;
+    if (!a || a.upload || RETIRED_ART[key] || ART_ALIAS[key] || xmasAway('art', key)) continue;
     const p = painted.get(key);
     if (p && p.kind && p.kind !== 'motif') continue; // frames, papers and stamps don't sit well as a look's main art
     let palette = p?.palette || null;

@@ -214,7 +214,13 @@ const COLS = {
   cobalt:{name:"Cobalt", fill:"#2547a8", ink:"#fbf6ec", acc:"#f2a89b"}
 };
 
-let state = {names:SAMPLE, kind:"stand", back:"name", stand:"s-bear", style:"holly", col:"pine", greet:"Merry & bright", font:"script", paper:"letter", fill:true, greetEdited:false};
+/* Christmas cards rest from Boxing Day to Halloween and come back on 1 November by themselves (Dec 2026).
+   A card someone already picked stays on their list. Add ?christmas to the address to see them out of season. */
+const XMAS_ON = (() => { const d = new Date(); return new URLSearchParams(location.search).has("christmas") || d.getMonth() === 10 || (d.getMonth() === 11 && d.getDate() <= 25); })();
+const XMAS_CARDS = new Set(["holly", "bauble", "s-bear"]);
+const listed = (s, cur) => XMAS_ON || !XMAS_CARDS.has(s.id) || s.id === cur;
+let state = XMAS_ON ? {names:SAMPLE, kind:"stand", back:"name", stand:"s-bear", style:"holly", col:"pine", greet:"Merry & bright", font:"script", paper:"letter", fill:true, greetEdited:false}
+  : {names:SAMPLE, kind:"stand", back:"name", stand:"s-leopard", style:"ticket", col:"rose", greet:"So glad you're here", font:"script", paper:"letter", fill:true, greetEdited:false};
 try { const s = JSON.parse(localStorage.getItem("ls-placecards") || "null"); if (s && typeof s === "object") state = Object.assign(state, s); } catch(e) {}
 const track = (n, d) => { try { window.umami?.track(n, d); } catch(e) {} };
 const save = () => { try { localStorage.setItem("ls-placecards", JSON.stringify(state)); } catch(e) {} };
@@ -461,11 +467,11 @@ function nextYear(){ const d = new Date(); return String(d.getMonth() >= 9 ? d.g
 function renderStyles(){
   const box = $("styles");
   if (standing()) {
-    box.innerHTML = STAND.map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id===state.stand}"><canvas width="160" height="80" style="height:40px" aria-hidden="true"></canvas>${s.name}</button>`).join("");
+    box.innerHTML = STAND.filter(s => listed(s, state.stand)).map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id===state.stand}"><canvas width="160" height="80" style="height:40px" aria-hidden="true"></canvas>${s.name}</button>`).join("");
     box.querySelectorAll("button").forEach(b => { const ctx = b.querySelector("canvas").getContext("2d"), s = STAND.find(x => x.id === b.dataset.s); ctx.scale(160/W, 160/W); drawHalf(ctx, "Aa", {stand:s.id, col:s.col, greet:"", font:state.font}, "front"); });
     return;
   }
-  box.innerHTML = STYLES.map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id===state.style}"><canvas width="160" height="106" aria-hidden="true"></canvas>${s.name}</button>`).join("");
+  box.innerHTML = STYLES.filter(s => listed(s, state.style)).map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id===state.style}"><canvas width="160" height="106" aria-hidden="true"></canvas>${s.name}</button>`).join("");
   box.querySelectorAll("button").forEach(b => {
     const cv = b.querySelector("canvas"), ctx = cv.getContext("2d"), s = STYLES.find(x => x.id === b.dataset.s);
     ctx.translate(2, 2);

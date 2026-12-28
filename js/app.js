@@ -382,7 +382,7 @@ function searchMatches(q) {
   const words = q.split(/\s+/).filter(w => w.length > 1), hit = hay => words.length && words.every(w => hay.includes(w) || (w.length > 3 && w.endsWith('s') && hay.includes(w.slice(0, -1))));
   if (q.length < 3) return { themes: [], sets: [] };
   const themes = [...WORLD_ORDER, ...EARLIER_THEMES].filter(k => STYLES[k] && hit(searchHay(STYLES[k].name, STYLES[k].words))).slice(0, 4);
-  const sets = COLLECTIONS.filter(c => hit(searchHay(c.name, c.blurb, c.words))).slice(0, 3);
+  const sets = shownSets().filter(c => hit(searchHay(c.name, c.blurb, c.words))).slice(0, 3);
   return { themes, sets };
 }
 function startThemed(key, set) {
@@ -527,7 +527,7 @@ function renderNew() {
     isPhone() && NP.cat !== 'popular' ? el('div', { class: 'cat-page' }, [el('button', { type: 'button', class: 'link back', onclick: () => { NP.cat = 'popular'; renderNew(); }, text: '← All formats' }), el('h2', { class: 'new-h2', text: CATEGORIES.find(c => c.id === NP.cat)?.name }), el('p', { class: 'new-sub cat-blurb', text: CATEGORIES.find(c => c.id === NP.cat)?.blurb + '.' })]) : null,
     el('div', { class: 'cat-chips' }, [['popular', 'Popular'], ...CATEGORIES.map(c => [c.id, c.name])].map(([k, l]) => el('button', { type: 'button', class: 'chip' + (NP.cat === k ? ' on' : ''), onclick: () => { NP.cat = k; renderNew(); }, text: l }))),
     NP.cat === 'gifting' ? foodFilters() : null,
-    NP.cat === 'gifting' && NP.group === 'sets' ? el('div', { class: 'coll-grid food-sets' }, COLLECTIONS.filter(c => c.food).map(setTile))
+    NP.cat === 'gifting' && NP.group === 'sets' ? el('div', { class: 'coll-grid food-sets' }, shownSets().filter(c => c.food).map(setTile))
       : el('div', { class: 'pick-grid' }, (NP.cat === 'popular' ? POPULAR.map(id => FORMAT[id]) : NP.cat === 'gifting' ? foodFormats().filter(f => !NP.group || NP.group === 'all' || f.group === NP.group) : FORMATS.filter(f => !f.hidden && (f.cat === NP.cat || f.also?.includes(NP.cat)))).map(fmtTile)),
     el('section', { class: 'complete-gift', id: 'np-complete', hidden: true }),
     el('section', { class: 'new-sec', id: 'np-looks' }));
@@ -535,7 +535,7 @@ function renderNew() {
   if (!add) body.append(el('section', { class: 'new-sec' }, [
     el('h2', { class: 'new-h2 sm', text: 'Or start from a ready-made set' }),
     el('p', { class: 'new-sub', text: 'Every piece an occasion needs, picked for you.' }),
-    el('div', { class: 'coll-grid' }, COLLECTIONS.map(setTile)),
+    el('div', { class: 'coll-grid' }, shownSets().map(setTile)),
   ]));
   syncNewFoot();
 }
@@ -1345,10 +1345,10 @@ const searchBox = (value, ph, onInput) => el('label', { class: 'search' }, [svgI
 
 // Graphics: the vector library (sharp at any size), then shapes and postal marks.
 function artLibrary() {
-  const order = ['Painted florals', 'Watercolour florals', 'Flowers in vases', 'Folk birds & hands', 'Painted fruit', 'Butterflies & bows', 'Folk frames', 'Line frames', 'Painted frames & papers', 'Painted holiday', 'Vintage stamps'];
+  const order = ['Painted florals', 'Watercolour florals', 'Flowers in vases', 'Folk birds & hands', 'Painted fruit', 'Butterflies & bows', 'Folk frames', 'Line frames', 'Painted frames & papers', 'Painted holiday', 'Painted ornaments', 'Vintage stamps'];
   const rank = g => { const i = order.indexOf(g); return i < 0 ? order.length : i; };
-  const painted = PAINTED.filter(a => ART[a.key]).sort((a, b) => rank(a.group) - rank(b.group));
-  if (typeof VECTOR_ART !== 'undefined') { const v = Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group, words: v.words ? `${v.label} ${v.group} ${v.words}`.toLowerCase() : undefined })), ours = a => a.key.startsWith('q-'); return [...v.filter(ours), ...painted, ...v.filter(a => !ours(a))]; } // our own drawings first
+  const painted = PAINTED.filter(a => ART[a.key] && !xmasAway('art', a.key)).map(a => a.group === 'Painted holiday' && !XMAS.on() ? { ...a, group: 'Painted ornaments' } : a).sort((a, b) => rank(a.group) - rank(b.group));
+  if (typeof VECTOR_ART !== 'undefined') { const v = Object.entries(VECTOR_ART).filter(([k]) => ART[k] && !xmasAway('art', k)).map(([k, v]) => ({ key: k, label: v.label, group: v.group, words: v.words ? `${v.label} ${v.group} ${v.words}`.toLowerCase() : undefined })), ours = a => a.key.startsWith('q-'); return [...v.filter(ours), ...painted, ...v.filter(a => !ours(a))]; } // our own drawings first
   if (typeof VECTOR_ART !== 'undefined') return Object.entries(VECTOR_ART).filter(([k]) => ART[k]).map(([k, v]) => ({ key: k, label: v.label, group: v.group }));
   return Object.entries(ASSET_DEFS).filter(([k]) => ART[k]).map(([k, d]) => ({ key: k, label: d.label, group: d.group }));
 }
@@ -1802,7 +1802,7 @@ function buildInspector() {
     sec('size', 'Size', kids);
     sec('finish', 'Finish', [finishPicker(it), el('p', { class: 'field-note', text: 'Foil turns the graphic into metallic foil. Letterpress and emboss press it into the paper.' })]);
   } else if (it.type === 'stamp') {
-    const keys = ['cherries', 'lemon', 'bloom', 'blossom', 'bellflower', 'laurel', 'bow', 'butterfly', 'fig', 'poppy-peach-head', 'dopamine-red-tulips', 'folk-pink-tulip-sprig', 'bluebell-blue-stem', 'dopamine-lemon-branch', 'butterfly-yellow-watercolour', 'star', 'holly', 'gift', ...(App.project.uploads || []).map(u => 'up-' + u.id)].filter(k => ART[k]);
+    const keys = ['cherries', 'lemon', 'bloom', 'blossom', 'bellflower', 'laurel', 'bow', 'butterfly', 'fig', 'poppy-peach-head', 'dopamine-red-tulips', 'folk-pink-tulip-sprig', 'bluebell-blue-stem', 'dopamine-lemon-branch', 'butterfly-yellow-watercolour', 'star', 'holly', 'gift', ...(App.project.uploads || []).map(u => 'up-' + u.id)].filter(k => ART[k] && (k === it.art || !xmasAway('art', k)));
     sec('picture', 'Picture', [el('div', { class: 'stamp-arts' }, keys.map(k => el('button', { type: 'button', class: 'stamp-art' + (it.art === k ? ' on' : ''), title: VECTOR_ART_LABEL(k), onclick: () => { it.art = k; commit(); changed(true); } }, artThumb(k))))]);
     sec('words', 'Words', [field('Value', el('input', { type: 'text', value: it.value || '', 'aria-label': 'Stamp value', oninput: e => set('value', e.target.value) })),
       field('Caption', el('input', { type: 'text', value: it.caption || '', placeholder: 'e.g. Garden post', 'aria-label': 'Stamp caption', oninput: e => set('caption', e.target.value) }))]);

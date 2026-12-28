@@ -401,7 +401,7 @@ const GIFT_COPY = {
   matchtray: { front: [['small', 0.5, 0.5, { h: 0.4 }]] },
   bark: { front: [['art', 0.38, 0.46, { h: 0.34 }], ['t', 'Chocolate bark', 0.62, 'title', 15], ['t', 'pistachio, rose & sour cherry', 0.72, 'hand', 11, { accent: true }]],
     flap: [['small', 0.5, 0.5, { h: 0.5 }]], back: [['t', 'CONTAINS NUTS AND MILK', 0.5, 'sans', 5, { ls: 0.22 }]] },
-  favour: { lid: [['small', 0.5, 0.5, { h: 0.6 }]], front: [['t', 'Merry\n& bright', 0.55, 'title', 11]], rear: [['t', 'with love', 0.5, 'hand', 11, { accent: true }]] },
+  favour: { lid: [['small', 0.5, 0.5, { h: 0.6 }]], front: [['t', XMAS.on() ? 'Merry\n& bright' : 'Something\nsweet', 0.55, 'title', 11]], rear: [['t', 'with love', 0.5, 'hand', 11, { accent: true }]] },
   familyrecipe: { front: [['art', 0.5, 0.3, { fx: 0.16, h: 0.62 }], ['t', 'Granny Rose’s scones', 0.16, 'title', 17, { fx: 0.6 }], ['t', 'from the kitchen of the Linden family', 0.27, 'hand', 11, { fx: 0.6, accent: true }],
     ['t', 'SERVES 8', 0.38, 'sans', 6, { ls: 0.28, fx: 0.6 }], ['lines', 0.66, 0.58, 0.4, 6, { fx: 0.6 }]],
     rear: [['t', 'Method', 0.12, 'title', 15], ['lines', 0.52, 0.82, 0.62, 8], ['t', 'passed down since 1962', 0.9, 'hand', 11, { accent: true }]] },

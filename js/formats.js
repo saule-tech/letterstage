@@ -4,6 +4,19 @@
    (what you see after turning the sheet over). Panel 0 is the one that stays put;
    every hinge folds a child panel onto its parent (valley-positive angles). */
 
+/* Christmas rests between seasons (Dec 2026): its themes, sets and pictures show from 1 November to Christmas Day,
+   then step aside until the next November, by themselves. Nothing is deleted: projects already made with them still
+   open, edit and print. Add ?christmas to the address to see them out of season. */
+const XMAS = {
+  themes: new Set(['w-merry', 'holiday', 'candy', 'bauble']),
+  sets: new Set(['merry-set', 'christmas-kitchen']),
+  art: new Set(['holly', 'wreath', 'bauble', 'bauble-pink', 'bauble-stripe', 'candy-cane', 'bauble-blue-vine', 'bauble-pink-dots', 'bauble-pink-rays', 'bauble-red-swirl',
+    'ornament-blue-daisy', 'ornament-red-ring', 'ornament-brown-wreath', 'ornament-gingerbread-house', 'ornament-green-tree', 'ornament-santa-beard', 'ornament-pink-gift']),
+  on(d = new Date()) { try { if (new URLSearchParams(location.search).has('christmas')) return true; } catch { } return d.getMonth() === 10 || (d.getMonth() === 11 && d.getDate() <= 25); },
+};
+const xmasAway = (kind, key) => !XMAS.on() && XMAS[kind].has(key);
+
+
 const BLEED = 3;   // artwork past the cut line
 const SAFE = 4;    // keep words this far inside cuts and folds
 const PT = 0.3528; // mm per point
@@ -259,6 +272,10 @@ const COLLECTIONS = [
   { id: 'easter', name: 'Easter egg hunt', blurb: 'Egg hunt invitation, Easter card, gift tag, treat bag topper and place card', formats: ['invite', 'bifold', 'tag', 'bagtopper', 'placecard'], style: 'w-easter', words: 'easter egg eggs hunt bunny bunnies rabbit rabbits chick spring daffodil basket april' },
   { id: 'year-planner', name: 'Year of planning', blurb: 'Monthly calendar, year at a glance, weekly planner and habit tracker', formats: ['cal-month', 'cal-year', 'planner-week', 'planner-habit'], style: 'garden' },
 ];
+// out of season the gift wrap set wears ribbons, not baubles
+if (!XMAS.on()) { const g = COLLECTIONS.find(c => c.id === 'gift-set'); if (g) g.style = 'w-ribbon'; }
+// the sets people can see today (Christmas ones rest out of season)
+const shownSets = () => COLLECTIONS.filter(c => !xmasAway('sets', c.id));
 
 /* ---------- shapes ---------- */
 

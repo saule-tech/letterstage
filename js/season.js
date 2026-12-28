@@ -37,7 +37,7 @@ const Season = (() => {
   const easterDay = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
   const nearEaster = (now = new Date()) => { const days = (easterDay(now.getFullYear()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5; return days >= 0 && days <= 35; };
   const monthList = m => m === new Date().getMonth() && nearEaster() ? [EASTER, ...MONTHS[m].slice(0, 2)] : MONTHS[m];
-  const editions = (m = new Date().getMonth()) => monthList(m).map(([title, story, style, formats, ground, greet]) => ({ title, story, style, formats: formats.filter(id => FORMAT[id]), ground, greet }));
+  const editions = (m = new Date().getMonth()) => monthList(m).filter(([, , style]) => !xmasAway('themes', style)).map(([title, story, style, formats, ground, greet]) => ({ title, story, style, formats: formats.filter(id => FORMAT[id]), ground, greet }));
   const thumbs = new Map();
   const designs = new Map(), designOf = (id, style, greet) => { const k = [id, style, greet].join(); if (!designs.has(k)) designs.set(k, buildDesign(FORMAT[id], style, greet ? { greet } : null)); return designs.get(k); };
   function piece(id, style, greet, px) {

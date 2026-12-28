@@ -228,4 +228,6 @@
   const old = STYLE_ORDER.filter(k => !WORLD_ORDER.includes(k) && k !== 'blank');
   STYLE_ORDER.splice(0, STYLE_ORDER.length, ...WORLD_ORDER, ...old, 'blank');
   window.EARLIER_THEMES = old;
+  // Christmas themes rest out of season (js/formats.js): off the theme lists, but saved projects still use them
+  for (const list of [WORLD_ORDER, STYLE_ORDER, old]) for (let i = list.length - 1; i >= 0; i--) if (xmasAway('themes', list[i])) list.splice(i, 1);
 })();
