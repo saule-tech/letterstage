@@ -3,6 +3,9 @@
    and the illustrated profile. The month's editions change by themselves; add or edit them in MONTHS. */
 const Season = (() => {
   // title, story, theme, pieces, colour of the card, words on the front of a card
+  // after Christmas: thank-you notes, and the party on the last night of the year
+  const THANKS = ['Thank-you notes', 'Sit down with the list your mother used to make you write. The children get a card of their own to fill in and draw on.', 'w-thanks', ['bifold', 'kidsthanks', 'thanksnote', 'tag'], '#F4A6A0', 'thank you'];
+  const NYE = ['New Year’s Eve at home', 'A countdown on the mantelpiece, a toast by the glasses, and everyone’s wish folded into a jar until next year.', 'w-nye', ['countdown', 'toastcard', 'wishslip', 'placecard'], '#2443A8', 'happy new year'];
   const MONTHS = [
     [['A letter for the dark evenings', 'The decorations are down and the house is quiet. A good month to write to someone you think of often.', 'w-fox', ['letter', 'envelope', 'postcard', 'stampsticker'], '#2C4636'],
       ['Soup on a Sunday', 'One pot, a short menu, and whoever can walk over.', 'w-sardine', ['invite', 'menu', 'placecard', 'coaster'], '#E2543A']],
@@ -27,7 +30,7 @@ const Season = (() => {
       ['The card list', 'Write them now, with the good pen, before December starts running.', 'w-merry', ['bifold', 'envelope', 'tag', 'sticker'], '#2C4636', 'merry & bright']],
     [['The merry menagerie', 'The box comes down from the loft. Someone untangles the lights, someone puts a jumper on the bear.', 'w-merry', ['bifold', 'envelope', 'tag', 'sticker', 'wrapping'], '#2C4636', 'merry & bright'],
       ['Biscuits for next door', 'Still warm, in a bag with a paper top, left on the step before anyone can say you shouldn’t have.', 'w-birthday', ['bagtopper', 'tag', 'recipe', 'jarlabel'], '#5C7A2E', 'for next door'],
-      ['Thank-you notes', 'Sit down on Boxing Day with the list your mother used to make you write.', 'w-snail', ['postcard', 'envelope', 'stampsticker', 'letter'], '#A9BCEB', 'thank you']],
+      THANKS],
   ];
   const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const artURL = k => 'data:image/svg+xml,' + encodeURIComponent(VECTOR_ART[k]?.svg || '');
@@ -36,7 +39,9 @@ const Season = (() => {
   const EASTER = ['The egg hunt edit', 'Clues under the flowerpots, and one egg nobody finds until June.', 'w-easter', ['invite', 'tag', 'bagtopper', 'placecard'], '#A9BCEB', 'happy easter'];
   const easterDay = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
   const nearEaster = (now = new Date()) => { const days = (easterDay(now.getFullYear()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5; return days >= 0 && days <= 35; };
-  const monthList = m => m === new Date().getMonth() && nearEaster() ? [EASTER, ...MONTHS[m].slice(0, 2)] : MONTHS[m];
+  // from Boxing Day to New Year's Eve the party and the thank-yous lead December
+  const afterChristmas = (d = new Date()) => d.getMonth() === 11 && d.getDate() >= 26;
+  const monthList = m => m === new Date().getMonth() && nearEaster() ? [EASTER, ...MONTHS[m].slice(0, 2)] : m === 11 && afterChristmas() ? [NYE, THANKS] : MONTHS[m];
   const editions = (m = new Date().getMonth()) => monthList(m).filter(([, , style]) => !xmasAway('themes', style)).map(([title, story, style, formats, ground, greet]) => ({ title, story, style, formats: formats.filter(id => FORMAT[id]), ground, greet }));
   const thumbs = new Map();
   const designs = new Map(), designOf = (id, style, greet) => { const k = [id, style, greet].join(); if (!designs.has(k)) designs.set(k, buildDesign(FORMAT[id], style, greet ? { greet } : null)); return designs.get(k); };

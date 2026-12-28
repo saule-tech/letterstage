@@ -41,6 +41,32 @@
         k.pic('q-daffodils', 0.18, 0.82, { w: 0.34 }); k.pic('q-chick', 0.88, 0.89, { w: 0.2 }); k.stand('q-bunny', 0.58, 0.95, 0.42);
         return { x: 0.1, y: 0.16, w: 0.8, h: 0.42, boost: 1.2 };
       } },
+    // Thank-you notes (Dec 2026): a bluebird brings the letter, the present it was for sits beside it
+    'w-thanks': { name: 'Thank you kindly', bg: K.mint, inBg: K.cream, inPattern: 'dots', ink: K.cobalt, inInk: K.cobalt, art: 'q-lovebird', small: 'q-giftbox', accent: K.coral, title: 'fraunces', hand: 'grapenuts', greet: 'thank you',
+      words: 'thank you thanks thank-you thankyou grateful gratitude gift gifts present presents note notes kind kindly appreciate appreciation boxing day kids children letter',
+      vary: { kidsthanks: { bg: K.cream }, thanksnote: { bg: K.cream } },
+      sample: [['For a wonderful evening,\nand the kind of company\nthat makes it special.', 'For the lovely present,\nand for thinking of me.\nIt made my whole week.'], ['Wish you\nwere here.\n\nThe lemons\nare ripe!', 'Thank you\nso much for\nthe lovely\npresent!'], ['WITH LOVE', 'THANK YOU']],
+      story: ['q-lovebird', 'q-giftbox', 'q-postbox', 'q-crayons'],
+      compose(k) {
+        if (k.wide) { k.pic('q-giftbox', 0.9, 0.2, { h: 0.28 }); k.pic('q-lovebird', 0.7, 0.64, { h: 0.6, mw: 0.48 }); return { x: 0.07, y: 0.14, w: 0.42, h: 0.68, align: 'left' }; }
+        if (k.dense) { k.pic('q-giftbox', 0.88, 0.1, { w: 0.16 }); k.pic('q-lovebird', 0.76, 0.88, { w: 0.42 }); return { x: 0.1, y: 0.07, w: 0.66, h: 0.72, align: 'left' }; }
+        k.box(0.5, 0.97, 1.1, 0.1, K.blush);
+        k.pic('q-giftbox', 0.2, 0.83, { w: 0.3, rot: -4 }); k.pic('q-lovebird', 0.66, 0.78, { w: 0.62 });
+        return { x: 0.1, y: 0.1, w: 0.8, h: 0.46, boost: 1.2 };
+      } },
+    // New Year's Eve (Dec 2026): butter and cobalt with a ticket edge, to sit beside the New Year's ticket place cards
+    'w-nye': { name: 'Midnight toast', bg: K.butter, inBg: K.cream, inPattern: 'confetti', ink: K.cobalt, inInk: K.cobalt, art: 'q-coupes', small: 'q-clock', accent: K.coral, title: 'fraunces', hand: 'grapenuts', greet: 'happy new year', edge: 'ticket', vary: { wishslip: { inPattern: 'none' } },
+      words: 'new year new years new year’s eve nye midnight countdown toast cheers champagne party hogmanay december resolutions wishes celebrate',
+      sample: [['in honour of June’s fortieth', 'to see in the new year'], ['You’re\ninvited', 'New Year’s\nEve'], ['SATURDAY 14 JUNE · 7 PM', '31 DECEMBER · 8 PM'], ['Kindly reply\nby 1 June', 'Kindly reply\nby 27 December'],
+        ['Rosemary focaccia', 'Midnight treats'], ['baked this morning', 'for the countdown'], ['Warm for 5 minutes at 180°C.', 'Save one for midnight.'], ['Best eaten today.', 'Happy New Year!']],
+      story: ['q-coupes', 'q-clock', 'q-confetti', 'q-moon'],
+      compose(k) {
+        if (k.wide) { k.pic('q-confetti', 0.86, 0.16, { h: 0.26, rot: 10 }); k.pic('q-coupes', 0.74, 0.64, { h: 0.62, mw: 0.4 }); return { x: 0.07, y: 0.14, w: 0.46, h: 0.7, align: 'left' }; }
+        if (k.dense) { k.pic('q-clock', 0.87, 0.1, { w: 0.16 }); k.pic('q-coupes', 0.78, 0.87, { w: 0.36 }); return { x: 0.1, y: 0.07, w: 0.64, h: 0.72, align: 'left' }; }
+        k.pic('q-confetti', 0.22, 0.1, { w: 0.34, rot: -8 }); k.pic('q-confetti', 0.8, 0.12, { w: 0.28, rot: 14, flip: true });
+        k.pic('q-clock', 0.18, 0.84, { w: 0.26, rot: -6 }); k.pic('q-coupes', 0.66, 0.83, { w: 0.5 });
+        return { x: 0.1, y: 0.24, w: 0.8, h: 0.38, boost: 1.2 };
+      } },
     'w-longdog': { name: 'A very long dog', bg: K.butter, inBg: K.cream, inPattern: 'check', ink: K.brown, inInk: K.brown, art: 'q-dachshund', small: 'q-teacup', accent: K.coral, title: 'youngserif',
       story: ['q-dachshund', 'q-teacup', 'q-sun', 'q-bigbow'],
       compose(k) {
@@ -223,7 +249,7 @@
     const seen = new Set(); side.items.forEach(it => { if (seen.has(it.slot)) it.slot = 'w' + n++; seen.add(it.slot); });
     return d;
   };
-  window.WORLD_ORDER = ['w-leopard', 'w-ribbon', 'w-birthday', 'w-fox', 'tomato', 'w-parade', 'w-easter', 'w-cutouts', 'w-cat', 'w-merry', 'w-sardine', 'w-swan', 'w-rocket', 'w-longdog', 'w-snail', 'w-sunrise'];
+  window.WORLD_ORDER = ['w-leopard', 'w-ribbon', 'w-birthday', 'w-nye', 'w-thanks', 'w-fox', 'tomato', 'w-parade', 'w-easter', 'w-cutouts', 'w-cat', 'w-merry', 'w-sardine', 'w-swan', 'w-rocket', 'w-longdog', 'w-snail', 'w-sunrise'];
   // chosen first; the earlier look-alike themes stay for projects that use them and sit behind one button
   const old = STYLE_ORDER.filter(k => !WORLD_ORDER.includes(k) && k !== 'blank');
   STYLE_ORDER.splice(0, STYLE_ORDER.length, ...WORLD_ORDER, ...old, 'blank');
