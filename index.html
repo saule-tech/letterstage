@@ -1536,6 +1536,31 @@
     .bn-disc { display: grid; place-items: center; width: 54px; height: 54px; margin-top: -26px; border-radius: 50%; background: var(--cobalt); color: #FFF6E4; box-shadow: 0 0 0 5px #FFFAF2, 0 8px 18px -6px rgba(24,61,164,.55); }
     .bottom-nav .bn-disc svg { width: 26px; height: 26px; }
   }
+
+  /* ===== spacing and alignment pass, 28 Dec ===== */
+  /* text links that sit under a block of text start on the same edge as the text above them */
+  .lh-acts .link, .moments + .link { padding-left: 0; padding-right: 0; }
+  /* sidebar: the small links at the bottom line up with the menu above */
+  .side-links { padding-left: 12px; column-gap: 10px; }
+  /* welcome: "Start from scratch" lines up with "Explore an example suite" */
+  .wel-row { padding-left: 16px; }
+  /* new project: theme names start on one line, whether they take one line or two */
+  .theme { align-content: start; }
+  /* studio home on a computer: Create, Explore and Plan titles sit on one line */
+  @media (min-width: 761px) { .way small { min-height: 2.7em; } }
+  /* Print & make on a computer: the page sits in the middle of its column and lines up with the settings at the top */
+  #print-body .sheets { justify-items: center; } #print-body .sheets > * { width: fit-content; max-width: 100%; }
+  #print-body .print-side > :first-child { margin-top: 0; }
+  @media (max-width: 760px) {
+    /* Clubs: the swipe row starts on the page edge, not flush against the screen */
+    .pc-grid { scroll-padding-inline: 16px; }
+    .oc-head { align-items: flex-end; } .oc-swipe { white-space: nowrap; padding-bottom: 8px; flex: none; }
+    /* Print & make: same side edges as the title, and the download bar sits right at the bottom */
+    #print-body { padding-left: 16px; padding-right: 16px; }
+    #print-body > .print-actions { bottom: -24px; margin: 0 -16px -24px; padding-left: 16px; padding-right: 16px; }
+  }
+  /* account and other small windows: a little room between the title row and what follows */
+  .life-dlg-body > :first-child { margin-top: 8px; }
 </style>
 </head>
 <body>
