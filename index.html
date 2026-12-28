@@ -1559,6 +1559,9 @@
     #print-body { padding-left: 16px; padding-right: 16px; }
     #print-body > .print-actions { bottom: -24px; margin: 0 -16px -24px; padding-left: 16px; padding-right: 16px; }
   }
+  /* studio home, This month: the big card's pieces stay above its title instead of running over it */
+  .ed-card.big .ed-fan img { max-height: 88%; object-fit: contain; }
+  .ed-card.big .ed-words { position: relative; z-index: 4; }
   /* account and other small windows: a little room between the title row and what follows */
   .life-dlg-body > :first-child { margin-top: 8px; }
 </style>
