@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/app/favicon-32.png?v=dove">
 <link rel="apple-touch-icon" href="assets/icons/app/apple-touch-icon.png?v=dove">
 <link rel="manifest" href="site.webmanifest?v=dove">
-<meta name="theme-color" content="#FFF2DD">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-title" content="Letterstage">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1678,6 +1678,9 @@
   /* level 5: metadata and navigation */
   :is(.shell, dialog) :is(small, h5, h6), .side-h, .count, .new-pill, .pill.soft, .sh-pill, .coll-tag, .proj-empty, .ed-card em, .ed-card i, .c-txt em, .way small, .ex-card small, .club-kind, .date-status, .date-badge, .hint, .bottom-nav button, .vision-spot :is(small, em, i, span) { font: var(--t-meta) !important; font-style: normal !important; letter-spacing: 0 !important; text-transform: none !important; }
   .bottom-nav button, .side-h, .new-pill { font: var(--t-nav) !important; }
+  :is(.shell, dialog) p:not(.hint):not(.studio-sub) { font-size: 14px !important; }
+  #shell { background: #fff !important; }
+  .life-empty, .ask-box:not(.pc-ask), .pc-empty, .oc-pieces figure { background: #fff !important; }
   /* no all-caps labels anywhere in the interface */
   .shell *, dialog * { text-transform: none !important; }
   /* text fields stay 16px on phones and tablets: iPhone zooms the page in on anything smaller */
