@@ -1649,6 +1649,59 @@
   @keyframes rm-slip { from { transform: translateX(-50%) translateY(-34px) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } to { transform: translateX(-50%) rotate(-5deg); } }
   @keyframes rm-twinkle { 0% { opacity: 0; transform: scale(.4) rotate(0); } 40% { opacity: 1; transform: scale(1.25) rotate(20deg); } 100% { opacity: .9; transform: scale(1) rotate(0); } }
   @media (prefers-reduced-motion: reduce) { .ready-moment, .rm-sheet, .rm-card, .rm-star { animation: none !important; } .rm-star { opacity: .9; } }
+
+  /* ===== Studio home on phone, 28 Dec (Jana's "after" design) =====
+     Your studio + one line, a full-width New project bar, then full-width cards: wide photo, name | pieces | •••.
+     The rest of the home (seasonal cards, formats, test-version note) follows below. Desktop is unchanged. */
+  .studio-sub, .new-bar, .proj-sep, .proj-count { display: none; }
+  @media (max-width: 760px) {
+    .side { background: var(--bg); border-bottom: 0; }
+    .side::after { content: ''; position: absolute; left: 28px; right: 28px; bottom: 0; height: 1px; background: var(--cobalt); opacity: .85; }
+    #view-home { display: flex; flex-direction: column; }
+    #view-home .home-head { display: grid; justify-items: center; text-align: center; gap: 2px; margin: 4px 0 22px; position: relative; }
+    #view-home .home-head .grow { display: none; }
+    #view-home .studio-title { font: 400 44px/1.05 var(--title); color: var(--cobalt); padding: 0 48px; }
+    .studio-sub { display: block; font: italic 400 20px/1.3 var(--serif); color: var(--cobalt); }
+    #view-home #bell-btn { position: absolute; top: 2px; right: -6px; background: none; border: 0; }
+    #view-home .home-head #signin-btn { margin-top: 10px; }
+    .new-bar { order: 1; display: flex; align-items: center; gap: 18px; width: 100%; min-height: 78px; margin: 0 0 30px; padding: 8px 22px 8px 18px; border: 1px solid var(--cobalt); border-radius: 14px; background: #F4EFE6; color: var(--cobalt); font: inherit; text-align: left; cursor: pointer; }
+    .new-bar img { width: 64px; height: auto; flex: none; margin: -14px 0 -4px; filter: drop-shadow(0 3px 4px rgba(60,40,10,.12)); }
+    .new-bar b { flex: 1; font: 500 27px/1.1 var(--title); }
+    .new-bar .nb-plus { font: 300 40px/1 var(--sans); margin-top: -4px; }
+    .new-bar:active { background: #EDE5D7; }
+    #view-home .section-head { order: 2; } #view-home #search-ideas { order: 3; } #view-home #projects, #view-home #projects-empty { order: 4; }
+    #view-home .ex-strip { order: 5; } #view-home .life-strip { order: 6; } #view-home .vision-spot { order: 7; } #view-home .continue { order: 8; }
+    #view-home .made-strip { order: 9; } #view-home .this-month { order: 10; } #view-home .cats-h { order: 11; } #view-home #home-cats { order: 12; } #view-home .beta-bar { order: 13; margin: 26px 0 0; }
+    /* section labels: italic serif with a rule running to the edge */
+    #view-home .proj-h, .ex-strip h2 { display: flex; align-items: center; gap: 16px; font: italic 400 30px/1.15 var(--title); color: var(--cobalt); letter-spacing: 0; text-transform: none; margin: 0 0 16px; }
+    #view-home .proj-h::after, .ex-strip h2::after { content: ''; flex: 1; height: 1px; background: var(--cobalt); opacity: .85; }
+    #view-home #proj-h small { display: none; }
+    #view-home .section-head { margin-bottom: 0; } #view-home .section-head .tools { margin-bottom: 16px; }
+    .ex-strip:not([hidden]) { margin: 0 0 30px; }
+    #view-home .grid, .ex-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    #view-home .grid { margin-bottom: 30px; }
+    /* one card for examples and your own projects */
+    #view-home .proj { filter: none; transform: none; border: 1px solid var(--cobalt); border-radius: 14px; overflow: hidden; background: #FFFBF4; }
+    #view-home .proj:hover, #view-home .proj:focus-visible { transform: none; filter: none; }
+    #view-home .proj .sc-y, #view-home .proj .sc-x { -webkit-mask: none; mask: none; background: none; }
+    #view-home .proj-art { aspect-ratio: 2 / 1; padding: 0; border-bottom: 1px solid var(--cobalt); }
+    #view-home .proj .heart:not(.on), #view-home .proj-meta .pill, #view-home .proj-meta small { display: none; }
+    #view-home .proj-meta { flex-direction: row; align-items: center; gap: 0; padding: 8px 6px 8px 20px; min-height: 64px; }
+    #view-home .proj-meta > div:first-child { min-width: 0; flex: 0 1 auto; }
+    #view-home .proj-meta h3 { font: 400 25px/1.15 var(--title); color: var(--cobalt); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #view-home .proj-sep { display: block; flex: none; width: 1px; align-self: stretch; margin: 6px 18px; background: var(--cobalt); opacity: .7; }
+    #view-home .proj-count { display: block; flex: none; font: italic 400 19px/1.2 var(--serif); color: var(--cobalt); white-space: nowrap; }
+    #view-home .proj .dots { margin-left: auto; flex: none; width: 48px; height: 48px; color: var(--cobalt); font-size: 20px; letter-spacing: 2px; }
+    #view-home .proj .sh-av, #view-home .proj .avatars { margin-left: 10px; }
+    /* bottom nav: flat, a plain + for Create, thin rule above */
+    .bottom-nav { background: var(--bg) !important; box-shadow: none !important; border-top: 1px solid rgba(24,61,164,.55) !important; align-items: center; padding-top: 6px !important; }
+    .bottom-nav button, .bottom-nav [data-tab="new"] { color: var(--cobalt) !important; font-weight: 400; }
+    .bottom-nav button.on { font-weight: 600; }
+    .bottom-nav button.on::after { display: none; }
+    .bn-disc { width: auto; height: auto; margin: 0; border-radius: 0; background: none; color: inherit; box-shadow: none; }
+    .bottom-nav .bn-disc svg { width: 24px; height: 24px; }
+    .bottom-nav [data-tab="new"] .bn-disc path { stroke-width: 1.6; }
+  }
 </style>
 </head>
 <body>
@@ -1751,13 +1804,14 @@ window.LS_DRAWN = new Promise(function (written) {
 
   <!-- dashboard -->
   <main class="view page" id="view-home">
-    <header class="home-head"><h1 class="title studio-title">Your studio</h1>
+    <header class="home-head"><h1 class="title studio-title">Your studio</h1><p class="studio-sub">Make something worth keeping.</p>
       <span class="grow"></span>
       <button class="btn" id="new-btn" type="button">+ New project</button>
       <button class="btn ghost sm" id="signin-btn" type="button" hidden>Sign in</button>
       <button class="round-btn" id="bell-btn" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
       <button class="avatar" id="acct-btn" type="button" aria-label="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </header>
+    <button class="new-bar" id="new-bar" type="button"><img src="assets/studio/new-envelope.webp" alt="" width="64" height="77" decoding="async"><b>New project</b><span class="nb-plus" aria-hidden="true">+</span></button>
     <p class="beta-bar" role="note"><span><b>Free test version.</b><span class="beta-more"> Everything is free while we test.</span></span><a id="beta-join" href="testers/" target="_blank" rel="noopener">Join<span class="beta-more"> the</span> testers →</a></p>
     <section class="ex-strip" id="ex-strip" aria-label="Finished examples" hidden></section>
     <section class="life-strip" id="life-strip" aria-label="Coming up" hidden></section>
