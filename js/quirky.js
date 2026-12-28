@@ -212,6 +212,58 @@
     'q-daisy': 'spring flower daisies',
   }).forEach(([k, w]) => { if (VECTOR_ART[k]) VECTOR_ART[k].words = w; });
 
+  /* ---------- Thank-you notes and New Year's Eve (Dec 2026): a gift, a bird with a letter, crayons, glasses, a clock and confetti ---------- */
+  const heart = (x, y, r, col) => p(`M${x} ${y + r}C${x - r * 1.7} ${y - r * 0.1} ${x - r * 0.95} ${y - r * 1.45} ${x} ${y - r * 0.45}C${x + r * 0.95} ${y - r * 1.45} ${x + r * 1.7} ${y - r * 0.1} ${x} ${y + r}Z`, col);
+  const spark = (x, y, r, col) => p(`M${x} ${y - r}L${x + r * .28} ${y - r * .28}L${x + r} ${y}L${x + r * .28} ${y + r * .28}L${x} ${y + r}L${x - r * .28} ${y + r * .28}L${x - r} ${y}L${x - r * .28} ${y - r * .28}Z`, col);
+  add('q-giftbox', 'Open present with a bow', 'Thank-you notes', '50 44 300 310',
+    p('M128 200L140 150L162 184L184 132L206 180L228 138L246 184L270 150L276 200Z', K.pink) + p('M150 200L166 166L186 196L210 156L232 196L250 170L262 200Z', K.sky)
+    + p('M104 198H296L286 330C285 338 279 342 271 342H129C121 342 115 338 114 330Z', K.coral)
+    + [[134, 236], [258, 232], [146, 300], [262, 296], [126, 270], [278, 266]].map(([x, y]) => c(x, y, 8, K.cream)).join('')
+    + p('M186 198H214V342H186Z', K.butter) + p('M96 186H304V208H96Z', '#B23A26') + p('M186 186H214V208H186Z', K.gold)
+    + `<g transform="rotate(-26 126 156)">${p('M58 126H194V154H58Z', K.coral)}${p('M112 126H140V154H112Z', K.butter)}${bow(126, 124, 0.62, K.butter, K.gold)}</g>`
+    + heart(286, 92, 18, K.coral) + heart(318, 140, 10, K.pink) + spark(232, 88, 14, K.gold) + spark(332, 200, 9, K.gold));
+  add('q-lovebird', 'Bird with a thank-you letter', 'Thank-you notes', '54 70 368 250',
+    p('M128 196L62 168L74 208L58 238L132 220Z', K.cobalt) + p('M118 200L70 186L82 212L130 212Z', '#1B3487')
+    + e(206, 214, 96, 66, K.sky) + e(222, 236, 62, 40, K.cream)
+    + p('M128 198C160 160 226 166 252 206C222 236 168 238 128 198Z', K.cobalt) + s('M154 204Q186 214 222 206M168 190Q196 198 230 194', '#1B3487', 4)
+    + c(292, 160, 50, K.sky) + c(284, 204, 26, K.sky)
+    + s('M196 276L190 304M228 276L234 304M180 304H200M224 304H244', '#B4621F', 5)
+    + `<g transform="rotate(10 366 196)">${p('M320 168H412V226H320Z', K.butter)}${s('M320 168L366 202L412 168', K.cobalt, 4)}${s('M320 226L352 198M412 226L380 198', K.cobalt, 3)}${heart(366, 206, 11, K.coral)}</g>`
+    + p('M330 148L362 162L330 176Z', K.gold) + p('M330 162L358 164L330 176Z', '#D9771F')
+    + eye(302, 150, 7) + c(318, 178, 10, K.pink) + p('M262 116C258 96 278 90 284 110C290 92 310 96 302 116Z', K.cobalt));
+  add('q-crayons', 'Box of crayons', 'Thank-you notes', '96 44 210 308',
+    [[134, 92, K.coral, '#B23A26'], [166, 70, K.cobalt, '#1B3487'], [200, 84, K.leaf, K.olive], [234, 62, K.pink, K.coral], [266, 96, K.lilac, '#8A6FC2']].map(([x, t, col, dk]) =>
+      p(`M${x - 13} ${t + 34}H${x + 13}V230H${x - 13}Z`, col) + p(`M${x - 13} ${t + 34}L${x - 4} ${t + 6}C${x - 2} ${t} ${x + 2} ${t} ${x + 4} ${t + 6}L${x + 13} ${t + 34}Z`, dk) + p(`M${x - 13} ${t + 54}H${x + 13}V${t + 66}H${x - 13}Z`, K.cream) + p(`M${x - 13} ${t + 74}H${x + 13}V${t + 80}H${x - 13}Z`, K.cream)).join('')
+    + p('M112 190H290L280 338C279 344 274 348 268 348H134C128 348 123 344 122 338Z', K.gold) + p('M106 182H296V200H106Z', '#D98C25')
+    + p('M136 238H266V300H136Z', K.cream) + s(zig(146, 256, 258, 6, 8), K.coral, 5) + s('M156 282H246', K.cobalt, 6));
+  add('q-coupes', 'Two glasses clinking', "New Year's Eve", '40 30 320 300',
+    [[130, 8], [270, -8]].map(([x, a]) => `<g transform="rotate(${a} ${x} 304)">${p(`M${x - 62} 150H${x + 62}C${x + 58} 198 ${x + 28} 216 ${x} 216C${x - 28} 216 ${x - 58} 198 ${x - 62} 150Z`, K.sky)}${p(`M${x - 54} 162H${x + 54}C${x + 48} 196 ${x + 24} 208 ${x} 208C${x - 24} 208 ${x - 48} 196 ${x - 54} 162Z`, K.gold)}${s(`M${x - 62} 150H${x + 62}`, '#7F97D4', 5)}${[[-24, 180, 5], [10, 186, 4], [30, 174, 3.5], [-8, 196, 3]].map(([u, y, r]) => c(x + u, y, r, K.cream)).join('')}${p(`M${x - 5} 214H${x + 5}V298H${x - 5}Z`, K.sky)}${e(x, 302, 38, 9, K.sky)}</g>`).join('')
+    + [[196, 118, 6], [212, 96, 4.5], [186, 82, 5], [206, 64, 3.5], [222, 120, 3.5]].map(([x, y, r]) => c(x, y, r, K.butter)).join('')
+    + spark(200, 136, 20, K.coral) + spark(150, 92, 10, K.gold) + spark(256, 84, 12, K.gold) + s('M174 128L160 116M226 128L240 114M200 108V96', K.coral, 4));
+  add('q-clock', 'Clock at midnight', "New Year's Eve", '62 44 276 296',
+    c(140, 108, 34, K.gold) + c(260, 108, 34, K.gold) + s('M148 82Q200 46 252 82', K.cobalt, 10) + c(200, 62, 10, K.coral)
+    + s('M140 300L124 324M260 300L276 324', K.cobalt, 12)
+    + c(200, 206, 112, K.cobalt) + c(200, 206, 88, K.cream)
+    + Array.from({ length: 12 }, (_, i) => `<g transform="rotate(${i * 30} 200 206)">${i % 3 ? c(200, 130, 4, K.cobalt) : p('M194 124H206V142H194Z', i ? K.cobalt : K.coral)}</g>`).join('')
+    + s('M200 206L194 136', K.ink, 7) + s('M200 206V160', K.ink, 12) + c(200, 206, 11, K.coral) + c(200, 206, 4, K.cream)
+    + spark(84, 182, 14, K.gold) + spark(318, 168, 12, K.gold) + spark(312, 270, 8, K.coral));
+  add('q-confetti', 'Confetti and streamers', "New Year's Eve", '30 30 340 290',
+    s('M50 112C92 52 128 176 170 108C200 60 232 154 270 92C296 52 330 90 346 70', K.coral, 11)
+    + s('M60 232C110 190 140 270 194 226C236 192 262 262 312 222', K.cobalt, 10)
+    + s('M226 300C208 270 246 252 262 270C276 288 248 304 238 286C228 268 262 250 290 262', K.gold, 9)
+    + [[96, 164, K.gold, 20], [140, 70, K.cobalt, -30], [236, 170, K.pink, 40], [312, 150, K.leaf, -12], [70, 290, K.coral, 60], [180, 290, K.sky, -40], [330, 290, K.coral, 25], [282, 46, K.butter, 50]].map(([x, y, col, a]) => `<rect x="${x - 11}" y="${y - 6}" width="22" height="12" fill="${col}" transform="rotate(${a} ${x} ${y})"/>`).join('')
+    + [[120, 214, K.coral], [208, 40, K.leaf], [348, 196, K.cobalt], [54, 60, K.pink], [262, 214, K.gold], [160, 150, K.sky]].map(([x, y, col]) => c(x, y, 8, col)).join('')
+    + spark(196, 168, 16, K.gold) + spark(52, 188, 10, K.coral));
+
+  Object.entries({
+    'q-giftbox': 'thank you thanks gift gifts present presents box bow birthday christmas boxing day',
+    'q-lovebird': 'thank you thanks bird letter note post mail love bluebird envelope',
+    'q-crayons': 'kids children crayon crayons drawing colouring coloring school thank you',
+    'q-coupes': "new year new years eve nye champagne cheers toast glasses midnight party celebrate prosecco fizz",
+    'q-clock': "new year new years eve nye clock midnight countdown time alarm",
+    'q-confetti': "new year new years eve nye confetti streamers party celebrate birthday",
+  }).forEach(([k, w]) => { if (VECTOR_ART[k]) VECTOR_ART[k].words = w; });
+
   /* ---------- loose shapes ---------- */
   add('q-ribbonframe', 'Ribbon frame', 'Shapes & ribbons', '34 6 336 500', s('M202 98C150 52 96 22 92 66C88 104 152 112 202 98C254 52 308 22 312 66C316 104 252 112 202 98M202 98C168 60 120 60 122 78C126 96 170 100 202 98C236 60 284 60 282 78C278 96 234 100 202 98', K.sky, 10) + s('M200 100C130 130 60 146 54 250C48 372 90 480 202 492C314 480 356 372 350 250C344 146 274 130 204 100', K.sky, 12) + s('M196 102C136 146 74 160 66 254C62 366 106 466 202 478C298 466 342 366 338 254C330 160 268 146 208 102', K.sky, 7) + c(202, 99, 12, K.cobalt) + s('M196 106C186 130 166 138 150 134M210 106C220 130 240 138 256 132', K.sky, 9));
   add('q-checkheart', 'Checked heart', 'Shapes & ribbons', '62 72 278 262', `<clipPath id="qch"><path d="M200 322C120 264 78 214 78 160C78 110 138 72 200 132C262 72 322 110 322 160C322 214 280 264 200 322Z"/></clipPath>` + p('M200 322C120 264 78 214 78 160C78 110 138 72 200 132C262 72 322 110 322 160C322 214 280 264 200 322Z', K.cream) + `<g clip-path="url(#qch)">${Array.from({ length: 81 }, (_, i) => [i % 9, Math.floor(i / 9)]).filter(([x, y]) => (x + y) % 2).map(([x, y]) => `<rect x="${70 + x * 29}" y="${72 + y * 29}" width="29" height="29" fill="${K.coral}"/>`).join('')}</g>`);

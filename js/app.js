@@ -2561,13 +2561,15 @@ function accountItems() {
   ];
 }
 
-/* ---------- links into the app: #ooh-butter (the recipe book's QR code), #new, #planning ---------- */
+/* ---------- links into the app: #ooh-butter (the recipe book's QR code), #new, #planning, #set/<id> ---------- */
 function route() {
   const h = location.hash.slice(1);
   if (!h) return;
   if (h === 'ooh-butter') { if (typeof openOohButter === 'function') openOohButter(); return; }
   if (h === 'new') { openNew('new'); return; }
   if (h.startsWith('invite/')) { Share.openInvite(h.slice(7)); return; }
+  // a ready-made set by name (the place card maker links to the New Year's Eve party set): #set/new-years-eve
+  if (h.startsWith('set/')) { const c = shownSets().find(c => c.id === h.slice(4)); if (c) { startThemed(c.style || 'garden', c); return; } }
   const cat = CATEGORIES.find(c => c.id === h);
   if (cat) openNew('new', cat.id);
 }
