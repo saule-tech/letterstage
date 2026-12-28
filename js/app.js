@@ -341,6 +341,7 @@ const NEW_NOW = new Set(['seasons', 'vision', 'mailclub']);
 /* ---------- Studio home, Dec 28 design standard: Finished suites, Your projects, This month, Start with a format ---------- */
 // Finished suites: ready-made sets shown as finished suites (the two featured ones lead; Browse all opens every set)
 const FEATURED_SUITES = ['wedding-suite']; // Cocktail hour joins when its set exists; no stand-in
+const EXAMPLE_ART = { 'Garden supper': 'assets/studio/jana/garden-supper.webp', 'Jana’s 50th': 'assets/studio/jana/janas-50th.webp' }; // Jana's own paintings
 const SUITE_ART = { 'wedding-suite': 'assets/studio/jana/wedding-suite.webp' }; // Jana's own paintings
 const suitePreview = new Map();
 function suiteProject(c) {
@@ -375,7 +376,8 @@ function exampleStrip() {
   box.innerHTML = ''; box.hidden = !!App.filter || !!q || !ex.length;
   if (box.hidden) return;
   box.append(el('h3', { class: 'try-h', text: 'Try an example' }), el('div', { class: 'try-list' }, ex.map(p => el('article', { class: 'try-card', onclick: () => personalise(p) }, [
-    el('span', { class: 'try-pic art-slot', 'aria-hidden': 'true' }), // waits for Jana's own painting
+    EXAMPLE_ART[p.name] ? el('img', { class: 'try-pic', src: EXAMPLE_ART[p.name], alt: '', width: 900, height: 600, loading: 'lazy', decoding: 'async' })
+      : el('span', { class: 'try-pic art-slot', 'aria-hidden': 'true' }), // waits for Jana's own painting
     el('div', { class: 'try-txt' }, [el('b', { text: p.name }), el('small', { text: `${p.pieces.length} pieces` }),
       el('button', { type: 'button', class: 'link try-go', 'aria-label': `Personalise ${p.name}: opens your own copy`, onclick: e => { e.stopPropagation(); personalise(p); }, text: 'Personalise →' })])]))));
 }
