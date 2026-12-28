@@ -10,7 +10,11 @@
 // Approved photos, one per format (or "set:<id>" for a ready-made set). WebP or AVIF, 60–150 KB,
 // about 600 × 480 px, sitting in photos/previews/. A photo goes live by listing it here.
 const PREVIEW_PHOTOS = {
-  // 'jarbonnet': 'photos/previews/jarbonnet.webp',
+  jarbonnet: 'photos/previews/jarbonnet.webp',
+  jarlabel: 'photos/previews/jarlabel.webp',
+  bagtopper: 'photos/previews/bagtopper.webp',
+  fudgeband: 'photos/previews/fudgeband.webp',
+  ingredients: 'photos/previews/ingredients.webp',
 };
 
 const Preview = (() => {
