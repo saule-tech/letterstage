@@ -68,7 +68,7 @@ const Season = (() => {
     const y = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
     return el('a', { class: 'ed-card vision' + (big ? ' big' : ''), href: 'vision/', onclick: () => track('edition_started', { edition: 'vision board' }) }, [
       el('span', { class: 'vb-pic', 'aria-hidden': 'true' }, [el('img', { src: 'vision/sample-board.webp', alt: '', loading: 'lazy', width: 600, height: 848 })]),
-      el('span', { class: 'ed-words' }, [el('b', { text: `Your ${y} vision board` }), el('span', { text: 'A word for the year and the things you want more of, each one held by a little paper animal. Print it for the fridge or save it as your phone background.' }), el('i', { text: 'Make yours →' })])]);
+      el('span', { class: 'ed-words' }, [el('b', { text: `Your ${y} vision board` }), el('span', { text: 'A word for the year and the things you want more of, on painted tiles with silver charms. Print it, or save it as your phone background.' }), el('i', { text: 'Make yours →' })])]);
   }
   // New Year: the vision board sits near the top of home, under the finished suites, from Boxing Day to the end of January
   function spot() {
@@ -78,7 +78,7 @@ const Season = (() => {
     box.append(el('a', { class: 'vs-card', href: 'vision/', onclick: () => track('edition_started', { edition: 'vision board', from: 'home spotlight' }) }, [
       el('span', { class: 'vs-pic', 'aria-hidden': 'true' }, [el('img', { src: 'vision/sample-board.webp', alt: '', width: 600, height: 848 })]),
       el('span', { class: 'vs-words' }, [el('small', { text: 'New year, new board' }), el('b', { text: `Your ${y} vision board` }),
-        el('span', { text: 'A word for the year and the things you want more of, each held by a little paper animal.' }), el('i', { text: 'Make yours →' })])]));
+        el('span', { text: 'A word for the year and the things you want more of, on painted tiles with silver charms.' }), el('i', { text: 'Make yours →' })])]));
   }
   function month() {
     const box = $('#this-month'); if (!box) return; box.innerHTML = ''; box.hidden = !!App.filter; if (App.filter) return;

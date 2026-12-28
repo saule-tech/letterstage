@@ -77,7 +77,7 @@
 
   /* ---------- the board ---------- */
   const SAMPLE = {
-    word: 'bloom', line: 'more of what makes the days feel long', year: YEAR, layout: 'plate', paper: 'cream', phone: 'iphone', laptop: '1610', sample: true,
+    word: 'bloom', line: 'more of what makes the days feel long', year: YEAR, layout: 'charm', paper: 'cream', phone: 'iphone', laptop: '1610', sample: true,
     wishes: ['Read 24 books', 'See the sea in Portugal', 'Bake bread on Sundays', 'Write to Gran every month', 'Run a 10k', 'Grow tomatoes', 'Early nights', 'Open the studio shop'].map(t => ({ t, pic: '' })),
   };
   let S;
@@ -85,7 +85,7 @@
   if (!S || !Array.isArray(S.wishes)) S = JSON.parse(JSON.stringify(SAMPLE));
   if (!S.year) S.year = YEAR;
   // boards made with the first look (paper animals) move to the new looks
-  if (!LOOKS.some(l => l[0] === S.layout)) S.layout = 'plate';
+  if (!LOOKS.some(l => l[0] === S.layout)) S.layout = 'charm';
   S.wishes.forEach(w => { if (w.pic && !PAINT[w.pic]) w.pic = ''; });
   if (!PAPERS.some(p => p.id === S.paper)) S.paper = 'cream';
   const save = () => { try { localStorage.setItem('ls-vision', JSON.stringify(S)); } catch (e) {} };
@@ -427,9 +427,10 @@
 
   /* ---------- saving, printing and sharing ---------- */
   const note = t => { $('note').textContent = t; };
-  const fileName = () => `vision-board-${(S.year || YEAR)}-${tab}.png`;
+  const fileName = () => `vision-board-${(S.year || YEAR)}-${tab}.jpg`;
   const full = () => draw(document.createElement('canvas'), tab);
-  const blobOf = cv => new Promise(r => cv.toBlob(r, 'image/png'));
+  // a high-quality JPEG: the paper grain makes a PNG several times larger, which is slow to share from a phone
+  const blobOf = cv => new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93));
   async function savePic() {
     note('Making your picture…'); const blob = await blobOf(full()); if (!blob) return note('Sorry, that picture could not be made on this device.');
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -459,7 +460,7 @@
   $('share').addEventListener('click', async () => {
     const url = 'https://letterstage.com/vision/', text = 'My ' + (S.year || YEAR) + ' vision board, made on Letterstage';
     try {
-      const blob = await blobOf(full()), file = blob && new File([blob], fileName(), { type: 'image/png' });
+      const blob = await blobOf(full()), file = blob && new File([blob], fileName(), { type: 'image/jpeg' });
       if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: text, text: text + ' ' + url }); track('vision_shared', { kind: tab, how: 'files' }); return; }
       if (navigator.share) { await navigator.share({ title: text, text, url }); track('vision_shared', { kind: tab, how: 'link' }); return; }
       await navigator.clipboard.writeText(url); note('Link copied, so friends can make their own. Use Save picture to keep yours.'); track('vision_shared', { kind: tab, how: 'copy' });
