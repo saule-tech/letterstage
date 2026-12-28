@@ -17,7 +17,7 @@
     { id: 'sage', name: 'Sage', bg: '#E2E5D4', ink: '#183DA4', soft: 'rgba(24,61,164,.62)', line: 'rgba(24,61,164,.26)', accent: '#B0503A', mat: '#F7F3E8', label: '#FBF8F0' },
     { id: 'blush', name: 'Blush', bg: '#F1E1D8', ink: '#183DA4', soft: 'rgba(24,61,164,.62)', line: 'rgba(24,61,164,.26)', accent: '#B0503A', mat: '#FBF5EE', label: '#FFFBF6' },
   ];
-  const LOOKS = [['plate', 'Botanical plate', 'A painting above each wish'], ['almanac', 'Almanac', 'Just the words, set like a fine print'], ['salon', 'Salon wall', 'Small framed paintings with labels']];
+  const LOOKS = [['plate', 'Botanical plate', 'A painting above each wish'], ['almanac', 'Almanac', 'Just the words, set like a fine print'], ['salon', 'Salon wall', 'Small framed paintings with labels'], ['charm', 'Charm board', 'Painted tiles and chrome charms']];
 
   // the studio's paintings, and which wish each one suits: the first rule whose words appear wins
   const PAINT = {
@@ -172,14 +172,15 @@
     const ctx = cv.getContext('2d'); ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const P = opts.paper || paper(), look = opts.layout || S.layout, list = opts.wishes || wishes(), U = Math.min(W, H);
     const word = (opts.word ?? S.word).trim() || 'your word', line = (opts.line ?? S.line).trim(), year = (opts.year ?? S.year).trim();
-    const o = { U, word, line, year, kicker: look === 'almanac' ? ('THE YEAR OF ' + romanYear(year)).trim() : ('MY WORD FOR ' + year).trim() };
+    const o = { U, word, line, year, kicker: look === 'charm' ? ('MY WORD FOR ' + year).trim() : look === 'almanac' ? ('THE YEAR OF ' + romanYear(year)).trim() : ('MY WORD FOR ' + year).trim() };
     ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
     // a faint grain, so it reads as paper rather than a screen colour
     const R = (s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; })(11);
     ctx.globalAlpha = 0.05; ctx.fillStyle = P.ink; for (let i = 0; i < 900; i++) ctx.fillRect(R() * W, R() * H, U * 0.0012, U * 0.0012); ctx.globalAlpha = 1;
     if (look === 'plate') plate(ctx, kind, P, list, W, H, o);
     else if (look === 'almanac') almanac(ctx, kind, P, list, W, H, o);
-    else salon(ctx, kind, P, list, W, H, o);
+    else if (look === 'salon') salon(ctx, kind, P, list, W, H, o);
+    else charm(ctx, kind, P, list, W, H, o);
     if (kind === 'board' && !opts.noCredit) { ctx.fillStyle = P.soft; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = `500 ${U * 0.012}px ${F.sans}`; ctx.fillText('letterstage.com/vision', W / 2, H - U * 0.045); }
     return cv;
   }
@@ -251,6 +252,103 @@
       const t = fitLines(ctx, wish.t, 'italic 500', F.display, lw * 0.9, lh * 0.32, 2); ctx.fillStyle = ink;
       const base = t.lines.length > 1 ? ly + lh * 0.25 + t.px * 1.05 : ly + lh * 0.72; t.lines.forEach((l, i) => ctx.fillText(l, x + w / 2, base + i * t.px * 1.0));
     });
+  }
+
+
+  /* ---------- Charm board: soft gradient paper, tilted painted tiles, chrome charms ---------- */
+  const SKIES = { cream: ['#F7F2E6', '#F9EADC', '#F5D5C0'], cobalt: ['#C7D7F2', '#EEF2FA', '#B6CBEE'], sage: ['#E9EDDF', '#F3F4EC', '#CFE0D2'], blush: ['#F6E7E6', '#FBF2EF', '#E6D3EC'] };
+  const WASHES = ['wash-blush', 'wash-cornflower', 'wash-butter', 'wash-sage'];
+  const DEEP = '#102C7E';
+  function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function chromeFill(ctx, x, y, w, h) {
+    const g = ctx.createLinearGradient(x, y, x + w * 0.9, y + h);
+    [[0, '#FFFFFF'], [0.14, '#B8BCC4'], [0.3, '#FAFAFB'], [0.44, '#5E626C'], [0.56, '#E9EBEE'], [0.72, '#8E929B'], [0.86, '#F6F7F8'], [1, '#A9ADB5']].forEach(([a, c]) => g.addColorStop(a, c));
+    return g;
+  }
+  // a chrome object: the path is drawn by shape() in a unit box centred on 0,0, then lit, shaded and given a highlight
+  function chrome(ctx, U, cx, cy, size, rot, shape) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180); ctx.scale(size, size);
+    ctx.shadowColor = 'rgba(30,40,70,.30)'; ctx.shadowBlur = U * 0.03 / size; ctx.shadowOffsetX = U * 0.006 / size; ctx.shadowOffsetY = U * 0.016 / size;
+    shape(ctx); ctx.fillStyle = chromeFill(ctx, -0.5, -0.5, 1, 1); ctx.fill(); ctx.shadowColor = 'transparent';
+    // an inner bevel lit from the other side, so the charm looks puffed up rather than flat
+    ctx.save(); ctx.scale(0.8, 0.8); shape(ctx); const g2 = ctx.createLinearGradient(0.5, 0.5, -0.5, -0.5);
+    [[0, '#FFFFFF'], [0.25, '#9A9EA7'], [0.45, '#F5F6F8'], [0.62, '#6E727C'], [0.8, '#E4E6EA'], [1, '#FFFFFF']].forEach(([a, c]) => g2.addColorStop(a, c));
+    ctx.globalAlpha = 0.55; ctx.fillStyle = g2; ctx.fill(); ctx.restore();
+    ctx.save(); shape(ctx); ctx.clip();
+    const hi = ctx.createRadialGradient(-0.18, -0.22, 0, -0.18, -0.22, 0.42); hi.addColorStop(0, 'rgba(255,255,255,.95)'); hi.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hi; ctx.fillRect(-0.6, -0.6, 1.2, 1.2);
+    const lo = ctx.createRadialGradient(0.25, 0.3, 0, 0.25, 0.3, 0.5); lo.addColorStop(0, 'rgba(60,64,76,.35)'); lo.addColorStop(1, 'rgba(60,64,76,0)'); ctx.fillStyle = lo; ctx.fillRect(-0.6, -0.6, 1.2, 1.2);
+    ctx.lineWidth = 0.05; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.translate(-0.012, -0.016); shape(ctx); ctx.stroke(); ctx.restore();
+    ctx.lineWidth = 0.014; ctx.strokeStyle = 'rgba(70,74,86,.55)'; shape(ctx); ctx.stroke();
+    ctx.restore();
+  }
+  const SHAPES = {
+    star: c => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.21 : 0.5; c.lineTo(Math.cos(a) * r, Math.sin(a) * r + 0.03); } c.closePath(); },
+    heart: c => { c.beginPath(); c.moveTo(0, 0.42); c.bezierCurveTo(-0.62, 0.02, -0.38, -0.5, 0, -0.18); c.bezierCurveTo(0.38, -0.5, 0.62, 0.02, 0, 0.42); c.closePath(); },
+    seal: c => { c.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 0.46 + 0.035 * Math.sin(a * 12) + 0.015 * Math.sin(a * 5); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); },
+    bow: c => { c.beginPath(); c.ellipse(-0.22, -0.08, 0.24, 0.15, -0.35, 0, 7); c.moveTo(0.46, -0.08); c.ellipse(0.22, -0.08, 0.24, 0.15, 0.35, 0, 7);
+      c.moveTo(-0.04, 0); c.lineTo(-0.26, 0.48); c.lineTo(-0.14, 0.44); c.lineTo(-0.08, 0.52); c.lineTo(0.04, 0.02); c.lineTo(0.16, 0.5); c.lineTo(0.22, 0.42); c.lineTo(0.32, 0.46); c.lineTo(0.06, -0.02); c.closePath();
+      c.moveTo(0.1, -0.08); c.arc(0, -0.08, 0.1, 0, 7); },
+  };
+  function sealText(ctx, U, cx, cy, size, rot, text) { // the year, pressed into the seal
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `italic 500 ${size * 0.34}px ${F.display}`; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText(text, size * 0.012, size * 0.012);
+    ctx.fillStyle = 'rgba(70,74,86,.7)'; ctx.fillText(text, 0, 0);
+    ctx.strokeStyle = 'rgba(70,74,86,.4)'; ctx.lineWidth = size * 0.012; ctx.beginPath(); ctx.arc(0, 0, size * 0.33, 0, 7); ctx.stroke(); ctx.restore();
+  }
+  function tile(ctx, U, wish, cx, cy, w, rot, k) {
+    const h = w / 0.82, r = w * 0.13;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180);
+    ctx.shadowColor = 'rgba(40,40,70,.22)'; ctx.shadowBlur = U * 0.035; ctx.shadowOffsetY = U * 0.014;
+    rrect(ctx, -w / 2, -h / 2, w, h, r); ctx.fillStyle = '#F8F3EA'; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.save(); rrect(ctx, -w / 2, -h / 2, w, h, r); ctx.clip();
+    const wash = img(WASHES[k % WASHES.length]); if (ready(wash)) ctx.drawImage(wash, -w / 2 - w * 0.1, -h / 2 - h * 0.1, w * 1.2, h * 1.2);
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-w / 2, -h / 2, w, h);
+    contain(ctx, img(wish.pic), -w * 0.36, -h * 0.42, w * 0.72, h * 0.6, false);
+    const t = fitLines(ctx, wish.t, 'italic 500', F.display, w * 0.8, w * 0.105, 2); ctx.fillStyle = DEEP; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const base = h * (t.lines.length > 1 ? 0.3 : 0.36); t.lines.forEach((l, i) => ctx.fillText(l, 0, base + i * t.px * 1.02));
+    ctx.restore(); ctx.restore();
+  }
+  function charm(ctx, kind, P, list, W, H, o) {
+    const U = o.U, sky = SKIES[P.id] || SKIES.cream;
+    const g = ctx.createLinearGradient(0, 0, W * 0.3, H); g.addColorStop(0, sky[0]); g.addColorStop(0.5, sky[1]); g.addColorStop(1, sky[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(W * 0.62, H * 0.42, 0, W * 0.62, H * 0.42, U * 0.8); glow.addColorStop(0, 'rgba(255,255,255,.55)'); glow.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    // a fine woven grain, like the paper in a good sketchbook
+    ctx.globalAlpha = 0.035; ctx.fillStyle = '#2A3050'; const step = U * 0.007; for (let x = 0; x < W; x += step) ctx.fillRect(x, 0, U * 0.0008, H); for (let y = 0; y < H; y += step) ctx.fillRect(0, y, W, U * 0.0008); ctx.globalAlpha = 1;
+    const R = (s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; })(5); ctx.globalAlpha = 0.06; ctx.fillStyle = '#2A3050'; for (let i = 0; i < 2200; i++) ctx.fillRect(R() * W, R() * H, U * 0.0014, U * 0.0014); ctx.globalAlpha = 1;
+    const n = list.length;
+    // the heading: small caps label, the word large, the line
+    const head = kind === 'board' ? [W * 0.09, H * 0.395, W * 0.82] : kind === 'phone' ? [W * 0.09, H * 0.355, W * 0.82] : [W * 0.07, H * 0.33, W * 0.4];
+    const centred = kind !== 'laptop', hx = centred ? head[0] + head[2] / 2 : head[0];
+    ctx.textAlign = centred ? 'center' : 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = DEEP;
+    const capPx = U * (kind === 'board' ? 0.02 : 0.026); ctx.font = `500 ${capPx}px ${F.sans}`; ctx.globalAlpha = 0.8;
+    centred ? spaced(ctx, o.kicker, hx, head[1], capPx * 0.18) : ctx.fillText(o.kicker, hx, head[1]); ctx.globalAlpha = 1;
+    const wordPx = setFont(ctx, o.word, '500', F.serif, head[2], U * (kind === 'board' ? 0.2 : kind === 'phone' ? 0.24 : 0.17));
+    ctx.fillText(o.word, hx, head[1] + capPx * 0.6 + wordPx * 0.88);
+    if (o.line) { const lp = fitLines(ctx, o.line, '400', F.sans, head[2] * (centred ? 0.86 : 0.95), U * (kind === 'board' ? 0.024 : 0.03), 2); ctx.fillStyle = 'rgba(16,44,126,.8)'; lp.lines.forEach((l, i) => ctx.fillText(l, hx, head[1] + capPx * 0.6 + wordPx * 1.18 + lp.px * (0.4 + i * 1.3))); }
+    // the tiles: two staggered rows above and below the word (board), a cluster below (phone), a block on the right (laptop)
+    let slots = [];
+    const row = (cnt, y0, y1, x0, x1, big) => { const cw = (x1 - x0) / cnt; for (let i = 0; i < cnt; i++) slots.push([x0 + cw * (i + 0.5), (y0 + y1) / 2 + (i % 2 ? 1 : -1) * (y1 - y0) * 0.1, Math.min(cw * big, (y1 - y0) * 0.78 * 0.82)]); };
+    if (kind === 'board') { const top = Math.ceil(n / 2); row(top, H * 0.03, H * 0.36, W * 0.02, W * 0.98, 0.92); row(n - top, H * 0.6, H * 0.95, W * 0.02, W * 0.98, 0.92); }
+    else if (kind === 'phone') { const m = Math.min(n, 4), top = Math.ceil(m / 2); row(top, H * 0.525, H * 0.705, W * 0.1, W * 0.9, 0.9); row(m - top, H * 0.705, H * 0.885, W * 0.1, W * 0.9, 0.9); }
+    else { const m = Math.min(n, 6), top = Math.ceil(m / 2); row(top, H * 0.06, H * 0.5, W * 0.46, W * 0.97, 0.9); row(m - top, H * 0.5, H * 0.94, W * 0.46, W * 0.97, 0.9); }
+    const tilts = [-7, 5, -3, 8, 6, -6, 4, -8];
+    list.slice(0, slots.length).forEach((wish, k) => tile(ctx, U, wish, slots[k][0], slots[k][1], slots[k][2], tilts[k % tilts.length], wish.i));
+    // the chrome charms, placed where they catch a tile's corner or the word
+    const yy = (o.year || '').slice(-2);
+    if (kind === 'board') {
+      chrome(ctx, U, W * 0.9, H * 0.36, U * 0.15, 12, SHAPES.star);
+      chrome(ctx, U, W * 0.08, H * 0.6, U * 0.13, -10, SHAPES.heart);
+      chrome(ctx, U, W * 0.86, H * 0.58, U * 0.13, 8, SHAPES.seal); sealText(ctx, U, W * 0.86, H * 0.58, U * 0.13, 8, yy);
+      chrome(ctx, U, W * 0.13, H * 0.035, U * 0.14, -14, SHAPES.bow);
+    } else if (kind === 'phone') {
+      chrome(ctx, U, W * 0.85, H * 0.335, U * 0.18, 14, SHAPES.star);
+      chrome(ctx, U, W * 0.1, H * 0.9, U * 0.2, -10, SHAPES.seal); sealText(ctx, U, W * 0.1, H * 0.9, U * 0.2, -10, yy);
+      chrome(ctx, U, W * 0.9, H * 0.51, U * 0.15, 10, SHAPES.heart);
+    } else {
+      chrome(ctx, U, W * 0.44, H * 0.1, U * 0.13, 12, SHAPES.star);
+      chrome(ctx, U, W * 0.1, H * 0.82, U * 0.14, -10, SHAPES.seal); sealText(ctx, U, W * 0.1, H * 0.82, U * 0.14, -10, yy);
+      chrome(ctx, U, W * 0.95, H * 0.5, U * 0.11, 8, SHAPES.heart);
+    }
   }
 
   /* ---------- the controls ---------- */
