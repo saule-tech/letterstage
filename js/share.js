@@ -589,7 +589,7 @@ const Share = (() => {
         const was = p.id;
         rowToProject(row, p); savePrefs(p);
         Store.remove(was);
-        watch(p); announce(); renderStrip(); paintPresence(); $('#save-state').textContent = '✓ Shared';
+        watch(p); announce(); renderStrip(); paintPresence(); setSaveState('saved');
         track('project_shared', { pieces: p.pieces.length });
         this.link = null; await this.makeLink(true);
       } catch (e) { this.err = e.message; }
