@@ -177,7 +177,7 @@ const Shop = (() => {
     };
     let timer = 0;
     const inputs = fields.map(k => {
-      const id = 'sh-f-' + k, input = el('input', { id, type: k === 'email' ? 'email' : 'text', placeholder: it.example?.[k] || FIELD[k].ph, autocomplete: 'off', oninput: e => { state.vals[k] = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 250); } });
+      const id = 'sh-f-' + k, input = el('input', { id, type: 'text', inputmode: k === 'email' ? 'email' : 'text', autocapitalize: k === 'email' ? 'off' : 'sentences', placeholder: it.example?.[k] || FIELD[k].ph, autocomplete: 'off', oninput: e => { state.vals[k] = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 250); } });
       return el('div', { class: 'field' }, [el('label', { for: id, text: FIELD[k].label }), input]);
     });
     if (!SHEETS[App.sheet]) App.sheet = 'a4';
