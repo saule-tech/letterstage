@@ -390,7 +390,7 @@ function openShelf(id) {
   openNew('new', id);
 }
 // ?simple: Jana's simpler cut of the home, kept beside the full version until she picks one
-const SIMPLE_HOME = new URLSearchParams(location.search).has('simple');
+const SIMPLE_HOME = new URLSearchParams(location.search).get('home') !== 'full'; // Jana picked the simpler home (Dec 29); ?home=full shows the fuller one
 function renderHome() {
   show('home'); buildSidebar();
   document.body.classList.toggle('simple-home', SIMPLE_HOME);
