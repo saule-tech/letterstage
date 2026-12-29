@@ -778,6 +778,7 @@ function openEditor() {
   syncSides();
   $('[data-mode="3d"]').textContent = f.digital ? 'Phone' : '3D';
   $('[data-mode="3d"]').hidden = !f.digital && !canWebGL(); // no 3D button where 3D can't work
+  $('.seg.mode').hidden = $('[data-mode="3d"]').hidden; // and then no lone Flat button either
   $('#print-btn').textContent = isPhone() ? (f.digital ? 'Share' : 'Print or share') : (f.digital ? 'Send & share' : 'Print · Send · Use');
   if (!was) Stage.attach($('#stage'));
   setMode(App.mode === '3d' && was ? '3d' : 'flat');
@@ -2440,7 +2441,7 @@ function canWebGL() {
   catch { webglOk = false; }
   return webglOk;
 }
-const no3d = () => { webglOk = false; $('[data-mode="3d"]').hidden = !F0()?.digital; };
+const no3d = () => { webglOk = false; const b = $('[data-mode="3d"]'); b.hidden = !F0()?.digital; $('.seg.mode').hidden = b.hidden; };
 
 /* ---------- the whole suite on the table ---------- */
 async function openSuite() {
@@ -2692,7 +2693,7 @@ async function lateLoad(lookArt) {
 }
 
 /* ---------- first visit: a warm hello and two ways in ---------- */
-const WEL_ART = 'assets/studio/welcome-flatlay.webp';
+const WEL_ART = /[?&]nowelart\b/.test(location.search) ? 'assets/studio/missing.webp' : 'assets/studio/welcome-flatlay.webp'; // ?nowelart tries the picture failing
 function maybeWelcome() {
   let seen = null; try { seen = localStorage.getItem('letterstage.welcomed'); } catch { }
   if (seen) return;
