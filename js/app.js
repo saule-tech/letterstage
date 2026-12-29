@@ -27,7 +27,7 @@ const el = (tag, attrs = {}, kids = []) => {
 const clone = o => JSON.parse(JSON.stringify(o));
 const pid = () => Math.random().toString(36).slice(2, 10);
 
-const App = { projects: [], project: null, piece: null, view: 'home', side: 'outside', sel: null, mode: 'flat', guides: false, sheet: 'a4', leftTab: 'graphics', spin: true };
+const App = { projects: [], project: null, piece: null, view: 'home', side: 'outside', sel: null, mode: 'flat', guides: false, sheet: 'a4', leftTab: 'personalise', spin: true };
 
 /* ======================================================================
    Helpers: toast, thumbnails, fold previews
@@ -241,6 +241,7 @@ function fixContrast(design, sides) {
 
 /* ---------- example projects: a cohesive suite where every piece has its own shape ---------- */
 function styled(pc, fn) { fn(pc.design); fixContrast(pc.design, ['outside', 'inside']); return pc; }
+// v10 (Dec 29): the 50th example also keeps it in its details, so a new look or piece keeps saying it
 // The 50th example says whose fiftieth it is (the templates' sample words are for June's fortieth)
 const FIFTY_WORDS = [['June’s fortieth', 'Jana’s fiftieth'], ['JUNE’S FORTIETH', 'JANA’S FIFTIETH'], ['fortieth', 'fiftieth'], ['FORTIETH', 'FIFTIETH']];
 function fiftyWords(pc) {
@@ -250,14 +251,14 @@ function fiftyWords(pc) {
 function exampleProjects() {
   const now = Date.now();
   return [
-    { id: pid(), name: 'Garden supper', example: 'v9', createdAt: now, updatedAt: now, pieces: [
+    { id: pid(), name: 'Garden supper', example: 'v10', createdAt: now, updatedAt: now, pieces: [
       styled(newPiece('invite', 'lemon', 'Invitation', null, 'bigscallop'), d => { d.outside.bg = PAL.sunlight; d.texture = 'cotton'; }),
       styled(newPiece('menu', 'garden', 'Menu', null, 'arch'), d => { d.outside.bg = PAL.cobalt; d.inside.bg = PAL.cobalt; d.texture = 'cotton'; }),
       styled(newPiece('placecard', 'garden', 'Place card — Maya'), d => { d.outside.pattern = 'gingham'; d.outside.pc = PAL.cornflower; }),
       newPiece('bifold', 'garden', 'Thank-you card', null, 'scalloptop'),
       styled(newPiece('envelope', 'lemon', 'Envelope'), d => { d.inside.pattern = 'awning'; }),
     ] },
-    { id: pid(), name: 'Jana’s 50th', example: 'v9', createdAt: now - 6e4, updatedAt: now - 6e4, pieces: [
+    { id: pid(), name: 'Jana’s 50th', example: 'v10', createdAt: now - 6e4, updatedAt: now - 6e4, details: { event: { occasion: 'Jana’s fiftieth', host: 'Jana' } }, pieces: [
       newPiece('wavyinvite', 'fifty', 'Invitation'), newPiece('cloudrsvp', 'fifty', 'RSVP'), newPiece('ticket', 'fifty', 'Details card'),
       newPiece('archtag', 'fifty', 'Favour tag'), newPiece('envelope', 'fifty', 'Envelope'),
     ].map(fiftyWords) },
@@ -739,7 +740,7 @@ function createFromNew() {
 async function openProject(p) {
   // an example is never changed itself: opening one makes your own copy, saved like any project (Dec 29)
   if (p.example) { personalise(p); return; }
-  App.project = p; registerLooks(p); await loadUploads(p);
+  App.project = p; App.edMode = null; registerLooks(p); await loadUploads(p); Suite.link(p); if (Suite.fill(p).size) touch(p);
   if (!p.pieces.length) { openNew('add'); return; }
   openPiece(p.pieces.find(x => x.id === p.lastPiece) || p.pieces[0]);
 }
@@ -747,6 +748,7 @@ function openPiece(pc) {
   App.piece = pc; App.project.lastPiece = pc.id; rememberOpen(App.project, pc);
   if (pc.design) ensureDesignArt(pc.design); // a drawing it uses is painted first
   if (!pc.design) { pc.styleKey ||= suiteStyle(App.project) || 'garden'; pc.design = buildDesign(pieceFormat(pc), pc.styleKey, App.project.details); touch(); }
+  Suite.link(App.project); // a new piece's date, place and names follow the suite too
   openEditor(); Share.entered();
 }
 
@@ -787,6 +789,8 @@ function openEditor() {
   $('[data-mode="3d"]').hidden = !f.digital && !canWebGL(); // no 3D button where 3D can't work
   $('.seg.mode').hidden = $('[data-mode="3d"]').hidden; // and then no lone Flat button either
   $('#print-btn').textContent = isPhone() ? (f.digital ? 'Share' : 'Print or share') : (f.digital ? 'Send & share' : 'Print · Send · Use');
+  if (!App.edMode) setEdMode(pc.styleKey === 'blank' ? 'free' : 'personalise', { build: false });
+  else $('.ed-main').classList.toggle('personal', App.edMode === 'personalise');
   if (!was) Stage.attach($('#stage'));
   setMode(App.mode === '3d' && was ? '3d' : 'flat');
   rebuildGeometry(false);
@@ -851,7 +855,7 @@ function pieceMenu(anchor, pc) {
 /* ---------- phone sheets: tools and settings slide up under the canvas, never over it ---------- */
 // Describe your theme, from the pieces strip: the Design tab with the words box ready
 function openLookMaker() {
-  App.leftTab = 'templates'; buildLeft();
+  App.edMode = 'free'; App.leftTab = 'templates'; buildLeft();
   const main = $('.ed-main');
   if (isPhone()) { main.classList.remove('sheet-insp'); main.classList.add('sheet-left'); $('#left').scrollTop = 0; }
   requestAnimationFrame(() => { if (!isPhone()) $('.lm')?.scrollIntoView({ block: 'nearest' }); $('#lm-text')?.focus({ preventScroll: true }); });
@@ -1404,7 +1408,7 @@ const SHAPES = [['rect', 'Block'], ['circle', 'Circle'], ['frame', 'Frame'], ['l
 const SWATCHES = [PAL.paper, PAL.white, PAL.sunlight, PAL.blush, PAL.sage, PAL.coral, PAL.marigold, PAL.cornflower, PAL.cobalt];
 const SW_NAMES = { [PAL.paper]: 'Paper', [PAL.white]: 'White', [PAL.sunlight]: 'Sunlight', [PAL.blush]: 'Blush', [PAL.sage]: 'Sage', [PAL.coral]: 'Coral', [PAL.marigold]: 'Marigold', [PAL.cornflower]: 'Cornflower', [PAL.cobalt]: 'Cobalt' };
 const STOCKS = { '#fbf4e6': 'Natural cream', '#ffffff': 'Bright white', '#c9a77c': 'Kraft' };
-const TAB_TITLES = { templates: 'Design', graphics: 'Graphics', text: 'Text', paper: 'Paper', uploads: 'Uploads', layers: 'Layers' };
+const TAB_TITLES = { personalise: 'Personalise', templates: 'Design', graphics: 'Graphics', text: 'Text', paper: 'Paper', uploads: 'Uploads', layers: 'Layers' };
 
 const artThumbs = {};
 function artThumb(key) {
@@ -1469,12 +1473,27 @@ function setAllText(fn, msg) {
   commit(); changed(true); toast(msg(n), { label: 'Undo', fn: undo });
 }
 
+// Two editor modes, one document (brief p.15): Personalise is the default; Design freely shows every tool.
+function setEdMode(m, { build = true, open = false } = {}) {
+  App.edMode = m;
+  if (m === 'personalise') App.leftTab = 'personalise';
+  else if (App.leftTab === 'personalise') App.leftTab = 'templates';
+  $('.ed-main').classList.toggle('personal', m === 'personalise');
+  if (!build) return;
+  buildLeft();
+  const main = $('.ed-main');
+  if (isPhone()) { if (open) { main.classList.remove('sheet-insp'); main.classList.add('sheet-left'); $('#left').scrollTop = 0; } else closeSheets(); }
+  trackEd('editor_mode', { mode: m });
+}
 function buildLeft() {
+  if (App.leftTab !== 'personalise' && App.edMode === 'personalise') App.edMode = 'free';
+  $('.ed-main').classList.toggle('personal', App.edMode === 'personalise');
   $$('.rail button').forEach(b => b.classList.toggle('on', b.dataset.tab === App.leftTab));
   const box = $('#left-body'); box.innerHTML = '';
   const tab = App.leftTab, f = F(), pc = App.piece, d = D();
   $('#left-title').textContent = TAB_TITLES[tab];
   box.ondragover = null; box.ondrop = null;
+  if (tab === 'personalise') { box.append(...personalisePanel()); return; }
   if (tab === 'layers') {
     // top of the list = front of the sheet; drag to reorder, eye to hide, lock-free and simple
     const items = d[App.side].items, list = el('div', { class: 'layers', role: 'list' });
@@ -1883,8 +1902,11 @@ function buildInspector() {
       slider({ id: 'insp-h', label: 'Height', min: 30, max: Math.round(geom(F()).H), step: 0.5, value: it.h, unit: ' mm', decimals: 1, onInput: v => set('h', v) })]);
     sec('dates', 'Dates', [el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => { App.sel = null; changed(true); }, text: 'Year, months and dates to remember' })]);
   } else if (it.type === 'text') {
-    const ta = el('textarea', { id: 'insp-text', rows: 3, 'aria-label': 'Words', oninput: e => set('text', e.target.value || ' ') }); ta.value = it.text;
-    sec('edit', 'Words', [ta, messageIdeas(it, t => { ta.value = t; set('text', t); trackEd('message_idea_used', {}); })]);
+    const own = () => { if (!it.ev) return; Suite.detach(it); toast('These words are now this piece’s own', { label: 'Follow the suite', fn: () => { Suite.relink(it, App.project); commit(); changed(true); buildInspector(); if (App.leftTab === 'personalise') buildLeft(); } }); };
+    const ta = el('textarea', { id: 'insp-text', rows: 3, 'aria-label': 'Words', oninput: e => { const was = !!it.ev; own(); set('text', e.target.value || ' '); const pz = $(`[data-pz="${it.id}"]`); if (pz) pz.value = it.text; else if (was && App.leftTab === 'personalise') buildLeft(); } }); ta.value = it.text;
+    const follows = it.ev ? el('p', { class: 'pz-follow' }, [el('span', { text: 'Follows the details for every piece. Typing here makes these words this piece’s own.' }),
+      el('button', { type: 'button', class: 'pz-link', onclick: () => { App.sel = null; setEdMode('personalise', { open: true }); changed(true); }, text: 'Change the details' })]) : null;
+    sec('edit', 'Words', [follows, ta, messageIdeas(it, t => { own(); ta.value = t; set('text', t); trackEd('message_idea_used', {}); })]);
     sec('font', 'Typeface', [el('div', { class: 'font-list', role: 'listbox', 'aria-label': 'Typeface', id: 'insp-font' }, fontChoices().map(([k, v]) => el('button', {
       type: 'button', role: 'option', 'aria-selected': it.font === k ? 'true' : 'false', class: 'font-opt' + (it.font === k ? ' on' : ''), onclick: () => { it.font = k; trackEd('font_picked', { font: v.label }); commit(); changed(true); },
     }, [el('span', { class: 'aa', style: `font:${v.css(20)}`, text: 'Aa' }), el('span', { class: 'fname', style: `font:${v.css(k === 'caps' || k === 'sans' || k === 'geo' ? 14 : 19)}`, text: v.label })]))),
@@ -2051,24 +2073,79 @@ function openPrint() {
 }
 
 // Event details in the Text tab: change them once, every piece of the project follows.
+// The event details moved to Personalise, where they follow every piece as you type (Phase 2).
 function eventPanel() {
-  const p = App.project, cur = p.details?.event || {}, next = { ...cur };
-  const form = el('div', { class: 'event-form' });
-  for (const [k, label, ph] of EVENT_FIELDS)
-    form.append(el('label', { class: 'field' }, [el('span', { text: label }), el('input', { type: 'text', value: cur[k] || '', placeholder: ph, oninput: e => { next[k] = e.target.value; } })]));
-  const go = el('button', { type: 'button', class: 'btn wide', text: 'Fill in every piece', onclick: () => {
-    const to = Object.fromEntries(Object.entries(next).map(([k, v]) => [k, (v || '').trim()]).filter(([, v]) => v));
-    let n = 0;
-    for (const pc of p.pieces) if (pc.design) for (const s of ['outside', 'inside']) for (const it of pc.design[s].items) if (it.type === 'text') {
-      const t = swapEvent(it.text, cur, to); if (t !== it.text) { it.text = t; n++; } if (it.orig != null) it.orig = swapEvent(it.orig, cur, to);
+  return el('div', { class: 'pz-pointer' }, [el('p', { class: 'field-note', text: 'Names, date, place and reply details for every piece are in Personalise.' }),
+    el('button', { type: 'button', class: 'btn ghost sm wide', onclick: () => setEdMode('personalise', { open: true }), text: 'Details for every piece' })]);
+}
+
+/* ---------- Personalise: the default editor panel (brief p.14-16) ----------
+   Details for every piece (shared, live), the words on this piece, and the suite's look.
+   Everything else is in Design freely. */
+let pzTimer, pzStripTimer;
+function personalisePanel() {
+  const p = App.project, pc = App.piece, f = F(), d = D();
+  Suite.link(p);
+  const ev = p.details?.event || {}, uses = Suite.uses(p), out = [];
+  const pieceList = set => { const names = p.pieces.filter(x => set.has(x)).map(x => x.name); return names.length > 2 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(' and '); };
+  // 1. details for every piece: only the ones the suite shows; the rest wait under "More details"
+  const shown = k => uses[k]?.size || (ev[k] || '').trim(), used = EVENT_FIELDS.filter(([k]) => shown(k)), unused = EVENT_FIELDS.filter(([k]) => !shown(k));
+  const fieldRow = ([k, label, ph]) => {
+    const meta = el('small', { class: 'pz-meta' });
+    const paintMeta = () => { const u = Suite.uses(p)[k], mine = (p.details?.event?.[k] || '').trim(); meta.textContent = u.size ? `${mine ? '' : 'Still the example words · '}On ${pieceList(u)}` : 'Not on any piece yet'; meta.classList.toggle('sample', !mine && !!u.size); };
+    paintMeta();
+    const input = el('input', { type: k === 'email' ? 'email' : 'text', value: ev[k] || '', placeholder: EVENT_SAMPLE[k] || ph, autocomplete: 'off', 'aria-label': label, oninput: e => {
+      p.details = { ...(p.details || {}), event: { ...(p.details?.event || {}), [k]: e.target.value } };
+      clearTimeout(pzTimer); pzTimer = setTimeout(() => {
+        const changedPcs = Suite.fill(p); touch(); paintMeta();
+        if (changedPcs.has(pc)) { commitSoon(); changed(); }
+        if (changedPcs.size) { clearTimeout(pzStripTimer); pzStripTimer = setTimeout(() => { if (App.view === 'editor') renderStrip(); }, 900); }
+        if (!input._told) { input._told = true; trackEd('shared_field_edited', { field: k, pieces: Suite.uses(p)[k].size }); }
+      }, 220);
+    } });
+    return el('label', { class: 'pz-field' }, [el('span', { class: 'pz-label', text: label }), input, meta]);
+  };
+  const det = el('section', { class: 'pz-sec' }, [el('h3', { text: 'Details for every piece' }),
+    el('p', { class: 'pz-note', text: used.length ? `Change them once and all ${p.pieces.length > 1 ? p.pieces.length + ' pieces follow' : 'of this piece follows'}.` : 'None of these pieces shows a date, place or name from the details yet. Fill them in and new pieces will use them.' })]);
+  (used.length ? used : EVENT_FIELDS).forEach(r => det.append(fieldRow(r)));
+  if (used.length && unused.length) det.append(el('details', { class: 'pz-more' }, [el('summary', { text: 'More details' }), el('p', { class: 'pz-note', text: 'Pieces you add later will use these.' }), ...unused.map(fieldRow)]));
+  out.push(det);
+  // 2. the words on this piece
+  const sides = f.oneSided || f.digital || d.cal ? ['outside'] : ['outside', 'inside'], names = sideNames(f);
+  const words = el('section', { class: 'pz-sec' }, [el('h3', { text: `Words on the ${pc.name.toLowerCase()}` })]);
+  let any = false;
+  for (const side of sides) {
+    const items = d[side].items.filter(it => it.type === 'text' && !it.hidden && (it.text || '').trim());
+    if (!items.length) continue; any = true;
+    if (sides.length > 1) words.append(el('p', { class: 'pz-side', text: names[side] }));
+    for (const it of items) {
+      const pick = () => { if (isPhone()) return; if (App.side !== side && !ed.both) setSide(side); App.sel = it.id; changed(true); };
+      if (it.ev) {
+        const keys = Suite.keysIn(it).map(k => (EVENT_FIELDS.find(r => r[0] === k)?.[1] || k).toLowerCase());
+        words.append(el('div', { class: 'pz-line linked', onclick: pick }, [el('span', { class: 'pz-text', text: it.text }),
+          el('small', { class: 'pz-meta' }, [`Follows the ${keys.join(', ')} above · `, el('button', { type: 'button', class: 'pz-link', onclick: e => { e.stopPropagation(); Suite.detach(it); commit(); buildLeft(); requestAnimationFrame(() => $(`[data-pz="${it.id}"]`)?.focus()); }, text: 'Change just here' })])]));
+      } else {
+        const ta = el('textarea', { rows: Math.min(4, (it.text.match(/\n/g) || []).length + 1), 'data-pz': it.id, 'aria-label': `Words: ${it.text.slice(0, 30)}`, onfocus: pick, oninput: e => { it.text = e.target.value || ' '; changed(); commitSoon(); refreshStripSoon(); const it2 = $('#insp-text'); if (App.sel === it.id && it2) it2.value = it.text; } });
+        ta.value = it.text;
+        words.append(el('div', { class: 'pz-line' }, [ta, it.evOff ? el('small', { class: 'pz-meta' }, ['This piece’s own words · ', el('button', { type: 'button', class: 'pz-link', onclick: () => { Suite.relink(it, p); commit(); changed(true); buildLeft(); }, text: 'Follow the suite again' })]) : null]));
+      }
     }
-    p.details = { ...(p.details || {}), event: { ...cur, ...to } };
-    commit(); changed(true); touch(); renderStrip();
-    trackEd('event_details_applied', { fields: Object.keys(to).length, changed: n });
-    toast(n ? `Updated ${n} line${n === 1 ? '' : 's'} across ${p.name}` : 'Nothing to change: no piece uses those words yet');
-  } });
-  return el('details', { class: 'event-box', open: !p.details?.event }, [el('summary', { text: 'Event details for every piece' }),
-    el('p', { class: 'field-note', text: 'Swaps the date, place and names on every piece in this project. Words you typed yourself stay as they are.' }), form, go]);
+  }
+  if (!any) words.append(el('p', { class: 'pz-note', text: 'No words on this piece yet. Design freely adds them.' }));
+  out.push(words);
+  // 3. the look of the whole suite: a few looks, the rest in Design freely
+  if (!d.cal) {
+    const keys = [...new Set([pc.styleKey, ...projectLooks(p), ...STYLE_ORDER])].filter(k => STYLES[k] && !STYLES[k].blank).slice(0, 6);
+    out.push(el('section', { class: 'pz-sec' }, [el('h3', { text: p.pieces.length > 1 ? 'Look of the suite' : 'Look' }),
+      el('p', { class: 'pz-note', text: 'Your words and details come with you. Undo brings the old look back.' }),
+      el('div', { class: 'pz-looks' }, keys.map(key => el('button', { type: 'button', class: 'pz-look' + (pc.styleKey === key ? ' on' : ''), 'aria-pressed': String(pc.styleKey === key), onclick: () => { if (pc.styleKey === key) return; App.lookAll = true; pickLook(key); } },
+        [lazyImg({ alt: '' }, () => thumbnail(f, buildDesign(f, key, p.details), 'outside', 120).toDataURL(), () => ensureDesign(buildDesign(f, key, p.details))), el('span', { text: STYLES[key].name })]))),
+      el('button', { type: 'button', class: 'pz-link more', onclick: () => { App.leftTab = 'templates'; buildLeft(); }, text: 'More looks and shapes' })]));
+  }
+  // 4. everything else
+  out.push(el('section', { class: 'pz-sec pz-free' }, [el('button', { type: 'button', class: 'btn ghost wide', onclick: () => setEdMode('free', { open: false }), text: 'Design freely' }),
+    el('p', { class: 'pz-note', text: 'Add graphics and text, change the paper, layers and uploads.' })]));
+  return out;
 }
 
 // every printed (not digital, not calendar) piece in the project that has a design
@@ -2555,12 +2632,12 @@ async function boot() {
   await within(Promise.all(App.projects.map(loadUploads)), 4000); PERF('uploads');
   // the example suites: replace older placeholders once
   let ver = null; try { ver = localStorage.getItem('letterstage.examples'); } catch { }
-  if (ver !== 'v9') {
-    const old = App.projects.filter(p => p.example && p.example !== 'v9');
+  if (ver !== 'v10') {
+    const old = App.projects.filter(p => p.example && p.example !== 'v10');
     for (const p of old) await Store.remove(p.id);
     App.projects = App.projects.filter(p => !old.includes(p));
-    if (!App.projects.some(p => p.example === 'v9')) for (const ex of exampleProjects()) { App.projects.push(ex); Store.save(ex); }
-    try { localStorage.setItem('letterstage.examples', 'v9'); } catch { }
+    if (!App.projects.some(p => p.example === 'v10')) for (const ex of exampleProjects()) { App.projects.push(ex); Store.save(ex); }
+    try { localStorage.setItem('letterstage.examples', 'v10'); } catch { }
   }
   try { if (localStorage.getItem('letterstage.fifty') !== '1') { for (const p of App.projects.filter(x => x.example && x.name === 'Jana’s 50th')) { p.pieces.forEach(fiftyWords); Store.save(p); } localStorage.setItem('letterstage.fifty', '1'); } } catch { }
   // painted art used by saved projects and by the templates loads before anything is drawn
@@ -2623,7 +2700,8 @@ async function boot() {
   // Front, Back and Both: three views, one at a time
   $$('[data-side]').forEach(b => b.onclick = () => { App.both = false; ed.zoom = 1; ed.panX = ed.panY = 0; setSide(b.dataset.side); drawEditor(); updateZoomUI(); buildInspector(); });
   $('#both-btn').onclick = () => { App.both = true; ed.zoom = 1; ed.panX = ed.panY = 0; syncSides(); drawEditor(); updateZoomUI(); trackEd('both_sides_shown', {}); };
-  $$('.rail button').forEach(b => b.onclick = () => {
+  $('.rail [data-act="free"]').onclick = () => setEdMode('free');
+  $$('.rail button[data-tab]').forEach(b => b.onclick = () => {
     const main = $('.ed-main'), open = main.classList.contains('sheet-left');
     if (isPhone() && open && App.leftTab === b.dataset.tab) { closeSheets(); return; }
     App.leftTab = b.dataset.tab; buildLeft();
