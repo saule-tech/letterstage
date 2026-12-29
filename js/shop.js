@@ -168,12 +168,10 @@ const Shop = (() => {
     state.vals = {}; state.side = 'outside';
     const f = fmtOf(it), fields = fieldsOf(it), v = $('#view-shop'); v.innerHTML = '';
     const pic = el('div', { class: 'sh-big' });
-    const caption = el('p', { class: 'sh-cap' });
     const sideSeg = f.oneSided ? null : el('div', { class: 'seg', role: 'group', 'aria-label': 'Side' }, [['outside', 'Front'], ['inside', 'Back']].map(([k, l]) =>
       el('button', { type: 'button', class: k === state.side ? 'on' : '', text: l, onclick: e => { state.side = k; sideSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); } })));
     const draw = () => {
       pic.innerHTML = ''; pic.append(picture(it, state.side, 760, state.vals));
-      caption.textContent = !fields.length ? '' : typed(state.vals) ? 'This is what prints. Lines you leave empty are left off, so you can write them by hand.' : 'Example words. Type yours below and the card changes.';
     };
     let timer = 0;
     const inputs = fields.map(k => {
@@ -191,11 +189,11 @@ const Shop = (() => {
     v.append(
       el('button', { type: 'button', class: 'link back', onclick: () => open(), text: '← Paper shop' }),
       el('div', { class: 'sh-item' }, [
-        el('div', { class: 'sh-left' }, [pic, sideSeg, caption].filter(Boolean)),
+        el('div', { class: 'sh-left' }, [pic, sideSeg].filter(Boolean)),
         el('div', { class: 'sh-right' }, [
           el('h1', { class: 'jr-title', text: it.name }),
           el('p', { class: 'sh-meta', text: `${FORMAT[it.fmt].name} · ${FORMAT[it.fmt].size}${it.folded ? ' · prints on one side, then folds in half' : f.oneSided ? ' · prints on one side' : ' · front and back'}` }),
-          fields.length ? el('section', { class: 'sh-fields' }, [el('h2', { class: 'jr-h3', text: 'Your details' }), ...inputs]) : null,
+          fields.length ? el('section', { class: 'sh-fields' }, [el('h2', { class: 'jr-h3', text: 'Your details' }), ...inputs, el('p', { class: 'sh-cap', text: 'A line you leave empty is left off, so you can write it by hand.' })]) : null,
           el('div', { class: 'field' }, [el('label', { text: 'Paper' }), el('div', { class: 'sh-paper' }, [sheetSeg, perSheet])]),
           el('div', { class: 'jr-actions' }, [printBtn, editBtn]), status,
         ].filter(Boolean)),
