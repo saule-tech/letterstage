@@ -19,3 +19,10 @@
   };
   PERF('probe'); document.addEventListener('DOMContentLoaded', function () { PERF('dcl'); });
 })();
+/* ?perf also shows any script error on the page, for checking on a phone */
+(function () {
+  if (!/[?&]perf\b/.test(location.search)) return;
+  function show(msg) { var b = document.getElementById('perf-err'); if (!b) { b = document.createElement('pre'); b.id = 'perf-err'; b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;max-height:40vh;overflow:auto;margin:0;padding:8px;background:#fee;color:#900;font:11px/1.35 monospace;white-space:pre-wrap'; document.body.append(b); } b.textContent += 'ERROR ' + msg + '\n'; }
+  addEventListener('error', function (e) { show((e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno + ' ' + (e.error && e.error.stack ? e.error.stack.split('\n').slice(0, 4).join(' | ') : '')); });
+  addEventListener('unhandledrejection', function (e) { show('promise ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+})();

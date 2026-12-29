@@ -2545,7 +2545,7 @@ async function boot() {
   PERF('wired'); renderHome(); PERF('home');
   await window.LS_DRAWN; // let the wordmark finish writing
   PERF('drawn'); document.body.classList.add('ready'); lateLoad(lookArt);
-  setTimeout(() => window.PERF_REPORT?.(), 50);
+  if (!/[?&]perf=err/.test(location.search)) setTimeout(() => window.PERF_REPORT?.(), 50);
   route();
   window.addEventListener('hashchange', route);
   if (!openFromLink() && !location.hash) maybeWelcome();
