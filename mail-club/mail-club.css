@@ -28,8 +28,7 @@
 
 /* one example issue, laid out like it's just been opened */
 .issue { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: center; margin: 18px 0 8px; }
-.spread { position: relative; aspect-ratio: 1000 / 760; background: #efe4d2; border-radius: 18px; overflow: hidden;
-  background-image: radial-gradient(rgba(120, 90, 60, .06) 1px, transparent 1px); background-size: 6px 6px; }
+.spread { position: relative; aspect-ratio: 1000 / 760; background: #fff; border: 1px solid #DCE3F2; border-radius: 18px; overflow: hidden; }
 .spread .pc { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); transform: rotate(var(--r)); }
 .spread .pc img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 6px rgba(60, 40, 20, .22)); }
 .spread .pc b { position: absolute; left: var(--bx, -6px); top: -8px; width: 26px; height: 26px; border-radius: 50%; background: var(--cobalt); color: #fff;

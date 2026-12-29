@@ -1,9 +1,9 @@
 /* Letterstage: shared look for the small info pages (testers, help, privacy, terms).
-   Same warm paper and cobalt ink as the studio. */
+   White and cobalt ink, like the studio. */
 :root {
   color-scheme: light;
-  --cobalt: #183DA4; --cobalt-deep: #102C7E; --paper: #FFF2DD; --coral: #F57579; --sunlight: #FBE2A0;
-  --bg: #FBF4E8; --panel: #FFFAF2; --line: rgba(24,61,164,.14); --line-strong: rgba(24,61,164,.32);
+  --cobalt: #183DA4; --cobalt-deep: #102C7E; --paper: #FFFFFF; --coral: #F57579; --sunlight: #FBE2A0;
+  --bg: #FFFFFF; --panel: #FFFFFF; --line: rgba(24,61,164,.14); --line-strong: rgba(24,61,164,.32);
   --ink: #183DA4; --muted: rgba(24,61,164,.7);
   --serif: "Cormorant Garamond", Georgia, serif; --sans: Inter, system-ui, -apple-system, sans-serif;
 }

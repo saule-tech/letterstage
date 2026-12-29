@@ -348,10 +348,7 @@ function flatLay(p, w = 640, h = 480) {
   const key = `${p.id}:${w}:${list.map(x => x.id + (x.rev || 0) + (x.shape || '')).join(',')}`;
   if (layCache.has(key)) return layCache.get(key);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-  x.fillStyle = '#EFE4D1'; x.fillRect(0, 0, w, h);
-  x.save(); x.globalAlpha = 0.5; const pat = x.createPattern(textureTile('linen'), 'repeat'); x.fillStyle = pat; x.fillRect(0, 0, w, h); x.restore();
-  const g = x.createRadialGradient(w * 0.42, h * 0.3, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
-  g.addColorStop(0, 'rgba(255,250,240,.45)'); g.addColorStop(1, 'rgba(90,60,20,.16)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); // white like the rest of the studio (Dec 29, Jana: "Make it all white")
   const area = pc => { const gg = geom(pieceFormat(pc)); return gg.W * gg.H; };
   const under = pc => ['envelope', 'wrap', 'ribbon'].includes(FORMAT[pc.formatId].kind) ? 1 : 0;
   const sorted = [...list].sort((a, b) => under(a) - under(b) || area(b) - area(a));
@@ -362,7 +359,7 @@ function flatLay(p, w = 640, h = 480) {
     const pc = sorted[i], f = pieceFormat(pc), [sx, sy, rot, sz] = spots[i];
     const t = thumbnail(f, pc.design, 'outside', 360, false), s = sz * h / Math.max(t.width, t.height * 1.05);
     x.save(); x.translate(sx * w, sy * h); x.rotate(rot * Math.PI / 180);
-    x.shadowColor = 'rgba(50,35,10,.3)'; x.shadowBlur = h * 0.04; x.shadowOffsetY = h * 0.018;
+    x.shadowColor = 'rgba(25,40,90,.22)'; x.shadowBlur = h * 0.04; x.shadowOffsetY = h * 0.018;
     x.drawImage(t, -t.width * s / 2, -t.height * s / 2, t.width * s, t.height * s); x.restore();
   }
   const url = c.toDataURL('image/jpeg', 0.86); layCache.set(key, url); return url;
@@ -1004,7 +1001,7 @@ function drawEditor() {
 // one side of the piece: paper, artwork, cut line, guides and (on the side being worked on) the selection
 function drawSheet(side, active) {
   const { ctx, canvas: c, sc } = ed, [ox, oy] = ed.at[side], f = F(), g = geom(f);
-  const ws = getComputedStyle(document.documentElement).getPropertyValue('--workspace').trim() || '#efe6d6';
+  const ws = getComputedStyle(document.documentElement).getPropertyValue('--workspace').trim() || '#fff';
   ctx.setTransform(sc, 0, 0, sc, ox, oy);
   ctx.save(); ctx.shadowColor = 'rgba(40,30,10,.18)'; ctx.shadowBlur = 18 * ed.dpr; ctx.shadowOffsetY = 6 * ed.dpr;
   shapePath(ctx, f, side); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();

@@ -5,7 +5,7 @@
   if (window.LSMoment) return;
   const css = `
 .lsm{position:fixed;inset:0;z-index:60;background:rgba(20,26,51,.42);display:grid;align-items:end;justify-items:center;animation:lsm-in .25s ease}
-.lsm-sheet{position:relative;width:min(100%,520px);background:#FBF4E6;border-radius:26px 26px 0 0;padding:22px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;color:#183DA4;font-family:Inter,system-ui,sans-serif;animation:lsm-up .45s cubic-bezier(.2,.8,.2,1)}
+.lsm-sheet{position:relative;width:min(100%,520px);background:#FFFFFF;border-radius:26px 26px 0 0;padding:22px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;color:#183DA4;font-family:Inter,system-ui,sans-serif;animation:lsm-up .45s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:761px){.lsm{align-items:center}.lsm-sheet{border-radius:26px}}
 .lsm-sheet h2{font:400 30px/1.12 "Young Serif",Georgia,serif;margin:4px 0 6px}
 .lsm-sheet>p{margin:0 0 14px;color:rgba(24,61,164,.8);font-size:15px;line-height:1.45}

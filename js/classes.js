@@ -12,7 +12,7 @@
   if (!on) return;
   const css = `
 .cls-sec{margin:34px 0 30px}.cls-sec .proj-h{margin:0 0 14px}
-.cls-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px 28px;background:#EEE6D6;border-radius:24px;padding:22px 26px;color:#16307F;text-decoration:none;transition:transform .18s}
+.cls-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px 28px;background:#FFFFFF;border:1px solid #DCE3F2;border-radius:24px;padding:22px 26px;color:#16307F;text-decoration:none;transition:transform .18s}
 .cls-card:hover{transform:translateY(-3px)}
 .cls-card img{width:100%;height:auto;display:block;border-radius:14px}
 .cls-card small{display:block;font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.75}

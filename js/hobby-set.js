@@ -13,7 +13,7 @@ COLLECTIONS.push({ id: 'hobby-night', name: 'Hobby night set', blurb: 'Invitatio
   formats: ['invite', 'nametag', 'placecard', 'tablenumber', 'bookmark'].filter(id => FORMAT[id]), style: 'garden' });
 
 document.head.append(Object.assign(document.createElement('style'), { textContent: `
-  .hobby-band { display: grid; grid-template-columns: 112px 1fr auto; gap: 18px; align-items: center; background: #FCE3DC; color: #13286B; border-radius: 18px; padding: 14px 20px 14px 14px; margin: 4px 0 18px; text-decoration: none; }
+  .hobby-band { display: grid; grid-template-columns: 112px 1fr auto; gap: 18px; align-items: center; background: #FFFFFF; border: 1px solid #DCE3F2; color: #13286B; border-radius: 18px; padding: 14px 20px 14px 14px; margin: 4px 0 18px; text-decoration: none; }
   .hobby-band img { width: 112px; height: auto; }
   .hobby-band b { display: block; font: italic 500 24px/1.1 "Cormorant Garamond", Georgia, serif; margin-bottom: 3px; }
   .hobby-band small { display: block; font-size: 13.5px; line-height: 1.45; color: #4b5274; }

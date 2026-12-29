@@ -22,7 +22,7 @@
 @font-face{font-family:"HYT Script";src:url(fonts/PinyonScript-Regular.ttf) format("truetype");font-style:normal;font-weight:400;font-display:swap}
 :root{color-scheme:light;
 /* a little stationery magazine: ivory paper, warm ink, cobalt for what you press, thin rules */
---paper:#F9F3E6;--ink:#2B2925;--soft:#6E675D;--rule:#DDD3C2;--line:#C9BFAE;--linen:#EEE6D6;--card:#FFFCF5;
+--paper:#FFFFFF;--ink:#2B2925;--soft:#6E675D;--rule:#DDD3C2;--line:#C9BFAE;--linen:#FFFFFF;--card:#FFFFFF;
 --cobalt:#1B3FA0;--cobalt-d:#14327F;--butter:#F5D36B;--coral:#E88979;--olive:#78834A;--warn:#A3341F;
 --serif:"HYT Serif","EB Garamond",Georgia,serif;--display:"HYT Italic","Cormorant Garamond",Georgia,serif;
 --bar:0px}
@@ -42,7 +42,7 @@ button,input{font:inherit;color:inherit}
 .bar .back svg{width:12px;height:20px}
 .bar .right{font-size:17px;color:var(--soft);display:flex;align-items:center;gap:14px}
 .bar .save{background:none;border:0;color:var(--cobalt);font-size:18px;cursor:pointer;min-height:44px;padding:0 2px}
-.progress{height:4px;background:#E6DDCC;margin-top:-1px}
+.progress{height:4px;background:#DCE3F2;margin-top:-1px}
 .progress i{display:block;height:100%;background:var(--cobalt);transition:width .3s}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px}
 .mark{display:block;width:120px;height:38px;margin-left:-8px;background:var(--cobalt);-webkit-mask:url(../../assets/wordmark-mask.png) left center/contain no-repeat;mask:url(../../assets/wordmark-mask.png) left center/contain no-repeat;text-indent:-999px;overflow:hidden}
@@ -96,7 +96,7 @@ h2{font:700 clamp(28px,3.6vw,36px)/1.1 var(--display);font-style:italic;margin:0
 .lesson{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,5vw,60px);align-items:start;padding:6px 0 30px}
 .frame{position:relative;background:var(--linen);border-radius:6px;overflow:hidden;display:grid;place-items:center;padding:14px 12px}
 .frame>svg{width:100%;height:auto;max-height:62vh}
-.photo.cover{aspect-ratio:4/5;background:#E7DFCF}
+.photo.cover{aspect-ratio:4/5;background:#FFFFFF}
 .photo.cover img{width:100%;height:100%;object-fit:cover;object-position:50% 58%}
 .narr{margin:4px 0 18px}
 .listen{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border:1px solid var(--cobalt);border-radius:999px;background:transparent;color:var(--cobalt);font:600 15px/1 var(--serif);cursor:pointer}
@@ -108,7 +108,7 @@ h2{font:700 clamp(28px,3.6vw,36px)/1.1 var(--display);font-style:italic;margin:0
 .narr details{margin-top:8px;font-size:14px;color:var(--soft)}
 .narr summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%}
 .narr details p{margin:6px 0 0;font-style:italic}
-.frame.has-clip{padding:0;aspect-ratio:4/5;background:#E7DFCF}
+.frame.has-clip{padding:0;aspect-ratio:4/5;background:#FFFFFF}
 .frame video{display:block;width:100%;height:100%;object-fit:cover}
 .mini-seg{margin-top:10px;width:220px}
 .clipslot.made::before{border-style:solid;background:var(--butter);border-color:var(--butter)}
@@ -197,7 +197,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:16px 0 calc(26px
 
 /* ===== Letterstage type system, 28 Dec (Jana's standard): EB Garamond for titles, Inter for the rest, five sizes.
    No italic headings, no all-caps labels. The sign's own lettering choices below stay as they are. ===== */
-:root{--paper:#FFFFFF;--card:#FFFFFF;--linen:#F4F1EA;--sans:Inter,system-ui,-apple-system,sans-serif;--ttl:"HYT Serif","EB Garamond",Georgia,serif}
+:root{--paper:#FFFFFF;--card:#FFFFFF;--linen:#FFFFFF;--sans:Inter,system-ui,-apple-system,sans-serif;--ttl:"HYT Serif","EB Garamond",Georgia,serif}
 body{font:400 14px/1.5 var(--sans)}
 h1{font:400 32px/1.15 var(--ttl)!important;font-style:normal!important;letter-spacing:0!important}
 h2{font:400 22px/1.25 var(--ttl)!important;font-style:normal!important;letter-spacing:0!important}
