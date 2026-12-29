@@ -2041,7 +2041,7 @@
   @media (max-width: 760px) {
     body.landing #view-home .home-head { display: none !important; }
     body.landing .shell #view-home.page { padding-top: var(--s2) !important; }
-    body.landing #view-home .shop-label { font-size: 16px !important; line-height: 22px !important; padding: 5px 6px; }
+    body.landing #view-home .shop-label { font-size: 18px !important; line-height: 24px !important; padding: 5px 6px; }
   }
   @media (max-width: 420px) {
     .desk-card { grid-template-columns: minmax(0, 1fr); }
@@ -2054,8 +2054,11 @@
     body.landing #view-home .landing-go { grid-column: 1; grid-row: 4; margin: var(--s5) 0 0; width: auto; min-width: 260px; }
     body.landing #view-home .landing-beta { grid-column: 1; grid-row: 5; align-self: start; margin-top: var(--s2); }
     body.landing #view-home .landing-art { grid-column: 2; grid-row: 1 / -1; width: 100%; margin: 0; }
-    .desk-card { flex-basis: min(440px, 80%) !important; }
+    .desk-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+    .desk-list:not(:has(> .desk-card + .desk-card)) { flex: 0 1 620px; }
+    .desk-list:has(> .desk-card + .desk-card) .desk-card { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
     .desk-new { flex-basis: 128px; }
+    .shop-grid { grid-template-columns: repeat(2, minmax(0, 400px)); }
     body.landing #view-home .shop-label { font-size: 20px !important; line-height: 26px !important; padding: 8px 12px; }
   }
 </style>
