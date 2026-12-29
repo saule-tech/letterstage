@@ -373,7 +373,7 @@ function exampleStrip() {
   // an example hides once there is a saved project of the same name (a personalised copy), so it shows only once
   const mineNames = new Set(App.projects.filter(p => !p.example).map(p => p.name));
   const ex = App.projects.filter(p => p.example && p.pieces.some(x => x.design) && !mineNames.has(p.name));
-  box.innerHTML = ''; box.hidden = !!App.filter || !!q || !ex.length;
+  box.innerHTML = ''; box.hidden = !!App.filter || !!q || !ex.length || (SIMPLE_HOME && App.projects.some(p => !p.example));
   if (box.hidden) return;
   box.append(el('h3', { class: 'try-h', text: 'Try an example' }), el('div', { class: 'try-list' }, ex.map(p => el('article', { class: 'try-card', onclick: () => personalise(p) }, [
     EXAMPLE_ART[p.name] ? el('img', { class: 'try-pic', src: EXAMPLE_ART[p.name], alt: '', width: 900, height: 600, loading: 'lazy', decoding: 'async' })
@@ -389,17 +389,24 @@ function openShelf(id) {
   if (id === 'vision') { track('vision_shelf_opened', {}); location.href = 'vision/'; return; }
   openNew('new', id);
 }
+// ?simple: Jana's simpler cut of the home, kept beside the full version until she picks one
+const SIMPLE_HOME = new URLSearchParams(location.search).has('simple');
 function renderHome() {
   show('home'); buildSidebar();
+  document.body.classList.toggle('simple-home', SIMPLE_HOME);
   for (const id of ['continue', 'made-strip', 'vision-spot']) { const b = $('#' + id); if (b) { b.innerHTML = ''; b.hidden = true; } }
   const cats = $('#home-cats'); cats.innerHTML = ''; cats.hidden = !!App.filter;
-  for (const c of CATEGORIES) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openShelf(c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), null]));
+  for (const c of (SIMPLE_HOME ? CATEGORIES.slice(0, 6) : CATEGORIES)) cats.append(el('button', { type: 'button', class: 'fmt-btn', role: 'listitem', onclick: () => openShelf(c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name }), null]));
   $('.cats-head').hidden = !!App.filter;
   suitesSec(); Season.month();
   exampleStrip();
   renderProjectGrid();
   if (typeof Life !== 'undefined') Life.homeStrip(); // dates and club days coming up
   Season.merge?.(); // the New Year reminder joins the New Year's Eve card
+  if (SIMPLE_HOME) { // projects come straight after the studio title; suites wait until there are two real ones
+    const ps = $('#projects-sec'), bar = $('#view-home .beta-bar'); if (ps && bar && bar.nextElementSibling !== ps) bar.after(ps);
+    const su = $('#suites'); if (su && $$('#suite-row .suite-card').length < 2) su.hidden = true;
+  }
   if (typeof Account !== 'undefined') Account.paint();
 }
 function renderProjectGrid() {

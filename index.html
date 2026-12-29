@@ -1838,6 +1838,11 @@
   /* one finished suite on its own spans the row, so there is no empty half */
   .suite-row:has(> .suite-card:only-child) { grid-template-columns: minmax(0, 1fr) !important; }
   @media (min-width: 761px) { .suite-row:has(> .suite-card:only-child) { grid-template-columns: minmax(0, 692px) !important; } }
+  /* the simpler home (?simple): fewer boxes, more white */
+  .simple-home #view-home .fmt-btn, .simple-home .mc:not(.vision), .simple-home .try-card, .simple-home #projects .proj { border-color: transparent !important; }
+  .simple-home .mc .mc-pic.jana, .simple-home img.try-pic { border-right: 0 !important; }
+  .simple-home #projects .proj-art.own { border-color: transparent; background: #F7F9FD !important; }
+  .simple-home .mc-line { display: inline-block; margin-top: var(--s3); font: var(--t-body); font-weight: 500; color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>

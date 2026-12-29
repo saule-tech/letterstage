@@ -108,9 +108,15 @@ const Season = (() => {
     const box = $('#this-month'); if (!box) return; box.innerHTML = ''; box.hidden = !!App.filter; if (App.filter) return;
     // after Christmas: the New Year's Eve party (with the New Year reminder folded in), the vision board, the thank-yous, then the mail club
     const list = editions(), cards = list.map(feature);
+    const head = el('div', { class: 'month-head sec-head' }, [el('h2', { class: 'proj-h', text: 'This month' }), el('span', { class: 'proj-n', text: MONTH[new Date().getMonth()] })]);
+    if (document.body.classList.contains('simple-home')) { // the simpler home: one card, the vision board as one line under it
+      const vy = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+      box.append(head, el('div', { class: 'mc-list' }, cards.slice(0, 1)),
+        visionTime() ? el('a', { class: 'link mc-line', href: 'vision/', text: `Your ${vy} vision board →` }) : null);
+      return;
+    }
     if (visionTime()) cards.splice(Math.min(1, cards.length), 0, visionFeature());
-    box.append(el('div', { class: 'month-head sec-head' }, [el('h2', { class: 'proj-h', text: 'This month' }), el('span', { class: 'proj-n', text: MONTH[new Date().getMonth()] })]),
-      el('div', { class: 'mc-list' }, [...cards, clubFeature()]));
+    box.append(head, el('div', { class: 'mc-list' }, [...cards, clubFeature()]));
   }
   // the New Year nudge from Important dates joins the New Year's Eve card instead of standing as a second module
   function merge() {
