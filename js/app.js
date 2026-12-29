@@ -451,14 +451,21 @@ function renderProjectGrid() {
   let n = $('#proj-n'); if (!n) { n = el('span', { id: 'proj-n', class: 'proj-n' }); h.after(n); }
   n.textContent = `${mine} saved`;
   // search and sort once the collection is big enough to need them (or while a search is typed)
-  $('#view-home .section-head .tools').hidden = mine < 7 && !q;
+  // the simpler home shows the 3 most recent projects and "See all"; search and sort live on the full list (Dec 29)
+  const short = SIMPLE_HOME && !F_ && !q && !App.allProjects && mine > 3;
+  $('#view-home .section-head .tools').hidden = short || (mine < 7 && !q);
   const grid = $('#projects'); grid.innerHTML = '';
   searchIdeas(q, grid);
   $('#projects-empty').hidden = true;
   // examples are not saved projects: they sit under Try an example, and come up here only in a search
   if (!q) list = list.filter(p => !p.example);
   $('#np-row').classList.toggle('is-empty', !mine && !F_);
+  if (short) list = list.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
   for (const p of list) grid.append(projectCard(p));
+  let more = $('#proj-more'); if (!more) { more = el('button', { type: 'button', id: 'proj-more', class: 'link proj-more' }); grid.after(more); }
+  more.hidden = !SIMPLE_HOME || F_ || q || mine <= 3;
+  more.textContent = App.allProjects ? 'Show recent only' : `See all ${mine} →`;
+  more.onclick = () => { App.allProjects = !App.allProjects; renderProjectGrid(); if (!App.allProjects) $('#projects-sec')?.scrollIntoView({ block: 'start' }); };
   if (q && !list.length) grid.append(el('p', { class: 'no-match', text: `No projects match “${q}”.` }));
   else if (F_ && !list.length) grid.append(el('p', { class: 'no-match', text: F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
   exampleStrip();
