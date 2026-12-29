@@ -11,10 +11,10 @@ const Shop = (() => {
     'jana-new-years-eve': { src: 'assets/shop/new-years-eve.webp', w: 1536, h: 1024, label: 'New Year’s Eve at home (Jana’s painting)' },
     'jana-cocktail-hour': { src: 'assets/shop/cocktail-hour.webp', w: 1374, h: 1145, label: 'Cocktail hour (Jana’s painting)' },
   };
-  // Jana's First Edition cards (Dec 29), cut from her sheet. Each is about 330 × 450 px: fine on screen, soft in print
-  // until she sends larger files (a folded A6 card wants about 1100 × 1550 px for its front).
+  // Jana's First Edition cards (Dec 29), cut from her sheet. The first six are about 330 × 450 px: fine on screen, soft in
+  // print until she sends larger files (a folded A6 card wants about 1100 × 1550 px for its front). Thinking of you is 756 × 1321.
   const FIRST = [['birthday', 'Birthday', 335, 452], ['thank-you', 'Thank you', 302, 456], ['just-because', 'Just because', 332, 460],
-    ['love', 'Love', 332, 448], ['celebrate', 'Celebrate', 328, 456], ['new-year', 'New Year', 318, 444]];
+    ['love', 'Love', 332, 448], ['celebrate', 'Celebrate', 328, 456], ['new-year', 'New Year', 318, 444], ['thinking-of-you', 'Thinking of you', 756, 1321]];
   for (const [k, label, w, h] of FIRST) PAINTINGS['jana-fe-' + k] = { src: `assets/shop/first-edition/${k}.png`, w, h, label: `${label} (Jana’s First Edition)` };
   for (const [key, p] of Object.entries(PAINTINGS)) if (!ART[key]) {
     const ph = document.createElement('canvas'); ph.width = 2; ph.height = 2;
