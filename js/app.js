@@ -120,23 +120,54 @@ function foldPreview(f, urls, bw, bh) {
 /* ======================================================================
    Persistence
    ====================================================================== */
-let saveTimer;
+let saveTimer, savePending = null;
 function touch(project = App.project) {
   if (!project) return;
   project.updatedAt = Date.now();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => Store.save(project), 600);
-  $('#save-state').textContent = 'Saving…';
+  if (savePending && savePending !== project) Store.save(savePending); // another project's change goes now, not never
+  savePending = project;
+  saveTimer = setTimeout(flushSave, 600);
+  setSaveState('saving');
+}
+// a change still waiting for its save goes straight away: when the page is hidden (app switch, lock, new tab) or closed
+function flushSave() { clearTimeout(saveTimer); const p = savePending; savePending = null; if (p) Store.save(p); }
+addEventListener('pagehide', flushSave);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+
+// Where a project is kept, said plainly (Dec 29, revamp Phase 1). Projects live in this browser unless they are
+// shared (online, for everyone in the project) or the studio runs inside Claude (saved to that person's account).
+const whereSaved = p => p?.shared ? 'Saved for everyone' : Store.mode === 'cloud' ? 'Saved to your account' : 'Saved on this device';
+function setSaveState(state, p = App.project) {
+  const st = $('#save-state'); if (!st) return;
+  st.classList.toggle('save-bad', state === 'bad');
+  st.textContent = state === 'saving' ? 'Saving…' : state === 'bad' ? (p?.shared ? 'Not synced' : 'Not saved') : whereSaved(p);
+  st.title = state === 'saved' && !p?.shared && Store.mode !== 'cloud' ? 'Your projects are kept in this browser on this device. Download a copy from the piece menu to keep one elsewhere.' : '';
 }
 // Only say "Saved" when the browser really kept it. If storage is full, say so and offer a copy to keep.
 let saveWarned = false;
 Store.onSaved = (mode, ok, p) => {
-  const st = $('#save-state');
-  if (ok !== false) { st.textContent = mode === 'shared' ? '✓ Saved for everyone' : '✓ Saved'; st.classList.remove('save-bad'); saveWarned = false; return; }
-  if (mode === 'shared') { st.textContent = 'Not saved'; st.classList.add('save-bad'); if (!saveWarned) { saveWarned = true; toast('Couldn’t save your change for everyone. Check your connection; it will try again with your next change.'); } return; }
-  st.textContent = 'Not saved'; st.classList.add('save-bad');
+  if (p && App.project && p.id !== App.project.id) { if (ok === false && !saveWarned) { saveWarned = true; toast(`“${p.name}” wasn’t saved: this browser is full`, { label: 'Download a copy', fn: () => exportProject(p) }); } return; }
+  if (ok !== false) { if (!savePending) setSaveState('saved', p); saveWarned = false; return; }
+  setSaveState('bad', p);
+  if (mode === 'shared') { if (!saveWarned) { saveWarned = true; toast('Couldn’t save your change for everyone. Check your connection; it will try again with your next change.'); } return; }
   if (!saveWarned) { saveWarned = true; toast('Not saved: this browser is full', { label: 'Download a copy', fn: () => exportProject(p || App.project) }); }
 };
+
+// The project on screen, remembered (just its id and piece) so a reload or a phone closing the tab in the
+// background opens it again. Going back to the studio forgets it. Within 12 hours only.
+const LAST_OPEN = 'letterstage.lastOpen';
+function rememberOpen(p, pc) { try { if (p && !p.example) localStorage.setItem(LAST_OPEN, JSON.stringify({ id: p.id, piece: pc?.id || null, at: Date.now() })); } catch { } }
+function forgetOpen() { try { localStorage.removeItem(LAST_OPEN); } catch { } }
+function restoreLastOpen() {
+  let last = null; try { last = JSON.parse(localStorage.getItem(LAST_OPEN) || 'null'); } catch { }
+  if (!last || Date.now() - (last.at || 0) > 12 * 3600e3) { if (last) forgetOpen(); return false; }
+  const p = App.projects.find(x => x.id === last.id && !x.example);
+  if (!p || !p.pieces.length) { forgetOpen(); return false; }
+  if (last.piece && p.pieces.some(x => x.id === last.piece)) p.lastPiece = last.piece;
+  openProject(p); track('project_restored', {});
+  return true;
+}
 // A project as one file you can keep, email to yourself or open on another device.
 function exportProject(p = App.project) {
   if (!p) return;
@@ -366,7 +397,7 @@ function suitesSec() {
   // Cocktail hour waits until its set exists (Jana's painting is kept in assets/studio/jana/cocktail-hour.webp)
 }
 // Try an example: the two example suites, shown once. Personalise opens a copy, so the example stays as it is.
-function personalise(p) { const c = copyProject(p); c.name = p.name; Store.save(c); track('example_personalised', { from: 'home' }); openProject(c); }
+function personalise(p, from = 'home') { const c = copyProject(p); c.name = p.name; Store.save(c); track('example_personalised', { from }); openProject(c); toast(`This is your own copy of “${p.name}”. The example stays as it was.`); }
 function exampleStrip() {
   const box = $('#ex-strip'); if (!box) return;
   const q = ($('#proj-search')?.value || '').trim();
@@ -392,6 +423,7 @@ function openShelf(id) {
 // ?simple: Jana's simpler cut of the home, kept beside the full version until she picks one
 const SIMPLE_HOME = new URLSearchParams(location.search).get('home') !== 'full'; // Jana picked the simpler home (Dec 29); ?home=full shows the fuller one
 function renderHome() {
+  if (App.view === 'editor' || App.view === 'suite') { flushSave(); forgetOpen(); } // back in the studio on purpose: a reload stays here
   show('home'); buildSidebar();
   document.body.classList.toggle('simple-home', SIMPLE_HOME);
   for (const id of ['continue', 'made-strip', 'vision-spot']) { const b = $('#' + id); if (b) { b.innerHTML = ''; b.hidden = true; } }
@@ -698,12 +730,14 @@ function createFromNew() {
 
 /* ---------- open a project: straight into the editor ---------- */
 async function openProject(p) {
+  // an example is never changed itself: opening one makes your own copy, saved like any project (Dec 29)
+  if (p.example) { personalise(p); return; }
   App.project = p; registerLooks(p); await loadUploads(p);
   if (!p.pieces.length) { openNew('add'); return; }
   openPiece(p.pieces.find(x => x.id === p.lastPiece) || p.pieces[0]);
 }
 function openPiece(pc) {
-  App.piece = pc; App.project.lastPiece = pc.id;
+  App.piece = pc; App.project.lastPiece = pc.id; rememberOpen(App.project, pc);
   if (pc.design) ensureDesignArt(pc.design); // a drawing it uses is painted first
   if (!pc.design) { pc.styleKey ||= suiteStyle(App.project) || 'garden'; pc.design = buildDesign(pieceFormat(pc), pc.styleKey, App.project.details); touch(); }
   openEditor(); Share.entered();
@@ -727,6 +761,7 @@ function openEditor() {
   App.side = 'outside'; App.sel = null; App.inspGroup = null; ed.zoom = 1; ed.panX = 0; ed.panY = 0;
   hist.past = []; hist.future = []; hist.cur = JSON.stringify(pc.design);
   $('.ed-main').classList.remove('sheet-left', 'sheet-insp');
+  if (!savePending) setSaveState('saved'); // it was read from where it is kept, so that is where it is saved
   const pj = $('#ed-proj'); pj.value = App.project.name;
   pj.oninput = () => { App.project.name = pj.value.trim() || 'Untitled project'; touch(); };
   pj.onkeydown = e => { if (e.key === 'Enter') pj.blur(); };
@@ -742,6 +777,7 @@ function openEditor() {
   if (isPhone() && App.both === undefined) App.both = false;
   syncSides();
   $('[data-mode="3d"]').textContent = f.digital ? 'Phone' : '3D';
+  $('[data-mode="3d"]').hidden = !f.digital && !canWebGL(); // no 3D button where 3D can't work
   $('#print-btn').textContent = isPhone() ? (f.digital ? 'Share' : 'Print or share') : (f.digital ? 'Send & share' : 'Print · Send · Use');
   if (!was) Stage.attach($('#stage'));
   setMode(App.mode === '3d' && was ? '3d' : 'flat');
@@ -774,7 +810,7 @@ function renderStrip() {
     ]));
   }
   s.append(el('button', { type: 'button', class: 'pc-chip tool', onclick: () => openNew('add') }, [el('b', { text: '+' }), el('span', { text: 'Add piece' })]),
-    el('button', { type: 'button', class: 'pc-chip tool', onclick: openSuite }, [svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 15l9-4 9 4-9 4z"/><path d="M7 13V6l5-2v7M17 13V8l-5-4"/></g>'), el('span', { text: 'Suite in 3D' })]));
+    el('button', { type: 'button', class: 'pc-chip tool', onclick: openSuite }, [svgIcon('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 15l9-4 9 4-9 4z"/><path d="M7 13V6l5-2v7M17 13V8l-5-4"/></g>'), el('span', { text: 'Preview suite' })]));
   requestAnimationFrame(() => s.querySelector('.pc-chip.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
   Share.faces();
 }
@@ -832,7 +868,7 @@ function setMode(m) {
   if (m === '3d' && !Stage.ready && !F().digital) {
     // three.js may still be on its way: 3D opens once it arrives
     toast('Getting the 3D view ready…');
-    Stage.load().then(ok => { if (!ok) toast('3D view isn’t available in this browser. Everything else works.'); else if (App.view === 'editor' && App.mode !== '3d') setMode('3d'); });
+    Stage.load().then(ok => { if (!ok) { no3d(); toast('3D isn’t available on this device. Preview suite shows your pieces laid flat.'); } else if (App.view === 'editor' && App.mode !== '3d') setMode('3d'); });
     m = 'flat';
   }
   if (m === '3d' && App.mode !== '3d' && App.view === 'editor') trackEd('view_3d_opened', {});
@@ -2393,17 +2429,42 @@ function openUse() {
   if (!dlg.open) dlg.showModal();
 }
 
+/* ---------- 3D only where it works (Dec 29, revamp Phase 1) ----------
+   WebGL is checked before 3D is offered. Where it isn't there (or three.js can't load), the suite shows as a
+   flat lay of its own pieces and the editor shows no 3D button, so nothing leads to a dead end. ?no3d tries it. */
+let webglOk = null;
+function canWebGL() {
+  if (webglOk !== null) return webglOk;
+  if (/[?&]no3d\b/.test(location.search)) return webglOk = false;
+  try { const c = document.createElement('canvas'); webglOk = !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'))); }
+  catch { webglOk = false; }
+  return webglOk;
+}
+const no3d = () => { webglOk = false; $('[data-mode="3d"]').hidden = !F0()?.digital; };
+
 /* ---------- the whole suite on the table ---------- */
 async function openSuite() {
   const p = App.project, list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital);
   if (isPhone()) closeSheets();
-  if (!list.length) { toast('Design a piece first to see it in 3D'); return; }
-  if (!Stage.ready) { toast('Getting the 3D view ready…'); if (!(await Stage.load())) { toast('3D view isn’t available in this browser. Everything else works.'); return; } }
+  if (!list.length) { toast('Design a piece first to preview the suite'); return; }
   await loadUploads(p);
+  // 3D if this device can show it and three.js arrives within a few seconds; otherwise the flat lay, straight away
+  let three = canWebGL() && (Stage.ready || await within(Stage.load(), 5000, false));
+  if (canWebGL() && !three && Stage.loading) Stage.load().then(ok => { if (ok && App.view === 'suite') $('#suite-modes').hidden = false; else if (!ok) no3d(); }); // 3D arrived late: offer it
   show('suite');
   $('#suite-name').textContent = p.name;
   const left = p.pieces.filter(pc => pc.design).length - list.length;
   $('#suite-sub').textContent = `${list.length} piece${list.length === 1 ? '' : 's'}${left ? ' · digital pieces are left out' : ''}`;
+  App.suiteBack = false;
+  const modes = $('#suite-modes');
+  modes.hidden = !three;
+  $$('button', modes).forEach(b => b.onclick = () => suiteMode(b.dataset.sm));
+  App.suite3d = false;
+  suiteMode(three ? '3d' : 'flat');
+}
+function buildSuite3d() {
+  const p = App.project, list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital);
+  App.suite3d = true;
   Stage.attach($('#suite-host'));
   Stage.buildSuite(list.map(pc => {
     const f = pieceFormat(pc);
@@ -2420,13 +2481,47 @@ async function openSuite() {
   const host = $('#suite-host');
   host.onpointerdown = e => { host.dataset.px = e.clientX; host.dataset.py = e.clientY; };
   host.onpointerup = e => { if (Math.hypot(e.clientX - host.dataset.px, e.clientY - host.dataset.py) < 5 && Stage.flipAt(e.clientX, e.clientY) != null) trackEd('suite_piece_flipped', {}); };
-  $('#suite-flip').onclick = () => { const back = Stage.flipAll(); $('#suite-flip').textContent = back ? 'Show the fronts' : 'Turn them all over'; trackEd('suite_piece_flipped', { all: true }); };
-  $('#suite-flip').textContent = 'Turn them all over';
+}
+// Flat lay or 3D. The flat lay is always there: every piece drawn from its own design, at one shared scale so
+// sizes compare truly, outsides first; Turn them all over shows the insides. Tap a piece to edit it.
+function suiteMode(m) {
+  const p = App.project, flat = m === 'flat';
+  App.suiteFlat = flat;
+  $$('#suite-modes button').forEach(b => { b.classList.toggle('on', b.dataset.sm === m); b.setAttribute('aria-pressed', b.dataset.sm === m); });
+  $('#suite-host').hidden = flat; $('#suite-flat').hidden = !flat;
+  $('#suite-scenes').hidden = flat; $('#suite-spin').closest('label').hidden = flat;
+  $('#suite-badge').hidden = flat;
+  if (!flat && !App.suite3d) buildSuite3d();
+  Stage.setVisible(!flat && App.view === 'suite');
+  const flip = $('#suite-flip');
+  flip.onclick = () => {
+    if (App.suiteFlat) { App.suiteBack = !App.suiteBack; drawSuiteFlat(); flip.textContent = App.suiteBack ? 'Show the fronts' : 'Turn them all over'; }
+    else { const back = Stage.flipAll(); flip.textContent = back ? 'Show the fronts' : 'Turn them all over'; }
+    trackEd('suite_piece_flipped', { all: true, flat: App.suiteFlat });
+  };
+  App.suiteBack = false; flip.textContent = 'Turn them all over';
   const sdl = $('#suite-dl'), sst = el('span');
   sdl.hidden = suitePrintables().length < 2;
   sdl.onclick = () => downloadRunner(sst)(() => downloadSuite(), sdl, 'Preparing…');
-  const strip = $('#suite-list'); strip.innerHTML = '';
+  const strip = $('#suite-list'); strip.innerHTML = ''; strip.hidden = flat;
   for (const pc of p.pieces.filter(x => x.design)) strip.append(el('button', { type: 'button', class: 'suite-chip', title: 'Edit ' + pc.name, onclick: () => openPiece(pc) }, [el('img', { src: pieceThumb(pc, 120), alt: '' }), el('span', { text: pc.name })]));
+  if (flat) drawSuiteFlat();
+  trackEd('suite_previewed', { view: m });
+}
+function drawSuiteFlat() {
+  const box = $('#suite-flat'), p = App.project; box.innerHTML = '';
+  const side = App.suiteBack ? 'inside' : 'outside';
+  const list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital).map(pc => ({ pc, f: pieceFormat(pc) }))
+    .filter(({ f }) => side === 'outside' || !f.oneSided);
+  if (!list.length) { box.append(el('p', { class: 'sf-none', text: 'These pieces are printed on one side only.' })); return; }
+  const dims = list.map(({ f }) => geom(f)), widest = Math.max(...dims.map(g => g.W)), tallest = Math.max(...dims.map(g => g.H));
+  const room = Math.max(240, (box.clientWidth || innerWidth) - 48), mmPx = Math.min(2.2, room / widest, 420 / tallest);
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  list.forEach(({ pc, f }, i) => {
+    const g = dims[i], pic = thumbnail(f, pc.design, side, Math.round(Math.max(g.W, g.H) * mmPx * dpr), false);
+    pic.style.width = Math.round(g.W * mmPx) + 'px'; pic.style.height = 'auto'; pic.setAttribute('aria-hidden', 'true');
+    box.append(el('button', { type: 'button', class: 'sf-piece', 'aria-label': `Edit ${pc.name}`, onclick: () => openPiece(pc) }, [pic, el('span', { text: pc.name })]));
+  });
 }
 
 /* ---------- icons ---------- */
@@ -2443,11 +2538,13 @@ async function boot() {
   // and those fonts for 1.5 s at most. Canvas fonts, the illustration library, project art, 3D and PDF follow (lateLoad).
   const uiFonts = () => Promise.race([(window.GF_READY || Promise.resolve()).then(() => Promise.all(['400 16px Inter', '500 16px Inter', '400 40px "EB Garamond"'].map(f => document.fonts.load(f)))), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
   PERF('boot');
-  await Promise.all([Store.init().then(() => PERF('store')), uiFonts().then(() => PERF('fonts')), loadArt().then(() => PERF('art'))]);
+  try { if (!localStorage.getItem('letterstage.welcomed')) new Image().src = WEL_ART; } catch { } // first visit: the welcome picture starts loading now
+  // every step before the studio shows has a time limit, so a slow network never holds the door shut (Dec 29)
+  await Promise.all([Store.init().then(() => PERF('store')), uiFonts().then(() => PERF('fonts')), within(loadArt(), 6000).then(() => PERF('art'))]);
   App.projects = await Store.list(); PERF('list');
-  await Share.init(); App.projects.push(...await Share.projects()); PERF('share');
+  await within(Share.init(), 4000); App.projects.push(...(await within(Share.projects(), 4000, []) || [])); PERF('share');
   App.projects.forEach(registerLooks);
-  await Promise.all(App.projects.map(loadUploads)); PERF('uploads');
+  await within(Promise.all(App.projects.map(loadUploads)), 4000); PERF('uploads');
   // the example suites: replace older placeholders once
   let ver = null; try { ver = localStorage.getItem('letterstage.examples'); } catch { }
   if (ver !== 'v9') {
@@ -2494,6 +2591,9 @@ async function boot() {
   // on a phone the bell sits in the white header bar, on the right; on a computer it stays beside the title
   { const bell = $('#bell-btn'), head = bell.parentNode, side = $('.side'), mq = matchMedia('(max-width: 760px)');
     const place = () => mq.matches ? side.append(bell) : head.append(bell); place(); mq.addEventListener?.('change', place); }
+  // the save state: beside undo on a computer, under the project name on a phone (where it used to be hidden)
+  { const st = $('#save-state'), bar = st.parentNode, after = st.nextSibling, title = $('#view-editor .ed-title'), mq = matchMedia('(max-width: 760px)');
+    const place = () => mq.matches ? title.append(st) : bar.insertBefore(st, after); place(); mq.addEventListener?.('change', place); }
   $('#bell-btn').onclick = () => typeof Life !== 'undefined' ? Life.bell() : toast('You’re all caught up. New templates arrive here.');
   $('#side-clubs').onclick = () => Life.openClubs(); $('#side-dates').onclick = () => Life.openDates();
   $('#acct-btn').onclick = () => Season.profile();
@@ -2543,12 +2643,17 @@ async function boot() {
   const su = (window.LETTERSTAGE_LINKS?.signup || '').trim(); if (/^https:\/\//.test(su)) $('#beta-join').href = su;
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   PERF('wired'); renderHome(); PERF('home');
-  await window.LS_DRAWN; // let the wordmark finish writing
+  await within(window.LS_DRAWN, 8000); // let the wordmark finish writing
   PERF('drawn'); document.body.classList.add('ready'); lateLoad(lookArt);
   if (!/[?&]perf=err/.test(location.search)) setTimeout(() => window.PERF_REPORT?.(), 50);
   route();
   window.addEventListener('hashchange', route);
-  if (!openFromLink() && !location.hash) maybeWelcome();
+  // a project that was open when the page went away (a reload, or a phone closing the tab in the background) opens again
+  if (!openFromLink() && !location.hash && !restoreLastOpen()) maybeWelcome();
+}
+// a step that takes longer than ms is left to finish on its own and the studio goes on without it
+function within(promise, ms, fallback) {
+  return Promise.race([Promise.resolve(promise).catch(e => { console.warn(e); return fallback; }), new Promise(r => setTimeout(() => r(fallback), ms))]);
 }
 
 // ?make=card,envelope&look=w-parade&greet=happy new year: the "make matching pieces" links from the
@@ -2587,23 +2692,30 @@ async function lateLoad(lookArt) {
 }
 
 /* ---------- first visit: a warm hello and two ways in ---------- */
+const WEL_ART = 'assets/studio/welcome-flatlay.webp';
 function maybeWelcome() {
   let seen = null; try { seen = localStorage.getItem('letterstage.welcomed'); } catch { }
   if (seen) return;
   const dlg = $('#welcome'), ex = App.projects.find(p => p.example && p.name.startsWith('Jana')) || App.projects.find(p => p.example);
   const done = () => { try { localStorage.setItem('letterstage.welcomed', '1'); } catch { } if (dlg.open) dlg.close(); };
   const art = $('#wel-art');
-  if (!art.firstChild) art.append(el('img', { src: 'assets/studio/welcome-flatlay.webp', decoding: 'async', alt: 'Stationery laid out on linen: a scalloped supper invitation, a reply card, a details card, a gift tag and envelopes' }));
+  if (!art.firstChild) {
+    // the picture's place is kept from the start; it shows once loaded, and if it can't load the welcome is words alone
+    const img = el('img', { src: WEL_ART, decoding: 'async', width: 852, height: 1010, alt: 'Stationery laid out on linen: a scalloped supper invitation, a reply card, a details card, a gift tag and envelopes' });
+    const shown = () => art.classList.add('in'), gone = () => dlg.classList.add('no-art');
+    img.onload = shown; img.onerror = gone; art.append(img);
+    if (img.complete) img.naturalWidth ? shown() : gone();
+  }
   $('#wel-example').hidden = !ex;
   if (ex) $('#wel-example').title = `${ex.name}: ${ex.pieces.length} matching pieces you can change`;
   $('#wel-new').onclick = () => { done(); openNew('new'); };
-  $('#wel-example').onclick = () => { done(); openProject(ex); };
+  $('#wel-example').onclick = () => { done(); personalise(ex, 'welcome'); };
   $('#wel-skip').onclick = done; $('#wel-x').onclick = done;
   if (!ex) $('#wel-new').classList.add('primary');
   dlg.onclose = done;
   dlg.showModal();
 }
-boot().catch(err => { console.error(err); $('#boot-msg').textContent = 'Could not start: ' + err.message; });
+boot().catch(err => { console.error(err); window.LS_RESCUE?.(true); });
 
 function accountItems() {
   return [

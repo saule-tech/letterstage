@@ -11,13 +11,19 @@ const Store = (() => {
   const lsRead = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
   const lsWrite = list => { try { localStorage.setItem(LS_KEY, JSON.stringify(list)); return true; } catch { return false; /* storage full or blocked */ } };
 
-  async function init() {
+  // Online storage gets 4 s to answer; after that the studio opens with this browser's projects and stays local,
+  // so a late answer can't switch storage under a project that is already open (Dec 29).
+  async function init(wait = 4000) {
     if (!window.claude?.use) return mode;
-    try {
-      const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-      const id = u ? await u.id() : null;
-      if (d && id) { db = d; base = `data/users/${id}/projects`; mode = 'cloud'; }
-    } catch { /* stay local */ }
+    let gaveUp = false;
+    const tryCloud = (async () => {
+      try {
+        const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+        const id = u ? await u.id() : null;
+        if (d && id && !gaveUp) { db = d; base = `data/users/${id}/projects`; mode = 'cloud'; }
+      } catch { /* stay local */ }
+    })();
+    await Promise.race([tryCloud, new Promise(r => setTimeout(() => { gaveUp = true; r(); }, wait))]);
     return mode;
   }
 

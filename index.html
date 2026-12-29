@@ -15,8 +15,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Letterstage wordmark centred over a sunlit garden table set with a matching menu, place card and plates.">
 <meta name="twitter:card" content="summary_large_image">
-<script src="js/perf-probe.js?v=1229"></script>
-<script src="js/site-config.js?v=1229"></script>
+<script src="js/perf-probe.js?v=1229p"></script>
+<script src="js/site-config.js?v=1229p"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="47380b3a-e052-4aeb-97c6-b1e762969848" data-domains="letterstage.com"></script>
 <link rel="icon" href="favicon.ico?v=dove" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/app/favicon-32.png?v=dove">
@@ -879,6 +879,14 @@
   #boot #boot-msg { color: var(--muted); padding: 0 24px; text-align: center; }
   #boot-msg:empty { display: none; }
   #boot-msg { font: 400 15px var(--sans); color: var(--muted); }
+  /* the loading screen's way on, when the studio is slow to open or can't (Dec 29) */
+  #boot-help { display: grid; justify-items: center; gap: 8px; padding: 0 24px; text-align: center; max-width: 360px; }
+  #boot-help p { margin: 0; font: 400 14px/1.45 var(--sans); color: var(--ink, #242829); }
+  #boot-help .boot-safe { font-size: 12px; color: var(--muted); }
+  #boot-help .boot-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+  #boot-help .boot-btn { min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--cobalt); background: var(--cobalt); color: #fff; font: 500 14px var(--sans); cursor: pointer; }
+  #boot-help .boot-btn.ghost { background: #fff; color: var(--cobalt); }
+  #boot.failed .boot-line { opacity: 0 !important; }
 
   /* print / send dialog: steady size */
   #print { height: min(780px, 92vh); }
@@ -1202,6 +1210,7 @@
   .layer .icon-btn { width: 30px; height: 30px; border: 0; }
   .layer .icon-btn svg { width: 17px; height: 17px; }
   @media (max-width: 760px) { .ed-title #ed-proj { width: 100%; font-size: 17px; } .ed-sub { display: none; } .hist { display: none; } }
+  @media (max-width: 760px) { .ed-title #save-state { display: block; font: 400 12px/1.3 var(--sans); color: var(--muted); padding: 0 6px; } .ed-title #save-state:empty { display: none; } }
   /* calendars */
   .cal-nav { bottom: 60px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; background: rgba(255,250,242,.96); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 999px; padding: 3px 4px; box-shadow: 0 8px 22px -12px rgba(24,61,164,.45); white-space: nowrap; }
   .cal-nav .icon-btn { width: 32px; height: 30px; border: 0; font-size: 18px; border-radius: 999px; }
@@ -1845,6 +1854,34 @@
   .simple-home .mc .mc-pic.jana, .simple-home img.try-pic { border-right: 0 !important; }
   .simple-home #projects .proj-art.own { border-color: transparent; background: #F7F9FD !important; }
   .simple-home .mc-line { display: inline-block; margin-top: var(--s3); font: var(--t-body); font-weight: 500; color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ===== revamp Phase 1, 29 Dec: welcome ===== */
+  /* the picture has a fixed place from the start; it fades in once it has loaded, and if it can't load the
+     welcome becomes text alone, so there is never an empty or broken picture area */
+  #welcome { --wel-bg: #fff; }
+  .wel-art img { opacity: 0; transition: opacity .35s ease; }
+  .wel-art.in img { opacity: 1; }
+  #welcome.no-art[open] { grid-template-columns: 1fr; width: min(520px, 94vw); }
+  #welcome.no-art .wel-art { display: none; }
+  @media (max-width: 760px) { #welcome.no-art .wel-body { margin-top: 0; padding-top: max(64px, env(safe-area-inset-top)); } }
+  /* the design standard: one title size, 14 px sans body and buttons, no italics */
+  #welcome .wel-body h2 { font: var(--t-page) !important; }
+  #welcome .wel-lede, #welcome .wel-lede em { font: var(--t-body); font-style: normal; color: var(--ink); }
+  #welcome .wel-lede em { display: inline; }
+  #welcome .wel-cta, #welcome .wel-row { font: var(--t-button); }
+  #welcome .wel-skip { font: var(--t-button); font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
+  #welcome .wel-beta { font: var(--t-meta); }
+
+  /* ===== revamp Phase 1, 29 Dec: the suite laid flat, where 3D can't show it (and always one tap away) ===== */
+  .suite-flat { position: absolute; inset: 0; overflow: auto; background: #fff; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; align-items: flex-end; gap: 32px 24px; padding: 32px 24px 48px; }
+  .suite-flat[hidden] { display: none; }
+  .sf-piece { display: grid; justify-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink); }
+  .sf-piece canvas { display: block; max-width: 100%; box-shadow: 0 1px 2px rgba(36,40,41,.12), 0 6px 16px -10px rgba(36,40,41,.25); }
+  .sf-piece span { font: var(--t-meta); color: var(--muted); }
+  .sf-piece:hover canvas, .sf-piece:focus-visible canvas { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+  .sf-none { font: var(--t-body); color: var(--muted); align-self: center; }
+  #suite-modes[hidden], .suite .chk[hidden], #suite-scenes[hidden], .suite-list[hidden], #suite-host[hidden] { display: none !important; }
+  @media (max-width: 760px) { .suite-flat { padding: 20px 16px 40px; gap: 24px 16px; } .suite #suite-modes { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -1927,6 +1964,40 @@ window.LS_DRAWN = new Promise(function (written) {
   window.addEventListener('resize', function () { if (finished) { size(); draw(Infinity); } });
 });
 </script>
+<script>
+/* Never an endless loader (Dec 29, revamp Phase 1). If the studio hasn't opened after 6 s, or it fails to start,
+   the loading screen says so and offers a way on. Projects stay where they are, in this browser; one tap saves
+   a copy of them as a file. This runs on its own, so it works even when the studio's scripts don't arrive. */
+window.LS_RESCUE = function (failed) {
+  if (document.body.classList.contains('ready')) return;
+  var box = document.getElementById('boot'), mark = box.querySelector('.boot-mark'), old = document.getElementById('boot-help');
+  if (old) old.remove();
+  box.classList.add('written', 'slow', failed ? 'failed' : 'waiting');
+  var saved = null; try { saved = localStorage.getItem('letterstage.projects.v2'); } catch (e) { }
+  var n = 0; try { n = (JSON.parse(saved || '[]') || []).filter(function (p) { return p && !p.example; }).length; } catch (e) { }
+  var help = document.createElement('div'); help.id = 'boot-help'; help.setAttribute('role', 'alert');
+  var p = document.createElement('p');
+  p.textContent = failed ? 'Letterstage couldn\u2019t open just now.' : 'Letterstage is taking longer than usual to open.';
+  help.appendChild(p);
+  if (n) { var q = document.createElement('p'); q.className = 'boot-safe'; q.textContent = 'Your ' + (n === 1 ? 'project is' : n + ' projects are') + ' safe on this device.'; help.appendChild(q); }
+  var row = document.createElement('div'); row.className = 'boot-acts';
+  var again = document.createElement('button'); again.type = 'button'; again.className = 'boot-btn'; again.textContent = 'Try again';
+  again.onclick = function (e) { e.stopPropagation(); location.reload(); };
+  row.appendChild(again);
+  if (n) {
+    var keep = document.createElement('button'); keep.type = 'button'; keep.className = 'boot-btn ghost'; keep.textContent = 'Save a copy of my projects';
+    keep.onclick = function (e) {
+      e.stopPropagation();
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ letterstage: 1, projects: JSON.parse(saved) })], { type: 'application/json' }));
+      a.download = 'letterstage-projects.json'; document.body.appendChild(a); a.click(); a.remove();
+    };
+    row.appendChild(keep);
+  }
+  help.appendChild(row); mark.appendChild(help);
+  try { window.umami && umami.track('startup_' + (failed ? 'failed' : 'slow')); } catch (e) { }
+};
+setTimeout(function () { window.LS_RESCUE(false); }, 6000);
+</script>
 
 <div class="shell" id="shell">
   <aside class="side" aria-label="Studio">
@@ -2007,12 +2078,13 @@ window.LS_DRAWN = new Promise(function (written) {
     <button class="icon-btn" type="button" data-go="editor" title="Back to editing" aria-label="Back to editing">←</button>
     <div class="ed-title"><small>Suite</small><b id="suite-name"></b><small id="suite-sub"></small></div>
     <span class="grow"></span>
+    <div class="seg" id="suite-modes" role="group" aria-label="View" hidden><button type="button" data-sm="flat">Flat lay</button><button type="button" data-sm="3d">3D</button></div>
     <div class="seg" id="suite-scenes" role="group" aria-label="Setting"></div>
     <label class="chk"><input type="checkbox" id="suite-spin" checked> Turntable</label>
     <button type="button" class="btn ghost sm" id="suite-flip">Turn them all over</button>
     <button type="button" class="btn sm" id="suite-dl">Download the suite</button>
   </div>
-  <div class="suite-stage"><div id="suite-host"></div><span class="stage-badge" style="top:12px">Drag to look around · scroll to zoom · click a piece to turn it over</span><div class="suite-list" id="suite-list"></div></div>
+  <div class="suite-stage"><div id="suite-host"></div><div id="suite-flat" class="suite-flat" hidden></div><span class="stage-badge" id="suite-badge" style="top:12px">Drag to look around · scroll to zoom · click a piece to turn it over</span><div class="suite-list" id="suite-list"></div></div>
 </section>
 
 <!-- editor -->
@@ -2092,7 +2164,7 @@ window.LS_DRAWN = new Promise(function (written) {
     <h2 id="welcome-title" tabindex="-1" autofocus>Welcome to your studio</h2>
     <p class="wel-lede"><em>Make something worth sending.</em><br>Design stationery to print, share or use on screen.</p>
     <div class="wel-opts">
-      <button type="button" class="wel-cta primary" id="wel-example"><span>Explore an example suite</span><svg class="wel-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
+      <button type="button" class="wel-cta primary" id="wel-example"><span>Personalise an example suite</span><svg class="wel-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
       <button type="button" class="wel-row" id="wel-new"><span>Start from scratch</span><svg class="wel-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
     </div>
     <button type="button" class="link wel-skip" id="wel-skip">Just look around</button>
@@ -2110,35 +2182,35 @@ window.LS_DRAWN = new Promise(function (written) {
 <script>/* jsPDF (about 110 KB) downloads when a file is made, or quietly once the studio is up */
 window.loadPdf = function () { return window.PDF_PROMISE || (window.PDF_PROMISE = new Promise(function (done) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.async = true; s.onload = s.onerror = done; document.head.appendChild(s); })); };
 Object.defineProperty(window, 'PDF_READY', { get: function () { return window.loadPdf(); } });</script>
-<script src="js/formats.js?v=1229"></script>
-<script src="js/templates.js?v=1229"></script>
-<script src="js/oohbutter.js?v=1229"></script>
-<script src="js/foodgifts.js?v=1229"></script>
-<script src="js/art.js?v=1229"></script>
-<script src="js/quirky.js?v=1229"></script>
-<script src="js/render.js?v=1229"></script>
-<script src="js/worlds.js?v=1229"></script>
-<script src="js/calendar.js?v=1229"></script>
-<script src="js/surfaces.js?v=1229"></script>
-<script src="js/stage.js?v=1229"></script>
-<script src="js/print.js?v=1229"></script>
-<script src="js/share.js?v=1229"></script>
-<script src="js/store.js?v=1229"></script>
-<script src="js/lookmaker.js?v=1229"></script>
-<script src="js/scenes.js?v=1229"></script>
-<script src="js/preview.js?v=1229"></script>
-<script src="js/moment.js?v=1229"></script>
-<script src="js/app.js?v=1229"></script>
-<script src="js/mailclub-set.js?v=1229"></script>
-<script src="js/hobby-set.js?v=1229"></script>
-<script src="js/personal-stationery.js?v=1229"></script>
-<script src="js/junk-journal.js?v=1229"></script>
-<script src="js/more-shelves.js?v=1229"></script>
-<script src="js/thanks-newyear.js?v=1229"></script>
-<script src="js/clubs-dates.js?v=1229"></script>
-<script src="js/account.js?v=1229"></script>
-<script src="js/season.js?v=1229"></script>
-<script src="js/booklet.js?v=1229"></script>
-<script src="js/classes.js?v=1229"></script>
+<script src="js/formats.js?v=1229p"></script>
+<script src="js/templates.js?v=1229p"></script>
+<script src="js/oohbutter.js?v=1229p"></script>
+<script src="js/foodgifts.js?v=1229p"></script>
+<script src="js/art.js?v=1229p"></script>
+<script src="js/quirky.js?v=1229p"></script>
+<script src="js/render.js?v=1229p"></script>
+<script src="js/worlds.js?v=1229p"></script>
+<script src="js/calendar.js?v=1229p"></script>
+<script src="js/surfaces.js?v=1229p"></script>
+<script src="js/stage.js?v=1229p"></script>
+<script src="js/print.js?v=1229p"></script>
+<script src="js/share.js?v=1229p"></script>
+<script src="js/store.js?v=1229p"></script>
+<script src="js/lookmaker.js?v=1229p"></script>
+<script src="js/scenes.js?v=1229p"></script>
+<script src="js/preview.js?v=1229p"></script>
+<script src="js/moment.js?v=1229p"></script>
+<script src="js/app.js?v=1229p"></script>
+<script src="js/mailclub-set.js?v=1229p"></script>
+<script src="js/hobby-set.js?v=1229p"></script>
+<script src="js/personal-stationery.js?v=1229p"></script>
+<script src="js/junk-journal.js?v=1229p"></script>
+<script src="js/more-shelves.js?v=1229p"></script>
+<script src="js/thanks-newyear.js?v=1229p"></script>
+<script src="js/clubs-dates.js?v=1229p"></script>
+<script src="js/account.js?v=1229p"></script>
+<script src="js/season.js?v=1229p"></script>
+<script src="js/booklet.js?v=1229p"></script>
+<script src="js/classes.js?v=1229p"></script>
 </body>
 </html>
