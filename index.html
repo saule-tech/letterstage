@@ -15,8 +15,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Letterstage wordmark centred over a sunlit garden table set with a matching menu, place card and plates.">
 <meta name="twitter:card" content="summary_large_image">
-<script src="js/perf-probe.js?v=1229w"></script>
-<script src="js/site-config.js?v=1229w"></script>
+<script src="js/perf-probe.js?v=1229L"></script>
+<script src="js/site-config.js?v=1229L"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="47380b3a-e052-4aeb-97c6-b1e762969848" data-domains="letterstage.com"></script>
 <link rel="icon" href="favicon.ico?v=dove" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/app/favicon-32.png?v=dove">
@@ -1994,6 +1994,70 @@
   .life-strip, .due-sec, .beta-bar, .pc-empty { border: 1px solid var(--line) !important; }
   .oc-card:not(.pc) .oc-top { border-bottom: 1px solid var(--line); }
   .center, .suite-stage { background: #fff; }
+
+  /* ===== New landing, 29 Dec (Jana's mockup "Make a little magic."): hero, On your desk, Explore the paper shop =====
+     Built to her mockup, which differs from the Dec 28 standard in a few places (large headline, serif button, small caps beta line,
+     italic card labels, serif card titles). ?home=prev shows the earlier home. Pictures: her own paintings only. */
+  body:not(.landing) #landing-hero, body:not(.landing) #desk-sec, body:not(.landing) #shop-sec { display: none !important; }
+  body.landing #view-home .home-head .studio-title, body.landing #view-home #new-btn, body.landing #view-home .beta-bar,
+  body.landing #view-home #this-month, body.landing #view-home #suites, body.landing #view-home .np-row { display: none !important; }
+  body.landing #view-home .home-head { justify-content: flex-end; margin: 0 !important; min-height: 0; }
+  body.landing #view-home .landing { display: grid; justify-items: center; text-align: center; margin: 0 0 var(--s6); }
+  body.landing #view-home .landing-h { margin: var(--s2) 0 0; font: 400 clamp(40px, 10.4vw, 60px)/1.04 var(--title) !important; letter-spacing: -.01em !important; color: var(--cobalt); text-transform: none !important; }
+  body.landing #view-home .landing-sub { margin: var(--s2) 0 0; font: 400 16px/22px var(--sans) !important; color: var(--cobalt); }
+  body.landing #view-home .landing-art { margin: var(--s3) 0 0; width: calc(100% + 32px); max-width: 720px; aspect-ratio: 3 / 2; }
+  body.landing #view-home .landing-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  body.landing #view-home .landing-art img:not([src]) { visibility: hidden; }
+  body.landing #view-home .landing-go { position: relative; z-index: 1; margin: -28px 0 0; width: min(78%, 420px); min-height: 56px; border-radius: 999px; padding: 0 var(--s5); font: 400 22px/1 var(--title) !important; letter-spacing: 0; }
+  body.landing #view-home .landing-beta { margin: var(--s4) 0 0; }
+  body.landing #view-home .landing-beta a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); font: 500 12px/16px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--cobalt); text-decoration: none; }
+  body.landing #view-home .landing-beta a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  body.landing #view-home :is(.desk-sec, .shop-sec, #projects-sec, #ex-strip) { margin: 0 0 var(--s6); }
+  body.landing #view-home :is(#desk-h, #shop-h) { font: 400 26px/32px var(--title) !important; }
+  .desk-row { display: flex; gap: var(--s3); align-items: stretch; }
+  .desk-list { flex: 1; min-width: 0; display: flex; gap: var(--s4); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .desk-list::-webkit-scrollbar { display: none; }
+  .desk-card { flex: 0 0 100%; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s3); align-items: center; cursor: pointer; }
+  .desk-list:has(> .desk-card + .desk-card) .desk-card { flex-basis: 92%; }
+  .desk-art { position: relative; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: var(--lavender); }
+  .desk-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .desk-tag { position: absolute; z-index: 1; left: 10px; top: 12px; padding: 2px 12px 3px; border-radius: 3px; background: var(--petal); color: var(--cobalt); font: italic 400 15px/20px var(--title); transform: rotate(-5deg); box-shadow: 0 1px 0 rgba(25,61,166,.08); }
+  .desk-txt { display: grid; gap: 4px; justify-items: start; align-content: center; min-width: 0; }
+  body.landing #view-home .desk-txt h3 { margin: 0; font: 400 21px/1.15 var(--title) !important; color: var(--cobalt); overflow-wrap: anywhere; }
+  body.landing #view-home .desk-txt small { font: var(--t-body) !important; color: var(--cobalt); opacity: .8; }
+  .desk-go { margin-top: var(--s2); font: var(--t-button); color: var(--cobalt); text-decoration: underline; text-underline-offset: 4px; }
+  .desk-card:hover .desk-go, .desk-card:focus-visible .desk-go { text-decoration-thickness: 2px; }
+  .desk-new { flex: 0 0 92px; display: grid; place-content: center; justify-items: center; gap: var(--s2); min-height: 120px; padding: var(--s3) var(--s2); border: 1.5px dashed var(--cornflower); border-radius: var(--radius); background: #fff; color: var(--cobalt); font: italic 400 17px/1.15 var(--title); cursor: pointer; position: relative; }
+  .desk-row:not(.empty) .desk-new::before { content: ''; position: absolute; left: calc(-1 * var(--s3) / 2 - 1px); top: 12%; bottom: 12%; border-left: 1px solid var(--line); }
+  .desk-new svg { width: 30px; height: 30px; }
+  .desk-new:hover, .desk-new:focus-visible { border-style: solid; border-color: var(--cobalt); }
+  .desk-row.empty .desk-new { flex: 1; min-height: 140px; grid-auto-flow: column; gap: var(--s3); }
+  .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  .shop-card { position: relative; display: block; aspect-ratio: 6 / 5; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid var(--line); color: var(--cobalt); text-decoration: none; }
+  .shop-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .shop-card .art-slot { position: absolute; inset: 0; border: 0 !important; border-radius: 0 !important; }
+  .shop-label { position: absolute; left: 8%; right: 8%; bottom: 8%; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.94); text-align: center; font: italic 400 17px/22px var(--title); color: var(--cobalt); }
+  .shop-card:hover, .shop-card:focus-visible { border-color: var(--cobalt); }
+  @media (max-width: 760px) {
+    body.landing #view-home .home-head { display: none !important; }
+    body.landing .shell #view-home.page { padding-top: var(--s2) !important; }
+    .shop-label { font-size: 15px; line-height: 20px; padding: 5px 6px; }
+  }
+  @media (max-width: 420px) {
+    .desk-card { grid-template-columns: minmax(0, 1fr); }
+    .desk-new { flex-basis: 84px; }
+  }
+  @media (min-width: 900px) {
+    body.landing #view-home .landing { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: var(--s6); justify-items: start; text-align: left; margin-top: var(--s2); }
+    body.landing #view-home .landing-h { grid-column: 1; grid-row: 2; margin: 0; font-size: clamp(48px, 4.6vw, 64px) !important; }
+    body.landing #view-home .landing-sub { grid-column: 1; grid-row: 3; }
+    body.landing #view-home .landing-go { grid-column: 1; grid-row: 4; margin: var(--s5) 0 0; width: auto; min-width: 260px; }
+    body.landing #view-home .landing-beta { grid-column: 1; grid-row: 5; align-self: start; margin-top: var(--s2); }
+    body.landing #view-home .landing-art { grid-column: 2; grid-row: 1 / -1; width: 100%; margin: 0; }
+    .desk-card { flex-basis: min(440px, 80%) !important; }
+    .desk-new { flex-basis: 128px; }
+    .shop-label { font-size: 19px; line-height: 24px; padding: 8px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -2139,6 +2203,15 @@ setTimeout(function () { window.LS_RESCUE(false); }, 6000);
       <button class="avatar" id="acct-btn" type="button" aria-label="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </header>
     <p class="beta-bar" role="note"><span><b>Free test version</b><span class="beta-more"> Everything is free while we test.</span></span><a id="beta-join" href="testers/" target="_blank" rel="noopener">Join<span class="beta-more"> the</span> testers →</a></p>
+    <section class="landing" id="landing-hero" aria-labelledby="landing-h" hidden>
+      <h1 class="landing-h" id="landing-h">Make a little magic.</h1>
+      <p class="landing-sub">Design stationery for every occasion.</p>
+      <figure class="landing-art"><img id="landing-pic" alt="" width="1350" height="900" decoding="async" fetchpriority="high"></figure>
+      <button class="btn landing-go" id="landing-go" type="button">Create something</button>
+      <p class="landing-beta"><a id="landing-beta" href="testers/" target="_blank" rel="noopener">Beta <span aria-hidden="true">•</span> Join testers</a></p>
+    </section>
+    <section class="desk-sec" id="desk-sec" aria-labelledby="desk-h" hidden></section>
+    <section class="shop-sec" id="shop-sec" aria-labelledby="shop-h" hidden></section>
     <section class="suites" id="suites" aria-labelledby="suites-h"><div class="sec-head"><h2 class="proj-h" id="suites-h">Finished suites</h2><button type="button" class="link sec-link" id="suites-all">Browse all →</button></div><div class="suite-row" id="suite-row"></div></section>
     <section class="projects-sec" id="projects-sec" aria-label="Your projects">
     <div class="section-head"><h2 class="proj-h" id="proj-h">Your projects</h2>
@@ -2298,37 +2371,37 @@ setTimeout(function () { window.LS_RESCUE(false); }, 6000);
 <script>/* jsPDF (about 110 KB) downloads when a file is made, or quietly once the studio is up */
 window.loadPdf = function () { return window.PDF_PROMISE || (window.PDF_PROMISE = new Promise(function (done) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.async = true; s.onload = s.onerror = done; document.head.appendChild(s); })); };
 Object.defineProperty(window, 'PDF_READY', { get: function () { return window.loadPdf(); } });</script>
-<script src="js/formats.js?v=1229w"></script>
-<script src="js/templates.js?v=1229w"></script>
-<script src="js/suite.js?v=1229w"></script>
-<script src="js/oohbutter.js?v=1229w"></script>
-<script src="js/foodgifts.js?v=1229w"></script>
-<script src="js/art.js?v=1229w"></script>
-<script src="js/quirky.js?v=1229w"></script>
-<script src="js/render.js?v=1229w"></script>
-<script src="js/worlds.js?v=1229w"></script>
-<script src="js/calendar.js?v=1229w"></script>
-<script src="js/surfaces.js?v=1229w"></script>
-<script src="js/stage.js?v=1229w"></script>
-<script src="js/print.js?v=1229w"></script>
-<script src="js/share.js?v=1229w"></script>
-<script src="js/store.js?v=1229w"></script>
-<script src="js/lookmaker.js?v=1229w"></script>
-<script src="js/scenes.js?v=1229w"></script>
-<script src="js/preview.js?v=1229w"></script>
-<script src="js/moment.js?v=1229w"></script>
-<script src="js/app.js?v=1229w"></script>
-<script src="js/journey.js?v=1229w"></script>
-<script src="js/mailclub-set.js?v=1229w"></script>
-<script src="js/hobby-set.js?v=1229w"></script>
-<script src="js/personal-stationery.js?v=1229w"></script>
-<script src="js/junk-journal.js?v=1229w"></script>
-<script src="js/more-shelves.js?v=1229w"></script>
-<script src="js/thanks-newyear.js?v=1229w"></script>
-<script src="js/clubs-dates.js?v=1229w"></script>
-<script src="js/account.js?v=1229w"></script>
-<script src="js/season.js?v=1229w"></script>
-<script src="js/booklet.js?v=1229w"></script>
-<script src="js/classes.js?v=1229w"></script>
+<script src="js/formats.js?v=1229L"></script>
+<script src="js/templates.js?v=1229L"></script>
+<script src="js/suite.js?v=1229L"></script>
+<script src="js/oohbutter.js?v=1229L"></script>
+<script src="js/foodgifts.js?v=1229L"></script>
+<script src="js/art.js?v=1229L"></script>
+<script src="js/quirky.js?v=1229L"></script>
+<script src="js/render.js?v=1229L"></script>
+<script src="js/worlds.js?v=1229L"></script>
+<script src="js/calendar.js?v=1229L"></script>
+<script src="js/surfaces.js?v=1229L"></script>
+<script src="js/stage.js?v=1229L"></script>
+<script src="js/print.js?v=1229L"></script>
+<script src="js/share.js?v=1229L"></script>
+<script src="js/store.js?v=1229L"></script>
+<script src="js/lookmaker.js?v=1229L"></script>
+<script src="js/scenes.js?v=1229L"></script>
+<script src="js/preview.js?v=1229L"></script>
+<script src="js/moment.js?v=1229L"></script>
+<script src="js/app.js?v=1229L"></script>
+<script src="js/journey.js?v=1229L"></script>
+<script src="js/mailclub-set.js?v=1229L"></script>
+<script src="js/hobby-set.js?v=1229L"></script>
+<script src="js/personal-stationery.js?v=1229L"></script>
+<script src="js/junk-journal.js?v=1229L"></script>
+<script src="js/more-shelves.js?v=1229L"></script>
+<script src="js/thanks-newyear.js?v=1229L"></script>
+<script src="js/clubs-dates.js?v=1229L"></script>
+<script src="js/account.js?v=1229L"></script>
+<script src="js/season.js?v=1229L"></script>
+<script src="js/booklet.js?v=1229L"></script>
+<script src="js/classes.js?v=1229L"></script>
 </body>
 </html>

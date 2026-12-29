@@ -343,12 +343,12 @@ const meta = p => p.example ? `Example · ${p.pieces.length} piece${p.pieces.len
 
 // A flat-lay photo of a project: its pieces scattered on a linen tablecloth.
 const layCache = new Map();
-function flatLay(p, w = 640, h = 480) {
+function flatLay(p, w = 640, h = 480, bg = '#fff') {
   const list = p.pieces.filter(pc => pc.design && !FORMAT[pc.formatId].digital).slice(0, 5);
-  const key = `${p.id}:${w}:${list.map(x => x.id + (x.rev || 0) + (x.shape || '')).join(',')}`;
+  const key = `${p.id}:${w}:${bg}:${list.map(x => x.id + (x.rev || 0) + (x.shape || '')).join(',')}`;
   if (layCache.has(key)) return layCache.get(key);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); // white like the rest of the studio (Dec 29, Jana: "Make it all white")
+  x.fillStyle = bg; x.fillRect(0, 0, w, h); // white like the rest of the studio (Dec 29, Jana: "Make it all white")
   const area = pc => { const gg = geom(pieceFormat(pc)); return gg.W * gg.H; };
   const under = pc => ['envelope', 'wrap', 'ribbon'].includes(FORMAT[pc.formatId].kind) ? 1 : 0;
   const sorted = [...list].sort((a, b) => under(a) - under(b) || area(b) - area(a));
@@ -420,6 +420,54 @@ function openShelf(id) {
 }
 // ?simple: Jana's simpler cut of the home, kept beside the full version until she picks one
 const SIMPLE_HOME = new URLSearchParams(location.search).get('home') !== 'full'; // Jana picked the simpler home (Dec 29); ?home=full shows the fuller one
+/* ---------- New landing, Dec 29 (Jana's mockup "Make a little magic."): hero, On your desk, Explore the paper shop ----------
+   ?home=prev shows the earlier simple home beside it until she picks. Pictures are Jana's own paintings only. */
+const LANDING = !['prev', 'full'].includes(new URLSearchParams(location.search).get('home'));
+const SHOP_URL = 'shop/'; // the paper shop page (built in its own task); agreed in .task-notes/paper-shop-route.md
+const LANDING_HERO = null; // Jana's own hero painting, when she sends it (e.g. 'assets/studio/jana/landing-hero.webp')
+function landingArt() {
+  if (LANDING_HERO) return LANDING_HERO;
+  const d = new Date(), m = d.getMonth(), day = d.getDate();
+  return (m === 11 && day >= 26) || (m === 0 && day <= 6) ? 'assets/studio/jana/landing-new-years-eve.webp' : 'assets/studio/jana/landing-scissors-and-paper.webp';
+}
+// the shop page may not exist yet: until it does, Invitations opens the Invitations format instead
+let shopOK = null, shopCheck = null;
+function checkShop() { if (!shopCheck) shopCheck = fetch(SHOP_URL, { method: 'HEAD', cache: 'no-store' }).then(r => r.ok).catch(() => false).then(ok => (shopOK = ok)); return shopCheck; }
+function renderLanding() {
+  const hero = $('#landing-hero'), desk = $('#desk-sec'), shop = $('#shop-sec'); if (!hero || !desk || !shop) return;
+  const off = !!App.filter; hero.hidden = off; shop.hidden = off;
+  const pic = $('#landing-pic'), src = landingArt(); if (pic.getAttribute('src') !== src) pic.src = src;
+  $('#landing-beta').href = $('#beta-join').href;
+  // On your desk: the 3 most recent projects (swipe on a phone), Start fresh beside them, View all opens the full list
+  const mine = App.projects.filter(p => !p.example).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const all = !!App.allProjects && mine.length > 0;
+  desk.hidden = off || all; desk.innerHTML = '';
+  const ps = $('#projects-sec'), ex = $('#ex-strip');
+  if (ps) { ps.hidden = off ? false : !all; desk.after(ps); }
+  if (ex) (ps || desk).after(ex);
+  if (!desk.hidden) {
+    const viewAll = mine.length ? el('button', { type: 'button', class: 'link sec-link', onclick: () => { track('landing_view_all', {}); App.allProjects = true; renderHome(); $('#projects-sec')?.scrollIntoView({ block: 'start' }); }, text: 'View all →' }) : null;
+    const go = p => { track('landing_continue', {}); openProject(p); };
+    const card = p => el('article', { class: 'desk-card', tabindex: 0, role: 'button', 'aria-label': `Continue ${p.name}`, onclick: () => go(p), onkeydown: e => { if (e.key === 'Enter') go(p); } }, [
+      el('div', { class: 'desk-art', 'aria-hidden': 'true' }, [el('span', { class: 'desk-tag', text: 'In progress' }), lazyImg({ alt: '', width: 480, height: 360 }, () => flatLay(p, 480, 360, '#EDE8FA'), projectNeeds(p))]),
+      el('div', { class: 'desk-txt' }, [el('h3', { text: p.name }), el('small', { text: `${p.pieces.length} piece${p.pieces.length === 1 ? '' : 's'}` }), el('span', { class: 'desk-go', text: 'Continue →' })])]);
+    const fresh = el('button', { type: 'button', class: 'desk-new', onclick: () => { track('landing_start_fresh', {}); openNew('new'); } }, [
+      svgIcon('<path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'), el('span', { text: 'Start fresh' })]);
+    desk.append(el('div', { class: 'sec-head desk-head' }, [el('h2', { class: 'proj-h', id: 'desk-h', text: 'On your desk' }), viewAll]),
+      el('div', { class: 'desk-row' + (mine.length ? '' : ' empty') }, [mine.length ? el('div', { class: 'desk-list' }, mine.slice(0, 3).map(card)) : null, fresh]));
+  }
+  // Explore the paper shop: Invitations (Jana's wedding suite painting) and the vision board (art spot waits for her painting)
+  if (!shop.hidden) {
+    shop.innerHTML = '';
+    const vy = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+    const inv = el('a', { class: 'shop-card', href: SHOP_URL + '#invitations', onclick: e => { track('landing_shop', { card: 'invitations' }); if (shopOK === false) { e.preventDefault(); openShelf('invites'); } } }, [
+      el('img', { src: 'assets/studio/jana/wedding-suite.webp', alt: '', width: 960, height: 800, loading: 'lazy', decoding: 'async' }), el('span', { class: 'shop-label', text: 'Invitations →' })]);
+    const vis = el('a', { class: 'shop-card', href: 'vision/', onclick: () => track('landing_shop', { card: 'vision' }) }, [
+      el('span', { class: 'art-slot', 'aria-hidden': 'true' }), el('span', { class: 'shop-label', text: `${vy} vision board →` })]);
+    shop.append(el('div', { class: 'sec-head' }, [el('h2', { class: 'proj-h', id: 'shop-h', text: 'Explore the paper shop' })]), el('div', { class: 'shop-grid' }, [inv, vis]));
+    checkShop();
+  }
+}
 function renderHome() {
   if (App.view === 'editor' || App.view === 'suite') { flushSave(); forgetOpen(); } // back in the studio on purpose: a reload stays here
   show('home'); buildSidebar();
@@ -437,6 +485,8 @@ function renderHome() {
     const ps = $('#projects-sec'), bar = $('#view-home .beta-bar'); if (ps && bar && bar.nextElementSibling !== ps) bar.after(ps);
     const su = $('#suites'); if (su && $$('#suite-row .suite-card').length < 2) su.hidden = true;
   }
+  document.body.classList.toggle('landing', LANDING);
+  if (LANDING) renderLanding();
   if (typeof Account !== 'undefined') Account.paint();
 }
 function renderProjectGrid() {
@@ -463,7 +513,7 @@ function renderProjectGrid() {
   let more = $('#proj-more'); if (!more) { more = el('button', { type: 'button', id: 'proj-more', class: 'link proj-more' }); grid.after(more); }
   more.hidden = !SIMPLE_HOME || F_ || q || mine <= 3;
   more.textContent = App.allProjects ? 'Show recent only' : `See all ${mine} →`;
-  more.onclick = () => { App.allProjects = !App.allProjects; renderProjectGrid(); if (!App.allProjects) $('#projects-sec')?.scrollIntoView({ block: 'start' }); };
+  more.onclick = () => { App.allProjects = !App.allProjects; if (LANDING) { renderHome(); if (!App.allProjects) $('#desk-sec')?.scrollIntoView({ block: 'start' }); return; } renderProjectGrid(); if (!App.allProjects) $('#projects-sec')?.scrollIntoView({ block: 'start' }); };
   if (q && !list.length) grid.append(el('p', { class: 'no-match', text: `No projects match “${q}”.` }));
   else if (F_ && !list.length) grid.append(el('p', { class: 'no-match', text: F_ === 'fav' ? 'Tap the heart on a project to keep it here.' : 'Nothing here yet. Use ••• on a project to move it into this collection.' }));
   exampleStrip();
@@ -2728,6 +2778,8 @@ async function boot() {
   // the beta bar's "Join the testers" goes straight to the tester form once its link is set in js/site-config.js
   const su = (window.LETTERSTAGE_LINKS?.signup || '').trim(); if (/^https:\/\//.test(su)) $('#beta-join').href = su;
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
+  $('#landing-go')?.addEventListener('click', () => { track('landing_create', {}); openNew('new'); });
+  $('#landing-beta')?.addEventListener('click', () => track('form_opened', { form: 'signup', from: 'landing' }));
   PERF('wired'); renderHome(); PERF('home');
   await within(window.LS_DRAWN, 8000); // let the wordmark finish writing
   PERF('drawn'); document.body.classList.add('ready'); lateLoad(lookArt);
