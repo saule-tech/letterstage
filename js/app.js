@@ -2715,7 +2715,7 @@ function maybeWelcome() {
   dlg.onclose = done;
   dlg.showModal();
 }
-boot().catch(err => { console.error(err); window.LS_RESCUE?.(true); });
+boot().catch(err => { console.error(err); window.LS_RESCUE?.(true, (err && (err.stack || err.message)) || err); });
 
 function accountItems() {
   return [

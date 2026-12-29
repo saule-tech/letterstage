@@ -1968,7 +1968,7 @@ window.LS_DRAWN = new Promise(function (written) {
 /* Never an endless loader (Dec 29, revamp Phase 1). If the studio hasn't opened after 6 s, or it fails to start,
    the loading screen says so and offers a way on. Projects stay where they are, in this browser; one tap saves
    a copy of them as a file. This runs on its own, so it works even when the studio's scripts don't arrive. */
-window.LS_RESCUE = function (failed) {
+window.LS_RESCUE = function (failed, why) {
   if (document.body.classList.contains('ready')) return;
   var box = document.getElementById('boot'), mark = box.querySelector('.boot-mark'), old = document.getElementById('boot-help');
   if (old) old.remove();
@@ -1993,6 +1993,7 @@ window.LS_RESCUE = function (failed) {
     };
     row.appendChild(keep);
   }
+  if (why && /[?&]perf\b/.test(location.search)) { var w = document.createElement('p'); w.className = 'boot-safe'; w.textContent = String(why).slice(0, 300); help.appendChild(w); } // ?perf: the reason, for checking
   help.appendChild(row); mark.appendChild(help);
   try { window.umami && umami.track('startup_' + (failed ? 'failed' : 'slow')); } catch (e) { }
 };
