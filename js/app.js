@@ -2715,7 +2715,10 @@ function maybeWelcome() {
   dlg.onclose = done;
   dlg.showModal();
 }
-boot().catch(err => { console.error(err); window.LS_RESCUE?.(true, (err && (err.stack || err.message)) || err); });
+// Start once every script on the page has run (Dec 29). Starting at the end of this file let a slow phone reach the
+// studio before the scripts after this one (Season, Life, Account…) had arrived, and the studio then failed to open.
+{ const go = () => boot().catch(err => { console.error(err); window.LS_RESCUE?.(true, (err && (err.stack || err.message)) || err); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go(); }
 
 function accountItems() {
   return [
