@@ -1998,7 +1998,7 @@
   /* Paper shop (Dec 29): finished cards to print. Type and spacing from the design standard. */
   #view-shop .back { margin-bottom: var(--s3); }
   .sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s4); }
-  .sh-card { display: grid; align-content: start; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; min-width: 0; }
+  .sh-card { display: grid; align-content: start; padding: 0; border: 0 !important; box-shadow: none !important; border-radius: 0; background: none !important; cursor: pointer; text-align: left; min-width: 0; }
   .sh-pic { position: relative; display: block; aspect-ratio: 4 / 5; border: 1px solid var(--line); border-radius: var(--radius); background: #FFFFFF; overflow: hidden; transition: border-color .15s; }
   .sh-pic img { position: absolute; inset: var(--s3); width: calc(100% - 2 * var(--s3)); height: calc(100% - 2 * var(--s3)); object-fit: contain; filter: drop-shadow(0 2px 4px rgba(25,61,166,.16)); }
   .sh-card:hover .sh-pic, .sh-card:focus-visible .sh-pic { border-color: var(--cobalt); }
@@ -2014,6 +2014,8 @@
   .sh-per { font: var(--t-meta); color: var(--muted); }
   .sh-right .jr-actions { margin-top: var(--s4); }
   @media (max-width: 760px) {
+    body[data-view="shop"] .bottom-nav { display: grid !important; }
+    body[data-view="shop"] .shell .page { padding-bottom: 96px; }
     .sh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
     .sh-item { grid-template-columns: 1fr; gap: var(--s4); }
     .sh-left { position: static; }

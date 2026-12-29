@@ -78,14 +78,18 @@ const Shop = (() => {
     const w = g.W + 2 * BLEED, h = w / a, top = h - BLEED, room = g.H - top;
     d.outside.items.push(img(it.paint, g.W / 2, h / 2 - BLEED, w));
     const lines = [
-      ['\u0001date\u0002 · \u0001time\u0002', 'serif', 16, 0.24],
-      ['\u0001venue\u0002', 'serif', 14, 0.43],
-      ['Kindly reply by \u0001rsvp\u0002', 'serif-italic', 13, 0.64],
-      ['\u0001email\u0002', 'sans', 7.5, 0.78],
+      ['\u0001date\u0002 · \u0001time\u0002', 'serif', 22, 0.22],
+      ['\u0001venue\u0002', 'serif', 18, 0.42],
+      ['Kindly reply by \u0001rsvp\u0002', 'serif-italic', 16, 0.63],
+      ['\u0001email\u0002', 'sans', 8.5, 0.79],
     ];
     for (const [tpl, font, size, fy] of lines) {
       const text = expand(tpl, vals);
-      if (text) d.outside.items.push(txt(text, g.W / 2, top + room * fy, font, size, ink, font === 'sans' ? { ls: 0.08 } : {}));
+      if (!text) continue;
+      const t = txt(text, g.W / 2, top + room * fy, font, size, ink, font === 'sans' ? { ls: 0.08 } : {});
+      const fit = g.W - 2 * (SAFE + 6), m = typeof textMetrics === 'function' ? textMetrics(t) : null;
+      if (m && m.w > fit) t.size = Math.max(9, t.size * fit / m.w); // a long address gets smaller, never wider than the card
+      d.outside.items.push(t);
     }
     return d;
   }
@@ -116,7 +120,7 @@ const Shop = (() => {
   /* ---------- views ---------- */
   const state = { filter: 'all', vals: {}, side: 'outside' };
   const setHash = h => history.replaceState(history.state, '', location.pathname + location.search + h);
-  const sizeOf = f => (f.size || '').replace(/^[^·]*·\s*/, '') || f.size || '';
+  const sizeOf = f => ((f.size || '').match(/[\d.]+ × [\d.]+ mm|[\d.]+ mm/) || [f.size || ''])[0];
   const metaOf = it => { const f = FORMAT[it.fmt]; return `${f.name} · ${sizeOf(f)}`; };
   const picture = (it, side = 'outside', px = 360, vals = null) => {
     const f = fmtOf(it), example = !vals || !typed(vals), d = designFor(it, vals || {}, example);
@@ -173,7 +177,7 @@ const Shop = (() => {
     };
     let timer = 0;
     const inputs = fields.map(k => {
-      const id = 'sh-f-' + k, input = el('input', { id, type: k === 'email' ? 'email' : 'text', placeholder: FIELD[k].ph, autocomplete: 'off', oninput: e => { state.vals[k] = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 250); } });
+      const id = 'sh-f-' + k, input = el('input', { id, type: k === 'email' ? 'email' : 'text', placeholder: it.example?.[k] || FIELD[k].ph, autocomplete: 'off', oninput: e => { state.vals[k] = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 250); } });
       return el('div', { class: 'field' }, [el('label', { for: id, text: FIELD[k].label }), input]);
     });
     if (!SHEETS[App.sheet]) App.sheet = 'a4';
