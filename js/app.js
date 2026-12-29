@@ -704,6 +704,7 @@ async function openProject(p) {
 }
 function openPiece(pc) {
   App.piece = pc; App.project.lastPiece = pc.id;
+  if (pc.design) ensureDesignArt(pc.design); // a drawing it uses is painted first
   if (!pc.design) { pc.styleKey ||= suiteStyle(App.project) || 'garden'; pc.design = buildDesign(pieceFormat(pc), pc.styleKey, App.project.details); touch(); }
   openEditor(); Share.entered();
 }
@@ -2467,6 +2468,8 @@ async function boot() {
     delete artThumbs[e.detail]; if (App.view === 'editor') { changed(); refreshStripSoon(); }
     // a picture drawn before its art arrived (an editor opened early) is drawn again next time
     if (e.detail === 'library' || homeArt().has(e.detail)) { thumbCache.clear(); layCache.clear(); sideCache.clear(); }
+    // the picture lists in the editor fill in once all our drawings are painted
+    if (e.detail === 'vectors' && App.view === 'editor' && App.leftTab === 'graphics') buildLeft();
     // theme pictures drawn before their art arrived get redrawn once it is in
     if (App.view === 'new') { clearTimeout(newRedraw); newRedraw = setTimeout(() => { const y = scrollY; renderNew(); scrollTo(0, y); }, 250); }
   });
@@ -2573,6 +2576,7 @@ async function lateLoad(lookArt) {
   // (the pictures on the home page load just their own fonts and art: see lazyImg)
   await Promise.allSettled(lazyPending); // the pictures on screen get the connection to themselves first
   await Promise.all([loadFonts().catch(() => { }), loadLibraryArt(), ...[...homeArt()].map(k => ensureArt(k))]);
+  loadVectorArt(); // our own drawings, one at a time (see loadArt)
   drawReady = true; drawReadyDone();
   if (App.view === 'editor') { changed(); refreshStripSoon(); }
   // 2. 3D, then the PDF maker, then the art for every theme (several MB, for the New project screen)

@@ -84,7 +84,8 @@ function ensureArt(key) {
   // the three big paintings (about 2 MB) load only when something uses them
   if (LATE_ART.has(key)) return LATE_ART_LOADING[key] ||= assetDef(key, ASSET_DEFS[key], null).then(() => document.dispatchEvent(new CustomEvent('art-loaded', { detail: key }))).catch(e => console.warn('art', key, e));
   if (!ART[key] && typeof ASSET_DEFS !== 'undefined' && ASSET_DEFS[key]) return loadLibraryArt();
-  const a = ART[key]; if (!a || !a.painted) return Promise.resolve(); // vector art is drawn full size when it's drawn big, see artNow
+  const a = ART[key]; if (a?.vector) return a.unpainted ? paintVector(Object.keys(VECTOR_ART).find(k => ART[k] === a) || key) : Promise.resolve(); // drawn full size when it's drawn big, see artNow
+  if (!a || !a.painted) return Promise.resolve();
   return a.loaded ||= loadImage(a.src).then(im => { sizes(a, im, im.naturalWidth, im.naturalHeight, ART_MID_PX); document.dispatchEvent(new CustomEvent('art-loaded', { detail: key })); }).catch(e => console.warn(e));
 }
 // Art is kept small and redrawn bigger the first time it's needed bigger: a medium copy for thumbnails, full size for
@@ -121,12 +122,30 @@ async function loadVector(key, def) {
   const a = vb[2] / vb[3], w = Math.round(a >= 1 ? VECTOR_PX : VECTOR_PX * a), h = Math.round(a >= 1 ? VECTOR_PX / a : VECTOR_PX);
   return sizes({ aspect: w / h, label: def.label, group: def.group, vector: true, loaded: null }, im, w, h, VECTOR_THUMB_PX);
 }
+// Our own drawings carry a watercolour filter that an iPhone paints slowly, so painting all of them held the first
+// screen up for a long time (Dec 29). Now each is only listed at first and painted the first time something uses it
+// (ensureArt), and the rest are painted one by one once the studio is up (loadVectorArt).
 async function loadArt() {
   await loadPainted();
   if (typeof VECTOR_ART !== 'undefined') {
-    await Promise.all(Object.entries(VECTOR_ART).map(async ([key, def]) => { try { ART[key] = await loadVector(key, def); } catch (e) { console.warn('art', key, e); } }));
+    for (const [key, def] of Object.entries(VECTOR_ART)) {
+      const vb = (def.svg.match(/viewBox="([^"]+)"/) || [])[1]?.split(/[\s,]+/).map(Number), ph = document.createElement('canvas'); ph.width = ph.height = 2;
+      ART[key] = { canvas: ph, aspect: vb && vb[3] ? vb[2] / vb[3] : 1, label: def.label, group: def.group, vector: true, unpainted: true, loaded: null };
+    }
     for (const [old, now] of Object.entries(ART_ALIAS)) if (ART[now]) ART[old] = ART[now];
   }
+}
+function paintVector(key) {
+  const a = ART[key];
+  return a.loaded ||= loadVector(key, VECTOR_ART[key]).then(full => { Object.assign(a, full, { unpainted: false }); document.dispatchEvent(new CustomEvent('art-loaded', { detail: key })); }).catch(e => console.warn('art', key, e));
+}
+let VECTORS_LOADING = null;
+function loadVectorArt() {
+  if (typeof VECTOR_ART === 'undefined') return Promise.resolve();
+  return VECTORS_LOADING ||= (async () => {
+    for (const key of Object.keys(VECTOR_ART)) { if (ART[key]?.unpainted) { await paintVector(key); await new Promise(r => setTimeout(r, 0)); } }
+    document.dispatchEvent(new CustomEvent('art-loaded', { detail: 'vectors' }));
+  })();
 }
 // The illustration library (about 600 KB) and the big paintings load after the studio is up (Dec 2026): pictures that
 // use them are drawn again when they arrive ('art-loaded' with detail 'library').
