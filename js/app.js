@@ -2441,11 +2441,12 @@ async function boot() {
   // only what the first screen needs holds it up (Dec 2026): saved projects, the art list and the studio's own two fonts,
   // and those fonts for 1.5 s at most. Canvas fonts, the illustration library, project art, 3D and PDF follow (lateLoad).
   const uiFonts = () => Promise.race([(window.GF_READY || Promise.resolve()).then(() => Promise.all(['400 16px Inter', '500 16px Inter', '400 40px "EB Garamond"'].map(f => document.fonts.load(f)))), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
-  await Promise.all([Store.init(), uiFonts(), loadArt()]);
-  App.projects = await Store.list();
-  await Share.init(); App.projects.push(...await Share.projects());
+  PERF('boot');
+  await Promise.all([Store.init().then(() => PERF('store')), uiFonts().then(() => PERF('fonts')), loadArt().then(() => PERF('art'))]);
+  App.projects = await Store.list(); PERF('list');
+  await Share.init(); App.projects.push(...await Share.projects()); PERF('share');
   App.projects.forEach(registerLooks);
-  await Promise.all(App.projects.map(loadUploads));
+  await Promise.all(App.projects.map(loadUploads)); PERF('uploads');
   // the example suites: replace older placeholders once
   let ver = null; try { ver = localStorage.getItem('letterstage.examples'); } catch { }
   if (ver !== 'v9') {
@@ -2538,9 +2539,10 @@ async function boot() {
   // the beta bar's "Join the testers" goes straight to the tester form once its link is set in js/site-config.js
   const su = (window.LETTERSTAGE_LINKS?.signup || '').trim(); if (/^https:\/\//.test(su)) $('#beta-join').href = su;
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
-  renderHome();
+  PERF('wired'); renderHome(); PERF('home');
   await window.LS_DRAWN; // let the wordmark finish writing
-  document.body.classList.add('ready'); lateLoad(lookArt);
+  PERF('drawn'); document.body.classList.add('ready'); lateLoad(lookArt);
+  setTimeout(() => window.PERF_REPORT?.(), 50);
   route();
   window.addEventListener('hashchange', route);
   if (!openFromLink() && !location.hash) maybeWelcome();
