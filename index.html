@@ -2020,7 +2020,8 @@
     .sh-item { grid-template-columns: 1fr; gap: var(--s4); }
     .sh-left { position: static; }
     .sh-big { aspect-ratio: 5 / 4; }
-    .sh-right .jr-actions .btn { flex: 1 1 100%; }
+    .sh-right .jr-actions { flex-wrap: nowrap; }
+    .sh-right .jr-actions .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--s2); }
   }
 </style>
 </head>
