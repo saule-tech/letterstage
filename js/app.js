@@ -391,7 +391,7 @@ function suitesSec() {
   const pic = src => el('img', { class: 'suite-pic', src, alt: '', width: 960, height: 800, loading: 'lazy', decoding: 'async' });
   for (const c of sets) {
     const p = suiteProject(c), n = p.pieces.length;
-    row.append(el('button', { type: 'button', class: 'suite-card', 'aria-label': `${c.name}, ${n} pieces. Personalise this suite`, onclick: () => { track('suite_opened', { set: c.id, from: 'home' }); startThemed(c.style || 'garden', c); } }, [
+    row.append(el('button', { type: 'button', class: 'suite-card', 'aria-label': `${c.name}, ${n} pieces. Personalise this suite`, onclick: () => { track('suite_opened', { set: c.id, from: 'home' }); openSuitePage(c, 'home'); } }, [
       SUITE_ART[c.id] ? pic(SUITE_ART[c.id]) : el('span', { class: 'suite-pic art-slot', 'aria-hidden': 'true' }),
       el('span', { class: 'suite-txt' }, [el('b', { text: c.name }), el('small', { text: `${n} pieces` })])]));
   }
@@ -552,7 +552,8 @@ const NP = { mode: 'new', picked: [], cat: 'popular', style: 'garden', set: null
 function openNew(mode = 'new', cat, coll = null) {
   NP.coll = coll; NP.link = null; // a club or an important date sets this after opening (js/clubs-dates.js)
   // choose a theme first, then what to make in it; coming from a format goes straight to the pieces
-  Object.assign(NP, { group: 'all', completeDone: false, step: mode === 'new' && !cat ? 'theme' : 'pieces', themed: mode === 'add', mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
+  Object.assign(NP, { group: 'all', completeDone: false, occ: null, from: null, q: '', step: mode === 'new' && !cat ? 'start' : 'pieces', // Phase 2: an occasion, a format or blank paper first (was the theme wall)
+    themed: mode === 'add', mode, picked: [], cat: cat || 'popular', set: null, details: null, event: {}, style: mode === 'add' ? (suiteStyle(App.project) || 'garden') : 'garden' });
   show('new'); App.needLookArt?.();
   $('#new-title').textContent = mode === 'new' ? 'New project' : 'Add pieces';
   $('#np-name-row').hidden = mode !== 'new';
@@ -610,10 +611,12 @@ function fmtTile(f) {
 }
 
 function renderNew() {
+  if (Journey.STEPS.has(NP.step)) return Journey.render(); // start, occasion, suite and Explore (js/journey.js)
+  $('.new-foot').hidden = false; $('#new-title').hidden = false; $('#np-name-row').hidden = NP.mode !== 'new'; $('#new-title').textContent = NP.mode === 'new' ? 'New project' : 'Add pieces';
   const body = $('#new-body'), add = NP.mode === 'add'; body.innerHTML = '';
   $('#view-new').classList.toggle('pick-theme', NP.step === 'theme');
   document.body.dataset.npstep = NP.step; // phone: the bottom bar shows on the theme step, the Create bar on the pieces step
-  if (!add) $('#new-back').textContent = NP.step === 'pieces' && NP.themed ? '← Back to themes' : '← Back to studio';
+  if (!add) $('#new-back').textContent = NP.step === 'theme' ? '← All occasions' : NP.set && (NP.occ || NP.from === 'explore') ? '← Back to the suite' : NP.themed ? '← Back to looks' : '← All occasions';
   if (NP.step === 'theme') { $$('#side-cats .side-link').forEach(b => b.classList.remove('on')); renderThemes(); return; }
   // the book's paintings load when its themes are used, then the previews are drawn again
   if (isOb(NP.style) && !NP.obReady) obArt().then(() => { NP.obReady = true; if (App.view === 'new' && NP.step === 'pieces') renderNew(); });
@@ -797,7 +800,7 @@ function openEditor() {
   renderStrip(); buildLeft(); buildInspector(); renderCalNav(); updateHistUI(); drawEditor(); updateZoomUI();
   // the first time on a phone: say how editing works (the laptop says it in the side panel)
   if (isPhone() && !was) { let seen = null; try { seen = localStorage.getItem('letterstage.tapHint'); } catch { }
-    if (!seen) setTimeout(() => { if (App.view !== 'editor') return; toast('Tap any words or pictures to change them.'); try { localStorage.setItem('letterstage.tapHint', '1'); } catch { } }, 700); }
+    if (!seen) setTimeout(() => { if (App.view !== 'editor' || $('.ed-main').classList.contains('sheet-left')) return; toast('Tap any words or pictures to change them.'); try { localStorage.setItem('letterstage.tapHint', '1'); } catch { } }, 700); }
 }
 // Shape or format changed: new dieline in 3D, new textures.
 function rebuildGeometry(draw = true) {
@@ -2670,7 +2673,7 @@ async function boot() {
   $('#np-btn').onclick = () => openNew('new', undefined, App.filter && App.filter !== 'fav' ? App.filter : null);
   $('#suites-all').onclick = browseSets;
   $('#all-formats').onclick = () => { openNew('new'); Object.assign(NP, { step: 'pieces', cat: 'popular' }); renderNew(); window.scrollTo(0, 0); };
-  $('#new-back').onclick = () => NP.step === 'pieces' && NP.themed && NP.mode === 'new' ? (NP.step = 'theme', renderNew(), window.scrollTo(0, 0)) : NP.mode === 'add' && App.piece ? openEditor() : renderHome();
+  $('#new-back').onclick = () => Journey.back() ? null : NP.step === 'pieces' && NP.themed && NP.mode === 'new' ? (NP.step = 'theme', renderNew(), window.scrollTo(0, 0)) : NP.mode === 'add' && App.piece ? openEditor() : renderHome();
   $('#np-create').onclick = createFromNew;
   $('#np-name').onkeydown = e => { if (e.key === 'Enter') createFromNew(); };
   // on a phone the bell sits in the white header bar, on the right; on a computer it stays beside the title
@@ -2683,7 +2686,7 @@ async function boot() {
   $('#side-clubs').onclick = () => Life.openClubs(); $('#side-dates').onclick = () => Life.openDates();
   $('#acct-btn').onclick = () => Season.profile();
   $('#signin-btn').onclick = () => Account.signIn();
-  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : openAccount());
+  $$('#bottom-nav [data-tab]').forEach(b => b.onclick = () => b.dataset.tab === 'home' ? setFilter(null) : b.dataset.tab === 'new' ? openNew('new') : b.dataset.tab === 'explore' ? openExplore() : b.dataset.tab === 'clubs' ? Life.openClubs() : b.dataset.tab === 'dates' ? Life.openDates() : openAccount());
   // Account lights its tab while its sheet is open, then the tab you came from lights again
   function openAccount() {
     Season.profile();
@@ -2808,6 +2811,7 @@ function maybeWelcome() {
 
 function accountItems() {
   return [
+    ['Clubs', () => Life.openClubs()],
     ['Ooh Butter! table settings', () => { location.hash = 'ooh-butter'; openOohButter(); }],
     ['Show the welcome again', () => { try { localStorage.removeItem('letterstage.welcomed'); } catch { } maybeWelcome(); }],
     ['Place card maker', () => { location.href = 'place-cards/'; }],
