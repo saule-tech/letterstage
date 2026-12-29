@@ -33,7 +33,8 @@ const ASSET_DEFS = {
 const ART = {}; // key → { canvas, aspect }
 
 const loadImage = src => new Promise((res, rej) => {
-  const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Could not load ' + src)); im.src = src;
+  const im = new Image(); if (/githack\.com$/.test(location.hostname)) im.crossOrigin = 'anonymous'; // test copies only: their files come from another host
+  im.onload = () => res(im); im.onerror = () => rej(new Error('Could not load ' + src)); im.src = src;
 });
 
 // Remove the cream paper background from a crop of the illustration library.

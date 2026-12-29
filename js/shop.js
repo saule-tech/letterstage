@@ -1,0 +1,240 @@
+/* Paper shop (Dec 29): finished cards to print at home, for people who want a finished card rather than an editor.
+   Pick a card, type only the essentials it needs (or nothing), download the print file. "Edit this design" opens the
+   same card in the studio for people who want to change it.
+   Pictures: only Jana's own paintings (assets/shop) and looks whose every picture is hand-painted. No code-drawn
+   drawings (art.js, quirky.js, holiday SVGs) and no pictures of unknown origin. Free to print, no payment.
+   Route: letterstage.com/#shop (and /shop/ redirects there); one card: #shop/<card id>. */
+const Shop = (() => {
+  // Jana's paintings as card art, drawn at full size for print (1536 px across ≈ 290 dpi on a 5 × 7 in card)
+  const PAINTINGS = {
+    'jana-thank-you': { src: 'assets/shop/thank-you.webp', w: 1536, h: 1024, label: 'Thank you (Jana’s painting)' },
+    'jana-new-years-eve': { src: 'assets/shop/new-years-eve.webp', w: 1536, h: 1024, label: 'New Year’s Eve at home (Jana’s painting)' },
+    'jana-cocktail-hour': { src: 'assets/shop/cocktail-hour.webp', w: 1374, h: 1145, label: 'Cocktail hour (Jana’s painting)' },
+  };
+  // Jana's First Edition cards (Dec 29), cut from her sheet. Each is about 330 × 450 px: fine on screen, soft in print
+  // until she sends larger files (a folded A6 card wants about 1100 × 1550 px for its front).
+  const FIRST = [['birthday', 'Birthday', 335, 452], ['thank-you', 'Thank you', 302, 456], ['just-because', 'Just because', 332, 460],
+    ['love', 'Love', 332, 448], ['celebrate', 'Celebrate', 328, 456], ['new-year', 'New Year', 318, 444]];
+  for (const [k, label, w, h] of FIRST) PAINTINGS['jana-fe-' + k] = { src: `assets/shop/first-edition/${k}.png`, w, h, label: `${label} (Jana’s First Edition)` };
+  for (const [key, p] of Object.entries(PAINTINGS)) if (!ART[key]) {
+    const ph = document.createElement('canvas'); ph.width = 2; ph.height = 2;
+    ART[key] = { canvas: ph, aspect: p.w / p.h, label: p.label, group: 'Jana’s paintings', painted: true, kind: 'painting', src: p.src };
+  }
+
+  const GROUPS = [['first-edition', 'First Edition'], ['invitations', 'Invitations'], ['thanks', 'Thank you'], ['tags', 'Gift tags']];
+  // fmt: the format; look: a ready look (every picture hand-painted); paint: one of Jana's paintings
+  const ITEMS = [
+    ...FIRST.map(([k, label]) => ({ id: 'first-edition-' + k, group: 'first-edition', name: label, fmt: 'bifold', paint: 'jana-fe-' + k, folded: true })),
+    { id: 'new-years-eve-at-home', group: 'invitations', name: 'New Year’s Eve at home', fmt: 'invite', paint: 'jana-new-years-eve',
+      example: { date: 'Thursday 31 December', time: '8 PM', venue: '4 Orchard Lane', rsvp: '30 December' } },
+    { id: 'cocktail-hour', group: 'invitations', name: 'Cocktail hour', fmt: 'invite', paint: 'jana-cocktail-hour',
+      example: { date: 'Saturday 23 January', time: '6 PM', venue: '4 Orchard Lane', rsvp: '16 January' } },
+    { id: 'poppy-invitation', group: 'invitations', name: 'Icelandic poppy invitation', fmt: 'invite', look: 'poppy' },
+    { id: 'poppy-reply-card', group: 'invitations', name: 'Icelandic poppy reply card', fmt: 'rsvp', look: 'poppy' },
+    { id: 'tomato-invitation', group: 'invitations', name: 'Tomato supper invitation', fmt: 'invite', look: 'tomato' },
+    { id: 'atelier-invitation', group: 'invitations', name: 'Atelier green invitation', fmt: 'invite', look: 'atelier' },
+    { id: 'folk-market-invitation', group: 'invitations', name: 'Folk market invitation', fmt: 'invite', look: 'folkmarket' },
+    { id: 'painted-thank-you', group: 'thanks', name: 'Thank you, painted', fmt: 'postcard', paint: 'jana-thank-you' },
+    { id: 'poppy-thank-you', group: 'thanks', name: 'Icelandic poppy thank-you note', fmt: 'thanksnote', look: 'poppy' },
+    { id: 'tomato-thank-you', group: 'thanks', name: 'Tomato supper thank-you note', fmt: 'thanksnote', look: 'tomato' },
+    { id: 'atelier-thank-you', group: 'thanks', name: 'Atelier green thank-you note', fmt: 'thanksnote', look: 'atelier' },
+    { id: 'folk-market-thank-you', group: 'thanks', name: 'Folk market thank-you note', fmt: 'thanksnote', look: 'folkmarket' },
+    { id: 'poppy-gift-tag', group: 'tags', name: 'Icelandic poppy gift tag', fmt: 'tag', look: 'poppy' },
+    { id: 'tomato-gift-tag', group: 'tags', name: 'Tomato supper gift tag', fmt: 'tag', look: 'tomato' },
+    { id: 'atelier-gift-tag', group: 'tags', name: 'Atelier green gift tag', fmt: 'tag', look: 'atelier' },
+    { id: 'folk-market-gift-tag', group: 'tags', name: 'Folk market gift tag', fmt: 'tag', look: 'folkmarket' },
+  ].filter(it => FORMAT[it.fmt] && (it.paint || STYLES[it.look]));
+  const byId = id => ITEMS.find(it => it.id === id);
+
+  /* ---------- the essentials a card shows (the same detail fields as a suite) ---------- */
+  const FIELD = Object.fromEntries(EVENT_FIELDS.map(([k, label, ph]) => [k, { label, ph }]));
+  const PAINT_FIELDS = ['date', 'time', 'venue', 'rsvp', 'email'];
+  const MARK_RE = /\u0001(\w+)(?:\|([\w,]+))?\u0002/g;
+  const value = (vals, k, v = '') => {
+    let s = (vals[k] || '').trim(); if (!s) return '';
+    if (v.includes('short')) s = k === 'venue' ? s.split(',')[0] : k === 'date' ? shortDay(s) : s;
+    return v.includes('up') ? s.toUpperCase() : s;
+  };
+  // A line of words with details in it. A part whose detail is empty is left off (between " · ", or the whole line),
+  // so an empty field leaves room to write by hand rather than printing sample words.
+  function expand(tpl, vals) {
+    return tpl.split('\n').map(line => {
+      if (!line.includes('\u0001')) return line;
+      const parts = line.split(' · ').filter(part => [...part.matchAll(MARK_RE)].every(m => value(vals, m[1], m[2])));
+      return parts.map(part => part.replace(MARK_RE, (m, k, v) => value(vals, k, v))).join(' · ');
+    }).filter((line, i, all) => line.trim() || !all.some(l => l.trim())).join('\n').trim();
+  }
+  const fmtOf = it => it.paint ? { ...FORMAT[it.fmt], oneSided: true } : FORMAT[it.fmt];
+
+  // a painting at the top of a 5 × 7 in card with the details under it, or a painted postcard
+  function paintingDesign(it, vals) {
+    const f = FORMAT[it.fmt], g = geom(f), a = ART[it.paint].aspect, ink = PAL.cobalt;
+    const d = { outside: { bg: '#FFFFFF', pattern: 'none', items: [] }, inside: { bg: '#FFFFFF', pattern: 'none', items: [] } };
+    if (it.folded) { // her card on the front of a folded card; the back and inside stay white for writing
+      const r = roleRect(f, 'cover'), w = Math.min(r.w * 0.86, r.h * 0.86 * a);
+      d.outside.items.push(img(it.paint, r.x + r.w / 2, r.y + r.h / 2, w)); return d;
+    }
+    if (it.fmt === 'postcard') { d.outside.items.push(img(it.paint, g.W / 2, g.H / 2, Math.max(g.W, g.H * a) + 2 * BLEED)); return d; }
+    const w = g.W + 2 * BLEED, h = w / a, top = h - BLEED, room = g.H - top;
+    d.outside.items.push(img(it.paint, g.W / 2, h / 2 - BLEED, w));
+    const lines = [
+      ['\u0001date\u0002 · \u0001time\u0002', 'serif', 16, 0.24],
+      ['\u0001venue\u0002', 'serif', 14, 0.43],
+      ['Kindly reply by \u0001rsvp\u0002', 'serif-italic', 13, 0.64],
+      ['\u0001email\u0002', 'sans', 7.5, 0.78],
+    ];
+    for (const [tpl, font, size, fy] of lines) {
+      const text = expand(tpl, vals);
+      if (text) d.outside.items.push(txt(text, g.W / 2, top + room * fy, font, size, ink, font === 'sans' ? { ls: 0.08 } : {}));
+    }
+    return d;
+  }
+  // a ready look, with its detail lines linked the way a suite links them
+  function lookDesign(it, vals, example) {
+    const f = FORMAT[it.fmt], d = buildDesign(f, it.look);
+    if (example) return d;
+    const p = { details: { event: {} }, pieces: [{ formatId: it.fmt, design: d }] };
+    Suite.link(p);
+    for (const side of ['outside', 'inside']) for (const t of d[side].items) if (t.type === 'text' && t.ev) { t.text = expand(t.ev, vals); delete t.ev; }
+    for (const side of ['outside', 'inside']) d[side].items = d[side].items.filter(t => t.type !== 'text' || String(t.text).trim());
+    return d;
+  }
+  function fieldsOf(it) {
+    if (it.paint) return it.fmt === 'postcard' || it.folded ? [] : PAINT_FIELDS;
+    const d = buildDesign(FORMAT[it.fmt], it.look), p = { details: { event: {} }, pieces: [{ formatId: it.fmt, design: d }] };
+    Suite.link(p);
+    const used = new Set();
+    for (const side of ['outside', 'inside']) for (const t of d[side].items) if (t.ev) for (const m of t.ev.matchAll(MARK_RE)) used.add(m[1]);
+    return Suite.ORDER.filter(k => used.has(k)).sort((a, b) => EVENT_FIELDS.findIndex(x => x[0] === a) - EVENT_FIELDS.findIndex(x => x[0] === b));
+  }
+  const typed = vals => Object.values(vals).some(v => (v || '').trim());
+  function designFor(it, vals, example) {
+    if (it.paint) return paintingDesign(it, example ? { ...it.example } : vals);
+    return lookDesign(it, vals, example);
+  }
+
+  /* ---------- views ---------- */
+  const state = { filter: 'all', vals: {}, side: 'outside' };
+  const setHash = h => history.replaceState(history.state, '', location.pathname + location.search + h);
+  const sizeOf = f => (f.size || '').replace(/^[^·]*·\s*/, '') || f.size || '';
+  const metaOf = it => { const f = FORMAT[it.fmt]; return `${f.name} · ${sizeOf(f)}`; };
+  const picture = (it, side = 'outside', px = 360, vals = null) => {
+    const f = fmtOf(it), example = !vals || !typed(vals), d = designFor(it, vals || {}, example);
+    return lazyImg({ alt: '' }, () => {
+      if (!it.folded) return thumbnail(f, d, side, px, false).toDataURL();
+      // a folded card shows its front, as it stands on a shelf
+      const g = geom(f), r = roleRect(f, 'cover'), full = thumbnail(f, d, 'outside', px * g.W / r.w, false), k = full.width / g.W, c = document.createElement('canvas');
+      c.width = Math.round(r.w * k); c.height = Math.round(r.h * k); c.getContext('2d').drawImage(full, -r.x * k, -r.y * k); return c.toDataURL();
+    }, () => ensureDesign(d));
+  };
+
+  function open(id) {
+    if (id && byId(id)) return openItem(byId(id));
+    show('shop'); Journey.navOn('explore'); setHash('#shop');
+    const v = $('#view-shop'); v.innerHTML = '';
+    const results = el('div', { class: 'sh-results' });
+    const paint = () => {
+      results.innerHTML = '';
+      for (const [g, name] of GROUPS) {
+        if (state.filter !== 'all' && state.filter !== g) continue;
+        const list = ITEMS.filter(it => it.group === g);
+        if (!list.length) continue;
+        results.append(el('section', { class: 'jr-sec' }, [el('h2', { class: 'jr-h3', text: name }),
+          el('div', { class: 'sh-grid' }, list.map(it => el('button', { type: 'button', class: 'sh-card', onclick: () => openItem(it) }, [
+            el('span', { class: 'sh-pic' }, [picture(it)]),
+            el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) })])])))]));
+      }
+    };
+    const chips = el('div', { class: 'jr-chips jr-filters', role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ...GROUPS].map(([k, l]) =>
+      el('button', { type: 'button', class: 'chip' + (state.filter === k ? ' on' : ''), 'aria-pressed': String(state.filter === k), text: l,
+        onclick: e => { state.filter = k; chips.querySelectorAll('.chip').forEach(c => { c.classList.toggle('on', c === e.currentTarget); c.setAttribute('aria-pressed', String(c === e.currentTarget)); }); paint(); } })));
+    v.append(
+      el('button', { type: 'button', class: 'link back', onclick: () => openExplore(), text: '← Explore' }),
+      el('h1', { class: 'jr-title', text: 'Paper shop' }),
+      el('p', { class: 'jr-sub', text: 'Finished cards, ready to print at home. Some need only your date and place.' }),
+      chips, results,
+      el('section', { class: 'jr-sec' }, [el('div', { class: 'jr-more' }, [
+        el('button', { type: 'button', class: 'jr-row', onclick: () => { location.href = 'vision/'; } }, [el('span', { text: '2027 vision board' }), el('small', { text: 'Your word and wishes' })])])]));
+    paint();
+    track('shop_opened', {});
+  }
+
+  function openItem(it) {
+    show('shop'); Journey.navOn('explore'); setHash('#shop/' + it.id);
+    state.vals = {}; state.side = 'outside';
+    const f = fmtOf(it), fields = fieldsOf(it), v = $('#view-shop'); v.innerHTML = '';
+    const pic = el('div', { class: 'sh-big' });
+    const caption = el('p', { class: 'sh-cap' });
+    const sideSeg = f.oneSided ? null : el('div', { class: 'seg', role: 'group', 'aria-label': 'Side' }, [['outside', 'Front'], ['inside', 'Back']].map(([k, l]) =>
+      el('button', { type: 'button', class: k === state.side ? 'on' : '', text: l, onclick: e => { state.side = k; sideSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); } })));
+    const draw = () => {
+      pic.innerHTML = ''; pic.append(picture(it, state.side, 760, state.vals));
+      caption.textContent = !fields.length ? '' : typed(state.vals) ? 'This is what prints. Lines you leave empty are left off, so you can write them by hand.' : 'Example words. Type yours below and the card changes.';
+    };
+    let timer = 0;
+    const inputs = fields.map(k => {
+      const id = 'sh-f-' + k, input = el('input', { id, type: k === 'email' ? 'email' : 'text', placeholder: FIELD[k].ph, autocomplete: 'off', oninput: e => { state.vals[k] = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 250); } });
+      return el('div', { class: 'field' }, [el('label', { for: id, text: FIELD[k].label }), input]);
+    });
+    if (!SHEETS[App.sheet]) App.sheet = 'a4';
+    const perSheet = el('small', { class: 'sh-per' });
+    const sheetNote = () => { const n = sheetLayout(f, App.sheet, true).n; perSheet.textContent = n > 1 ? `${n} on each ${SHEETS[App.sheet].label} sheet` : `One on each ${SHEETS[App.sheet].label} sheet`; };
+    const sheetSeg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Paper' }, ['a4', 'letter'].map(k => el('button', { type: 'button', class: App.sheet === k ? 'on' : '', text: SHEETS[k].label,
+      onclick: e => { App.sheet = k; sheetSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); sheetNote(); } })));
+    const status = el('p', { class: 'hint', role: 'status' });
+    const printBtn = el('button', { type: 'button', class: 'btn', text: 'Download to print', onclick: () => printIt(it, printBtn, status) });
+    const editBtn = el('button', { type: 'button', class: 'btn ghost', text: 'Edit this design', onclick: () => editIt(it) });
+    v.append(
+      el('button', { type: 'button', class: 'link back', onclick: () => open(), text: '← Paper shop' }),
+      el('div', { class: 'sh-item' }, [
+        el('div', { class: 'sh-left' }, [pic, sideSeg, caption].filter(Boolean)),
+        el('div', { class: 'sh-right' }, [
+          el('h1', { class: 'jr-title', text: it.name }),
+          el('p', { class: 'sh-meta', text: `${FORMAT[it.fmt].name} · ${FORMAT[it.fmt].size}${it.folded ? ' · prints on one side, then folds in half' : f.oneSided ? ' · prints on one side' : ' · front and back'}` }),
+          fields.length ? el('section', { class: 'sh-fields' }, [el('h2', { class: 'jr-h3', text: 'Your details' }), ...inputs]) : null,
+          el('div', { class: 'field' }, [el('label', { text: 'Paper' }), el('div', { class: 'sh-paper' }, [sheetSeg, perSheet])]),
+          el('div', { class: 'jr-actions' }, [printBtn, editBtn]), status,
+        ].filter(Boolean)),
+      ]));
+    sheetNote(); draw(); window.scrollTo(0, 0);
+    track('shop_card_opened', { card: it.id });
+  }
+
+  // one card, its sheet (or sheets) and a page of making notes; no 3D picture, so a phone keeps its memory for the print
+  async function shopPDF(it, f, design, sheetKey) {
+    const gsm = f.paper.rec, doc = piecePages(null, f, design, sheetKey, gsm, it.name, true);
+    makingPage(doc, f, gsm, sheetLayout(f, sheetKey, true).sheet, false);
+    return saveFile(`letterstage-${it.id}-${sheetKey}.pdf`, doc.output('blob'));
+  }
+  async function printIt(it, btn, status) {
+    const label = btn.textContent; btn.textContent = 'Preparing…'; btn.disabled = true; btn.classList.add('busy');
+    status.textContent = 'Making your file. This takes a few seconds…';
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
+    let msg;
+    try {
+      const f = fmtOf(it), d = designFor(it, state.vals, false);
+      await Promise.all([window.PDF_READY, ensureDesign(d)]);
+      if (!window.jspdf) throw new Error('The PDF maker did not load. Check your connection and try again.');
+      for (const k of designArt(d)) artNow(k); // full size for print
+      const r = await shopPDF(it, f, d, App.sheet);
+      if (r === 'saved' || r === 'shared') track('shop_card_printed', { card: it.id, sheet: App.sheet });
+      msg = { saved: inClaude() ? 'Done. Claude may ask you to confirm the download: look for the prompt at the top of the window.' : 'Saved to your downloads.', shared: 'Done.', declined: 'Download cancelled.',
+        unavailable: 'This view can’t save files. Open Letterstage in its own browser tab (or from letterstage.com) to download.' }[r] || 'The download did not go through. Try again.';
+    } catch (e) { console.error(e); msg = 'Something went wrong making the file: ' + (e.message || e); }
+    status.textContent = msg; toast(msg);
+    btn.classList.remove('busy'); btn.disabled = false; btn.textContent = label;
+  }
+
+  // the same card as a project of its own, in the studio
+  function editIt(it) {
+    const ev = Object.fromEntries(Object.entries(state.vals).map(([k, v]) => [k, (v || '').trim()]).filter(([, v]) => v));
+    let pc;
+    if (it.look) pc = newPiece(it.fmt, it.look, it.name);
+    else { const f = FORMAT[it.fmt]; pc = { id: pid(), name: it.name, formatId: it.fmt, styleKey: 'blank', shape: null, design: paintingDesign(it, ev), rev: 0, gsm: f.paper.rec }; }
+    const p = { id: pid(), name: it.name, createdAt: Date.now(), updatedAt: Date.now(), source: 'shop', details: { event: ev }, pieces: [pc] };
+    track('shop_card_edited', { card: it.id });
+    App.projects.push(p); Store.save(p); setHash(''); openProject(p);
+  }
+
+  return { open, ITEMS, PAINTINGS, designFor, fieldsOf };
+})();
