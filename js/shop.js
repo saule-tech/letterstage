@@ -132,33 +132,45 @@ const Shop = (() => {
     }, () => ensureDesign(d));
   };
 
+  // V2 (Dec 30, "The Illustrated Print Shop"): the shop opens like a little paper shop. A shelf of Jana's real First Edition
+  // cards leads (real product pictures, laid out by the page, not a picture of a page), then the groups, each card on a soft tile.
+  const TINTS = ['#F5D9DC', '#FCEDB8', '#DDE9D7', '#E5E0F4', '#DCE7F7'];
+  const GROUP_OF = Object.fromEntries(GROUPS);
+  function openGroup(g) { state.filter = GROUP_OF[g] ? g : 'all'; open(); }
   function open(id) {
     if (id && byId(id)) return openItem(byId(id));
+    if (id && GROUP_OF[id]) state.filter = id;
     show('shop'); Journey.navOn('explore'); setHash('#shop');
     const v = $('#view-shop'); v.innerHTML = '';
     const results = el('div', { class: 'sh-results' });
+    let tint = 0;
+    const card = it => el('button', { type: 'button', class: 'sh-card', 'aria-label': `${it.name}. ${metaOf(it)}. Print`, onclick: () => openItem(it) }, [
+      el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [picture(it)]),
+      el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: 'Print →' })])]);
     const paint = () => {
-      results.innerHTML = '';
+      results.innerHTML = ''; tint = 0;
       for (const [g, name] of GROUPS) {
         if (state.filter !== 'all' && state.filter !== g) continue;
         const list = ITEMS.filter(it => it.group === g);
         if (!list.length) continue;
-        results.append(el('section', { class: 'jr-sec' }, [el('h2', { class: 'jr-h3', text: name }),
-          el('div', { class: 'sh-grid' }, list.map(it => el('button', { type: 'button', class: 'sh-card', onclick: () => openItem(it) }, [
-            el('span', { class: 'sh-pic' }, [picture(it)]),
-            el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) })])])))]));
+        results.append(el('section', { class: 'jr-sec sh-sec' }, [el('h2', { class: 'ps-h2', text: name }), el('div', { class: 'sh-grid' }, list.map(card))]));
       }
     };
-    const chips = el('div', { class: 'jr-chips jr-filters', role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ...GROUPS].map(([k, l]) =>
-      el('button', { type: 'button', class: 'chip' + (state.filter === k ? ' on' : ''), 'aria-pressed': String(state.filter === k), text: l,
-        onclick: e => { state.filter = k; chips.querySelectorAll('.chip').forEach(c => { c.classList.toggle('on', c === e.currentTarget); c.setAttribute('aria-pressed', String(c === e.currentTarget)); }); paint(); } })));
+    const chips = el('div', { class: 'ps-chips', role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ...GROUPS].map(([k, l]) =>
+      el('button', { type: 'button', class: 'ps-chip' + (state.filter === k ? ' on' : ''), 'aria-pressed': String(state.filter === k), text: l,
+        onclick: e => { state.filter = k; chips.querySelectorAll('.ps-chip').forEach(c => { c.classList.toggle('on', c === e.currentTarget); c.setAttribute('aria-pressed', String(c === e.currentTarget)); }); paint(); } })));
+    // the shop window: five of her First Edition cards, standing as they would on a counter
+    const win = ITEMS.filter(it => it.group === 'first-edition').slice(0, 5);
+    const windowRow = el('div', { class: 'sh-window', role: 'list', 'aria-label': 'First Edition cards' }, win.map((it, i) =>
+      el('button', { type: 'button', role: 'listitem', class: 'sh-win-card w' + i, 'aria-label': `${it.name}, First Edition card`, onclick: () => openItem(it) },
+        [el('img', { src: PAINTINGS[it.paint].src, alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async', width: PAINTINGS[it.paint].w, height: PAINTINGS[it.paint].h })])));
     v.append(
-      el('button', { type: 'button', class: 'link back', onclick: () => openExplore(), text: '← Explore' }),
-      el('h1', { class: 'jr-title', text: 'Paper shop' }),
-      el('p', { class: 'jr-sub', text: 'Finished cards, ready to print at home. Some need only your date and place.' }),
-      chips, results,
-      el('section', { class: 'jr-sec' }, [el('div', { class: 'jr-more' }, [
-        el('button', { type: 'button', class: 'jr-row', onclick: () => { location.href = 'vision/'; } }, [el('span', { text: '2027 vision board' }), el('small', { text: 'Your word and wishes' })])])]));
+      el('header', { class: 'ps-page-head' }, [
+        el('button', { type: 'button', class: 'link back', onclick: () => openExplore(), text: '← Explore' }),
+        el('h1', { class: 'ps-display', text: 'The paper shop.' }),
+        el('p', { class: 'ps-lede', text: 'Ready to print.' })]),
+      windowRow, chips, results,
+      el('p', { class: 'sh-note', text: 'Free to print at home. Some cards ask only for your date and place.' }));
     paint();
     track('shop_opened', {});
   }
@@ -238,5 +250,5 @@ const Shop = (() => {
     App.projects.push(p); Store.save(p); setHash(''); openProject(p);
   }
 
-  return { open, ITEMS, PAINTINGS, designFor, fieldsOf };
+  return { open, openGroup, openItem: id => byId(id) && openItem(byId(id)), picture, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
 })();

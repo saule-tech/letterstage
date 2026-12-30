@@ -438,7 +438,8 @@ function checkShop() { if (!shopCheck) shopCheck = fetch(SHOP_URL, { method: 'HE
 function renderLanding() {
   const hero = $('#landing-hero'), desk = $('#desk-sec'), shop = $('#shop-sec'); if (!hero || !desk || !shop) return;
   const off = !!App.filter; hero.hidden = off; shop.hidden = off;
-  const pic = $('#landing-pic'), src = landingArt(); if (pic.getAttribute('src') !== src) pic.src = src;
+  const pic = $('#landing-pic');
+  if (typeof PrintShop !== 'undefined') PrintShop.heroPic(pic); else { const src = landingArt(); if (pic.getAttribute('src') !== src) pic.src = src; }
   $('#landing-beta').href = $('#beta-join').href;
   // On your desk: the 3 most recent projects (swipe on a phone), Start fresh beside them, View all opens the full list
   const mine = App.projects.filter(p => !p.example).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -458,16 +459,15 @@ function renderLanding() {
     desk.append(el('div', { class: 'sec-head desk-head' }, [el('h2', { class: 'proj-h', id: 'desk-h', text: 'On your desk' }), viewAll]),
       el('div', { class: 'desk-row' + (mine.length ? '' : ' empty') }, [mine.length ? el('div', { class: 'desk-list' }, mine.slice(0, 3).map(card)) : null, fresh]));
   }
-  // Explore the paper shop: Invitations (Jana's wedding suite painting) and the vision board (art spot waits for her painting)
+  // Explore the paper shop (V2, Dec 30): two shelf tiles with her own paintings, then Ready to print (her First Edition cards)
+  $('#ps-ready')?.remove();
   if (!shop.hidden) {
     shop.innerHTML = '';
     const vy = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
-    const inv = el('a', { class: 'shop-card', href: SHOP_URL + '#invitations', onclick: e => { track('landing_shop', { card: 'invitations' }); if (shopOK === false) { e.preventDefault(); openShelf('invites'); } } }, [
-      el('img', { src: 'assets/studio/jana/wedding-suite.webp', alt: '', width: 960, height: 800, loading: 'lazy', decoding: 'async' }), el('span', { class: 'shop-label', text: 'Invitations →' })]);
-    const vis = el('a', { class: 'shop-card', href: 'vision/', onclick: () => track('landing_shop', { card: 'vision' }) }, [
-      el('span', { class: 'art-slot', 'aria-hidden': 'true' }), el('span', { class: 'shop-label', text: `${vy} vision board →` })]);
+    const inv = PrintShop.tile('invitations', 'Invitations →', () => { track('landing_shop', { card: 'invitations' }); Shop.openGroup('invitations'); });
+    const vis = PrintShop.tile('vision', `${vy} vision board →`, () => track('landing_shop', { card: 'vision' }), 'vision/');
     shop.append(el('div', { class: 'sec-head' }, [el('h2', { class: 'proj-h', id: 'shop-h', text: 'Explore the paper shop' })]), el('div', { class: 'shop-grid' }, [inv, vis]));
-    checkShop();
+    const ready = PrintShop.readyShelf(); if (ready) shop.after(ready);
   }
 }
 function renderHome() {
@@ -2675,7 +2675,7 @@ async function boot() {
   // and those fonts for 1.5 s at most. Canvas fonts, the illustration library, project art, 3D and PDF follow (lateLoad).
   const uiFonts = () => Promise.race([(window.GF_READY || Promise.resolve()).then(() => Promise.all(['400 16px Inter', '500 16px Inter', '400 40px "EB Garamond"'].map(f => document.fonts.load(f)))), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
   PERF('boot');
-  try { if (!localStorage.getItem('letterstage.welcomed')) new Image().src = WEL_ART; } catch { } // first visit: the welcome picture starts loading now
+  if (typeof PrintShop !== 'undefined') PrintShop.preload(); // the one welcome picture this visit will show starts loading now
   // every step before the studio shows has a time limit, so a slow network never holds the door shut (Dec 29)
   await Promise.all([Store.init().then(() => PERF('store')), uiFonts().then(() => PERF('fonts')), within(loadArt(), 6000).then(() => PERF('art'))]);
   App.projects = await Store.list(); PERF('list');
@@ -2834,6 +2834,7 @@ async function lateLoad(lookArt) {
 /* ---------- first visit: a warm hello and two ways in ---------- */
 const WEL_ART = /[?&]nowelart\b/.test(location.search) ? 'assets/studio/missing.webp' : 'assets/studio/welcome-flatlay.webp'; // ?nowelart tries the picture failing
 function maybeWelcome() {
+  if (typeof PrintShop !== 'undefined') return PrintShop.welcome(); // V2: the rotating welcome (js/printshop.js)
   let seen = null; try { seen = localStorage.getItem('letterstage.welcomed'); } catch { }
   if (seen) return;
   const dlg = $('#welcome'), ex = App.projects.find(p => p.example && p.name.startsWith('Jana')) || App.projects.find(p => p.example);
@@ -2864,7 +2865,7 @@ function accountItems() {
   return [
     ['Clubs', () => Life.openClubs()],
     ['Ooh Butter! table settings', () => { location.hash = 'ooh-butter'; openOohButter(); }],
-    ['Show the welcome again', () => { try { localStorage.removeItem('letterstage.welcomed'); } catch { } maybeWelcome(); }],
+    ['Show the welcome again', () => { if (typeof PrintShop !== 'undefined') { PrintShop.again(); return; } try { localStorage.removeItem('letterstage.welcomed'); } catch { } maybeWelcome(); }],
     ['Place card maker', () => { location.href = 'place-cards/'; }],
     ['Join the testers', () => { window.open(window.LETTERSTAGE_LINKS?.signup || 'testers/', '_blank', 'noopener'); }],
     ['Help and contact', () => { location.href = 'help/'; }],

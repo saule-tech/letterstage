@@ -2090,6 +2090,7 @@
     .sh-right .jr-actions .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--s2); }
   }
 </style>
+<link rel="stylesheet" href="printshop.css?v=1230a">
 </head>
 <body>
 <div id="boot"><div class="boot-mark"><canvas id="boot-write" class="boot-write" role="img" aria-label="Letterstage"></canvas><p class="boot-url" aria-hidden="true">letterstage.com</p><i class="boot-line"></i><p id="boot-msg" role="status"></p></div></div>
@@ -2235,12 +2236,12 @@ setTimeout(function () { window.LS_RESCUE(false); }, 6000);
       <button class="avatar" id="acct-btn" type="button" aria-label="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </header>
     <p class="beta-bar" role="note"><span><b>Free test version</b><span class="beta-more"> Everything is free while we test.</span></span><a id="beta-join" href="testers/" target="_blank" rel="noopener">Join<span class="beta-more"> the</span> testers →</a></p>
-    <section class="landing" id="landing-hero" aria-labelledby="landing-h" hidden>
-      <h1 class="landing-h" id="landing-h">Make a little magic.</h1>
-      <p class="landing-sub">Design stationery for every occasion.</p>
-      <figure class="landing-art"><img id="landing-pic" alt="" width="1350" height="900" decoding="async" fetchpriority="high"></figure>
-      <button class="btn landing-go" id="landing-go" type="button">Create something</button>
-      <p class="landing-beta"><a id="landing-beta" href="testers/" target="_blank" rel="noopener">Beta <span aria-hidden="true">•</span> Join testers</a></p>
+    <section class="landing ps-hero" id="landing-hero" aria-labelledby="landing-h" hidden>
+      <figure class="landing-art ps-hero-art" aria-hidden="true"><img id="landing-pic" alt="" width="840" height="1822" decoding="async" fetchpriority="high"></figure>
+      <div class="ps-hero-words"><h1 class="landing-h" id="landing-h">Make a little magic.</h1>
+      <p class="landing-sub">Design stationery for every occasion.</p></div>
+      <div class="ps-hero-act"><button class="btn landing-go" id="landing-go" type="button">Create something</button>
+      <p class="landing-beta"><a id="landing-beta" href="testers/" target="_blank" rel="noopener">Beta <span aria-hidden="true">•</span> Join testers</a></p></div>
     </section>
     <section class="desk-sec" id="desk-sec" aria-labelledby="desk-h" hidden></section>
     <section class="shop-sec" id="shop-sec" aria-labelledby="shop-h" hidden></section>
@@ -2437,5 +2438,6 @@ Object.defineProperty(window, 'PDF_READY', { get: function () { return window.lo
 <script src="js/booklet.js?v=1230a"></script>
 <script src="js/classes.js?v=1230a"></script>
 <script src="js/shop.js?v=1230a"></script>
+<script src="js/printshop.js?v=1230a"></script>
 </body>
 </html>
