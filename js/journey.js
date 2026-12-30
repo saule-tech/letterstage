@@ -148,7 +148,7 @@ const Journey = (() => {
       if (!results.childElementCount) results.append(el('div', { class: 'jr-empty' }, [el('p', { text: `Nothing called “${NP.q}” yet.` }), el('div', { class: 'jr-chips' }, OCCASIONS.slice(0, 5).map(o => el('button', { type: 'button', class: 'chip', onclick: () => { NP.occ = o.id; go('occasion'); }, text: o.name })))]));
     };
     const filters = el('div', { class: 'jr-chips jr-filters', role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ['occasions', 'Occasions'], ['suites', 'Suites'], ['formats', 'Formats']].map(([k, l]) => el('button', { type: 'button', class: 'chip' + ((NP.xf || 'all') === k ? ' on' : ''), 'aria-pressed': String((NP.xf || 'all') === k), onclick: e => { NP.xf = k; filters.querySelectorAll('.chip').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); paint(); }, text: l })));
-    body.append(el('h1', { class: 'ps-display ps-explore-h', text: 'Find your kind of paper.' }), searchBox(NP.q || '', 'Search suites, occasions and formats', v => { NP.q = v; paint(); }), filters, results);
+    body.append(el('h1', { class: 'ps-display ps-explore-h', text: 'Find your kind of paper.' }), searchBox(NP.q || '', matchMedia('(max-width: 380px)').matches ? 'Search occasions and formats' : 'Search suites, occasions and formats', v => { NP.q = v; paint(); }), filters, results);
     paint();
   }
 

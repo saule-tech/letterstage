@@ -184,3 +184,16 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
   body.landing #view-home .ps-tile .shop-label { font-size: 16px !important; line-height: 20px !important; padding: 4px 4px; left: 5%; right: 5%; }
   #shell #view-home .sec-head .sec-link { font-size: 14px !important; }
 }
+@media (max-width: 520px) {
+  /* Explore: the four filters stay on one line; the feature keeps its words readable */
+  .jr-filters { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px; }
+  .jr-filters::-webkit-scrollbar { display: none; }
+  #shell .jr-filters .chip { flex: none; padding-inline: 14px; }
+  .ps-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #shell .ps-feature-t span:first-child { font-size: 23px; line-height: 1.1; }
+  .ps-feature-t { padding: var(--s3) var(--s3) var(--s3) var(--s4); }
+}
+@media (max-width: 360px) {
+  .ps-feature { min-height: 140px; }
+  #shell .ps-feature-t span:first-child { font-size: 21px; }
+}
