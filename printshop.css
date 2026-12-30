@@ -119,6 +119,8 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
   #ps-welcome .ps-wel-btn { grid-column: 1 / -1; min-height: 44px; font-size: 18px !important; }
   #ps-welcome .ps-wel-skip, #ps-welcome .ps-wel-off { margin: 0; align-self: center; }
   #ps-welcome .ps-wel-skip { min-width: 0; padding: 0 10px; }
+  #ps-welcome .ps-wel-off { white-space: nowrap; padding: 0 10px; }
+  #ps-welcome h1 { text-shadow: 0 0 12px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.9); }
 }
 @media (min-width: 600px) {
   /* a computer or tablet: the painting keeps its tall shape, centred on white */
