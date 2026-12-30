@@ -111,7 +111,15 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
 #ps-welcome :is(.ps-wel-btn, .ps-wel-skip, .ps-wel-off):focus-visible { outline: 3px solid var(--ps-ink); outline-offset: 3px; }
 .ps-wel-card:is([data-theme="garden"], [data-theme="birthday"]) .ps-wel-head { padding-top: max(3.2svh, env(safe-area-inset-top, 0px), 18px); }
 @media (max-width: 360px) { .ps-wel-actions { padding-inline: 10%; gap: 8px; } #ps-welcome .ps-wel-btn { min-height: 48px; } }
-@media (max-height: 640px) { .ps-wel-card { min-height: 640px; } }
+/* short phones (iPhone SE, 568 tall): everything fits without scrolling; Skip and Don't show share one line */
+@media (max-height: 640px) {
+  .ps-wel-head { padding-top: max(3svh, env(safe-area-inset-top, 0px), 14px) !important; }
+  #ps-welcome h1 { font-size: clamp(26px, 8.6cqw, 34px) !important; }
+  .ps-wel-actions { grid-template-columns: auto auto; justify-content: center; column-gap: 6px; row-gap: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  #ps-welcome .ps-wel-btn { grid-column: 1 / -1; min-height: 44px; font-size: 18px !important; }
+  #ps-welcome .ps-wel-skip, #ps-welcome .ps-wel-off { margin: 0; align-self: center; }
+  #ps-welcome .ps-wel-skip { min-width: 0; padding: 0 10px; }
+}
 @media (min-width: 600px) {
   /* a computer or tablet: the painting keeps its tall shape, centred on white */
   #ps-welcome .ps-wel-card { width: min(430px, calc((100svh - 48px) * .4615)); height: auto; aspect-ratio: 840 / 1822; max-height: calc(100svh - 48px); border-radius: 24px; box-shadow: 0 12px 40px rgba(21,58,153,.16); }
