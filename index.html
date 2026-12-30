@@ -15,8 +15,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Letterstage wordmark centred over a sunlit garden table set with a matching menu, place card and plates.">
 <meta name="twitter:card" content="summary_large_image">
-<script src="js/perf-probe.js?v=1229L"></script>
-<script src="js/site-config.js?v=1229L"></script>
+<script src="js/perf-probe.js?v=1230a"></script>
+<script src="js/site-config.js?v=1230a"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="47380b3a-e052-4aeb-97c6-b1e762969848" data-domains="letterstage.com"></script>
 <link rel="icon" href="favicon.ico?v=dove" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/app/favicon-32.png?v=dove">
@@ -2061,6 +2061,34 @@
     .shop-grid { grid-template-columns: repeat(2, minmax(0, 400px)); }
     body.landing #view-home .shop-label { font-size: 20px !important; line-height: 26px !important; padding: 8px 12px; }
   }
+  /* Paper shop (Dec 29): finished cards to print. Type and spacing from the design standard. */
+  #view-shop .back { margin-bottom: var(--s3); }
+  .sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s4); }
+  .sh-card { display: grid; align-content: start; padding: 0; border: 0 !important; box-shadow: none !important; border-radius: 0; background: none !important; cursor: pointer; text-align: left; min-width: 0; }
+  .sh-pic { position: relative; display: block; aspect-ratio: 4 / 5; border: 1px solid var(--line); border-radius: var(--radius); background: #FFFFFF; overflow: hidden; transition: border-color .15s; }
+  .sh-pic img { position: absolute; inset: var(--s3); width: calc(100% - 2 * var(--s3)); height: calc(100% - 2 * var(--s3)); object-fit: contain; filter: drop-shadow(0 2px 4px rgba(25,61,166,.16)); }
+  .sh-card:hover .sh-pic, .sh-card:focus-visible .sh-pic { border-color: var(--cobalt); }
+  .sh-item { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
+  .sh-left { display: grid; gap: var(--s3); justify-items: center; position: sticky; top: 76px; }
+  .sh-big { width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius); background: #FFFFFF; position: relative; overflow: hidden; }
+  .sh-big img { position: absolute; inset: var(--s5); width: calc(100% - 2 * var(--s5)); height: calc(100% - 2 * var(--s5)); object-fit: contain; filter: drop-shadow(0 3px 8px rgba(25,61,166,.18)); }
+  .sh-cap { font: var(--t-meta); color: var(--muted); margin: 0; max-width: 46ch; }
+  .sh-meta { font: var(--t-meta); color: var(--muted); margin: 0 0 var(--s5); }
+  .sh-fields { margin: 0 0 var(--s4); }
+  .sh-fields .field, .sh-right > .field { margin: 0 0 var(--s3); }
+  .sh-paper { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s3); }
+  .sh-per { font: var(--t-meta); color: var(--muted); }
+  .sh-right .jr-actions { margin-top: var(--s4); }
+  @media (max-width: 760px) {
+    body[data-view="shop"] .bottom-nav { display: grid !important; }
+    body[data-view="shop"] .shell .page { padding-bottom: 96px; }
+    .sh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+    .sh-item { grid-template-columns: 1fr; gap: var(--s4); }
+    .sh-left { position: static; }
+    .sh-big { aspect-ratio: 5 / 4; }
+    .sh-right .jr-actions { flex-wrap: nowrap; }
+    .sh-right .jr-actions .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--s2); }
+  }
 </style>
 </head>
 <body>
@@ -2184,6 +2212,7 @@ setTimeout(function () { window.LS_RESCUE(false); }, 6000);
     <a href="#" class="brand-v" id="home-link" aria-label="Letterstage home"><span class="logo" role="img" aria-label="Letterstage"></span></a>
     <button type="button" class="side-link on" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Your projects</button>
     <button type="button" class="side-link" id="side-explore" onclick="openExplore()"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></svg>Explore</button>
+    <button type="button" class="side-link" id="side-shop" onclick="Shop.open()"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5h14l-1 11.5H6z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></g></svg>Paper shop</button>
     <button type="button" class="side-link" id="side-clubs" data-life="clubs"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.4"/><path d="M3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8M14.6 14.6c.6-.2 1.2-.3 1.9-.3 2 0 3.6 1.3 4.2 3.9"/></g></svg>Clubs</button>
     <button type="button" class="side-link" id="side-dates" data-life="dates"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M12 18.4s-3-1.8-3-3.9a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.1-3 3.9-3 3.9z"/></g></svg>Important dates</button>
     <h6 class="side-h">Collections</h6>
@@ -2240,6 +2269,7 @@ setTimeout(function () { window.LS_RESCUE(false); }, 6000);
 
   <!-- Ooh Butter! : the recipe book's table settings (linked from the book's QR code: #ooh-butter) -->
   <main class="view page" id="view-ooh" hidden></main>
+  <main class="view page" id="view-shop" hidden></main>
 
   <!-- Clubs and Important dates (js/clubs-dates.js) -->
   <main class="view page" id="view-clubs" hidden></main>
@@ -2374,37 +2404,38 @@ setTimeout(function () { window.LS_RESCUE(false); }, 6000);
 <script>/* jsPDF (about 110 KB) downloads when a file is made, or quietly once the studio is up */
 window.loadPdf = function () { return window.PDF_PROMISE || (window.PDF_PROMISE = new Promise(function (done) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.async = true; s.onload = s.onerror = done; document.head.appendChild(s); })); };
 Object.defineProperty(window, 'PDF_READY', { get: function () { return window.loadPdf(); } });</script>
-<script src="js/formats.js?v=1229L"></script>
-<script src="js/templates.js?v=1229L"></script>
-<script src="js/suite.js?v=1229L"></script>
-<script src="js/oohbutter.js?v=1229L"></script>
-<script src="js/foodgifts.js?v=1229L"></script>
-<script src="js/art.js?v=1229L"></script>
-<script src="js/quirky.js?v=1229L"></script>
-<script src="js/render.js?v=1229L"></script>
-<script src="js/worlds.js?v=1229L"></script>
-<script src="js/calendar.js?v=1229L"></script>
-<script src="js/surfaces.js?v=1229L"></script>
-<script src="js/stage.js?v=1229L"></script>
-<script src="js/print.js?v=1229L"></script>
-<script src="js/share.js?v=1229L"></script>
-<script src="js/store.js?v=1229L"></script>
-<script src="js/lookmaker.js?v=1229L"></script>
-<script src="js/scenes.js?v=1229L"></script>
-<script src="js/preview.js?v=1229L"></script>
-<script src="js/moment.js?v=1229L"></script>
-<script src="js/app.js?v=1229L"></script>
-<script src="js/journey.js?v=1229L"></script>
-<script src="js/mailclub-set.js?v=1229L"></script>
-<script src="js/hobby-set.js?v=1229L"></script>
-<script src="js/personal-stationery.js?v=1229L"></script>
-<script src="js/junk-journal.js?v=1229L"></script>
-<script src="js/more-shelves.js?v=1229L"></script>
-<script src="js/thanks-newyear.js?v=1229L"></script>
-<script src="js/clubs-dates.js?v=1229L"></script>
-<script src="js/account.js?v=1229L"></script>
-<script src="js/season.js?v=1229L"></script>
-<script src="js/booklet.js?v=1229L"></script>
-<script src="js/classes.js?v=1229L"></script>
+<script src="js/formats.js?v=1230a"></script>
+<script src="js/templates.js?v=1230a"></script>
+<script src="js/suite.js?v=1230a"></script>
+<script src="js/oohbutter.js?v=1230a"></script>
+<script src="js/foodgifts.js?v=1230a"></script>
+<script src="js/art.js?v=1230a"></script>
+<script src="js/quirky.js?v=1230a"></script>
+<script src="js/render.js?v=1230a"></script>
+<script src="js/worlds.js?v=1230a"></script>
+<script src="js/calendar.js?v=1230a"></script>
+<script src="js/surfaces.js?v=1230a"></script>
+<script src="js/stage.js?v=1230a"></script>
+<script src="js/print.js?v=1230a"></script>
+<script src="js/share.js?v=1230a"></script>
+<script src="js/store.js?v=1230a"></script>
+<script src="js/lookmaker.js?v=1230a"></script>
+<script src="js/scenes.js?v=1230a"></script>
+<script src="js/preview.js?v=1230a"></script>
+<script src="js/moment.js?v=1230a"></script>
+<script src="js/app.js?v=1230a"></script>
+<script src="js/journey.js?v=1230a"></script>
+<script src="js/mailclub-set.js?v=1230a"></script>
+<script src="js/hobby-set.js?v=1230a"></script>
+<script src="js/personal-stationery.js?v=1230a"></script>
+<script src="js/junk-journal.js?v=1230a"></script>
+<script src="js/more-shelves.js?v=1230a"></script>
+<script src="js/thanks-newyear.js?v=1230a"></script>
+<script src="js/clubs-dates.js?v=1230a"></script>
+<script src="js/account.js?v=1230a"></script>
+<script src="js/season.js?v=1230a"></script>
+<script src="js/booklet.js?v=1230a"></script>
+<script src="js/classes.js?v=1230a"></script>
+<script src="js/shop.js?v=1230a"></script>
 </body>
 </html>

@@ -272,7 +272,9 @@ const isPhone = () => matchMedia('(max-width: 760px)').matches;
 function show(view) {
   App.view = view;
   $$('.view').forEach(v => v.hidden = v.id !== 'view-' + view);
-  $('#shell').hidden = !(view === 'home' || view === 'new' || view === 'ooh' || view === 'clubs' || view === 'dates');
+  $('#shell').hidden = !(view === 'home' || view === 'new' || view === 'ooh' || view === 'shop' || view === 'clubs' || view === 'dates');
+  if (view !== 'shop' && location.hash.startsWith('#shop')) history.replaceState(history.state, '', location.pathname + location.search);
+  $('#side-shop')?.classList.toggle('on', view === 'shop');
   $$('.side-link[data-life]').forEach(b => b.classList.toggle('on', b.dataset.life === view));
   if ((location.hash === '#clubs' || location.hash === '#dates') && location.hash.slice(1) !== view) history.replaceState(null, '', location.pathname + location.search);
   $$('#bottom-nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === view));
@@ -2876,6 +2878,7 @@ function route() {
   const h = location.hash.slice(1);
   if (!h) return;
   if (h === 'ooh-butter') { if (typeof openOohButter === 'function') openOohButter(); return; }
+  if (h === 'shop' || h.startsWith('shop/')) { if (typeof Shop !== 'undefined') Shop.open(h.slice(5)); return; } // the paper shop: finished cards to print
   if (h === 'new') { openNew('new'); return; }
   if (h.startsWith('invite/')) { Share.openInvite(h.slice(7)); return; }
   // a ready-made set by name (the place card maker links to the New Year's Eve party set): #set/new-years-eve

@@ -120,6 +120,8 @@ const Journey = (() => {
       if ((f === 'all' || f === 'formats') && (cats.length || fmts.length)) results.append(el('section', { class: 'jr-sec' }, [el('h3', { class: 'jr-h3', text: 'Formats' }),
         fmts.length ? el('div', { class: 'jr-chips' }, fmts.map(x => el('button', { type: 'button', class: 'chip', onclick: () => { openNew('new', x.cat); NP.picked = [x.id]; renderNew(); }, text: x.name }))) : null,
         el('div', { class: 'jr-fmt-grid' }, cats.map(c => el('button', { type: 'button', class: 'jr-fmt', onclick: () => openShelf(c.id) }, [el('img', { src: catArt(c.id), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { text: c.name })])))].filter(Boolean)));
+      if (f === 'all' && !ww.length && typeof Shop !== 'undefined') results.prepend(el('section', { class: 'jr-sec' }, [el('div', { class: 'jr-more' }, [
+        el('button', { type: 'button', class: 'jr-row', onclick: () => Shop.open() }, [el('span', { text: 'Paper shop' }), el('small', { text: 'Finished cards, ready to print' })])])]));
       if (f === 'all' && !ww.length) results.append(el('section', { class: 'jr-sec' }, [el('h3', { class: 'jr-h3', text: 'Collections and clubs' }), el('div', { class: 'jr-more' }, [
         el('button', { type: 'button', class: 'jr-row', onclick: () => Life.openClubs() }, [el('span', { text: 'Clubs' }), el('small', { text: 'Mail club, supper club and more' })]),
         el('button', { type: 'button', class: 'jr-row', onclick: () => { location.hash = 'ooh-butter'; openOohButter(); } }, [el('span', { text: 'Ooh Butter! table settings' }), el('small', { text: 'From the book' })]),
