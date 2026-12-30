@@ -32,10 +32,11 @@
 #shell .ps-chip:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
 /* ---------- Studio: the approved composition ---------- */
-body.landing[data-view="home"] .side::after { display: none !important; }
+/* the header is white with no rule under it (approved Studio and the four concept boards) */
+@media (max-width: 760px) { body .side::after { display: none !important; } }
 body.landing #view-home .ps-hero { position: relative; display: block; margin: 0 0 var(--s5); text-align: center; }
 body.landing #view-home .ps-hero .ps-hero-art { position: absolute; inset: 0; margin: 0; width: 100%; max-width: none; aspect-ratio: auto; overflow: hidden; background: #fff; }
-body.landing #view-home .ps-hero .ps-hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; }
+body.landing #view-home .ps-hero .ps-hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
 body.landing #view-home .ps-hero-words { position: relative; z-index: 1; }
 body.landing #view-home .ps-hero .landing-h { margin: 0; font: 500 clamp(34px, 9.8vw, 44px)/1.04 var(--title) !important; letter-spacing: -.015em !important; color: var(--cobalt); }
 body.landing #view-home .ps-hero .landing-sub { margin: 6px 0 0; font: 400 16px/22px var(--sans) !important; color: var(--cobalt); }
@@ -76,7 +77,7 @@ body.landing #view-home .ps-tile .shop-label { font: italic 400 19px/24px var(--
 
 /* Ready to print: her First Edition cards on soft paper tints */
 body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
-.ps-ready-row { display: flex; gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; }
+.ps-ready-row { display: flex; gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; }
 .ps-ready-row::-webkit-scrollbar { display: none; }
 .ps-ready-card { flex: 0 0 136px; scroll-snap-align: start; display: grid; gap: var(--s2); padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: var(--cobalt); }
 .ps-ready-pic { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: var(--radius); background: var(--tint, var(--ps-cool)); overflow: hidden; }
@@ -136,12 +137,12 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
 #shell .ps-explore-h { margin: 0 0 var(--s4); }
 .ps-floor { display: grid; gap: var(--s4); }
 .ps-feature { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: stretch; min-height: 168px; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--ps-cornflower); text-align: left; cursor: pointer; color: var(--cobalt); }
-.ps-feature img { grid-column: 2; grid-row: 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; background: #fff; }
+.ps-feature img { grid-column: 2; grid-row: 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; mix-blend-mode: multiply; } /* her painting's white paper takes the panel's blue */
 .ps-feature-t { grid-column: 1; grid-row: 1; display: grid; align-content: center; gap: 6px; padding: var(--s4); }
 #shell .ps-feature-t span:first-child { font: italic 400 26px/1.08 var(--title); }
 .ps-arrow { font: 400 22px/1 var(--sans); }
 .ps-feature:focus-visible, .ps-occ:focus-visible, .ps-shelf:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
-.ps-occ-row { display: flex; gap: var(--s3); overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+.ps-occ-row { display: flex; gap: var(--s3); overflow-x: auto; scroll-padding-inline: 16px; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
 .ps-occ-row::-webkit-scrollbar { display: none; }
 .ps-occ { flex: 0 0 86px; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--cobalt); }
 .ps-occ-pic { display: block; width: 86px; height: 86px; border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%; overflow: hidden; background: var(--ps-cool); }
