@@ -102,6 +102,7 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
 .ps-wel-head .logo { display: block; margin: 0 auto clamp(8px, 3cqw, 16px); width: clamp(140px, 38cqw, 190px); height: clamp(42px, 11.5cqw, 56px); -webkit-mask-position: center; mask-position: center; }
 #ps-welcome h1 { margin: 0; outline: none; font: 500 clamp(30px, 9.6cqw, 42px)/1.02 var(--title) !important; letter-spacing: -.02em !important; color: var(--cobalt); text-wrap: balance; }
 #ps-welcome h1 span { display: block; }
+#ps-welcome h1 { text-shadow: 0 0 12px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.9); }
 #ps-welcome h1:focus, #ps-welcome h1:focus-visible { outline: none !important; box-shadow: none !important; }
 .ps-wel-actions { grid-row: 3; display: grid; gap: 10px; padding: 0 15% max(14px, env(safe-area-inset-bottom, 0px)); }
 #ps-welcome .ps-wel-btn { width: 100%; min-height: 52px; border: 2px solid var(--cobalt); border-radius: 999px; background: rgba(255,255,255,.95); color: var(--cobalt); font: 500 clamp(18px, 5.2cqw, 22px)/1.05 var(--title) !important; letter-spacing: 0 !important; cursor: pointer; padding: 0 10px; }
@@ -120,7 +121,6 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
   #ps-welcome .ps-wel-skip, #ps-welcome .ps-wel-off { margin: 0; align-self: center; }
   #ps-welcome .ps-wel-skip { min-width: 0; padding: 0 10px; }
   #ps-welcome .ps-wel-off { white-space: nowrap; padding: 0 10px; }
-  #ps-welcome h1 { text-shadow: 0 0 12px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.9); }
 }
 @media (min-width: 600px) {
   /* a computer or tablet: the painting keeps its tall shape, centred on white */
