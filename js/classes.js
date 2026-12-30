@@ -1,6 +1,6 @@
 /* Classes on the home page (draft, Dec 2026). Nothing shows unless the draft switch is on:
    open the studio once with ?classes to turn it on in that browser, or ?classes=off to turn it off.
-   The first class is The Help-Yourself Table (classes/help-yourself-table/). */
+   Classes: The Help-Yourself Table (classes/help-yourself-table/) and The European Menu (classes/european-menu/). */
 (function () {
   const FLAG = 'letterstage.classes';
   let on = false;
@@ -13,6 +13,7 @@
   const css = `
 .cls-sec{margin:34px 0 30px}.cls-sec .proj-h{margin:0 0 14px}
 .cls-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px 28px;background:#FFFFFF;border:1px solid #DCE3F2;border-radius:24px;padding:22px 26px;color:#16307F;text-decoration:none;transition:transform .18s}
+.cls-card+.cls-card{margin-top:14px}
 .cls-card:hover{transform:translateY(-3px)}
 .cls-card img{width:100%;height:auto;display:block;border-radius:14px}
 .cls-card small{display:block;font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
@@ -33,6 +34,11 @@
       + '<img src="classes/help-yourself-table/card-cover.webp" width="1200" height="760" alt="A folded Lemon potatoes sign, painted with lemons inside a wavy cobalt border, standing beside a bowl of roasted potatoes" onerror="this.onerror=null;this.src=\'classes/help-yourself-table/card.webp\'">'
       + '<div><small>Hosting · Hands-on learning</small><b>The Help-Yourself Table</b>'
       + '<span>Turn a flat piece of card into a freestanding, double-sided food sign, so guests can find their favourites and you can enjoy the gathering too. About 5 minutes a sign.</span>'
+      + '<i>Start the class</i><em>Draft</em></div></a>'
+      + '<a class="cls-card" href="classes/european-menu/">'
+      + '<img src="classes/european-menu/art/cover-720.webp" width="720" height="480" loading="lazy" alt="A painting of a gingham menu card and a cobalt arched menu beside a thank-you card, a lemon invitation and a lemon sprig">'
+      + '<div><small>Hosting · Hands-on learning</small><b>The European Menu</b>'
+      + '<span>Design a dinner menu the way French bistros and Italian trattorias set theirs, then print one for every guest. About 20 minutes.</span>'
       + '<i>Start the class</i><em>Draft</em></div></a>';
     after.insertAdjacentElement('afterend', sec);
   }

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The European Menu · A Letterstage class</title>
+<!-- Draft class (Dec 2026): not linked from the public studio and kept out of search until it is approved. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A hands-on Letterstage class: design a dinner menu the way French bistros and Italian trattorias set theirs, then print one for every guest.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/app/favicon-32.png?v=dove">
+<link rel="apple-touch-icon" href="../../assets/icons/app/apple-touch-icon.png?v=dove">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" href="art/cover.webp" as="image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* the menu's own lettering: open-licence fonts bundled with the first class, used by screen, measuring and PDF alike */
+@font-face{font-family:"EUM Script";src:url(../help-yourself-table/fonts/PinyonScript-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"EUM Display";src:url(../help-yourself-table/fonts/CormorantGaramond-BoldItalic.ttf) format("truetype");font-style:italic;font-weight:700;font-display:swap}
+@font-face{font-family:"EUM Serif";src:url(../help-yourself-table/fonts/EBGaramond-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"EUM Italic";src:url(../help-yourself-table/fonts/EBGaramond-Italic.ttf) format("truetype");font-style:italic;font-display:swap}
+/* The Illustrated Print Shop (V2, Dec 30): pure white surfaces, cobalt ink, an editorial serif for titles, Inter for the rest */
+:root{color-scheme:light;
+--white:#FFFFFF;--ink:#242829;--soft:#5E6263;--rule:#E3E6EC;--line:#CDD2DB;--cobalt:#153A99;--cobalt-d:#102D78;
+--paper:#F2F5FB;--corn:#DCE7F7;--butter:#FCEDB8;--petal:#F5D9DC;--sage:#DDE9D7;--coral:#A94338;
+--sans:Inter,system-ui,-apple-system,sans-serif;--ttl:"EUM Serif","EB Garamond",Georgia,serif;--bar:0px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--white);color:var(--ink);font:400 16px/1.45 var(--sans);overflow-x:clip;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+a{color:var(--cobalt)}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,4vw);padding-right:max(20px,4vw)}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.mark{display:block;width:120px;height:38px;margin-left:-8px;background:var(--cobalt);-webkit-mask:url(../../assets/wordmark-mask.png) left center/contain no-repeat;mask:url(../../assets/wordmark-mask.png) left center/contain no-repeat;text-indent:-999px;overflow:hidden}
+.draft{font:500 13px/1.3 var(--sans);color:#6B4A0E;background:var(--butter);border-radius:999px;padding:4px 11px}
+
+h1{font:400 clamp(32px,4.4vw,44px)/1.1 var(--ttl);margin:8px 0 10px;outline:none}
+h2{font:400 clamp(24px,2.6vw,28px)/1.2 var(--ttl);margin:0 0 12px;outline:none}
+h3{font:500 17px/1.3 var(--sans);margin:0 0 8px}
+.label{font:500 14px/1.3 var(--sans);color:var(--soft);margin:22px 0 0}
+.dek{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:38em}
+.meta{font-size:14px;color:var(--soft);margin:0 0 20px}
+.cap{font-size:13px;color:var(--soft);margin:8px 0 0}
+
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 26px;border-radius:999px;border:0;background:var(--cobalt);color:#fff;font:500 16px/1.2 var(--sans);cursor:pointer;text-decoration:none}
+.go:hover{background:var(--cobalt-d)}
+.go[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:var(--white);color:var(--ink);font:500 16px/1.2 var(--sans);cursor:pointer;text-decoration:none}
+.ghost:hover{border-color:var(--ink)}
+.link{background:none;border:0;padding:8px 2px;min-height:44px;color:var(--cobalt);font:500 15px var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--white)}
+.seg button{min-height:44px;border:0;border-left:1px solid var(--line);background:none;cursor:pointer;font:500 15px var(--sans);padding:6px 10px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+.view{display:none}.view.on{display:block}
+.loading,.oops{padding:90px 0;text-align:center;color:var(--soft)}
+
+/* ---------- discover ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,5vw,60px);align-items:center;padding:26px 0 10px}
+.hero figure{margin:0}
+.hero img{display:block;width:100%;height:auto;border-radius:18px;background:var(--paper)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 clamp(24px,5vw,64px);padding:18px 0 34px}
+.need{list-style:none;margin:0;padding:0}
+.need li{padding:10px 0;border-top:1px solid var(--rule)}
+.need b{font-weight:500;display:block}
+.need span{color:var(--soft);font-size:14px}
+.steps-list{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps-list li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--rule)}
+.steps-list li::before{content:counter(s);font:400 24px/1 var(--ttl);color:var(--cobalt)}
+.steps-list a{color:var(--ink);text-decoration:none;font:500 17px/1.3 var(--sans)}
+.steps-list a:hover{color:var(--cobalt)}
+.steps-list p{margin:3px 0 0;font-size:14px;color:var(--soft)}
+.steps-list .done a::after{content:" ✓";color:var(--cobalt)}
+
+/* ---------- learn ---------- */
+.progress{height:4px;background:var(--corn)}
+.progress i{display:block;height:100%;background:var(--cobalt);transition:width .3s}
+.crumb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
+.crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-weight:500}
+.crumb span{font-size:14px;color:var(--soft)}
+.lesson{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:clamp(20px,5vw,60px);align-items:start;padding:6px 0 34px}
+.board{background:var(--paper);border-radius:18px;padding:clamp(14px,3vw,28px);display:grid;place-items:center}
+.board svg{display:block;width:auto;height:min(64vh,560px);max-width:100%;filter:drop-shadow(0 6px 14px rgba(21,40,90,.12))}
+.do p{font-size:17px;line-height:1.55;margin:0 0 12px}
+.tip{background:var(--butter);border-radius:14px;padding:14px 16px;margin:6px 0 16px;font-size:15px}
+.tip b{font-weight:600;display:block;margin-bottom:2px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;accent-color:var(--cobalt);flex:none}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-top:20px}
+
+/* ---------- make ---------- */
+.work{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start;padding:16px 0 34px}
+.stage{position:sticky;top:12px}
+.stage .board svg{height:min(76vh,640px)}
+.fit{margin:10px 0 0;font-size:14px;color:var(--soft);text-align:center}
+.fit.bad{color:var(--coral);font-weight:500}
+.panel{display:flex;flex-direction:column;gap:20px}
+.field label,.flabel{display:block;font:500 14px/1.3 var(--sans);color:var(--soft);margin:0 0 6px}
+.field input[type=text]{width:100%;font-size:16px;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.field input:focus{outline:3px solid var(--cobalt);outline-offset:1px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{min-height:44px;padding:6px 16px;background:var(--white);border:1px solid var(--line);border-radius:999px;cursor:pointer;font:500 15px var(--sans)}
+.pills button[aria-pressed=true]{border-color:var(--cobalt);box-shadow:0 0 0 1.5px var(--cobalt) inset;color:var(--cobalt)}
+.pills .t-script{font:24px/1 "EUM Script",cursive}.pills .t-italic{font:italic 700 20px/1 "EUM Display",serif}.pills .t-roman{font:19px/1 "EUM Serif",serif}
+.dotc{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px}
+.course{border:1px solid var(--rule);border-radius:14px;padding:12px;display:grid;gap:8px}
+.course .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.course .head span{font:500 14px var(--sans);color:var(--soft)}
+.course .head button{background:none;border:0;color:var(--soft);font:500 14px var(--sans);min-height:40px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.course input[type=text]{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--white)}
+.course input.c-dish{font-family:"EUM Serif",Georgia,serif;font-size:18px}
+.course input.c-detail{font-family:"EUM Italic",Georgia,serif;font-style:italic;font-size:17px}
+.courses{display:grid;gap:10px}
+.add{border:1px dashed var(--line);border-radius:14px;min-height:48px;background:none;color:var(--cobalt);font:500 15px var(--sans);cursor:pointer}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+.qty button{width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer}
+.qty input{width:48px;border:0;text-align:center;background:none;padding:6px 0;font-size:16px}
+.print{background:var(--paper);border-radius:18px;padding:18px;display:grid;gap:14px}
+.print .go{width:100%}
+.status{min-height:1.4em;font-size:14px;color:var(--soft);margin:0}
+.status.bad{color:var(--coral)}
+.studio{font-size:14px;color:var(--soft);border-top:1px solid var(--rule);padding-top:14px}
+
+footer{border-top:1px solid var(--rule);margin-top:24px;padding:16px 0 calc(26px + var(--bar));font-size:13px;color:var(--soft)}
+
+/* phones: one column, the card first, one sticky action at the bottom */
+.dock{display:none}
+@media(max-width:900px){
+  .hero,.lesson,.work,.cols{grid-template-columns:minmax(0,1fr)}
+  .stage{position:static}
+  .board svg{height:min(58vh,480px)}
+  .stage .board svg{height:min(62vh,520px)}
+  .nav{display:none}
+  body{--bar:80px}
+  .dock{display:grid;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(20px,4vw) calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--rule)}
+  .dock.two{grid-template-columns:1fr 1.6fr}
+  .dock[hidden]{display:none}
+}
+@media(max-width:420px){.pair{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap top"><a class="mark" href="../../" aria-label="Letterstage studio">Letterstage</a><span class="draft" title="This class is a draft. It is not linked from the studio yet.">Draft class · not public yet</span></div>
+<main id="main">
+  <div class="view on loading wrap" id="v-loading" aria-live="polite">Laying the table…</div>
+  <div class="view oops wrap" id="v-oops" role="alert"><p>The class didn't load. Check your connection and try again.</p><button class="go" type="button" id="retry">Try again</button></div>
+  <section class="view" id="v-class" aria-labelledby="c-title"></section>
+  <section class="view" id="v-step"></section>
+  <section class="view" id="v-make" aria-labelledby="m-title"></section>
+</main>
+<footer><div class="wrap">A Letterstage hosting class. Painting by Jana Rawlins. <a href="../../">Back to the studio</a></div></footer>
+<div class="dock" id="dock" hidden></div>
+<script>/* jsPDF loads only when a PDF is made */
+window.loadJsPDF = () => window.jspdf ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });</script>
+<script src="menu.js"></script>
+<script src="class.js"></script>
+</body>
+</html>
