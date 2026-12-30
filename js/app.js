@@ -2782,10 +2782,12 @@ async function boot() {
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   $('#landing-go')?.addEventListener('click', () => { track('landing_create', {}); openNew('new'); });
   $('#landing-beta')?.addEventListener('click', () => track('form_opened', { form: 'signup', from: 'landing' }));
+  const bootHash = location.hash; // drawing the studio first clears #shop, #clubs and #dates, so keep the link to open it after
   PERF('wired'); renderHome(); PERF('home');
   await within(window.LS_DRAWN, 8000); // let the wordmark finish writing
   PERF('drawn'); document.body.classList.add('ready'); lateLoad(lookArt);
   if (!/[?&]perf=err/.test(location.search)) setTimeout(() => window.PERF_REPORT?.(), 50);
+  if (bootHash && !location.hash) history.replaceState(history.state, '', location.pathname + location.search + bootHash);
   route();
   window.addEventListener('hashchange', route);
   // a project that was open when the page went away (a reload, or a phone closing the tab in the background) opens again
