@@ -28,7 +28,8 @@ const PrintShop = (() => {
 
   // The Studio hero takes the painting the last welcome showed (picked once, as the page loads), so the welcome that
   // opens next is always a different one. A brand new visitor's hero is the coast; their first welcome is the lemon letter.
-  const HERO = THEMES[last() < 0 ? 5 : last()];
+  // Garden supper is full to its top edge, so the Studio's words would sit on the painting: the hero shows the lemon letter then.
+  const HERO = (t => t.id === 'garden' ? THEMES[0] : t)(THEMES[last() < 0 ? 5 : last()]);
 
   // the selected welcome picture starts downloading as soon as the page knows it will show (one picture, never six)
   function preload() {
