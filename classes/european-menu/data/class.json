@@ -1,0 +1,89 @@
+{
+  "id": "european-menu",
+  "version": 1,
+  "title": "The European Menu",
+  "category": "Hosting · Hands-on learning",
+  "dek": "Design a dinner menu the way French bistros and Italian trattorias set theirs: the courses in order, the dishes named simply, the type quiet and well spaced.",
+  "time": "About 20 minutes, then a few minutes to print",
+  "makes": "A tall menu card, 99 × 210 mm, one for each guest",
+  "need": [
+    { "item": "Card, 250 to 300 gsm", "note": "White or a soft cream. Two menus fit on one A4 or US Letter sheet." },
+    { "item": "A printer", "note": "Print at 100%, Actual size." },
+    { "item": "A paper trimmer, or a ruler and craft knife", "note": "For straight cuts on the crop marks." },
+    { "item": "Your dishes", "note": "What you're cooking, course by course." }
+  ],
+  "steps": [
+    {
+      "title": "Choose your menu's language",
+      "short": "French or Italian course names set the tone.",
+      "focus": "course",
+      "do": [
+        "A French menu moves through entrée, plat, fromage and dessert. In France, entrée means the starter, not the main course.",
+        "An Italian meal goes antipasto, primo, secondo and dolce. The primo is pasta, risotto or soup, and the secondo is the meat or fish, often with a contorno, a side of vegetables.",
+        "Pick one language for the course names and keep it all the way down the card."
+      ],
+      "tip": "If your guests don't read French or Italian, keep the course names in that language and write the dishes in your own. The course names carry the mood, and everyone can still read what's for dinner.",
+      "check": "I've picked one language for my course names"
+    },
+    {
+      "title": "Put the courses in order",
+      "short": "Top to bottom, in the order they come to the table.",
+      "focus": "order",
+      "do": [
+        "List the courses in the order you'll serve them, from the first plate to the last.",
+        "In France, cheese comes before dessert. In Italy, the side dish is served with the secondo, so it can share its place on the card.",
+        "Four courses sit comfortably on a tall card. Five is plenty."
+      ],
+      "tip": "Leave out bread, water and anything that's simply on the table. A menu names what you've chosen and cooked for this meal.",
+      "check": "My courses are in serving order"
+    },
+    {
+      "title": "Name each dish simply",
+      "short": "The main ingredient, how it's cooked, what comes with it.",
+      "focus": "dish",
+      "do": [
+        "Start with the main ingredient, then how it's cooked: poulet rôti à l'estragon, roast chicken with tarragon.",
+        "Put what comes with it on a smaller second line: pommes de terre nouvelles, beurre salé.",
+        "Give only the first word a capital letter, the way French and Italian menus write their dishes."
+      ],
+      "tip": "Leave out words like delicious, homemade and famous. The plate will say those things for you.",
+      "check": "Each dish has a name and, if it needs one, a short second line"
+    },
+    {
+      "title": "Build three levels",
+      "short": "Course, dish and details, each a different size.",
+      "focus": "levels",
+      "do": [
+        "Below the title, a European menu usually has three levels and no more.",
+        "The course name is small and quiet. The dish is the largest text after the title, because it's what guests look for. The details are small again, in italic.",
+        "Centre every line on one line down the middle of the card, as most dinner menus in Europe are set."
+      ],
+      "tip": "If everything is big, nothing stands out. Let the dish names do the talking.",
+      "check": "I can see three sizes, with the dishes the largest"
+    },
+    {
+      "title": "Give it room",
+      "short": "Wide margins and more space between courses than inside them.",
+      "focus": "space",
+      "do": [
+        "Keep at least 12 mm of white paper at each side of a tall card.",
+        "Leave more space between two courses than between a dish and its details, so each course reads as one group.",
+        "Between courses, a small dot or a short thin line is all the decoration you need. Use two typefaces at most: one for the title, one for everything else."
+      ],
+      "tip": "When a menu feels crowded, take a course off or shorten a line before you make the type smaller.",
+      "check": "My menu has room to breathe"
+    },
+    {
+      "title": "Sign it at the bottom",
+      "short": "The place and the date, like the end of a letter.",
+      "focus": "foot",
+      "do": [
+        "Finish the card the way European menus often do, with the place and the date: Le samedi 12 juin 2027.",
+        "Add a line for the wine if you like, set small and in italic.",
+        "Print one menu for each guest and lay it on the plate, or tuck it under the napkin."
+      ],
+      "tip": "A menu dated and kept becomes a little record of the evening. Some guests like to take theirs home.",
+      "check": "My menu has its date at the bottom"
+    }
+  ]
+}
