@@ -207,3 +207,17 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
   .ps-feature { min-height: 140px; }
   #shell .ps-feature-t span:first-child { font-size: 21px; }
 }
+
+/* iPhone polish (Dec 30): Safari sizes 375-440 px wide, home indicator, swipe rows, taps */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* no zoomed-up text when the phone turns sideways */
+#shell :is(button, a, [role="button"], .ps-ready-card) { -webkit-tap-highlight-color: transparent; }
+#shell :is(.ps-tile, .desk-card, .ps-ready-card, .desk-new, .ps-feature, .ps-occ, .sh-card):active { transform: scale(.985); transition: transform .08s; }
+#shell :is(.landing-go, .ps-chip, .chip):active { opacity: .86; }
+/* swiping a row sideways moves the row, not Safari back to the last page */
+.desk-list, .ps-ready-row, .ps-occ-row, .ps-chips, .jr-filters, .sh-window { overscroll-behavior-x: contain; }
+/* her paintings: a long press doesn't pop up the save-image menu over the art */
+:is(#landing-pic, .ps-tile img, .ps-wel-art, .ps-feature img, .ps-occ-pic img) { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
+@media (max-width: 760px) {
+  /* the last row clears the tab bar and the home indicator */
+  body[data-view="home"] .shell .page, body[data-view="shop"] .shell .page { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
