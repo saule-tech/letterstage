@@ -183,5 +183,4 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
 @media (max-width: 360px) {
   body.landing #view-home .ps-tile .shop-label { font-size: 16px !important; line-height: 20px !important; padding: 4px 4px; left: 5%; right: 5%; }
   #shell #view-home .sec-head .sec-link { font-size: 14px !important; }
-  #shell #view-home .sec-head .proj-h { font-size: 22px !important; line-height: 28px !important; }
 }
