@@ -61,9 +61,7 @@ const PrintShop = (() => {
         el('button', { type: 'button', class: 'ps-wel-btn', onclick: () => { close('shop'); if (typeof Shop !== 'undefined') Shop.open(); }, text: 'Explore the paper shop' }),
         el('button', { type: 'button', class: 'ps-wel-skip', onclick: () => close('skip'), text: 'Skip' }),
         el('button', { type: 'button', class: 'ps-wel-off', onclick: () => { set(localStorage, OFF, '1'); close('off'); toast('The welcome won’t show at the start. You can bring it back from You.'); }, text: 'Don’t show this at the start' })])]));
-    d.showModal();
-    // focus the first action, not the picture or the close of the browser's own dialog handling
-    setTimeout(() => d.querySelector('.ps-wel-btn.primary')?.focus({ preventScroll: true }), 0);
+    d.showModal(); // the browser puts focus on the first action
     track('welcome_shown', { art: t.id, explicit });
     return true;
   }
