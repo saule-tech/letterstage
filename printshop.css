@@ -57,7 +57,7 @@ body.landing #view-home .ps-hero .landing-beta a { font: 400 14px/20px var(--san
 }
 /* where each painting's still life sits, so the space shows the card and its lettering whole */
 body.landing #view-home .ps-hero[data-art="lemon"] { --card-y: 63%; }
-body.landing #view-home .ps-hero[data-art="birthday"] { --card-y: 55%; }
+body.landing #view-home .ps-hero[data-art="birthday"] { --card-y: 58%; }
 body.landing #view-home .ps-hero[data-art="lilac"] { --card-y: 60%; }
 body.landing #view-home .ps-hero[data-art="snail"] { --card-y: 55%; }
 body.landing #view-home .ps-hero[data-art="coast"] { --card-y: 40%; }
@@ -147,7 +147,7 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
   .ps-wel-head .logo { margin: 0 0 24px; -webkit-mask-position: left center; mask-position: left center; }
   .ps-wel-figure { grid-column: 2; grid-row: 1 / -1; margin: 0; align-self: center; height: min(100%, 720px); }
   .ps-wel-actions { grid-column: 1; grid-row: 3; margin-top: 32px; justify-items: start; }
-  #ps-welcome .ps-wel-skip, #ps-welcome .ps-wel-off { justify-self: start; }
+  #ps-welcome .ps-wel-skip, #ps-welcome .ps-wel-off { justify-self: start; min-width: 0; padding: 0; margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { #ps-welcome * { transition: none !important; animation: none !important; } }
 
