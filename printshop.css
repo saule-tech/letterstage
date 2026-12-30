@@ -61,9 +61,9 @@ body.landing #view-home .ps-hero .landing-beta a { font: 500 12px/16px var(--san
 }
 /* where each painting's card lettering sits, so a short iPhone screen shows the words on the card, not just ribbon */
 body.landing #view-home .ps-hero[data-art="lemon"] { --card-y: 70%; }
-body.landing #view-home .ps-hero[data-art="birthday"] { --card-y: 44%; }
-body.landing #view-home .ps-hero[data-art="lilac"] { --card-y: 57%; }
-body.landing #view-home .ps-hero[data-art="snail"] { --card-y: 42%; }
+body.landing #view-home .ps-hero[data-art="birthday"] { --card-y: 51%; }
+body.landing #view-home .ps-hero[data-art="lilac"] { --card-y: 60%; }
+body.landing #view-home .ps-hero[data-art="snail"] { --card-y: 53%; }
 body.landing #view-home .ps-hero[data-art="coast"] { --card-y: 52%; }
 @media (max-width: 360px) { body.landing #view-home .ps-hero .landing-h { font-size: 31px !important; } body.landing #view-home .ps-hero .landing-sub { font-size: 14px !important; line-height: 20px !important; } body.landing #view-home .ps-hero .landing-go { width: 76vw !important; } }
 @media (min-width: 761px) {
