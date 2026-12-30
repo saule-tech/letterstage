@@ -87,7 +87,7 @@ const PrintShop = (() => {
   function tile(kind, label, onclick, href) {
     const t = tileArt(kind);
     return el(href ? 'a' : 'button', { class: 'shop-card ps-tile', 'data-art': t.id, ...(href ? { href } : { type: 'button' }), onclick }, [
-      el('img', { src: src(t, 640), alt: '', width: 640, height: 1388, loading: 'lazy', decoding: 'async' }), el('span', { class: 'shop-label', text: label })]);
+      el('img', { src: src(t, 640), alt: '', width: 640, height: 1388, loading: 'lazy', decoding: 'async' }), el('span', { class: 'shop-label', text: label.replace(/ →$/, '\u00a0→') })]);
   }
   // Ready to print: her First Edition cards, as they stand in the shop, one tap to the card's own page
   function readyShelf() {
