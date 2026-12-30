@@ -35,7 +35,7 @@ const PrintShop = (() => {
   function preload() {
     if (!wanted() || location.hash) return;
     const t = THEMES[peek()], l = document.createElement('link');
-    l.rel = 'preload'; l.as = 'image'; l.setAttribute('imagesrcset', srcset(t)); l.setAttribute('imagesizes', '(min-width: 600px) 430px, 100vw'); l.href = src(t, 640);
+    l.rel = 'preload'; l.as = 'image'; l.setAttribute('imagesrcset', srcset(t)); l.setAttribute('imagesizes', '(min-width: 600px) 560px, 100vw'); l.href = src(t, 640);
     document.head.appendChild(l);
   }
 
@@ -51,12 +51,12 @@ const PrintShop = (() => {
     const t = THEMES[advance()], d = dlg || build();
     const close = how => { set(sessionStorage, SESSION, '1'); track('welcome_' + how, { art: t.id }); if (d.open) d.close(); };
     d.innerHTML = '';
-    const art = el('img', { class: 'ps-wel-art', alt: '', width: 840, height: 1822, decoding: 'async', fetchpriority: 'high', sizes: '(min-width: 600px) 430px, 100vw', srcset: srcset(t), src: src(t, 640) });
+    const art = el('img', { class: 'ps-wel-art', alt: '', width: 840, height: 1822, decoding: 'async', fetchpriority: 'high', sizes: '(min-width: 600px) 560px, 100vw', srcset: srcset(t), src: src(t, 640) });
     art.addEventListener('error', () => { art.hidden = true; }, { once: true }); // the pastel paper and the words carry on alone
     const h = el('h1', { id: 'ps-wel-h', tabindex: '-1', autofocus: '' }, t.title.map(line => el('span', { text: line })));
     d.append(el('div', { class: 'ps-wel-card', 'data-theme': t.id, style: `--wel-paper:${t.color}` }, [
-      art,
       el('header', { class: 'ps-wel-head' }, [el('span', { class: 'logo', role: 'img', 'aria-label': 'Letterstage' }), h]),
+      el('div', { class: 'ps-wel-figure' }, [art]),
       el('div', { class: 'ps-wel-actions' }, [
         el('button', { type: 'button', class: 'ps-wel-btn primary', onclick: () => { close('personalise'); openNew('new'); }, text: 'Personalise a suite' }),
         el('button', { type: 'button', class: 'ps-wel-btn', onclick: () => { close('shop'); if (typeof Shop !== 'undefined') Shop.open(); }, text: 'Explore the paper shop' }),

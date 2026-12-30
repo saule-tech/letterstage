@@ -37,34 +37,30 @@
 body.landing #view-home .ps-hero { position: relative; display: block; margin: 0 0 var(--s5); text-align: center; }
 body.landing #view-home .ps-hero .ps-hero-art { position: absolute; inset: 0; margin: 0; width: 100%; max-width: none; aspect-ratio: auto; overflow: hidden; background: #fff; }
 body.landing #view-home .ps-hero .ps-hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
-body.landing #view-home .ps-hero-words { position: relative; z-index: 1; text-shadow: 0 0 10px rgba(255,255,255,.9), 0 0 2px rgba(255,255,255,.9); } /* keeps the words clear where the painting is busy */
+body.landing #view-home .ps-hero-words { position: relative; z-index: 1; }
 body.landing #view-home .ps-hero .landing-h { margin: 0; font: 500 clamp(34px, 9.8vw, 44px)/1.04 var(--title) !important; letter-spacing: -.015em !important; color: var(--cobalt); }
 body.landing #view-home .ps-hero .landing-sub { margin: 6px 0 0; font: 400 16px/22px var(--sans) !important; color: var(--cobalt); }
 body.landing #view-home .ps-hero-act { position: relative; z-index: 1; display: grid; justify-items: center; }
 body.landing #view-home .ps-hero .landing-go { margin: 0; width: min(66vw, 300px) !important; white-space: nowrap; justify-content: center; min-height: 52px; border-radius: 999px; padding: 0 var(--s5); background: var(--cobalt); border-color: var(--cobalt); color: #fff; font: 400 21px/1 var(--title) !important; letter-spacing: 0 !important; box-shadow: 0 2px 10px rgba(21,58,153,.18); }
 body.landing #view-home .ps-hero .landing-go:hover { background: #0F2C7A; }
 body.landing #view-home .ps-hero .landing-beta { margin: var(--s2) 0 0; }
-body.landing #view-home .ps-hero .landing-beta a { font: 500 12px/16px var(--sans) !important; letter-spacing: .18em !important; text-transform: uppercase !important; color: var(--cobalt); }
+body.landing #view-home .ps-hero .landing-beta a { font: 400 14px/20px var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--cobalt); }
 
 @media (max-width: 760px) {
   body.landing .shell #view-home.page { padding-top: 0 !important; }
-  /* full bleed: the painted paper runs to both edges; words sit on its open top, the button near its foot */
-  body.landing #view-home .ps-hero { margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) var(--s4); min-height: min(146vw, 640px, max(380px, 100svh - 200px)); padding: 20px 16px 0; display: grid; grid-template-rows: auto 1fr auto; }
-  body.landing #view-home .ps-hero .ps-hero-art { bottom: 44px; } /* the button sits at the painting's faded foot, clear of its lettering */
-  body.landing #view-home .ps-hero .ps-hero-art img { -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
-  body.landing #view-home .ps-hero-act { grid-row: 3; padding: 0 0 2px; }
+  /* clean and simple, like a printed banner: the words on white, the painting in its own space under them, the button below it */
+  body.landing #view-home .ps-hero { display: grid; justify-items: center; margin: 0 0 var(--s5); padding: 18px 0 0; }
   body.landing #view-home .ps-hero-words { grid-row: 1; }
+  body.landing #view-home .ps-hero .ps-hero-art { position: relative; inset: auto; grid-row: 2; width: 100%; max-width: 560px; height: clamp(220px, 100svh - 330px, 118vw); max-height: 520px; margin: 16px 0 0; border-radius: 20px; background: var(--hero-paper, #fff); }
+  body.landing #view-home .ps-hero .ps-hero-art img { object-position: 50% var(--card-y, 56%); }
+  body.landing #view-home .ps-hero-act { grid-row: 3; margin-top: 18px; }
 }
-@media (max-width: 760px) and (max-height: 740px) { /* short screens: the words sit on white above the painting, the card clear of the button */
-  body.landing #view-home .ps-hero .ps-hero-art { top: 82px; }
-  body.landing #view-home .ps-hero .ps-hero-art img { object-position: 50% var(--card-y, 64%); -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent); }
-}
-/* where each painting's card lettering sits, so a short iPhone screen shows the words on the card, not just ribbon */
-body.landing #view-home .ps-hero[data-art="lemon"] { --card-y: 70%; }
-body.landing #view-home .ps-hero[data-art="birthday"] { --card-y: 51%; }
+/* where each painting's still life sits, so the space shows the card and its lettering whole */
+body.landing #view-home .ps-hero[data-art="lemon"] { --card-y: 63%; }
+body.landing #view-home .ps-hero[data-art="birthday"] { --card-y: 55%; }
 body.landing #view-home .ps-hero[data-art="lilac"] { --card-y: 60%; }
-body.landing #view-home .ps-hero[data-art="snail"] { --card-y: 53%; }
-body.landing #view-home .ps-hero[data-art="coast"] { --card-y: 52%; }
+body.landing #view-home .ps-hero[data-art="snail"] { --card-y: 55%; }
+body.landing #view-home .ps-hero[data-art="coast"] { --card-y: 40%; }
 @media (max-width: 360px) { body.landing #view-home .ps-hero .landing-h { font-size: 31px !important; } body.landing #view-home .ps-hero .landing-sub { font-size: 14px !important; line-height: 20px !important; } body.landing #view-home .ps-hero .landing-go { width: 76vw !important; } }
 @media (min-width: 761px) {
   /* desktop: the words beside the painting, which keeps its own shape (never stretched across a wide screen) */
@@ -98,39 +94,60 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
 @media (min-width: 761px) { .ps-ready-row { margin: 0; padding: 2px 0 4px; } .ps-ready-card { flex-basis: 156px; } }
 @media (prefers-reduced-motion: reduce) { .ps-ready-pic img { transition: none; } }
 
-/* ---------- Welcome: one component, six paintings ---------- */
-#ps-welcome { padding: 0; border: 0; margin: auto; width: 100%; max-width: 100%; height: 100%; max-height: 100%; background: transparent; color: var(--cobalt); overflow: hidden; }
-#ps-welcome::backdrop { background: rgba(255,255,255,.96); }
-#ps-welcome[open] { display: grid; place-items: center; }
-.ps-wel-card { container-type: inline-size; position: relative; isolation: isolate; overflow: hidden auto; width: 100%; height: 100%; background: var(--wel-paper, #DCE8F7); display: grid; grid-template-rows: auto 1fr auto; }
-.ps-wel-art { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.ps-wel-head { padding: max(4.6svh, env(safe-area-inset-top, 0px), 22px) 4% 0; text-align: center; }
-.ps-wel-head .logo { display: block; margin: 0 auto clamp(8px, 3cqw, 16px); width: clamp(140px, 38cqw, 190px); height: clamp(42px, 11.5cqw, 56px); -webkit-mask-position: center; mask-position: center; }
-#ps-welcome h1 { margin: 0; outline: none; font: 500 clamp(30px, 9.6cqw, 42px)/1.02 var(--title) !important; letter-spacing: -.02em !important; color: var(--cobalt); text-wrap: balance; }
+/* ---------- Welcome: one component, six paintings ----------
+   Clean and simple, like a printed banner: the words sit on a plain paper field, the painting has its own space under
+   them (never words over the painting), and the field fills the whole screen on phones, iPads and computers. */
+#ps-welcome { padding: 0; border: 0; margin: 0; inset: 0; width: 100%; max-width: 100%; height: 100%; max-height: 100%; background: transparent; color: var(--cobalt); overflow: hidden; }
+#ps-welcome::backdrop { background: #fff; }
+#ps-welcome[open] { display: block; }
+.ps-wel-card { container-type: inline-size; position: relative; overflow: hidden auto; width: 100%; height: 100%; background: var(--wel-paper, #DCE8F7); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; padding: max(env(safe-area-inset-top, 0px), 28px) 20px max(env(safe-area-inset-bottom, 0px), 14px); }
+.ps-wel-head { width: 100%; max-width: 560px; text-align: center; }
+.ps-wel-head .logo { display: block; margin: 0 auto 14px; width: 150px; height: 44px; -webkit-mask-position: center; mask-position: center; }
+#ps-welcome h1 { margin: 0; outline: none; font: 500 clamp(31px, 8.8cqw, 48px)/1.06 var(--title) !important; letter-spacing: -.015em !important; color: var(--cobalt); text-wrap: balance; }
 #ps-welcome h1 span { display: block; }
-#ps-welcome h1 { text-shadow: 0 0 12px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.9); }
 #ps-welcome h1:focus, #ps-welcome h1:focus-visible { outline: none !important; box-shadow: none !important; }
-.ps-wel-actions { grid-row: 3; display: grid; gap: 10px; padding: 0 15% max(14px, env(safe-area-inset-bottom, 0px)); }
-#ps-welcome .ps-wel-btn { width: 100%; min-height: 52px; border: 2px solid var(--cobalt); border-radius: 999px; background: rgba(255,255,255,.95); color: var(--cobalt); font: 500 clamp(18px, 5.2cqw, 22px)/1.05 var(--title) !important; letter-spacing: 0 !important; cursor: pointer; padding: 0 10px; }
+.ps-wel-figure { width: 100%; max-width: 560px; min-height: 0; margin: clamp(10px, 2.4svh, 28px) 0; display: flex; justify-content: center; }
+/* the painting's own paper melts into the plain field, so its still life shows without the busy edges */
+.ps-wel-art { display: block; height: 100%; width: auto; max-width: 100%; min-height: 0; aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% var(--wel-y, 58%);
+  -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
+.ps-wel-card[data-theme="lemon"] { --wel-y: 64%; }
+.ps-wel-card[data-theme="birthday"] { --wel-y: 56%; }
+.ps-wel-card[data-theme="lilac"] { --wel-y: 60%; }
+.ps-wel-card[data-theme="garden"] { --wel-y: 54%; }
+.ps-wel-card[data-theme="snail"] { --wel-y: 55%; }
+.ps-wel-card[data-theme="coast"] { --wel-y: 40%; }
+.ps-wel-actions { width: 100%; max-width: 400px; display: grid; gap: 10px; }
+#ps-welcome .ps-wel-btn { width: 100%; min-height: 52px; border: 2px solid var(--cobalt); border-radius: 999px; background: #fff; color: var(--cobalt); font: 500 20px/1.05 var(--title) !important; letter-spacing: 0 !important; cursor: pointer; padding: 0 10px; }
 #ps-welcome .ps-wel-btn.primary { background: var(--cobalt); color: #fff; }
 #ps-welcome .ps-wel-skip { justify-self: center; min-height: var(--tap); min-width: 88px; border: 0; background: none; color: var(--cobalt); font: 500 16px/1 var(--sans) !important; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; margin-top: -2px; }
-#ps-welcome .ps-wel-off { justify-self: center; min-height: 36px; border: 0; background: rgba(255,255,255,.7); border-radius: 999px; padding: 0 12px; color: var(--cobalt); font: 400 13px/1 var(--sans) !important; cursor: pointer; margin-top: -6px; }
+#ps-welcome .ps-wel-off { justify-self: center; min-height: 36px; border: 0; background: none; padding: 0 12px; color: var(--cobalt); font: 400 14px/1 var(--sans) !important; cursor: pointer; margin-top: -6px; }
 #ps-welcome :is(.ps-wel-btn, .ps-wel-skip, .ps-wel-off):focus-visible { outline: 3px solid var(--ps-ink); outline-offset: 3px; }
-.ps-wel-card:is([data-theme="garden"], [data-theme="birthday"]) .ps-wel-head { padding-top: max(3.2svh, env(safe-area-inset-top, 0px), 18px); }
-@media (max-width: 360px) { .ps-wel-actions { padding-inline: 10%; gap: 8px; } #ps-welcome .ps-wel-btn { min-height: 48px; } }
 /* short phones (iPhone SE, 568 tall): everything fits without scrolling; Skip and Don't show share one line */
 @media (max-height: 640px) {
-  .ps-wel-head { padding-top: max(3svh, env(safe-area-inset-top, 0px), 14px) !important; }
-  #ps-welcome h1 { font-size: clamp(26px, 8.6cqw, 34px) !important; }
-  .ps-wel-actions { grid-template-columns: auto auto; justify-content: center; column-gap: 6px; row-gap: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
-  #ps-welcome .ps-wel-btn { grid-column: 1 / -1; min-height: 44px; font-size: 18px !important; }
+  .ps-wel-card { padding-top: max(env(safe-area-inset-top, 0px), 16px); }
+  .ps-wel-head .logo { width: 128px; height: 38px; margin-bottom: 8px; }
+  #ps-welcome h1 { font-size: clamp(26px, 8cqw, 32px) !important; }
+  .ps-wel-actions { grid-template-columns: auto auto; justify-content: center; column-gap: 6px; row-gap: 8px; }
+  #ps-welcome .ps-wel-btn { grid-column: 1 / -1; min-height: 46px; font-size: 18px !important; }
   #ps-welcome .ps-wel-skip, #ps-welcome .ps-wel-off { margin: 0; align-self: center; }
   #ps-welcome .ps-wel-skip { min-width: 0; padding: 0 10px; }
   #ps-welcome .ps-wel-off { white-space: nowrap; padding: 0 10px; }
 }
+/* iPad and other tablets held upright: the same column, a little larger, still filling the screen edge to edge */
 @media (min-width: 600px) {
-  /* a computer or tablet: the painting keeps its tall shape, centred on white */
-  #ps-welcome .ps-wel-card { width: min(430px, calc((100svh - 48px) * .4615)); height: auto; aspect-ratio: 840 / 1822; max-height: calc(100svh - 48px); border-radius: 24px; box-shadow: 0 12px 40px rgba(21,58,153,.16); }
+  .ps-wel-head .logo { width: 180px; height: 52px; margin-bottom: 20px; }
+  #ps-welcome h1 { font-size: clamp(42px, 6.4cqw, 56px) !important; }
+  .ps-wel-actions { gap: 12px; }
+}
+/* computers and tablets turned sideways: the words and buttons on the left, the painting in its own space on the right */
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1) {
+  .ps-wel-card { grid-template-columns: minmax(0, 480px) minmax(0, 560px); grid-template-rows: 1fr auto auto 1fr; justify-content: center; justify-items: stretch; column-gap: clamp(32px, 6vw, 96px); padding: 40px 48px; }
+  .ps-wel-head { grid-column: 1; grid-row: 2; text-align: left; }
+  .ps-wel-head .logo { margin: 0 0 24px; -webkit-mask-position: left center; mask-position: left center; }
+  .ps-wel-figure { grid-column: 2; grid-row: 1 / -1; margin: 0; align-self: center; height: min(100%, 720px); }
+  .ps-wel-actions { grid-column: 1; grid-row: 3; margin-top: 32px; justify-items: start; }
+  #ps-welcome .ps-wel-skip, #ps-welcome .ps-wel-off { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { #ps-welcome * { transition: none !important; animation: none !important; } }
 
