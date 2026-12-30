@@ -2881,6 +2881,7 @@ function route() {
   if (h === 'ooh-butter') { if (typeof openOohButter === 'function') openOohButter(); return; }
   if (h === 'shop' || h.startsWith('shop/')) { if (typeof Shop !== 'undefined') Shop.open(h.slice(5)); return; } // the paper shop: finished cards to print
   if (h === 'new') { openNew('new'); return; }
+  if (h === 'explore') { openExplore(); return; } // Explore: find your kind of paper
   if (h.startsWith('invite/')) { Share.openInvite(h.slice(7)); return; }
   // a ready-made set by name (the place card maker links to the New Year's Eve party set): #set/new-years-eve
   if (h.startsWith('set/')) { const c = shownSets().find(c => c.id === h.slice(4)); if (c) { startThemed(c.style || 'garden', c); return; } }
