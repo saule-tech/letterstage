@@ -156,8 +156,9 @@ body.landing #view-home .ps-ready { margin: 0 0 var(--s6); }
 #shell .ps-shelf-t b { font: 400 24px/28px var(--title) !important; }
 .ps-go { font: 500 15px/20px var(--sans); text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 761px) {
-  .ps-floor { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; }
+  .ps-floor { max-width: 900px; }
   .ps-feature { min-height: 220px; } #shell .ps-feature-t span:first-child { font-size: 32px; }
-  .ps-occ-row { margin: 0; padding: 2px 0; flex-wrap: wrap; justify-content: center; }
-  .ps-shelf { max-width: 640px; }
+  .ps-occ-row { margin: 0; padding: 2px 0; gap: var(--s5); }
+  .ps-occ { flex-basis: 104px; } .ps-occ-pic { width: 104px; height: 104px; }
+  .ps-shelf { max-width: 900px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
 }
