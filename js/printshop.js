@@ -52,7 +52,7 @@ const PrintShop = (() => {
     d.innerHTML = '';
     const art = el('img', { class: 'ps-wel-art', alt: '', width: 840, height: 1822, decoding: 'async', fetchpriority: 'high', sizes: '(min-width: 600px) 430px, 100vw', srcset: srcset(t), src: src(t, 640) });
     art.addEventListener('error', () => { art.hidden = true; }, { once: true }); // the pastel paper and the words carry on alone
-    const h = el('h1', { id: 'ps-wel-h' }, t.title.map(line => el('span', { text: line })));
+    const h = el('h1', { id: 'ps-wel-h', tabindex: '-1', autofocus: '' }, t.title.map(line => el('span', { text: line })));
     d.append(el('div', { class: 'ps-wel-card', 'data-theme': t.id, style: `--wel-paper:${t.color}` }, [
       art,
       el('header', { class: 'ps-wel-head' }, [el('span', { class: 'logo', role: 'img', 'aria-label': 'Letterstage' }), h]),
@@ -61,7 +61,7 @@ const PrintShop = (() => {
         el('button', { type: 'button', class: 'ps-wel-btn', onclick: () => { close('shop'); if (typeof Shop !== 'undefined') Shop.open(); }, text: 'Explore the paper shop' }),
         el('button', { type: 'button', class: 'ps-wel-skip', onclick: () => close('skip'), text: 'Skip' }),
         el('button', { type: 'button', class: 'ps-wel-off', onclick: () => { set(localStorage, OFF, '1'); close('off'); toast('The welcome won’t show at the start. You can bring it back from You.'); }, text: 'Don’t show this at the start' })])]));
-    d.showModal(); // the browser puts focus on the first action
+    d.showModal(); // focus lands on the headline, so a screen reader starts there and no button looks pressed
     track('welcome_shown', { art: t.id, explicit });
     return true;
   }
