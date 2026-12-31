@@ -59,7 +59,7 @@
     '.ia-go{background:#183DA4;color:#fff;border:1px solid #183DA4}.ia-no{background:#fff;color:#1F2433;border:1px solid #DCE3F2}' +
     '.ia-link{width:100%;box-sizing:border-box;font:400 12px/1.4 Inter,system-ui,sans-serif;color:#3A4054;border:1px solid #DCE3F2;border-radius:10px;padding:8px 10px;margin:0 0 12px}' +
     '.ia-bar{position:sticky;top:0;z-index:2147482000;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid #DCE3F2;padding:10px 14px;font:400 14px/1.4 Inter,system-ui,sans-serif;color:#1F2433}' +
-    '.ia-bar span{flex:1}.ia-bar button{font:500 14px Inter,system-ui,sans-serif;border-radius:10px;min-height:36px;padding:0 12px;cursor:pointer}' +
+    '.ia-bar span{flex:1;min-width:0}.ia-bar button{font:500 14px Inter,system-ui,sans-serif;border-radius:10px;min-height:36px;padding:0 12px;cursor:pointer}' +
     '.ia-bar .ia-how{background:#183DA4;color:#fff;border:1px solid #183DA4}.ia-bar .ia-x{background:#fff;border:1px solid #DCE3F2;color:#1F2433;width:36px;padding:0}';
   function style() { if (document.getElementById('ia-css')) return; var s = document.createElement('style'); s.id = 'ia-css'; s.textContent = css; document.head.appendChild(s); }
   function node(tag, attrs, kids) { var n = document.createElement(tag); for (var k in attrs || {}) { if (k === 'text') n.textContent = attrs[k]; else if (k === 'on') n.addEventListener('click', attrs[k]); else n.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) n.appendChild(c); }); return n; }
@@ -118,8 +118,8 @@
     try { if (sessionStorage.getItem('ia-bar') === 'off') return; } catch (e) {}
     style();
     var bar = node('div', { class: 'ia-bar', role: 'region', 'aria-label': 'Browser notice' }, [
-      node('span', { text: 'You’re in ' + app + '’s browser. To save and print, open Letterstage in ' + browser + '.' }),
-      node('button', { type: 'button', class: 'ia-how', text: 'How', on: function () { sheet('visit', getData); } }),
+      node('span', { text: 'Files can’t save in ' + app + '’s browser.' }),
+      node('button', { type: 'button', class: 'ia-how', text: 'Open in ' + (browser === 'Safari' ? 'Safari' : 'browser'), on: function () { sheet('visit', getData); } }),
       node('button', { type: 'button', class: 'ia-x', 'aria-label': 'Close', text: '×', on: function () { bar.remove(); try { sessionStorage.setItem('ia-bar', 'off'); } catch (e) {} } }),
     ]);
     document.body.insertBefore(bar, document.body.firstChild);
