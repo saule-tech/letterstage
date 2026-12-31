@@ -47,7 +47,7 @@
   }
 
   // ---- the sheet ----
-  var css = '.ia-veil{position:fixed;inset:0;z-index:2147483000;background:rgba(20,24,40,.32);display:flex;align-items:flex-end;justify-content:center;padding:0}' +
+  var css = '.ia-veil{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;background:rgba(20,24,40,.32);align-items:flex-end;justify-content:center;padding:0}.ia-veil[open]{display:flex}.ia-veil::backdrop{background:transparent}' +
     '@media (min-width:640px){.ia-veil{align-items:center;padding:24px}}' +
     '.ia-sheet{background:#fff;color:#1F2433;width:100%;max-width:440px;border-radius:16px 16px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font:400 16px/1.5 Inter,system-ui,-apple-system,sans-serif;box-shadow:0 -1px 0 #DCE3F2}' +
     '@media (min-width:640px){.ia-sheet{border-radius:16px;border:1px solid #DCE3F2;box-shadow:none}}' +
@@ -77,8 +77,7 @@
     var ready = linkFor(data);
     var input = node('input', { class: 'ia-link', readonly: '', 'aria-label': 'Link to open in ' + browser }); input.hidden = true;
     var said = node('p', { class: 'ia-small', role: 'status', 'aria-live': 'polite' });
-    var close = function () { veil.remove(); document.removeEventListener('keydown', esc); };
-    var esc = function (e) { if (e.key === 'Escape') close(); };
+    var close = function () { if (veil.open && veil.close) veil.close(); veil.remove(); };
     var go = node('button', { type: 'button', class: 'ia-go', text: 'Copy link' });
     go.addEventListener('click', function () {
       ready.then(function (l) {
@@ -92,7 +91,8 @@
         });
       });
     });
-    var veil = node('div', { class: 'ia-veil', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Open Letterstage in ' + browser }, [
+    // a dialog of its own, so it sits above the studio's print dialog when that is open
+    var veil = node('dialog', { class: 'ia-veil', 'aria-label': 'Open Letterstage in ' + browser }, [
       node('div', { class: 'ia-sheet' }, [
         node('h2', { text: what === 'file' ? 'Open in ' + browser + ' to save your file' : 'Open Letterstage in ' + browser }),
         node('p', { text: app + '’s built-in browser can’t save files to your phone, so downloads and prints don’t arrive. In ' + browser + ' they do.' }),
@@ -105,8 +105,9 @@
         node('div', { class: 'ia-row' }, [node('button', { type: 'button', class: 'ia-no', text: 'Not now', on: close }), go]),
       ])]);
     veil.addEventListener('click', function (e) { if (e.target === veil) close(); });
-    document.addEventListener('keydown', esc);
+    veil.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
     document.body.appendChild(veil);
+    if (veil.showModal) veil.showModal(); else veil.setAttribute('open', '');
     setTimeout(function () { go.focus(); }, 30);
   }
 
