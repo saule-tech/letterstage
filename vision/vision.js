@@ -450,7 +450,9 @@
   }
   async function savePic() {
     if (window.LSInApp?.is()) { LSInApp.sheet('file', () => ({ vision: S })); track('inapp_save_blocked', { app: LSInApp.app, from: 'vision' }); return; }
-    note('Making your picture…'); const blob = await blobOf(full()); if (!blob) return note('Sorry, that picture could not be made on this device.');
+    note('Making your picture…');
+    let blob = null; try { blob = await blobOf(full()); } catch (e) { console.warn(e); } // a failure says so instead of leaving "Making your picture…" for ever
+    if (!blob) return note('Sorry, that picture could not be made on this device. Try again, or use Print.');
     const file = new File([blob], fileName(), { type: 'image/jpeg' });
     if (touch && navigator.canShare?.({ files: [file] })) { note('Choose Save Image to keep it in Photos.'); return toPhotos(file); }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
