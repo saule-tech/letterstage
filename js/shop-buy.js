@@ -56,7 +56,7 @@ const ShopBuy = (() => {
         el('p', { class: 'sb-flag', text: 'Test checkout. Nothing is charged.' }),
         el('h2', { id: 'sb-test-h', text: 'Stripe’s checkout opens here' }),
         el('p', { text: `On the live site this is Stripe’s own payment page, with Apple Pay, Google Pay and cards. ${it.name}, ${sale.price}.` }),
-        el('div', { class: 'jr-actions' }, [
+        el('div', { class: 'sb-actions' }, [
           el('button', { type: 'button', class: 'btn', text: `Pay ${sale.price} (test)`, onclick: pay }),
           el('button', { type: 'button', class: 'btn ghost', text: 'Cancel', onclick: back })])])]);
     dlg.addEventListener('close', () => dlg.remove());

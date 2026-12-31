@@ -265,5 +265,5 @@ dialog.sb-test { width: min(420px, 92vw); }
 .sb-test-in h2 { margin: 0; }
 .sb-test-in p { margin: 0; font: 400 14px/20px var(--sans); color: var(--ink); }
 .sb-test-in .sb-flag { justify-self: start; padding: 4px 10px; border: 1px dashed var(--danger); border-radius: 999px; color: var(--danger); font: 500 12px/16px var(--sans); }
-.sb-test-in .jr-actions { display: flex; gap: 8px; margin-top: 4px; }
-.sb-test-in .jr-actions .btn { flex: 1 1 0; }
+.sb-test-in .sb-actions { display: flex; gap: 8px; margin-top: 4px; }
+.sb-test-in .sb-actions .btn { flex: 1 1 0; min-height: 44px; }

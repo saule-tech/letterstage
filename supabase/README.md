@@ -32,8 +32,8 @@ Nothing is for sale until `window.LETTERSTAGE_SHOP` in `js/site-config.js` has a
 price and a Stripe Payment Link. Until then every card stays free to print. `?shoptest` on any copy shows the whole
 journey with example prices and a pretend checkout (nothing is charged, nothing leaves the browser).
 
-1. **Stripe account** for Letterstage (Canada), then Settings > Managed Payments: turn it on, so Stripe is the seller
-   of record and handles GST/HST, EU and UK VAT, fraud and disputes.
+1. **Stripe account** for Letterstage (Canada), then turn on Managed Payments (Stripe's seller-of-record option; Stripe
+   reviews the account first), so Stripe is the seller of record and handles GST/HST, EU and UK VAT, fraud and disputes.
 2. **One Payment Link per paid card**: a product with the card's name, its price, tax code `txcd_10505001`
    (Digital finished artwork, downloaded, permanent rights), Managed Payments on. After payment: redirect to
    `https://letterstage.com/?bought={CHECKOUT_SESSION_ID}&card=<card id>` (card ids are in `js/shop.js`).
