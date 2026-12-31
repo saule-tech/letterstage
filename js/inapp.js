@@ -47,8 +47,8 @@
   }
 
   // ---- the sheet ----
-  var css = '.ia-veil{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;background:rgba(20,24,40,.32);align-items:flex-end;justify-content:center;padding:0}.ia-veil[open]{display:flex}.ia-veil::backdrop{background:transparent}' +
-    '@media (min-width:640px){.ia-veil{align-items:center;padding:24px}}' +
+  var css = 'dialog.ia-veil{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;overflow:auto;background:rgba(20,24,40,.32);align-items:flex-end;justify-content:center;padding:0}dialog.ia-veil[open]{display:flex}dialog.ia-veil::backdrop{background:transparent;backdrop-filter:none}' +
+    '@media (min-width:640px){dialog.ia-veil{align-items:center;padding:24px}}' +
     '.ia-sheet{background:#fff;color:#1F2433;width:100%;max-width:440px;border-radius:16px 16px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));font:400 16px/1.5 Inter,system-ui,-apple-system,sans-serif;box-shadow:0 -1px 0 #DCE3F2}' +
     '@media (min-width:640px){.ia-sheet{border-radius:16px;border:1px solid #DCE3F2;box-shadow:none}}' +
     '.ia-sheet h2{font:400 22px/1.25 "EB Garamond","Cormorant Garamond",Georgia,serif;margin:0 0 8px;color:#1F2433}' +
@@ -101,7 +101,7 @@
           node('li', { text: 'Tap Copy link below.' }),
           node('li', { text: 'Open ' + browser + ' and paste it into the address bar.' + (data ? ' Your work comes with it.' : '') }),
         ]),
-        node('p', { class: 'ia-small', text: 'Or tap ••• at the top of ' + app + ' and choose Open in browser.' }),
+        node('p', { class: 'ia-small', text: data ? 'Tapping ••• at the top of ' + app + ' and choosing Open in browser works too, but only the link brings your work along.' : 'Or tap ••• at the top of ' + app + ' and choose Open in browser.' }),
         input, said,
         node('div', { class: 'ia-row' }, [node('button', { type: 'button', class: 'ia-no', text: 'Not now', on: close }), go]),
       ])]);
