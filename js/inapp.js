@@ -83,6 +83,7 @@
       ready.then(function (l) {
         input.value = l.url;
         return copy(l.url, input).then(function (ok) {
+          input.hidden = false;
           said.textContent = ok ? (l.carried ? 'Link copied, with your work in it. Paste it into ' + browser + '.' : 'Link copied. Paste it into ' + browser + '.')
             : 'Press and hold the link above, then Copy.';
           if (ok) go.textContent = 'Copied';
