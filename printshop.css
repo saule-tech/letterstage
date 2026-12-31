@@ -46,14 +46,23 @@ body.landing #view-home .ps-hero .landing-go:hover { background: #0F2C7A; }
 body.landing #view-home .ps-hero .landing-beta { margin: var(--s2) 0 0; }
 body.landing #view-home .ps-hero .landing-beta a { font: 400 14px/20px var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--cobalt); }
 
-@media (max-width: 760px) {
-  body.landing .shell #view-home.page { padding-top: 0 !important; }
-  /* clean and simple, like a printed banner: the words on white, the painting in its own space under them, the button below it */
-  body.landing #view-home .ps-hero { display: grid; justify-items: center; margin: 0 0 var(--s5); padding: 18px 0 0; }
+@media (max-width: 760px) { body.landing .shell #view-home.page { padding-top: 0 !important; } }
+/* phones, iPads (upright and sideways, with the sidebar) and Split View: the words on white, the painting in its own
+   space under them, the button below it. The words only move beside the painting once the page itself is wide enough
+   for both (a computer screen), so nothing is squeezed or overlaps at iPad mini sizes. */
+@media (max-width: 1180px) {
+  body.landing #view-home .ps-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; justify-items: center; text-align: center; margin: 0 0 var(--s5); padding: 18px 0 0; }
   body.landing #view-home .ps-hero-words { grid-row: 1; }
   body.landing #view-home .ps-hero .ps-hero-art { position: relative; inset: auto; grid-row: 2; width: 100%; max-width: 560px; height: clamp(220px, 100svh - 330px, 118vw); max-height: 520px; margin: 16px 0 0; border-radius: 20px; background: var(--hero-paper, #fff); }
   body.landing #view-home .ps-hero .ps-hero-art img { object-position: 50% var(--card-y, 56%); }
-  body.landing #view-home .ps-hero-act { grid-row: 3; margin-top: 18px; }
+  body.landing #view-home .ps-hero-act { grid-row: 3; margin-top: 18px; justify-items: center; }
+  body.landing #view-home .ps-hero .landing-go { margin: 0 !important; min-width: 0; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  body.landing #view-home .ps-hero { margin-top: var(--s2); padding-top: 0; }
+  body.landing #view-home .ps-hero .landing-h { font-size: clamp(40px, 4.6vw, 52px) !important; }
+  body.landing #view-home .ps-hero .landing-sub { font-size: 18px !important; line-height: 26px !important; }
+  body.landing #view-home .ps-hero .ps-hero-art { max-width: 640px; height: clamp(260px, 100svh - 340px, 62vw); }
 }
 /* where each painting's still life sits, so the space shows the card and its lettering whole */
 body.landing #view-home .ps-hero[data-art="lemon"] { --card-y: 63%; }
@@ -62,7 +71,7 @@ body.landing #view-home .ps-hero[data-art="lilac"] { --card-y: 60%; }
 body.landing #view-home .ps-hero[data-art="snail"] { --card-y: 55%; }
 body.landing #view-home .ps-hero[data-art="coast"] { --card-y: 40%; }
 @media (max-width: 360px) { body.landing #view-home .ps-hero .landing-h { font-size: 31px !important; } body.landing #view-home .ps-hero .landing-sub { font-size: 14px !important; line-height: 20px !important; } body.landing #view-home .ps-hero .landing-go { width: 76vw !important; } }
-@media (min-width: 761px) {
+@media (min-width: 1181px) {
   /* desktop: the words beside the painting, which keeps its own shape (never stretched across a wide screen) */
   body.landing #view-home .ps-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--s6); align-items: center; text-align: left; margin: var(--s2) 0 var(--s6); }
   body.landing #view-home .ps-hero .ps-hero-art { position: relative; inset: auto; grid-column: 2; grid-row: 1 / -1; aspect-ratio: 4 / 5; border-radius: 20px; }
