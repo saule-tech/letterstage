@@ -15,7 +15,9 @@ const Shop = (() => {
   // print until she sends larger files (a folded A6 card wants about 1100 × 1550 px for its front). Thinking of you is 756 × 1321.
   const FIRST = [['birthday', 'Birthday', 335, 452], ['thank-you', 'Thank you', 302, 456], ['just-because', 'Just because', 332, 460],
     ['love', 'Love', 332, 448], ['celebrate', 'Celebrate', 328, 456], ['new-year', 'New Year', 318, 444], ['thinking-of-you', 'Thinking of you', 756, 1321]];
-  for (const [k, label, w, h] of FIRST) PAINTINGS['jana-fe-' + k] = { src: `assets/shop/first-edition/${k}.png`, w, h, label: `${label} (Jana’s First Edition)` };
+  for (const [k, label, w, h] of FIRST) PAINTINGS['jana-fe-' + k] = { src: `assets/shop/first-edition/${k}.png`, cut: `assets/shop/first-edition/cut/${k}.png`, w, h, label: `${label} (Jana’s First Edition)` };
+  // cut: the same painting with the white paper around it made clear (Dec 31), for showing on soft tints; print keeps src
+  const shown = key => PAINTINGS[key].cut || PAINTINGS[key].src;
   for (const [key, p] of Object.entries(PAINTINGS)) if (!ART[key]) {
     const ph = document.createElement('canvas'); ph.width = 2; ph.height = 2;
     ART[key] = { canvas: ph, aspect: p.w / p.h, label: p.label, group: 'Jana’s paintings', painted: true, kind: 'painting', src: p.src };
@@ -163,7 +165,7 @@ const Shop = (() => {
     const win = ITEMS.filter(it => it.group === 'first-edition').slice(0, 5);
     const windowRow = el('div', { class: 'sh-window', role: 'list', 'aria-label': 'First Edition cards' }, win.map((it, i) =>
       el('button', { type: 'button', role: 'listitem', class: 'sh-win-card w' + i, 'aria-label': `${it.name}, First Edition card`, onclick: () => openItem(it) },
-        [el('img', { src: PAINTINGS[it.paint].src, alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async', width: PAINTINGS[it.paint].w, height: PAINTINGS[it.paint].h })])));
+        [el('img', { src: shown(it.paint), alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async', width: PAINTINGS[it.paint].w, height: PAINTINGS[it.paint].h })])));
     v.append(
       el('header', { class: 'ps-page-head' }, [
         el('button', { type: 'button', class: 'link back', onclick: () => openExplore(), text: '← Explore' }),
@@ -251,5 +253,5 @@ const Shop = (() => {
     App.projects.push(p); Store.save(p); setHash(''); openProject(p);
   }
 
-  return { open, openGroup, openItem: id => byId(id) && openItem(byId(id)), picture, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
+  return { open, openGroup, openItem: id => byId(id) && openItem(byId(id)), picture, shown, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
 })();

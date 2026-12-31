@@ -112,7 +112,7 @@ const Journey = (() => {
     if (typeof Shop !== 'undefined') {
       const fe = Shop.ITEMS.filter(it => it.group === 'first-edition').slice(0, 3);
       out.push(el('section', { class: 'jr-sec' }, [el('button', { type: 'button', class: 'ps-shelf', onclick: () => Shop.open() }, [
-        el('span', { class: 'ps-shelf-cards', 'aria-hidden': 'true' }, fe.map(it => el('img', { src: Shop.PAINTINGS[it.paint].src, alt: '', loading: 'lazy', decoding: 'async' }))),
+        el('span', { class: 'ps-shelf-cards', 'aria-hidden': 'true' }, fe.map(it => el('img', { src: Shop.shown(it.paint), alt: '', loading: 'lazy', decoding: 'async' }))),
         el('span', { class: 'ps-shelf-t' }, [el('b', { text: 'The paper shop' }), el('small', { text: 'Finished cards, ready to print' }), el('span', { class: 'ps-go', text: 'Browse →' })])])]));
     }
     return out;
