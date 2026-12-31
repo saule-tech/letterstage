@@ -11,10 +11,10 @@ const ShopBuy = (() => {
   const CFG = window.LETTERSTAGE_SHOP || {};
   const TEST = /[?&]shoptest\b/.test(location.search);
   // Example prices for the test copy only. Which cards are paid and what they cost are Jana's choice.
+  // Jana picked Stripe (Dec 31). Cocktail hour stays out until its "M.K." initials come off.
   const TEST_CARDS = {
     'first-edition-thinking-of-you': { price: 'C$4' },
     'new-years-eve-at-home': { price: 'C$4' },
-    'cocktail-hour': { price: 'C$4' },
     'painted-thank-you': { price: 'C$4' },
   };
   const KEY_BOUGHT = 'letterstage.bought', KEY_PENDING = 'letterstage.shop.pending';
