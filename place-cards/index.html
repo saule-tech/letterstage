@@ -178,7 +178,9 @@ main{display:flex;flex-direction:column}.controls{display:contents}.controls>*{o
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>window.VECTOR_ART = {}; var VECTOR_ART = window.VECTOR_ART;</script>
 <script src="../js/quirky.js"></script>
+<script src="../js/no-code-art.js"></script>
 <script src="../js/moment.js"></script>
+<script src="../js/inapp.js"></script>
 <script>
 {
 const W = 350, H = 233;
@@ -565,6 +567,7 @@ const note = $("note"), go = $("go");
 let downloads = null;
 go.addEventListener("click", async () => {
   note.textContent = "";
+  if (window.LSInApp?.is()) { LSInApp.sheet("file"); return; } // Instagram's or Facebook's browser can't save files (js/inapp.js)
   if (!window.jspdf) { note.textContent = "The print sheet tool didn't load. Please reload the page and try again."; return; }
   let blob;
   try { go.disabled = true; go.textContent = "Making your sheet…"; blob = buildPdf(); }
@@ -604,7 +607,7 @@ function readyMoment() {
 }
 
 renderAll();
-Promise.all([...new Set(STAND.flatMap(s => s.art.map(a => a[0])))].map(key => new Promise(done => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = 700; c.height = Math.round(700*im.naturalHeight/im.naturalWidth); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); PICS[key] = c; done(); }; im.onerror = done; im.src = "data:image/svg+xml," + encodeURIComponent(VECTOR_ART[key].svg); }))).then(renderAll);
+Promise.all([...new Set(STAND.flatMap(s => s.art.map(a => a[0])))].map(key => new Promise(done => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = 700; c.height = Math.round(700*im.naturalHeight/im.naturalWidth); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); PICS[key] = c; done(); }; im.onerror = done; if (!VECTOR_ART[key]) return done(); /* drawings made in code are left out (js/no-code-art.js) */ im.src = "data:image/svg+xml," + encodeURIComponent(VECTOR_ART[key].svg); }))).then(renderAll);
 if (document.fonts && document.fonts.load) {
   Promise.all([
     document.fonts.load('40px "Pinyon Script"'),

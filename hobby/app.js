@@ -27,6 +27,7 @@ const opt = id => (S.opt[id] ||= {});
 const inClaude = !!(window.claude && typeof window.claude.use === 'function');
 const dlReady = inClaude ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
 async function saveFile(name, blob) {
+  if (window.LSInApp?.is()) { LSInApp.sheet('file'); return false; } // Instagram's or Facebook's browser can't save files (js/inapp.js)
   if (inClaude) {
     const DL = await dlReady;
     if (!DL) { note('Downloads are not available in this view.'); return false; }

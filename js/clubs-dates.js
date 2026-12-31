@@ -614,7 +614,7 @@ const Life = (() => {
       const a = el('a', { href: URL.createObjectURL(blob), download: 'letterstage-dates.ics' });
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return 'saved';
     })();
-    if (r === 'declined') return;
+    if (r === 'declined' || r === 'inapp') return;
     if (r === 'unavailable' || r === 'failed') { toast('The calendar file couldn’t be saved from here. Try again, or open Letterstage in your browser.'); return; }
     track('dates_calendar_downloaded', { dates: dates().length, clubs: clubs().length });
     toast(r === 'shared' ? 'Pick Calendar to add the dates.' : 'Saved. Open the file to add the dates to your calendar.');

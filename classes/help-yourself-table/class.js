@@ -472,6 +472,7 @@
   }
   async function makePdf(kind, status) {
     const say = t => { if (status) status.textContent = t; };
+    if (window.LSInApp?.is()) { LSInApp.sheet('file'); return; } // Instagram's or Facebook's browser can't save files (js/inapp.js)
     if (kind === 'set' && issues().length) { say('Change the signs marked above first.'); return; }
     say('Making your PDF…');
     try {

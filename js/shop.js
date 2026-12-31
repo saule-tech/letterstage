@@ -221,6 +221,7 @@ const Shop = (() => {
     return saveFile(`letterstage-${it.id}-${sheetKey}.pdf`, doc.output('blob'));
   }
   async function printIt(it, btn, status) {
+    if (typeof blockedInApp === 'function' && blockedInApp(() => null)) { status.textContent = `${LSInApp.app}’s browser can’t save files. Open Letterstage in ${LSInApp.browser} to print.`; return; }
     const label = btn.textContent; btn.textContent = 'Preparing…'; btn.disabled = true; btn.classList.add('busy');
     status.textContent = 'Making your file. This takes a few seconds…';
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));

@@ -170,7 +170,7 @@ function restoreLastOpen() {
 }
 // A project as one file you can keep, email to yourself or open on another device.
 function exportProject(p = App.project) {
-  if (!p) return;
+  if (!p || blockedInApp()) return;
   const blob = new Blob([JSON.stringify({ letterstage: 1, project: p }, null, 1)], { type: 'application/json' });
   const a = el('a', { href: URL.createObjectURL(blob), download: `${(p.name || 'project').replace(/[^\w\- ]+/g, '').trim() || 'project'}.letterstage.json` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -180,19 +180,27 @@ function importProject() {
   const inp = el('input', { type: 'file', accept: '.json,application/json' });
   inp.addEventListener('change', async () => {
     const file = inp.files[0]; if (!file) return;
-    try {
-      const data = JSON.parse(await file.text()), src = data.project || data;
-      if (!src || !Array.isArray(src.pieces) || !src.pieces.every(pc => FORMAT[pc.formatId])) throw new Error('not a project');
-      const p = JSON.parse(JSON.stringify(src));
-      delete p.shared; p.id = pid(); p.name = (p.name || 'Imported project') + (App.projects.some(x => x.name === p.name) ? ' (copy)' : ''); p.createdAt = p.updatedAt = Date.now();
-      for (const pc of p.pieces) pc.id = pid();
-      App.projects.push(p); Store.save(p); await loadUploads(p);
-      track('project_imported', { pieces: p.pieces.length });
-      openProject(p);
-    } catch (e) { toast('That file isn’t a Letterstage project. Try a file you downloaded with “Download a copy”.'); }
+    try { await addProjectFrom(JSON.parse(await file.text())); }
+    catch (e) { toast('That file isn’t a Letterstage project. Try a file you downloaded with “Download a copy”.'); }
   });
   inp.click();
 }
+// a project from a downloaded file, or from a link that carried it out of Instagram's browser (js/inapp.js)
+async function addProjectFrom(data, how = 'file') {
+  const src = data?.project || data;
+  if (!src || !Array.isArray(src.pieces) || !src.pieces.every(pc => FORMAT[pc.formatId])) throw new Error('not a project');
+  const p = JSON.parse(JSON.stringify(src));
+  delete p.shared; p.id = pid(); p.name = (p.name || 'Imported project') + (App.projects.some(x => x.name === p.name) ? ' (copy)' : ''); p.createdAt = p.updatedAt = Date.now();
+  for (const pc of p.pieces) pc.id = pid();
+  App.projects.push(p); Store.save(p); await loadUploads(p);
+  track('project_imported', { pieces: p.pieces.length, how });
+  openProject(p);
+  return p;
+}
+// what the "Open in Safari" link carries: the open project, then the same without its photos if the link gets too long
+const carryWork = () => { const p = App.project; if (!p) return null; const light = { ...p, uploads: [] }; return p.uploads?.length ? [{ letterstage: 1, project: p }, { letterstage: 1, project: light }] : [{ letterstage: 1, project: p }]; };
+// in Instagram's or Facebook's own browser a download never arrives: say so before any file is made (js/inapp.js)
+const blockedInApp = (work = carryWork) => { if (!window.LSInApp?.is()) return false; LSInApp.sheet('file', work); track('inapp_save_blocked', { app: LSInApp.app }); return true; };
 
 // A theme's edge (Folk market's wavy cut, say) goes on pieces that would otherwise be plain rectangles.
 function themeEdge(f, styleKey) {
@@ -2257,6 +2265,7 @@ function readyMoment(f, pc, how) {
 // Shared download handling: shows what happened, including when the viewer can't download here.
 function downloadRunner(status, onDone) {
   return async (fn, btn, busy) => {
+    if (blockedInApp()) { status.textContent = `${LSInApp.app}’s browser can’t save files. Open Letterstage in ${LSInApp.browser} to download.`; return; }
     const t = btn.textContent; btn.textContent = busy; btn.disabled = true; btn.classList.add('busy');
     status.textContent = 'Making your file. This takes a few seconds…';
     // let the button and message paint before the heavy work starts (it used to look like nothing happened)
@@ -2782,6 +2791,7 @@ async function boot() {
   $('#beta-join').addEventListener('click', () => track('form_opened', { form: 'signup', from: 'studio banner' }));
   $('#landing-go')?.addEventListener('click', () => { track('landing_create', {}); openNew('new'); });
   $('#landing-beta')?.addEventListener('click', () => track('form_opened', { form: 'signup', from: 'landing' }));
+  const carried = window.LSInApp ? LSInApp.takeCarried() : Promise.resolve(null); // work brought over from Instagram's browser, read before the hash is kept
   const bootHash = location.hash; // drawing the studio first clears #shop, #clubs and #dates, so keep the link to open it after
   PERF('wired'); renderHome(); PERF('home');
   await within(window.LS_DRAWN, 8000); // let the wordmark finish writing
@@ -2791,7 +2801,10 @@ async function boot() {
   route();
   window.addEventListener('hashchange', route);
   // a project that was open when the page went away (a reload, or a phone closing the tab in the background) opens again
-  if (!openFromLink() && !location.hash && !restoreLastOpen()) maybeWelcome();
+  const brought = await within(carried, 4000, null);
+  if (brought) { try { const p = await addProjectFrom(brought, 'carried'); toast(`“${p.name}” is here, ready to download.`); } catch (e) { console.warn(e); } }
+  else if (!openFromLink() && !location.hash && !restoreLastOpen()) maybeWelcome();
+  window.LSInApp?.banner(carryWork);
 }
 // a step that takes longer than ms is left to finish on its own and the studio goes on without it
 function within(promise, ms, fallback) {

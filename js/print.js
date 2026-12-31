@@ -2,6 +2,13 @@
 
 const SHEETS = { a4: { label: 'A4', w: 297, h: 210 }, letter: { label: 'US Letter', w: 279.4, h: 215.9 }, a3: { label: 'A3', w: 420, h: 297 }, tabloid: { label: 'Tabloid', w: 431.8, h: 279.4 } };
 const PRINT_PX_PER_MM = 12; // ≈ 305 dpi
+// An iPhone draws nothing on a canvas bigger than about 16.7 million pixels, and keeps every canvas's memory
+// until it is shrunk, so a whole suite used to run out of memory part way (Dec 29 phone audit).
+// Big pieces print a little finer than 305 dpi instead, and each canvas is let go as soon as it is used.
+const CANVAS_MAX_PX = 16e6;
+const printScale = (f, s = PRINT_PX_PER_MM) => { const g = geom(f), px = (g.W + 2 * BLEED) * (g.H + 2 * BLEED) * s * s; return px > CANVAS_MAX_PX ? s * Math.sqrt(CANVAS_MAX_PX / px) : s; };
+const freeCanvas = (...cs) => { for (const c of cs) if (c) { c.width = 0; c.height = 0; } };
+let imageSerial = 0; // each side's picture is put in the PDF once, however many copies share the sheet
 
 // Pick landscape or portrait so the sheet + marks fit; null if it doesn't fit at all.
 function sheetFit(f, key) {
@@ -75,7 +82,7 @@ function drawGlue(ctx, f, side) {
 function sideScores(f, side) { return (f.scores || []).map(line => line.map(([x, y]) => [mx(f, side, x), y])); }
 
 // Side artwork clipped to cut shape + bleed, with a hairline cut guide on the outside.
-function printSideCanvas(f, design, side, s = PRINT_PX_PER_MM) {
+function printSideCanvas(f, design, side, s = printScale(f)) {
   RENDER.print = true;
   let art; try { art = renderSide(document.createElement('canvas'), f, design, side, s); } finally { RENDER.print = false; }
   const mask = document.createElement('canvas'); mask.width = art.width; mask.height = art.height;
@@ -89,6 +96,7 @@ function printSideCanvas(f, design, side, s = PRINT_PX_PER_MM) {
   const clipped = document.createElement('canvas'); clipped.width = art.width; clipped.height = art.height;
   const cc = clipped.getContext('2d'); cc.drawImage(art, 0, 0); cc.globalCompositeOperation = 'destination-in'; cc.drawImage(mask, 0, 0);
   ctx.drawImage(clipped, 0, 0);
+  freeCanvas(art, mask, clipped);
   ctx.setTransform(s, 0, 0, s, BLEED * s, BLEED * s);
   // punched holes stay white
   ctx.beginPath(); for (const h of sideHoles(f, side)) holePath(ctx, h); ctx.fillStyle = '#fff'; ctx.fill();
@@ -235,8 +243,9 @@ function piecePages(doc, f, design, sheetKey, gsm, pieceName, fill = true) {
   };
   // every copy on the sheet; the back page mirrors the positions so each back lands behind its front (flip on the long edge)
   const place = side => {
-    const img = printSideCanvas(f, design, side).toDataURL('image/jpeg', 0.93);
-    for (const c of lay.copies) { ox = side === 'inside' ? sheet.w - c.x - g.W : c.x; oy = c.y; doc.addImage(img, 'JPEG', ox - BLEED, oy - BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED); marks(side); }
+    const cv = printSideCanvas(f, design, side), img = cv.toDataURL('image/jpeg', 0.93), alias = 'side' + (++imageSerial);
+    freeCanvas(cv);
+    for (const c of lay.copies) { ox = side === 'inside' ? sheet.w - c.x - g.W : c.x; oy = c.y; doc.addImage(img, 'JPEG', ox - BLEED, oy - BLEED, g.W + 2 * BLEED, g.H + 2 * BLEED, alias); marks(side); }
   };
   const many = lay.n > 1 ? `  ·  ${lay.n} PER SHEET` : '';
   header(`PAGE 1 — ${sideNames(f).outside.toUpperCase()}${many}`); place('outside');
@@ -249,9 +258,9 @@ function piecePages(doc, f, design, sheetKey, gsm, pieceName, fill = true) {
 
 // One sheet per tile; the back of each tile lands behind its front when the sheet is turned over on the long edge.
 function tiledPages(doc, f, design, sheetKey, lay, pieceName) {
-  const { jsPDF } = window.jspdf, sheet = lay.sheet, fmt = [SHEETS[sheetKey].w, SHEETS[sheetKey].h], s = PRINT_PX_PER_MM;
+  const { jsPDF } = window.jspdf, sheet = lay.sheet, fmt = [SHEETS[sheetKey].w, SHEETS[sheetKey].h], s = printScale(f);
   const cobalt = [24, 61, 164], crosses = tileCrosses(lay), sides = f.oneSided ? ['outside'] : ['outside', 'inside'];
-  const art = Object.fromEntries(sides.map(side => [side, printSideCanvas(f, design, side)]));
+  const art = Object.fromEntries(sides.map(side => [side, printSideCanvas(f, design, side, s)]));
   const PW = geom(f).W + 2 * BLEED;
   for (const t of lay.tiles) for (const side of sides) {
     if (doc) doc.addPage(fmt, sheet.orient); else doc = new jsPDF({ orientation: sheet.orient, unit: 'mm', format: fmt });
@@ -259,7 +268,8 @@ function tiledPages(doc, f, design, sheetKey, lay, pieceName) {
     const px = side === 'inside' ? PW - t.x - t.w : t.x, ox = side === 'inside' ? sheet.w - lay.x0 - t.w : lay.x0, oy = lay.y0;
     const crop = document.createElement('canvas'); crop.width = Math.round(t.w * s); crop.height = Math.round(t.h * s);
     crop.getContext('2d').drawImage(art[side], -px * s, -t.y * s);
-    doc.addImage(crop.toDataURL('image/jpeg', 0.93), 'JPEG', ox, oy, t.w, t.h);
+    doc.addImage(crop.toDataURL('image/jpeg', 0.93), 'JPEG', ox, oy, t.w, t.h, 'tile' + (++imageSerial));
+    freeCanvas(crop);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...cobalt);
     doc.text(`LETTERSTAGE STUDIO  ·  ${(pieceName || f.name).toUpperCase()}  ·  SHEET ${t.name} OF ${lay.tiles.length}${side === 'inside' ? '  ·  BACK (print on the reverse)' : ''}`, 10, 9);
     doc.setTextColor(120); doc.text('Print at 100 % / Actual size', sheet.w - 10, 9, { align: 'right' });
@@ -279,6 +289,7 @@ function tiledPages(doc, f, design, sheetKey, lay, pieceName) {
       doc.setDrawColor(...cobalt); doc.rect(10, sheet.h - 20, 10, 10); doc.text('10 mm — check scale', 23, sheet.h - 14);
     }
   }
+  freeCanvas(...Object.values(art));
   return doc;
 }
 
@@ -330,6 +341,7 @@ const inClaude = () => !!window.claude?.use;
 const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
 async function saveFile(filename, blob) {
+  if (typeof blockedInApp === 'function' && blockedInApp()) return 'inapp'; // Instagram's or Facebook's browser: nothing would arrive (js/inapp.js)
   if (inClaude()) {
     const dl = await window.claude.use('downloads');
     if (!dl) return 'unavailable'; // Claude blocks plain downloads, so don't pretend it worked.

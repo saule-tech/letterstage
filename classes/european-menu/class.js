@@ -283,6 +283,7 @@
   async function makePdf() {
     if (busy) return;
     const say = (t, bad) => { if (statusEl) { statusEl.textContent = t; statusEl.className = 'status' + (bad ? ' bad' : ''); } };
+    if (window.LSInApp?.is()) { LSInApp.sheet('file'); return; } // Instagram's or Facebook's browser can't save files (js/inapp.js)
     const L = redraw();
     if (!L.fits) { say('This menu is more than one card holds. Shorten a line or take a course off, then try again.', true); return; }
     busy = true; say('Making your PDF…');
