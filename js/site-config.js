@@ -29,3 +29,16 @@ window.LETTERSTAGE_SHARE = {
   url: '',
   anonKey: '',
 };
+
+/* Paper shop sales. While verifyUrl is empty, or a card has no price and link here, every card stays free to print.
+   To sell a card: make a Stripe Payment Link for it (Managed Payments on, tax code txcd_10505001 "Digital finished
+   artwork, downloaded, permanent rights"), set its "after payment" redirect to
+     https://letterstage.com/?bought={CHECKOUT_SESSION_ID}&card=<card id>
+   and add a line below. verifyUrl is the purchase check in supabase/functions/verify-purchase (see supabase/README.md).
+   Card ids are in js/shop.js (for example first-edition-thinking-of-you, new-years-eve-at-home, cocktail-hour). */
+window.LETTERSTAGE_SHOP = {
+  verifyUrl: '',
+  cards: {
+    // 'first-edition-thinking-of-you': { price: 'C$4', link: 'https://buy.stripe.com/...' },
+  },
+};

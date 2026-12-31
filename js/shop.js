@@ -2,7 +2,8 @@
    Pick a card, type only the essentials it needs (or nothing), download the print file. "Edit this design" opens the
    same card in the studio for people who want to change it.
    Pictures: only Jana's own paintings (assets/shop) and looks whose every picture is hand-painted. No code-drawn
-   drawings (art.js, quirky.js, holiday SVGs) and no pictures of unknown origin. Free to print, no payment.
+   drawings (art.js, quirky.js, holiday SVGs) and no pictures of unknown origin. Free to print unless js/site-config.js
+   puts a card on sale (Dec 31: buying lives in js/shop-buy.js; with nothing on sale every card stays free).
    Route: letterstage.com/#shop (and /shop/ redirects there); one card: #shop/<card id>. */
 const Shop = (() => {
   // Jana's paintings as card art, drawn at full size for print (1536 px across ≈ 290 dpi on a 5 × 7 in card)
@@ -144,9 +145,12 @@ const Shop = (() => {
     const v = $('#view-shop'); v.innerHTML = '';
     const results = el('div', { class: 'sh-results' });
     let tint = 0;
-    const card = it => el('button', { type: 'button', class: 'sh-card', 'aria-label': `${it.name}. ${metaOf(it)}. Print`, onclick: () => openItem(it) }, [
-      el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [picture(it)]),
-      el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: 'Print →' })])]);
+    const card = it => {
+      const sale = buy()?.saleOf(it.id), go = !sale ? 'Print →' : buy().owns(it.id) ? 'Yours to print →' : `${sale.price} →`;
+      return el('button', { type: 'button', class: 'sh-card' + (sale ? ' sale' : ''), 'aria-label': `${it.name}. ${metaOf(it)}. ${sale && !buy().owns(it.id) ? sale.price : 'Print'}`, onclick: () => openItem(it) }, [
+        el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [picture(it)]),
+        el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: go })])]);
+    };
     const paint = () => {
       results.innerHTML = ''; tint = 0;
       for (const [g, name] of GROUPS) {
@@ -170,14 +174,18 @@ const Shop = (() => {
         el('h1', { class: 'ps-display', text: 'The paper shop.' }),
         el('p', { class: 'ps-lede', text: 'Ready to print.' })]),
       windowRow, chips, results,
-      el('p', { class: 'sh-note', text: 'Free to print at home. Some cards ask only for your date and place.' }));
+      el('p', { class: 'sh-note', text: buy()?.anyForSale(ITEMS.map(it => it.id))
+        ? 'Most cards are free to print at home. A card with a price is yours once bought: print it as often as you like.'
+        : 'Free to print at home. Some cards ask only for your date and place.' }));
     paint();
     track('shop_opened', {});
   }
 
-  function openItem(it) {
+  // flags (back from the checkout): checking, thanks or failed. vals: the details typed before paying.
+  function openItem(it, vals = {}, flags = {}) {
     show('shop'); Journey.navOn('explore'); setHash('#shop/' + it.id);
-    state.vals = {}; state.side = 'outside';
+    state.vals = { ...vals }; state.side = 'outside';
+    const sale = buy()?.saleOf(it.id), locked = !!sale && !buy().owns(it.id);
     const f = fmtOf(it), fields = fieldsOf(it), v = $('#view-shop'); v.innerHTML = '';
     const pic = el('div', { class: 'sh-big' });
     const sideSeg = f.oneSided ? null : el('div', { class: 'seg', role: 'group', 'aria-label': 'Side' }, [['outside', 'Front'], ['inside', 'Back']].map(([k, l]) =>
@@ -187,7 +195,7 @@ const Shop = (() => {
     };
     let timer = 0;
     const inputs = fields.map(k => {
-      const id = 'sh-f-' + k, input = el('input', { id, type: 'text', inputmode: k === 'email' ? 'email' : 'text', autocapitalize: k === 'email' ? 'off' : 'sentences', placeholder: it.example?.[k] || FIELD[k].ph, autocomplete: 'off', oninput: e => { state.vals[k] = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 250); } });
+      const id = 'sh-f-' + k, input = el('input', { id, type: 'text', value: state.vals[k] || '', inputmode: k === 'email' ? 'email' : 'text', autocapitalize: k === 'email' ? 'off' : 'sentences', placeholder: it.example?.[k] || FIELD[k].ph, autocomplete: 'off', oninput: e => { state.vals[k] = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 250); } });
       return el('div', { class: 'field' }, [el('label', { for: id, text: FIELD[k].label }), input]);
     });
     if (!SHEETS[App.sheet]) App.sheet = 'a4';
@@ -196,8 +204,16 @@ const Shop = (() => {
     const sheetSeg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Paper' }, ['a4', 'letter'].map(k => el('button', { type: 'button', class: App.sheet === k ? 'on' : '', text: SHEETS[k].label,
       onclick: e => { App.sheet = k; sheetSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); sheetNote(); } })));
     const status = el('p', { class: 'hint', role: 'status' });
-    const printBtn = el('button', { type: 'button', class: 'btn', text: 'Download to print', onclick: () => printIt(it, printBtn, status) });
-    const editBtn = el('button', { type: 'button', class: 'btn ghost', text: 'Edit this design', onclick: () => editIt(it) });
+    const printBtn = locked
+      ? el('button', { type: 'button', class: 'btn', text: `Buy · ${sale.price}`, disabled: !!flags.checking, onclick: () => buy().start(it, state.vals, App.sheet) })
+      : el('button', { type: 'button', class: 'btn', text: 'Download to print', onclick: () => printIt(it, printBtn, status) });
+    // a paid card opens in the studio once it is bought (Jana's choice to change: see js/shop-buy.js)
+    const editBtn = locked ? null : el('button', { type: 'button', class: 'btn ghost', text: 'Edit this design', onclick: () => editIt(it) });
+    const saleNote = !sale ? null : flags.checking ? el('p', { class: 'sb-note', role: 'status', text: 'Checking your payment…' })
+      : flags.failed ? el('p', { class: 'sb-note bad', role: 'status', text: 'We couldn’t confirm your payment yet. If you were charged, your card is safe: reload this page in a minute, or write to us and we’ll send it.' })
+      : flags.thanks ? el('p', { class: 'sb-note ok', role: 'status', text: 'Thank you. The card is yours: download it and print it as often as you like on this device.' })
+      : locked ? el('p', { class: 'sb-price' }, [el('b', { text: sale.price }), el('span', { text: ' · pay once, print as often as you like' })])
+      : el('p', { class: 'sb-note ok', text: 'You bought this card. Print it as often as you like on this device.' });
     v.append(
       el('button', { type: 'button', class: 'link back', onclick: () => open(), text: '← Paper shop' }),
       el('div', { class: 'sh-item' }, [
@@ -205,9 +221,11 @@ const Shop = (() => {
         el('div', { class: 'sh-right' }, [
           el('h1', { class: 'jr-title', text: it.name }),
           el('p', { class: 'sh-meta', text: `${FORMAT[it.fmt].name} · ${FORMAT[it.fmt].size}${it.folded ? ' · prints on one side, then folds in half' : f.oneSided ? ' · prints on one side' : ' · front and back'}` }),
+          saleNote,
           fields.length ? el('section', { class: 'sh-fields' }, [el('h2', { class: 'jr-h3', text: 'Your details' }), ...inputs, el('p', { class: 'sh-cap', text: 'A line you leave empty is left off, so you can write it by hand.' })]) : null,
           el('div', { class: 'field' }, [el('label', { text: 'Paper' }), el('div', { class: 'sh-paper' }, [sheetSeg, perSheet])]),
-          el('div', { class: 'jr-actions' }, [printBtn, editBtn]), status,
+          el('div', { class: 'jr-actions' }, [printBtn, editBtn].filter(Boolean)), status,
+          locked ? el('p', { class: 'sh-cap', text: 'You pay on Stripe’s secure checkout and come straight back here to download.' + (sale.test ? ' (Test copy: nothing is charged.)' : '') }) : null,
         ].filter(Boolean)),
       ]));
     sheetNote(); draw(); window.scrollTo(0, 0);
@@ -220,7 +238,9 @@ const Shop = (() => {
     makingPage(doc, f, gsm, sheetLayout(f, sheetKey, true).sheet, false);
     return saveFile(`letterstage-${it.id}-${sheetKey}.pdf`, doc.output('blob'));
   }
+  const buy = () => typeof ShopBuy !== 'undefined' ? ShopBuy : null;
   async function printIt(it, btn, status) {
+    if (buy()?.needsBuying(it.id)) return; // a paid card prints once bought
     const label = btn.textContent; btn.textContent = 'Preparing…'; btn.disabled = true; btn.classList.add('busy');
     status.textContent = 'Making your file. This takes a few seconds…';
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
@@ -241,6 +261,7 @@ const Shop = (() => {
 
   // the same card as a project of its own, in the studio
   function editIt(it) {
+    if (buy()?.needsBuying(it.id)) return;
     const ev = Object.fromEntries(Object.entries(state.vals).map(([k, v]) => [k, (v || '').trim()]).filter(([, v]) => v));
     let pc;
     if (it.look) pc = newPiece(it.fmt, it.look, it.name);
@@ -250,5 +271,5 @@ const Shop = (() => {
     App.projects.push(p); Store.save(p); setHash(''); openProject(p);
   }
 
-  return { open, openGroup, openItem: id => byId(id) && openItem(byId(id)), picture, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
+  return { open, openGroup, openItem: (id, vals, flags) => byId(id) && openItem(byId(id), vals, flags), picture, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
 })();

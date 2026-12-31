@@ -2878,6 +2878,7 @@ function accountItems() {
 
 /* ---------- links into the app: #ooh-butter (the recipe book's QR code), #new, #planning, #set/<id> ---------- */
 function route() {
+  if (typeof ShopBuy !== 'undefined' && ShopBuy.handleReturn()) return; // back from paying for a paper shop card
   const h = location.hash.slice(1);
   if (!h) return;
   if (h === 'ooh-butter') { if (typeof openOohButter === 'function') openOohButter(); return; }

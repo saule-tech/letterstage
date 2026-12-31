@@ -253,3 +253,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* no zoomed-up
   /* the last row clears the tab bar and the home indicator */
   body[data-view="home"] .shell .page, body[data-view="shop"] .shell .page { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* ---------- Paper shop: buying a finished card (Dec 31, test copy) ---------- */
+#shell .sb-price { margin: calc(-1 * var(--s3)) 0 var(--s4); font: 400 16px/24px var(--sans) !important; color: var(--ink); }
+#shell .sb-price b { font-weight: 500; }
+#shell .sb-note { margin: calc(-1 * var(--s3)) 0 var(--s4); padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font: 400 14px/20px var(--sans) !important; color: var(--ink); background: #fff; }
+#shell .sb-note.ok { border-color: rgba(92,122,46,.45); }
+#shell .sb-note.bad { border-color: rgba(184,50,58,.45); color: var(--danger); }
+dialog.sb-test { width: min(420px, 92vw); }
+.sb-test-in { padding: 24px; display: grid; gap: 12px; }
+.sb-test-in h2 { margin: 0; }
+.sb-test-in p { margin: 0; font: 400 14px/20px var(--sans); color: var(--ink); }
+.sb-test-in .sb-flag { justify-self: start; padding: 4px 10px; border: 1px dashed var(--danger); border-radius: 999px; color: var(--danger); font: 500 12px/16px var(--sans); }
+.sb-test-in .jr-actions { display: flex; gap: 8px; margin-top: 4px; }
+.sb-test-in .jr-actions .btn { flex: 1 1 0; }
