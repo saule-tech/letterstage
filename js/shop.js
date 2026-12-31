@@ -147,7 +147,7 @@ const Shop = (() => {
     const results = el('div', { class: 'sh-results' });
     let tint = 0;
     const card = it => el('button', { type: 'button', class: 'sh-card', 'aria-label': `${it.name}. ${metaOf(it)}. Print`, onclick: () => openItem(it) }, [
-      el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [picture(it)]),
+      el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [PAINTINGS[it.paint]?.cut ? el('img', { src: shown(it.paint), alt: '', loading: 'lazy', decoding: 'async' }) : picture(it)]),
       el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: 'Print →' })])]);
     const paint = () => {
       results.innerHTML = ''; tint = 0;
