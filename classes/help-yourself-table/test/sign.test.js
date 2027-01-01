@@ -20,7 +20,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
 test('class and template agree', () => {
   assert.equal(C.templateId, T.id);
   assert.deepEqual(C.steps.map(s => s.id), ['prepare', 'score', 'front', 'reverse', 'fold', 'serve']);
-  assert.equal(C.status, 'draft');
+  assert.equal(C.status, 'published');
   assert.equal(C.episodeNumber, null);
   assert.equal(C.demoMenu.length, 6);
   assert.equal(COL.templateId, T.id); assert.equal(COL.classId, C.id);

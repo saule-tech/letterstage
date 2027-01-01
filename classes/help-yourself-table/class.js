@@ -1,4 +1,4 @@
-/* Letterstage class: The Help-Yourself Table, with the summer collection "A Little Taste of Summer" (draft, Dec 2026).
+/* Letterstage class: The Help-Yourself Table, with the summer collection "A Little Taste of Summer" (Dec 2026).
    Four moments, like a little interactive stationery magazine:
    1 Discover (#class)  2 Learn by doing (#step-1 … #step-6)  3 Make it yours (#make)  4 Set the table (#table)
    Content: data/class.json · paper geometry: data/template.json (frozen) · six faces: data/collection.json.
@@ -189,7 +189,11 @@
     const start = () => h('a', { class: 'go', href: '#step-' + (started ? st.step : 1), on: { click: () => track('class_start', { id: C.id }) } }, started ? `Carry on from step ${st.step}` : C.actions.start);
     const cov = MEDIA.cover, drawn = () => prismSVG({ dish: demo, i: 0, lk, aria: `A drawing of the finished sign reading ${demo.name}, standing on the table` });
     const photo = h('figure', { class: 'photo' + (cov ? ' cover' : ''), style: 'margin:0' });
-    if (cov && cov.src) {
+    // public class: an AI-made cover never shows; Jana's own painting of the six designs takes its place
+    if (cov && cov.ai && !isDraft()) {
+      photo.className = 'photo';
+      photo.append(h('img', { src: ATLAS_SCREEN, width: 1536, height: 1024, alt: 'A painting of the six summer sign designs: lemons, rosemary, citrus, tomatoes, sourdough and a lemon ribbon', decoding: 'async', fetchpriority: 'high' }));
+    } else if (cov && cov.src) {
       const img = h('img', { src: cov.src, srcset: cov.srcSmall ? `${cov.srcSmall} 720w, ${cov.src} 1080w` : null, sizes: '(max-width: 700px) 100vw, 45vw', width: cov.width, height: cov.height, alt: cov.alt, decoding: 'async', fetchpriority: 'high' });
       // if the photo can't load, the drawing of the sign takes its place
       img.addEventListener('error', () => { photo.classList.remove('cover'); photo.replaceChildren(drawn()); });
@@ -441,13 +445,13 @@
     const v = clear('v-table'), set = cur(), lk = look(set), status = h('p', { class: 'status', id: 't-status', role: 'status' });
     const signs = set.dishes.reduce((n, d) => n + d.quantity, 0);
     const list = issues();
-    const fig = h('figure', { class: 'photo', style: 'margin:0' }, h('img', { src: TABLESCAPE, alt: 'An AI visualisation of the six summer signs standing among dishes on a sunny table', width: 1536, height: 1024, loading: 'lazy' }));
+    const fig = isDraft() && h('figure', { class: 'photo', style: 'margin:0' }, h('img', { src: TABLESCAPE, alt: 'An AI visualisation of the six summer signs standing among dishes on a sunny table', width: 1536, height: 1024, loading: 'lazy' }));
     const dl = id => h('button', { class: 'go', type: 'button', id: id || null, 'aria-disabled': String(!!list.length), on: { click: () => makePdf('set', $('t-status')) } }, 'Download PDF');
     v.append(
       topbar('#make', 'My signs'),
       h('div', { class: 'wrap' }, h('div', { class: 'table' },
         h('h1', { id: 't-title' }, C.actions.complete),
-        fig, h('p', { class: 'cap' }, 'An AI visualisation of the collection, not a photograph. The real photo comes once the signs are made.'),
+        fig || null, fig ? h('p', { class: 'cap' }, 'An AI visualisation of the collection, not a photograph. The real photo comes once the signs are made.') : null,
         h('div', { class: 'grid', role: 'list', 'aria-label': 'Your signs' }, set.dishes.map((d, i) => h('figure', { role: 'listitem' }, faceCard({ dish: d, i, lk }), d.quantity > 1 ? h('figcaption', {}, '×' + d.quantity) : null))),
         list.length ? h('div', { class: 'blocked', role: 'alert' }, 'Some signs need a change before they can print:',
           h('ul', {}, list.map(x => h('li', {}, `${nameOf(x.d) || 'Sign ' + (x.i + 1)}: ${x.msg} `, h('a', { href: '#make', on: { click: () => { sel = x.i; } } }, 'Edit'))))) : null,
