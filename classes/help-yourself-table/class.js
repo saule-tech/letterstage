@@ -248,7 +248,6 @@
   const stopNarration = () => { if (playing) { playing.pause(); playing = null; } };
   addEventListener('hashchange', stopNarration);
   function listen(s, frame) {
-    if (MEDIA.narration && MEDIA.narration.ai && !isDraft()) return null; // AI voice stays out of the public class
     const nar = MEDIA.narration && MEDIA.narration.steps && MEDIA.narration.steps[s.id];
     if (!nar || !nar.src) return null;
     const who = MEDIA.narration.voice || 'the narrator', secs = Math.max(1, Math.round(nar.seconds || 0));
@@ -282,7 +281,7 @@
     const next = () => n < 6 ? h('a', { class: 'go', href: '#step-' + (n + 1) }, 'Next step') : h('a', { class: 'go', href: '#make', on: { click: () => { st.done = true; save(); track('class_complete', { id: C.id }); } } }, C.actions.create);
     // the clip slot: the step's hand clip plays here (muted, looping); the drawing stays one tap away,
     // and takes the clip's place if it can't load. Until a clip exists, the drawing fills the slot.
-    const clip = CLIPS[s.id] && !(CLIPS[s.id].ai && !isDraft()) ? CLIPS[s.id] : null, frame = h('div', { class: 'frame' }), drawing = () => STATE_FOR[s.previewState](demo, lk);
+    const clip = CLIPS[s.id], frame = h('div', { class: 'frame' }), drawing = () => STATE_FOR[s.previewState](demo, lk);
     let clipCap = null, toggle = null;
     if (clip && clip.src) {
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
