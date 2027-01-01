@@ -16,7 +16,9 @@ const Shop = (() => {
   // print until she sends larger files (a folded A6 card wants about 1100 × 1550 px for its front). Thinking of you is 756 × 1321.
   const FIRST = [['birthday', 'Birthday', 335, 452], ['thank-you', 'Thank you', 302, 456], ['just-because', 'Just because', 332, 460],
     ['love', 'Love', 332, 448], ['celebrate', 'Celebrate', 328, 456], ['new-year', 'New Year', 318, 444], ['thinking-of-you', 'Thinking of you', 756, 1321]];
-  for (const [k, label, w, h] of FIRST) PAINTINGS['jana-fe-' + k] = { src: `assets/shop/first-edition/${k}.png`, w, h, label: `${label} (Jana’s First Edition)` };
+  for (const [k, label, w, h] of FIRST) PAINTINGS['jana-fe-' + k] = { src: `assets/shop/first-edition/${k}.png`, cut: `assets/shop/first-edition/cut/${k}.png`, w, h, label: `${label} (Jana’s First Edition)` };
+  // cut: the same painting with the white paper around it made clear (Dec 31), for showing on soft tints; print keeps src
+  const shown = key => PAINTINGS[key].cut || PAINTINGS[key].src;
   for (const [key, p] of Object.entries(PAINTINGS)) if (!ART[key]) {
     const ph = document.createElement('canvas'); ph.width = 2; ph.height = 2;
     ART[key] = { canvas: ph, aspect: p.w / p.h, label: p.label, group: 'Jana’s paintings', painted: true, kind: 'painting', src: p.src };
@@ -145,12 +147,18 @@ const Shop = (() => {
     const v = $('#view-shop'); v.innerHTML = '';
     const results = el('div', { class: 'sh-results' });
     let tint = 0;
+<<<<<<< HEAD
     const card = it => {
       const sale = buy()?.saleOf(it.id), go = !sale ? 'Print →' : buy().owns(it.id) ? 'Yours to print →' : `${sale.price} →`;
       return el('button', { type: 'button', class: 'sh-card' + (sale ? ' sale' : ''), 'aria-label': `${it.name}. ${metaOf(it)}. ${sale && !buy().owns(it.id) ? sale.price : 'Print'}`, onclick: () => openItem(it) }, [
         el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [picture(it)]),
         el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: go })])]);
     };
+=======
+    const card = it => el('button', { type: 'button', class: 'sh-card', 'aria-label': `${it.name}. ${metaOf(it)}. Print`, onclick: () => openItem(it) }, [
+      el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [PAINTINGS[it.paint]?.cut ? el('img', { src: shown(it.paint), alt: '', loading: 'lazy', decoding: 'async' }) : picture(it)]),
+      el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: 'Print →' })])]);
+>>>>>>> origin/main
     const paint = () => {
       results.innerHTML = ''; tint = 0;
       for (const [g, name] of GROUPS) {
@@ -167,7 +175,7 @@ const Shop = (() => {
     const win = ITEMS.filter(it => it.group === 'first-edition').slice(0, 5);
     const windowRow = el('div', { class: 'sh-window', role: 'list', 'aria-label': 'First Edition cards' }, win.map((it, i) =>
       el('button', { type: 'button', role: 'listitem', class: 'sh-win-card w' + i, 'aria-label': `${it.name}, First Edition card`, onclick: () => openItem(it) },
-        [el('img', { src: PAINTINGS[it.paint].src, alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async', width: PAINTINGS[it.paint].w, height: PAINTINGS[it.paint].h })])));
+        [el('img', { src: shown(it.paint), alt: '', loading: i < 3 ? 'eager' : 'lazy', decoding: 'async', width: PAINTINGS[it.paint].w, height: PAINTINGS[it.paint].h })])));
     v.append(
       el('header', { class: 'ps-page-head' }, [
         el('button', { type: 'button', class: 'link back', onclick: () => openExplore(), text: '← Explore' }),
@@ -240,7 +248,11 @@ const Shop = (() => {
   }
   const buy = () => typeof ShopBuy !== 'undefined' ? ShopBuy : null;
   async function printIt(it, btn, status) {
+<<<<<<< HEAD
     if (buy()?.needsBuying(it.id)) return; // a paid card prints once bought
+=======
+    if (typeof blockedInApp === 'function' && blockedInApp(() => null)) { status.textContent = `${LSInApp.app}’s browser can’t save files. Open Letterstage in ${LSInApp.browser} to print.`; return; }
+>>>>>>> origin/main
     const label = btn.textContent; btn.textContent = 'Preparing…'; btn.disabled = true; btn.classList.add('busy');
     status.textContent = 'Making your file. This takes a few seconds…';
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
@@ -271,5 +283,9 @@ const Shop = (() => {
     App.projects.push(p); Store.save(p); setHash(''); openProject(p);
   }
 
+<<<<<<< HEAD
   return { open, openGroup, openItem: (id, vals, flags) => byId(id) && openItem(byId(id), vals, flags), picture, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
+=======
+  return { open, openGroup, openItem: id => byId(id) && openItem(byId(id)), picture, shown, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
+>>>>>>> origin/main
 })();

@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Help-Yourself Table · A Letterstage class</title>
-<!-- Draft class (Dec 2026): not linked from the public studio and kept out of search until it is approved. -->
-<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="A hands-on Letterstage class: turn a flat strip of card into a freestanding, double-sided food sign for every dish on a help-yourself table.">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/app/favicon-32.png?v=dove">
 <link rel="apple-touch-icon" href="../../assets/icons/app/apple-touch-icon.png?v=dove">
@@ -213,7 +211,7 @@ h3,h4,.steps-list a{font:500 16px/1.3 var(--sans)!important;font-style:normal!im
 </style>
 </head>
 <body>
-<div class="wrap top"><a class="mark" href="../../" aria-label="Letterstage studio">Letterstage</a><span class="draft" title="This class is a draft. It is not linked from the studio yet.">Draft class · not public yet</span></div>
+<div class="wrap top"><a class="mark" href="../../" aria-label="Letterstage studio">Letterstage</a></div>
 <main id="main">
   <div class="view on loading wrap" id="v-loading" aria-live="polite">Setting out the paper…</div>
   <div class="view oops wrap" id="v-oops" role="alert"><p>The class didn't load. Check your connection and try again.</p><button class="go" type="button" id="retry">Try again</button></div>
@@ -226,7 +224,8 @@ h3,h4,.steps-list a{font:500 16px/1.3 var(--sans)!important;font-style:normal!im
 <div class="dock" id="dock" hidden></div>
 <script>/* jsPDF loads only when a PDF is made */
 window.loadJsPDF = () => window.jspdf ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });</script>
-<script src="sign.js"></script>
-<script src="class.js"></script>
+<script src="sign.js?v=0101c"></script>
+<script src="../../js/inapp.js"></script>
+<script src="class.js?v=0101d"></script>
 </body>
 </html>

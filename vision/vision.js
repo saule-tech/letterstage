@@ -431,22 +431,42 @@
   const full = () => draw(document.createElement('canvas'), tab);
   // a high-quality JPEG: the paper grain makes a PNG several times larger, which is slow to share from a phone
   const blobOf = cv => new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93));
+  // On a phone the picture goes through the share sheet, where Save Image puts it in Photos; a plain download
+  // lands in Files, where nobody finds it to set as wallpaper (Dec 29 phone audit). Computers download as before.
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const savedNote = how => note(how === 'photos'
+    ? (tab === 'phone' ? 'Done. If you chose Save Image, it’s in Photos: open it there and choose Use as Wallpaper.' : 'Done. If you chose Save Image, it’s in Photos.')
+    : (tab === 'phone' ? 'Saved. On your phone, open it in Photos and choose Use as Wallpaper.' : tab === 'laptop' ? 'Saved. Set it as your desktop picture in your computer’s settings.' : 'Saved. It prints full size on A4 or Letter.'));
+  const saved = how => { savedNote(how); track('vision_saved', { kind: tab, layout: S.layout, paper: S.paper, wishes: wishes().length, how }); readyMoment(how); };
+  async function toPhotos(file) {
+    try { await navigator.share({ files: [file] }); saved('photos'); }
+    catch (e) {
+      if (e?.name === 'AbortError') return note('Not saved. Tap Save picture to try again.');
+      // the picture took longer to make than the phone allows after a tap: one more tap, with the picture ready
+      const again = document.createElement('button'); again.type = 'button'; again.className = 'go'; again.textContent = 'Save to Photos';
+      again.addEventListener('click', () => { note('Opening…'); toPhotos(file); });
+      $('note').replaceChildren('Your picture is ready. ', again);
+    }
+  }
   async function savePic() {
-    note('Making your picture…'); const blob = await blobOf(full()); if (!blob) return note('Sorry, that picture could not be made on this device.');
+    if (window.LSInApp?.is()) { LSInApp.sheet('file', () => ({ vision: S })); track('inapp_save_blocked', { app: LSInApp.app, from: 'vision' }); return; }
+    note('Making your picture…');
+    let blob = null; try { blob = await blobOf(full()); } catch (e) { console.warn(e); } // a failure says so instead of leaving "Making your picture…" for ever
+    if (!blob) return note('Sorry, that picture could not be made on this device. Try again, or use Print.');
+    const file = new File([blob], fileName(), { type: 'image/jpeg' });
+    if (touch && navigator.canShare?.({ files: [file] })) { note('Choose Save Image to keep it in Photos.'); return toPhotos(file); }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    note(tab === 'phone' ? 'Saved. On your phone, open it in Photos and choose Use as Wallpaper.' : tab === 'laptop' ? 'Saved. Set it as your desktop picture in your computer’s settings.' : 'Saved. It prints full size on A4 or Letter.');
-    track('vision_saved', { kind: tab, layout: S.layout, paper: S.paper, wishes: wishes().length });
-    readyMoment();
+    saved('download');
   }
   // the moment after saving: the board slips into an envelope, three steps, and New Year cards to match (Dec 2026)
-  function readyMoment() {
+  function readyMoment(how) {
     if (!window.LSMoment) return;
     try { LSMoment.remember({ id: 'vision-' + (S.year || YEAR), name: 'Your ' + (S.year || YEAR) + ' vision board', pic: LSMoment.stampPic(draw(document.createElement('canvas'), 'board', { scale: 300 / SIZES.board[0], noCredit: true })), href: 'vision/' }); } catch (e) {}
     const y = S.year || YEAR, pic = draw(document.createElement('canvas'), 'board', { scale: 360 / SIZES.board[0], noCredit: true }).toDataURL('image/png');
     const steps = tab === 'phone' ? ['Open it in Photos', 'Use as Wallpaper', 'See it every day'] : tab === 'laptop' ? ['Open Settings', 'Set it as your desktop', 'See it every day'] : ['Print on A4 or Letter', 'Pin it somewhere', 'Look at it often'];
     const q = new URLSearchParams({ make: 'bifold,envelope', look: 'w-parade', greet: 'happy new year', name: 'New Year ' + y });
     LSMoment.show({
-      title: 'Your ' + y + ' board is ready!', text: 'It’s in your downloads. Here’s to ' + (S.word?.trim() ? '“' + S.word.trim() + '”' : 'a good year') + '.', pic, steps,
+      title: 'Your ' + y + ' board is ready!', text: (how === 'photos' ? 'Here’s to ' : 'It’s in your downloads. Here’s to ') + (S.word?.trim() ? '“' + S.word.trim() + '”' : 'a good year') + '.', pic, steps,
       next: { label: 'Make matching New Year cards', href: '../?' + q, onclick: () => track('vision_next_cards') },
       alt: { label: 'Back to my board' },
     });
@@ -458,6 +478,7 @@
     im.decode ? im.decode().then(go, go) : setTimeout(go, 300);
   });
   $('share').addEventListener('click', async () => {
+    if (window.LSInApp?.is()) { LSInApp.sheet('file', () => ({ vision: S })); return; }
     const url = 'https://letterstage.com/vision/', text = 'My ' + (S.year || YEAR) + ' vision board, made on Letterstage';
     try {
       const blob = await blobOf(full()), file = blob && new File([blob], fileName(), { type: 'image/jpeg' });
@@ -467,6 +488,9 @@
     } catch (e) { if (e?.name !== 'AbortError') note('Sharing isn’t available here. Use Save picture instead.'); }
   });
 
+  // a board brought over from Instagram's or Facebook's browser by the "Open in Safari" link (js/inapp.js)
+  window.LSInApp?.takeCarried().then(d => { if (d?.vision && Array.isArray(d.vision.wishes)) { try { localStorage.setItem('ls-vision', JSON.stringify(d.vision)); } catch (e) {} location.reload(); } });
+  window.LSInApp?.banner(() => ({ vision: S }));
   wishList(); swatchState(); sizes(); render();
   track('vision_opened', { returning: !S.sample });
   if (document.fonts?.load) Promise.all(['italic 500 40px "Cormorant Garamond"', '400 20px "EB Garamond"', 'italic 400 20px "EB Garamond"', '500 20px Inter', '600 20px Inter'].map(f => document.fonts.load(f))).then(schedule, schedule);

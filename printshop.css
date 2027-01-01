@@ -254,6 +254,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* no zoomed-up
   body[data-view="home"] .shell .page, body[data-view="shop"] .shell .page { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
+/* Coming up strip with no picture (the code-drawn ones are left out): words and buttons use the full width */
+#shell .life-strip.no-pic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 18px; }
+#shell .life-strip.no-pic .ls-acts { grid-column: 1; }
+#shell .life-strip.no-pic .btn { margin-left: 0; }
+
 /* ---------- Paper shop: buying a finished card (Dec 31, test copy) ---------- */
 #shell .sb-price { margin: calc(-1 * var(--s3)) 0 var(--s4); font: 400 16px/24px var(--sans) !important; color: var(--ink); }
 #shell .sb-price b { font-weight: 500; }

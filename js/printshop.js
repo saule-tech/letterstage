@@ -97,7 +97,7 @@ const PrintShop = (() => {
     return el('section', { class: 'ps-ready', id: 'ps-ready', 'aria-labelledby': 'ps-ready-h' }, [
       el('div', { class: 'sec-head' }, [el('h2', { class: 'proj-h', id: 'ps-ready-h', text: 'Ready to print' }), el('button', { type: 'button', class: 'link sec-link', onclick: () => { track('home_shop_all', {}); Shop.open(); }, text: 'The paper shop →' })]),
       el('div', { class: 'ps-ready-row', role: 'list' }, list.map((it, i) => el('button', { type: 'button', role: 'listitem', class: 'ps-ready-card', onclick: () => { track('home_shop_card', { card: it.id }); Shop.openItem(it.id); } }, [
-        el('span', { class: 'ps-ready-pic', style: `--tint:${TINTS[i % TINTS.length]}` }, [el('img', { src: Shop.PAINTINGS[it.paint].src, alt: '', loading: 'lazy', decoding: 'async' })]),
+        el('span', { class: 'ps-ready-pic', style: `--tint:${TINTS[i % TINTS.length]}` }, [el('img', { src: Shop.shown(it.paint), alt: '', loading: 'lazy', decoding: 'async' })]),
         el('span', { class: 'ps-ready-t', text: it.name })])))]);
   }
 
