@@ -30,7 +30,7 @@ const Shop = (() => {
     ART[key] = { canvas: ph, aspect: p.w / p.h, label: p.label, group: 'Jana’s paintings', painted: true, kind: 'painting', src: p.src };
   }
 
-  const GROUPS = [['first-edition', 'First Edition'], ['prints', 'Art prints'], ['invitations', 'Invitations'], ['thanks', 'Thank you'], ['postcards', 'Postcards'], ['table', 'For the table'], ['tags', 'Gift tags']];
+  const GROUPS = [['first-edition', 'First Edition'], ['sets', 'Finished sets'], ['prints', 'Art prints'], ['invitations', 'Invitations'], ['thanks', 'Thank you'], ['postcards', 'Postcards'], ['table', 'For the table'], ['tags', 'Gift tags']];
   // what a First Edition card can be made into: the same painting on a folded card or a gift tag
   const MAKES = { bifold: 'Folded card', tag: 'Gift tag' };
   // fmt: the format; look: a ready look (every picture hand-painted); paint: one of Jana's paintings
@@ -63,7 +63,14 @@ const Shop = (() => {
     { id: 'tomato-gift-tag', group: 'tags', name: 'Tomato supper gift tag', fmt: 'tag', look: 'tomato' },
     { id: 'atelier-gift-tag', group: 'tags', name: 'Atelier green gift tag', fmt: 'tag', look: 'atelier' },
     { id: 'folk-market-gift-tag', group: 'tags', name: 'Folk market gift tag', fmt: 'tag', look: 'folkmarket' },
-  ].filter(it => it.href || (FORMAT[it.fmt] && (it.paint || STYLES[it.look])));
+    // Finished sets (Jan 1, test copy): a whole occasion in one print file, beside the single cards. Jana is testing a
+    // set at about C$9 against single cards at C$4. Pieces are her paintings only, each sharp in print (1536 px across).
+    { id: 'garden-supper-set', group: 'sets', name: 'Garden supper set', meta: 'Invitation, gift tags and thank-you card', set: [
+      { id: 'garden-supper-set-invitation', name: 'Invitation', fmt: 'invite', paint: 'jana-garden-supper',
+        example: { date: 'Saturday 6 June', time: '7 PM', venue: '4 Orchard Lane', rsvp: '30 May' } },
+      { id: 'garden-supper-set-tag', name: 'Gift tags', fmt: 'tag', paint: 'jana-garden-supper' },
+      { id: 'garden-supper-set-thanks', name: 'Thank-you card', fmt: 'postcard', paint: 'jana-thank-you' }] },
+  ].filter(it => it.href || (it.set && it.set.every(p => FORMAT[p.fmt])) || (FORMAT[it.fmt] && (it.paint || STYLES[it.look])));
   const byId = id => ITEMS.find(it => it.id === id);
 
   /* ---------- the essentials a card shows (the same detail fields as a suite) ---------- */
@@ -146,7 +153,7 @@ const Shop = (() => {
   const state = { filter: 'all', vals: {}, side: 'outside' };
   const setHash = h => history.replaceState(history.state, '', location.pathname + location.search + h);
   const sizeOf = f => ((f.size || '').match(/[\d.]+ × [\d.]+ mm|[\d.]+ mm/) || [f.size || ''])[0];
-  const metaOf = it => { if (it.href) return it.meta; const f = FORMAT[it.fmt]; return it.makes ? it.makes.map(k => MAKES[k]).join(' or ') : it.fmt === 'shopprint' ? 'Art print · fits a 7 × 5 in frame' : `${f.name} · ${sizeOf(f)}`; };
+  const metaOf = it => { if (it.href || it.set) return it.meta; const f = FORMAT[it.fmt]; return it.makes ? it.makes.map(k => MAKES[k]).join(' or ') : it.fmt === 'shopprint' ? 'Art print · fits a 7 × 5 in frame' : `${f.name} · ${sizeOf(f)}`; };
   // one card made as another of its formats (a First Edition card as a gift tag)
   const asMake = (it, k) => (!it.makes || !k || k === it.fmt) ? it : { ...it, fmt: k, folded: k === 'bifold' };
   const picture = (it, side = 'outside', px = 360, vals = null) => {
@@ -176,7 +183,7 @@ const Shop = (() => {
       const go = it.href ? 'Make →' : !sale ? 'Print →' : owned ? 'Yours to print →' : `${sale.price} →`;
       return el('button', { type: 'button', class: 'sh-card' + (it.href ? ' sh-link' : ''), 'aria-label': `${it.name}. ${metaOf(it)}. ${it.href ? 'Make' : sale && !owned ? sale.price : 'Print'}`,
         onclick: () => { if (it.href) { track('shop_maker_opened', { card: it.id }); location.href = it.href; } else openItem(it); } }, [
-        el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [it.pic ? el('img', { src: it.pic, alt: '', loading: 'lazy', decoding: 'async' })
+        el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [it.set ? setPicture(it) : it.pic ? el('img', { src: it.pic, alt: '', loading: 'lazy', decoding: 'async' })
           : PAINTINGS[it.paint]?.cut ? el('img', { src: shown(it.paint), alt: '', loading: 'lazy', decoding: 'async' }) : picture(it)]),
         el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: go })])]);
     };
@@ -212,6 +219,7 @@ const Shop = (() => {
 
   // make: Folded card or Gift tag. vals: the details typed before paying; flags (back from the checkout): checking, thanks or failed.
   function openItem(base, make, vals, flags = {}) {
+    if (base.set) return openSet(base, vals, flags);
     show('shop'); Journey.navOn('explore'); setHash('#shop/' + base.id);
     if (vals) { state.vals = { ...vals }; state.side = 'outside'; } else if (!make) { state.vals = {}; state.side = 'outside'; }
     const it = asMake(base, make || base.fmt);
@@ -263,6 +271,79 @@ const Shop = (() => {
       ]));
     sheetNote(); draw(); if (!make) window.scrollTo(0, 0);
     track('shop_card_opened', { card: it.id });
+  }
+
+  /* ---------- a finished set: its pieces side by side, one set of details, one print file ---------- */
+  const setPicture = (it, px = 300, vals = null) => el('span', { class: 'sh-set n' + it.set.length }, it.set.map(p => picture(p, 'outside', px, vals)));
+  function openSet(it, vals, flags = {}) {
+    show('shop'); Journey.navOn('explore'); setHash('#shop/' + it.id);
+    state.vals = { ...(vals || {}) }; state.side = 'outside';
+    const sale = buy()?.saleOf(it.id), locked = !!sale && !buy().owns(it.id);
+    const fields = [...new Set(it.set.flatMap(fieldsOf))], v = $('#view-shop'); v.innerHTML = '';
+    const pic = el('div', { class: 'sh-setbig' });
+    const draw = () => {
+      pic.innerHTML = '';
+      for (const p of it.set) pic.append(el('figure', {}, [el('span', { class: 'sh-setpic' }, [picture(p, 'outside', 520, state.vals)]), el('figcaption', { text: `${p.name} · ${sizeOf(FORMAT[p.fmt])}` })]));
+    };
+    let timer = 0;
+    const inputs = fields.map(k => {
+      const id = 'sh-f-' + k, ex = it.set.find(p => p.example)?.example || {};
+      const input = el('input', { id, type: 'text', value: state.vals[k] || '', inputmode: k === 'email' ? 'email' : 'text', autocapitalize: k === 'email' ? 'off' : 'sentences', placeholder: ex[k] || FIELD[k].ph, autocomplete: 'off', oninput: e => { state.vals[k] = e.target.value; clearTimeout(timer); timer = setTimeout(draw, 250); } });
+      return el('div', { class: 'field' }, [el('label', { for: id, text: FIELD[k].label }), input]);
+    });
+    if (!SHEETS[App.sheet]) App.sheet = 'a4';
+    const sheetSeg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Paper' }, ['a4', 'letter'].map(k => el('button', { type: 'button', class: App.sheet === k ? 'on' : '', text: SHEETS[k].label,
+      onclick: e => { App.sheet = k; sheetSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); } })));
+    const status = el('p', { class: 'hint', role: 'status' });
+    const printBtn = locked
+      ? el('button', { type: 'button', class: 'btn', text: `Buy the set · ${sale.price}`, disabled: !!flags.checking, onclick: () => buy().start(it, state.vals, App.sheet) })
+      : el('button', { type: 'button', class: 'btn', text: 'Download the set', onclick: () => printSet(it, printBtn, status) });
+    const saleNote = !sale ? null : flags.checking ? el('p', { class: 'sb-note', role: 'status', text: 'Checking your payment…' })
+      : flags.failed ? el('p', { class: 'sb-note bad', role: 'status', text: 'We couldn’t confirm your payment yet. If you were charged, your set is safe: reload this page in a minute, or write to us and we’ll send it.' })
+      : flags.thanks ? el('p', { class: 'sb-note ok', role: 'status', text: 'Thank you. The set is yours: download it and print it as often as you like on this device.' })
+      : locked ? el('p', { class: 'sb-price' }, [el('b', { text: sale.price }), el('span', { text: ` · all ${it.set.length} pieces, print as often as you like` })])
+      : el('p', { class: 'sb-note ok', text: 'You bought this set. Print it as often as you like on this device.' });
+    v.append(
+      el('button', { type: 'button', class: 'link back', onclick: () => open(), text: '← Paper shop' }),
+      el('div', { class: 'sh-item sh-item-set' }, [
+        el('div', { class: 'sh-left' }, [pic]),
+        el('div', { class: 'sh-right' }, [
+          el('h1', { class: 'jr-title', text: it.name }),
+          el('p', { class: 'sh-meta', text: `${it.meta} · one print file, each piece on its own sheets` }),
+          saleNote,
+          fields.length ? el('section', { class: 'sh-fields' }, [el('h2', { class: 'jr-h3', text: 'Your details' }), ...inputs, el('p', { class: 'sh-cap', text: 'Your details go on the invitation. A line you leave empty is left off, so you can write it by hand.' })]) : null,
+          el('div', { class: 'field' }, [el('label', { text: 'Paper' }), el('div', { class: 'sh-paper' }, [sheetSeg])]),
+          el('div', { class: 'jr-actions' }, [printBtn]), status,
+          locked ? el('p', { class: 'sh-cap', text: 'You pay on Stripe’s secure checkout and come straight back here to download.' + (sale.test ? ' (Test copy: nothing is charged.)' : '') }) : null,
+        ].filter(Boolean)),
+      ]));
+    draw(); window.scrollTo(0, 0);
+    track('shop_card_opened', { card: it.id, kind: 'set' });
+  }
+  async function printSet(it, btn, status) {
+    if (buy()?.needsBuying(it.id)) return;
+    if (typeof blockedInApp === 'function' && blockedInApp(() => null)) { status.textContent = `${LSInApp.app}’s browser can’t save files. Open Letterstage in ${LSInApp.browser} to print.`; return; }
+    const label = btn.textContent; btn.textContent = 'Preparing…'; btn.disabled = true; btn.classList.add('busy');
+    status.textContent = 'Making your set. This takes a few seconds…';
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
+    let msg;
+    try {
+      await window.PDF_READY;
+      if (!window.jspdf) throw new Error('The PDF maker did not load. Check your connection and try again.');
+      let doc = null;
+      for (const p of it.set) {
+        const f = fmtOf(p), d = designFor(p, state.vals, false);
+        await ensureDesign(d); for (const k of designArt(d)) artNow(k);
+        doc = piecePages(doc, f, d, App.sheet, f.paper.rec, `${it.name}: ${p.name}`, true);
+      }
+      const f0 = fmtOf(it.set[0]); makingPage(doc, f0, f0.paper.rec, sheetLayout(f0, App.sheet, true).sheet, false);
+      const r = await saveFile(`letterstage-${it.id}-${App.sheet}.pdf`, doc.output('blob'));
+      if (r === 'saved' || r === 'shared') track('shop_card_printed', { card: it.id, sheet: App.sheet, kind: 'set' });
+      msg = { saved: inClaude() ? 'Done. Claude may ask you to confirm the download: look for the prompt at the top of the window.' : 'Saved to your downloads.', shared: 'Done.', declined: 'Download cancelled.',
+        unavailable: 'This view can’t save files. Open Letterstage in its own browser tab (or from letterstage.com) to download.' }[r] || 'The download did not go through. Try again.';
+    } catch (e) { console.error(e); msg = 'Something went wrong making the file: ' + (e.message || e); }
+    status.textContent = msg; toast(msg);
+    btn.classList.remove('busy'); btn.disabled = false; btn.textContent = label;
   }
 
   // one card, its sheet (or sheets) and a page of making notes; no 3D picture, so a phone keeps its memory for the print

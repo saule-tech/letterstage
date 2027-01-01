@@ -16,6 +16,7 @@ const ShopBuy = (() => {
     'first-edition-thinking-of-you': { price: 'C$4' },
     'new-years-eve-at-home': { price: 'C$4' },
     'painted-thank-you': { price: 'C$4' },
+    'garden-supper-set': { price: 'C$9' }, // Jan 1: Jana tests a finished set at about C$9 beside single cards at C$4
   };
   const KEY_BOUGHT = 'letterstage.bought', KEY_PENDING = 'letterstage.shop.pending';
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -37,7 +38,7 @@ const ShopBuy = (() => {
   function start(it, vals, sheet) {
     const sale = saleOf(it.id); if (!sale) return;
     write(KEY_PENDING, { id: it.id, vals, sheet, at: Date.now() });
-    track('shop_buy_started', { card: it.id, test: !!sale.test });
+    track('shop_buy_started', { card: it.id, kind: it.set ? 'set' : 'card', price: sale.price, test: !!sale.test });
     if (sale.test) return testCheckout(it, sale);
     const u = new URL(sale.link); u.searchParams.set('client_reference_id', it.id);
     location.href = u.toString();
@@ -77,7 +78,7 @@ const ShopBuy = (() => {
     if (pending?.sheet) App.sheet = pending.sheet;
     Shop.openItem(id, vals, { checking: true });
     checkPaid(session, id).then(ok => {
-      if (ok) { const b = bought(); b[id] = { s: session, at: Date.now() }; write(KEY_BOUGHT, b); write(KEY_PENDING, null); track('shop_bought', { card: id }); }
+      if (ok) { const b = bought(); b[id] = { s: session, at: Date.now() }; write(KEY_BOUGHT, b); write(KEY_PENDING, null); track('shop_bought', { card: id, kind: id.endsWith('-set') ? 'set' : 'card' }); }
       Shop.openItem(id, vals, ok ? { thanks: true } : { failed: true });
     });
     return true;
