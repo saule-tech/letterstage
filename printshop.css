@@ -253,3 +253,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* no zoomed-up
   /* the last row clears the tab bar and the home indicator */
   body[data-view="home"] .shell .page, body[data-view="shop"] .shell .page { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* Coming up strip with no picture (the code-drawn ones are left out): words and buttons use the full width */
+#shell .life-strip.no-pic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 18px; }
+#shell .life-strip.no-pic .ls-acts { grid-column: 1; }
+#shell .life-strip.no-pic .btn { margin-left: 0; }

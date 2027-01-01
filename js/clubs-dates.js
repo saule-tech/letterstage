@@ -631,7 +631,8 @@ const Life = (() => {
     refreshBadges();
     const box = $('#life-strip'); if (!box) return;
     box.innerHTML = ''; delete box.dataset.holiday; const due = dueNow(); box.hidden = !!App.filter; if (App.filter) return;
-    const say = (pic, title, rest, btn, fn, link, fn2) => box.append(Season.art(pic, 'ls-pic'), el('p', {}, [el('b', { text: title }), ' ' + rest]), el('div', { class: 'ls-acts' }, [el('button', { type: 'button', class: 'btn', onclick: fn, text: btn }), el('button', { type: 'button', class: 'link', onclick: fn2, text: link })]));
+    // Season.art gives nothing while the code-drawn pictures are left out (js/no-code-art.js): show only the words then
+    const say = (pic, title, rest, btn, fn, link, fn2) => { const art = Season.art(pic, 'ls-pic'); box.classList.toggle('no-pic', !art); box.append(...(art ? [art] : []), el('p', {}, [el('b', { text: title }), ' ' + rest]), el('div', { class: 'ls-acts' }, [el('button', { type: 'button', class: 'btn', onclick: fn, text: btn }), el('button', { type: 'button', class: 'link', onclick: fn2, text: link })])); };
     if (due.length) {
       const x = due[0], more = due.length > 1 ? ` ${due.length - 1} more coming up.` : '';
       if (x.type === 'club') say(Season.CPIC[x.c.kind] || 'q-hare', x.c.name, `${(KINDS[x.c.kind] || KINDS.other).when.toLowerCase()} is ${inWords(x.n)}.${more}`, 'Make pieces', () => makeForClub(x.c), 'See all dates', openDates);
