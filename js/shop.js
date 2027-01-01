@@ -11,7 +11,13 @@ const Shop = (() => {
     'jana-thank-you': { src: 'assets/shop/thank-you.webp', w: 1536, h: 1024, label: 'Thank you (Jana’s painting)' },
     'jana-new-years-eve': { src: 'assets/shop/new-years-eve.webp', w: 1536, h: 1024, label: 'New Year’s Eve at home (Jana’s painting)' },
     'jana-cocktail-hour': { src: 'assets/shop/cocktail-hour.webp', w: 1374, h: 1145, label: 'Cocktail hour (Jana’s painting)' },
+    // Jan 1: two more of her Dec 28 paintings, as art prints and postcards (1536 px across ≈ 250 dpi on a 7 × 5 in print)
+    'jana-scissors-and-paper': { src: 'assets/shop/scissors-and-paper.webp', w: 1536, h: 1024, label: 'Scissors and paper (Jana’s painting)' },
+    'jana-garden-supper': { src: 'assets/shop/garden-supper.webp', w: 1536, h: 1024, label: 'Garden supper (Jana’s painting)' },
   };
+  // a framed print that fits a 7 × 5 in frame and prints on A4 or US Letter at home; her painting sits on a white mat
+  if (!FORMAT.shopprint) FORMAT.shopprint = { id: 'shopprint', cat: 'artprints', kind: 'stack', name: 'Art print', size: 'Fits a 7 × 5 in frame · 178 × 127 mm', pose: 'lie', oneSided: true,
+    panels: FLAT(178, 127), hinges: [], roles: FR, paper: { min: 250, max: 350, rec: 300 }, copy: 'bigprint' };
   // Jana's First Edition cards (Dec 29), cut from her sheet. The first six are about 330 × 450 px: fine on screen, soft in
   // print until she sends larger files (a folded A6 card wants about 1100 × 1550 px for its front). Thinking of you is 756 × 1321.
   const FIRST = [['birthday', 'Birthday', 335, 452], ['thank-you', 'Thank you', 302, 456], ['just-because', 'Just because', 332, 460],
@@ -24,10 +30,16 @@ const Shop = (() => {
     ART[key] = { canvas: ph, aspect: p.w / p.h, label: p.label, group: 'Jana’s paintings', painted: true, kind: 'painting', src: p.src };
   }
 
-  const GROUPS = [['first-edition', 'First Edition'], ['invitations', 'Invitations'], ['thanks', 'Thank you'], ['tags', 'Gift tags']];
+  const GROUPS = [['first-edition', 'First Edition'], ['prints', 'Art prints'], ['invitations', 'Invitations'], ['thanks', 'Thank you'], ['postcards', 'Postcards'], ['table', 'For the table'], ['tags', 'Gift tags']];
+  // what a First Edition card can be made into: the same painting on a folded card or a gift tag
+  const MAKES = { bifold: 'Folded card', tag: 'Gift tag' };
   // fmt: the format; look: a ready look (every picture hand-painted); paint: one of Jana's paintings
   const ITEMS = [
-    ...FIRST.map(([k, label]) => ({ id: 'first-edition-' + k, group: 'first-edition', name: label, fmt: 'bifold', paint: 'jana-fe-' + k, folded: true })),
+    ...FIRST.map(([k, label]) => ({ id: 'first-edition-' + k, group: 'first-edition', name: label, fmt: 'bifold', paint: 'jana-fe-' + k, folded: true, makes: ['bifold', 'tag'] })),
+    { id: 'print-scissors-and-paper', group: 'prints', name: 'Scissors and paper', fmt: 'shopprint', paint: 'jana-scissors-and-paper' },
+    { id: 'print-garden-supper', group: 'prints', name: 'Garden supper', fmt: 'shopprint', paint: 'jana-garden-supper' },
+    { id: 'print-thank-you', group: 'prints', name: 'Thank you bouquet', fmt: 'shopprint', paint: 'jana-thank-you' },
+    { id: 'print-new-years-eve', group: 'prints', name: 'New Year’s Eve', fmt: 'shopprint', paint: 'jana-new-years-eve' },
     { id: 'new-years-eve-at-home', group: 'invitations', name: 'New Year’s Eve at home', fmt: 'invite', paint: 'jana-new-years-eve',
       example: { date: 'Thursday 31 December', time: '8 PM', venue: '4 Orchard Lane', rsvp: '30 December' } },
     { id: 'cocktail-hour', group: 'invitations', name: 'Cocktail hour', fmt: 'invite', paint: 'jana-cocktail-hour',
@@ -42,11 +54,16 @@ const Shop = (() => {
     { id: 'tomato-thank-you', group: 'thanks', name: 'Tomato supper thank-you note', fmt: 'thanksnote', look: 'tomato' },
     { id: 'atelier-thank-you', group: 'thanks', name: 'Atelier green thank-you note', fmt: 'thanksnote', look: 'atelier' },
     { id: 'folk-market-thank-you', group: 'thanks', name: 'Folk market thank-you note', fmt: 'thanksnote', look: 'folkmarket' },
+    { id: 'postcard-scissors-and-paper', group: 'postcards', name: 'Scissors and paper', fmt: 'postcard', paint: 'jana-scissors-and-paper' },
+    { id: 'postcard-garden-supper', group: 'postcards', name: 'Garden supper', fmt: 'postcard', paint: 'jana-garden-supper' },
+    // the two class makers, where you type your dishes and print (her paintings: the summer atlas sign and the Garden supper menu)
+    { id: 'buffet-signs', group: 'table', name: 'Buffet signs', href: 'classes/help-yourself-table/#make', pic: 'assets/shop/table/buffet-sign.webp', meta: 'Type your dishes, print six signs' },
+    { id: 'garden-supper-menu', group: 'table', name: 'Garden supper menu', href: 'classes/european-menu/#make', pic: 'assets/shop/table/menu.webp', meta: 'Type your courses, print the menu' },
     { id: 'poppy-gift-tag', group: 'tags', name: 'Icelandic poppy gift tag', fmt: 'tag', look: 'poppy' },
     { id: 'tomato-gift-tag', group: 'tags', name: 'Tomato supper gift tag', fmt: 'tag', look: 'tomato' },
     { id: 'atelier-gift-tag', group: 'tags', name: 'Atelier green gift tag', fmt: 'tag', look: 'atelier' },
     { id: 'folk-market-gift-tag', group: 'tags', name: 'Folk market gift tag', fmt: 'tag', look: 'folkmarket' },
-  ].filter(it => FORMAT[it.fmt] && (it.paint || STYLES[it.look]));
+  ].filter(it => it.href || (FORMAT[it.fmt] && (it.paint || STYLES[it.look])));
   const byId = id => ITEMS.find(it => it.id === id);
 
   /* ---------- the essentials a card shows (the same detail fields as a suite) ---------- */
@@ -78,6 +95,11 @@ const Shop = (() => {
       d.outside.items.push(img(it.paint, r.x + r.w / 2, r.y + r.h / 2, w)); return d;
     }
     if (it.fmt === 'postcard') { d.outside.items.push(img(it.paint, g.W / 2, g.H / 2, Math.max(g.W, g.H * a) + 2 * BLEED)); return d; }
+    if (it.fmt === 'shopprint') { const m = 12; d.outside.items.push(img(it.paint, g.W / 2, g.H / 2, Math.min(g.W - 2 * m, (g.H - 2 * m) * a))); return d; }
+    if (it.fmt === 'tag') { // under the ribbon hole, with room for "to" and "from" on the back
+      const top = 21, bot = g.H - SAFE - 2, w = Math.min(g.W - 2 * (SAFE + 1), (bot - top) * a);
+      d.outside.items.push(img(it.paint, g.W / 2, (top + bot) / 2, w)); return d;
+    }
     const w = g.W + 2 * BLEED, h = w / a, top = h - BLEED, room = g.H - top;
     d.outside.items.push(img(it.paint, g.W / 2, h / 2 - BLEED, w));
     const lines = [
@@ -107,7 +129,7 @@ const Shop = (() => {
     return d;
   }
   function fieldsOf(it) {
-    if (it.paint) return it.fmt === 'postcard' || it.folded ? [] : PAINT_FIELDS;
+    if (it.paint) return it.fmt === 'invite' ? PAINT_FIELDS : [];
     const d = buildDesign(FORMAT[it.fmt], it.look), p = { details: { event: {} }, pieces: [{ formatId: it.fmt, design: d }] };
     Suite.link(p);
     const used = new Set();
@@ -124,7 +146,9 @@ const Shop = (() => {
   const state = { filter: 'all', vals: {}, side: 'outside' };
   const setHash = h => history.replaceState(history.state, '', location.pathname + location.search + h);
   const sizeOf = f => ((f.size || '').match(/[\d.]+ × [\d.]+ mm|[\d.]+ mm/) || [f.size || ''])[0];
-  const metaOf = it => { const f = FORMAT[it.fmt]; return `${f.name} · ${sizeOf(f)}`; };
+  const metaOf = it => { if (it.href) return it.meta; const f = FORMAT[it.fmt]; return it.makes ? it.makes.map(k => MAKES[k]).join(' or ') : it.fmt === 'shopprint' ? 'Art print · fits a 7 × 5 in frame' : `${f.name} · ${sizeOf(f)}`; };
+  // one card made as another of its formats (a First Edition card as a gift tag)
+  const asMake = (it, k) => (!it.makes || !k || k === it.fmt) ? it : { ...it, fmt: k, folded: k === 'bifold' };
   const picture = (it, side = 'outside', px = 360, vals = null) => {
     const f = fmtOf(it), example = !vals || !typed(vals), d = designFor(it, vals || {}, example);
     return lazyImg({ alt: '' }, () => {
@@ -147,18 +171,15 @@ const Shop = (() => {
     const v = $('#view-shop'); v.innerHTML = '';
     const results = el('div', { class: 'sh-results' });
     let tint = 0;
-<<<<<<< HEAD
     const card = it => {
-      const sale = buy()?.saleOf(it.id), go = !sale ? 'Print →' : buy().owns(it.id) ? 'Yours to print →' : `${sale.price} →`;
-      return el('button', { type: 'button', class: 'sh-card' + (sale ? ' sale' : ''), 'aria-label': `${it.name}. ${metaOf(it)}. ${sale && !buy().owns(it.id) ? sale.price : 'Print'}`, onclick: () => openItem(it) }, [
-        el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [picture(it)]),
+      const sale = it.href ? null : buy()?.saleOf(it.id), owned = sale && buy().owns(it.id);
+      const go = it.href ? 'Make →' : !sale ? 'Print →' : owned ? 'Yours to print →' : `${sale.price} →`;
+      return el('button', { type: 'button', class: 'sh-card' + (it.href ? ' sh-link' : ''), 'aria-label': `${it.name}. ${metaOf(it)}. ${it.href ? 'Make' : sale && !owned ? sale.price : 'Print'}`,
+        onclick: () => { if (it.href) { track('shop_maker_opened', { card: it.id }); location.href = it.href; } else openItem(it); } }, [
+        el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [it.pic ? el('img', { src: it.pic, alt: '', loading: 'lazy', decoding: 'async' })
+          : PAINTINGS[it.paint]?.cut ? el('img', { src: shown(it.paint), alt: '', loading: 'lazy', decoding: 'async' }) : picture(it)]),
         el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: go })])]);
     };
-=======
-    const card = it => el('button', { type: 'button', class: 'sh-card', 'aria-label': `${it.name}. ${metaOf(it)}. Print`, onclick: () => openItem(it) }, [
-      el('span', { class: 'sh-pic', style: `--tint:${TINTS[tint++ % TINTS.length]}` }, [PAINTINGS[it.paint]?.cut ? el('img', { src: shown(it.paint), alt: '', loading: 'lazy', decoding: 'async' }) : picture(it)]),
-      el('span', { class: 'jr-card-txt' }, [el('b', { text: it.name }), el('small', { text: metaOf(it) }), el('span', { class: 'sh-go', 'aria-hidden': 'true', text: 'Print →' })])]);
->>>>>>> origin/main
     const paint = () => {
       results.innerHTML = ''; tint = 0;
       for (const [g, name] of GROUPS) {
@@ -189,12 +210,15 @@ const Shop = (() => {
     track('shop_opened', {});
   }
 
-  // flags (back from the checkout): checking, thanks or failed. vals: the details typed before paying.
-  function openItem(it, vals = {}, flags = {}) {
-    show('shop'); Journey.navOn('explore'); setHash('#shop/' + it.id);
-    state.vals = { ...vals }; state.side = 'outside';
-    const sale = buy()?.saleOf(it.id), locked = !!sale && !buy().owns(it.id);
+  // make: Folded card or Gift tag. vals: the details typed before paying; flags (back from the checkout): checking, thanks or failed.
+  function openItem(base, make, vals, flags = {}) {
+    show('shop'); Journey.navOn('explore'); setHash('#shop/' + base.id);
+    if (vals) { state.vals = { ...vals }; state.side = 'outside'; } else if (!make) { state.vals = {}; state.side = 'outside'; }
+    const it = asMake(base, make || base.fmt);
+    const sale = buy()?.saleOf(base.id), locked = !!sale && !buy().owns(base.id);
     const f = fmtOf(it), fields = fieldsOf(it), v = $('#view-shop'); v.innerHTML = '';
+    const makeSeg = base.makes ? el('div', { class: 'seg', role: 'group', 'aria-label': 'Make it a' }, base.makes.map(k =>
+      el('button', { type: 'button', class: k === it.fmt ? 'on' : '', 'aria-pressed': String(k === it.fmt), text: MAKES[k], onclick: () => { if (k !== it.fmt) { track('shop_make_changed', { card: base.id, make: k }); openItem(base, k); } } }))) : null;
     const pic = el('div', { class: 'sh-big' });
     const sideSeg = f.oneSided ? null : el('div', { class: 'seg', role: 'group', 'aria-label': 'Side' }, [['outside', 'Front'], ['inside', 'Back']].map(([k, l]) =>
       el('button', { type: 'button', class: k === state.side ? 'on' : '', text: l, onclick: e => { state.side = k; sideSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); draw(); } })));
@@ -228,7 +252,8 @@ const Shop = (() => {
         el('div', { class: 'sh-left' }, [pic, sideSeg].filter(Boolean)),
         el('div', { class: 'sh-right' }, [
           el('h1', { class: 'jr-title', text: it.name }),
-          el('p', { class: 'sh-meta', text: `${FORMAT[it.fmt].name} · ${FORMAT[it.fmt].size}${it.folded ? ' · prints on one side, then folds in half' : f.oneSided ? ' · prints on one side' : ' · front and back'}` }),
+          makeSeg ? el('div', { class: 'field' }, [el('label', { text: 'Make it a' }), makeSeg]) : null,
+          el('p', { class: 'sh-meta', text: `${FORMAT[it.fmt].name} · ${FORMAT[it.fmt].size}${it.folded ? ' · prints on one side, then folds in half' : it.fmt === 'tag' ? ' · back left blank for to and from' : f.oneSided ? ' · prints on one side' : ' · front and back'}` }),
           saleNote,
           fields.length ? el('section', { class: 'sh-fields' }, [el('h2', { class: 'jr-h3', text: 'Your details' }), ...inputs, el('p', { class: 'sh-cap', text: 'A line you leave empty is left off, so you can write it by hand.' })]) : null,
           el('div', { class: 'field' }, [el('label', { text: 'Paper' }), el('div', { class: 'sh-paper' }, [sheetSeg, perSheet])]),
@@ -236,7 +261,7 @@ const Shop = (() => {
           locked ? el('p', { class: 'sh-cap', text: 'You pay on Stripe’s secure checkout and come straight back here to download.' + (sale.test ? ' (Test copy: nothing is charged.)' : '') }) : null,
         ].filter(Boolean)),
       ]));
-    sheetNote(); draw(); window.scrollTo(0, 0);
+    sheetNote(); draw(); if (!make) window.scrollTo(0, 0);
     track('shop_card_opened', { card: it.id });
   }
 
@@ -244,15 +269,12 @@ const Shop = (() => {
   async function shopPDF(it, f, design, sheetKey) {
     const gsm = f.paper.rec, doc = piecePages(null, f, design, sheetKey, gsm, it.name, true);
     makingPage(doc, f, gsm, sheetLayout(f, sheetKey, true).sheet, false);
-    return saveFile(`letterstage-${it.id}-${sheetKey}.pdf`, doc.output('blob'));
+    return saveFile(`letterstage-${it.id}${it.fmt === 'tag' && it.makes ? '-tag' : ''}-${sheetKey}.pdf`, doc.output('blob'));
   }
   const buy = () => typeof ShopBuy !== 'undefined' ? ShopBuy : null;
   async function printIt(it, btn, status) {
-<<<<<<< HEAD
     if (buy()?.needsBuying(it.id)) return; // a paid card prints once bought
-=======
     if (typeof blockedInApp === 'function' && blockedInApp(() => null)) { status.textContent = `${LSInApp.app}’s browser can’t save files. Open Letterstage in ${LSInApp.browser} to print.`; return; }
->>>>>>> origin/main
     const label = btn.textContent; btn.textContent = 'Preparing…'; btn.disabled = true; btn.classList.add('busy');
     status.textContent = 'Making your file. This takes a few seconds…';
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 40)));
@@ -283,9 +305,5 @@ const Shop = (() => {
     App.projects.push(p); Store.save(p); setHash(''); openProject(p);
   }
 
-<<<<<<< HEAD
-  return { open, openGroup, openItem: (id, vals, flags) => byId(id) && openItem(byId(id), vals, flags), picture, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
-=======
-  return { open, openGroup, openItem: id => byId(id) && openItem(byId(id)), picture, shown, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
->>>>>>> origin/main
+  return { open, openGroup, openItem: (id, vals, flags) => byId(id) && openItem(byId(id), null, vals, flags), picture, shown, ITEMS, PAINTINGS, GROUPS, designFor, fieldsOf };
 })();
