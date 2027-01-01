@@ -9,7 +9,7 @@
   const track = (n, d) => { try { window.umami && window.umami.track(n, d); } catch (e) { } };
   const KEY = 'ls-class-eumenu';
   const ART_SCREEN = 'art/lemon.webp', ART_PRINT = 'art/lemon.png';
-  let C;
+  let C, MEDIA = {};
 
   /* ---------- saved state ---------- */
   let st;
@@ -130,11 +130,53 @@
 
   /* ---------- 2 learn ---------- */
   const CAPTION = { course: 'Picked out: the course names.', order: 'The courses, numbered in serving order.', dish: 'Picked out: each dish, and its smaller second line.', levels: 'Blue: course names. Yellow: dishes. Pink: details.', space: 'Blue: the side margins. Green: the space between courses.', foot: 'Picked out: the date at the bottom.' };
+  // Step video and voice-over (data/media.json). A step without files shows its menu card and no Listen button.
+  let playing = null;
+  const stopNarration = () => { if (playing) { playing.pause(); playing.currentTime = 0; playing = null; } };
+  addEventListener('hashchange', stopNarration);
+  function stepMedia(n) { const m = MEDIA.steps && MEDIA.steps[n]; return m || {}; }
+  function clipFrame(n, card, label) {
+    const clip = stepMedia(n).clip;
+    if (!clip || !clip.src) return { frame: el('div', { class: 'board' }, [card]), vid: null, toggle: null };
+    const frame = el('div', { class: 'board has-clip' });
+    const vid = el('video', { src: clip.src, poster: clip.poster || null, muted: true, loop: true, playsinline: true, autoplay: true, preload: 'metadata', 'aria-label': clip.alt || label });
+    vid.muted = true;
+    const showCard = () => { vid.pause(); frame.classList.remove('has-clip'); frame.replaceChildren(card); };
+    vid.addEventListener('error', () => { showCard(); toggle.remove(); });
+    frame.append(vid);
+    const bClip = el('button', { type: 'button', 'aria-pressed': 'true', text: 'Video' }), bCard = el('button', { type: 'button', 'aria-pressed': 'false', text: 'Menu card' });
+    bClip.onclick = () => { if (frame.firstChild !== vid) { frame.classList.add('has-clip'); frame.replaceChildren(vid); vid.play().catch(() => { }); } bClip.setAttribute('aria-pressed', 'true'); bCard.setAttribute('aria-pressed', 'false'); };
+    bCard.onclick = () => { showCard(); bCard.setAttribute('aria-pressed', 'true'); bClip.setAttribute('aria-pressed', 'false'); };
+    const toggle = el('div', { class: 'seg mini', role: 'group', 'aria-label': 'Show' }, [bClip, bCard]);
+    return { frame, vid, toggle };
+  }
+  function listenBtn(n, vid) {
+    const nar = stepMedia(n).narration;
+    if (!nar || !nar.src) return null;
+    const who = MEDIA.voice || 'the narrator', secs = Math.max(1, Math.round(nar.seconds || 0));
+    const audio = el('audio', { src: nar.src, preload: 'none' });
+    const label = el('span', { text: 'Listen' });
+    const btn = el('button', { type: 'button', class: 'listen', 'aria-pressed': 'false', 'aria-label': `Listen to this lesson, read by ${who}${nar.seconds ? `, ${secs} seconds` : ''}` }, [el('i', { class: 'ico' }), label, nar.seconds ? el('small', { text: `${secs} s` }) : null]);
+    const set = on => { btn.setAttribute('aria-pressed', String(on)); btn.classList.toggle('on', on); label.textContent = on ? 'Stop' : 'Listen'; };
+    btn.onclick = () => {
+      if (!audio.paused) { audio.pause(); audio.currentTime = 0; set(false); playing = null; return; }
+      stopNarration();
+      if (vid && vid.isConnected) { vid.currentTime = 0; vid.play().catch(() => { }); }
+      audio.currentTime = 0; playing = audio; set(true);
+      audio.play().catch(() => set(false));
+      track('class_listen', { cls: C.id, step: n });
+    };
+    audio.addEventListener('ended', () => { set(false); playing = null; });
+    const wrap = el('div', { class: 'narr' }, [btn, audio, el('details', {}, [el('summary', { text: `What ${who} says` }), el('p', { text: nar.script })])]);
+    audio.addEventListener('error', () => wrap.remove());
+    return wrap;
+  }
   async function renderStep(n) {
     await fontsReady();
     const s = C.steps[n - 1], v = $('v-step'); v.innerHTML = '';
     const sample = M.fixMenu(Object.assign({}, M.SAMPLES.fr, { art: 'lemon' }));
     const { svg } = cardSVG(sample, s.focus, `A French menu card, ${CAPTION[s.focus]}`);
+    const media = clipFrame(n, svg, `Hands showing: ${s.title}`);
     const chk = el('input', { type: 'checkbox', checked: !!st.checks[n] });
     chk.onchange = () => { st.checks[n] = chk.checked; save(); track('class_check', { cls: C.id, step: n, on: chk.checked }); };
     const last = n === C.steps.length;
@@ -145,9 +187,10 @@
       el('div', { class: 'wrap' }, [
         el('div', { class: 'crumb' }, [el('a', { href: '#class', text: '‹ ' + C.title }), el('span', { text: `Lesson ${n} of ${C.steps.length}` })]),
         el('div', { class: 'lesson' }, [
-          el('figure', { style: 'margin:0' }, [el('div', { class: 'board' }, [svg]), el('figcaption', { class: 'cap', text: CAPTION[s.focus] })]),
+          el('figure', { style: 'margin:0' }, [media.frame, media.toggle, el('figcaption', { class: 'cap', text: media.vid ? `Video: ${s.title.toLowerCase()}. ${CAPTION[s.focus]}` : CAPTION[s.focus] })]),
           el('div', {}, [
             el('h2', { text: s.title }),
+            listenBtn(n, media.vid),
             el('div', { class: 'do' }, s.do.map(p => el('p', { text: p }))),
             el('div', { class: 'tip' }, [el('b', { text: 'A tip' }), s.tip]),
             el('label', { class: 'check' }, [chk, el('span', { text: s.check })]),
@@ -309,6 +352,7 @@
       const r = await fetch('data/class.json', { cache: 'no-cache' });
       if (!r.ok) throw new Error('class');
       C = await r.json();
+      try { const m = await fetch('data/media.json', { cache: 'no-cache' }); MEDIA = m.ok ? await m.json() : {}; } catch (e) { MEDIA = {}; }
       st = load();
       window.addEventListener('hashchange', route);
       route();

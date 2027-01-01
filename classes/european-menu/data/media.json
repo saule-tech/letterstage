@@ -1,0 +1,36 @@
+{
+  "note": "Step videos and spoken voice-overs for the six lessons, made by Jana (AI video and Brielle's voice, as for the Help-Yourself Table). A step whose clip or narration src is null shows its menu card and no Listen button. Clips: 720 x 1280 H.264, sound removed, with a poster frame, in clips/. Narration: mp3 in narration/. The script is the exact words spoken.",
+  "voice": "Brielle",
+  "steps": {
+    "1": {
+      "clip": null,
+      "shot": "Hands set two tall cream menu cards side by side on white linen in soft daylight, one lettered in cobalt, one in coral. A hand slides one card forward and taps it.",
+      "narration": { "src": null, "seconds": 0, "script": "Choose French or Italian course names, and keep that one language all the way down the card." }
+    },
+    "2": {
+      "clip": null,
+      "shot": "From above, hands lay four small cream cards in a column down the linen, one under the other, then nudge the third card up so it sits before the last.",
+      "narration": { "src": null, "seconds": 0, "script": "List the courses in the order they come to the table. In France, cheese comes before dessert." }
+    },
+    "3": {
+      "clip": null,
+      "shot": "Close up, a fountain pen in cobalt ink writes a short line across a cream card, then a smaller line just beneath it.",
+      "narration": { "src": null, "seconds": 0, "script": "Name the main ingredient first, then how it's cooked. What comes with it goes on a smaller line." }
+    },
+    "4": {
+      "clip": null,
+      "shot": "The camera glides slowly down a finished tall menu card lying on linen, from the painted lemon at the top to the date at the bottom.",
+      "narration": { "src": null, "seconds": 0, "script": "Keep three sizes: small course names, larger dish names, and small italic details underneath." }
+    },
+    "5": {
+      "clip": null,
+      "shot": "A hand lays a steel ruler along the side of the menu card, holds it at the margin, then lifts it away.",
+      "narration": { "src": null, "seconds": 0, "script": "Leave wide margins, and more space between courses than inside them. A small dot is enough." }
+    },
+    "6": {
+      "clip": null,
+      "shot": "Hands lay the finished menu on a white plate at a set table, beside a folded linen napkin and a lemon, then step back.",
+      "narration": { "src": null, "seconds": 0, "script": "Date it at the bottom, print one for each guest, and lay it on the plate." }
+    }
+  }
+}
