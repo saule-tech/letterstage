@@ -145,7 +145,7 @@ const Shop = (() => {
   const state = { filter: 'all', vals: {}, side: 'outside' };
   const setHash = h => history.replaceState(history.state, '', location.pathname + location.search + h);
   const sizeOf = f => ((f.size || '').match(/[\d.]+ × [\d.]+ mm|[\d.]+ mm/) || [f.size || ''])[0];
-  const metaOf = it => { if (it.href) return it.meta; const f = FORMAT[it.fmt]; return it.makes ? it.makes.map(k => MAKES[k]).join(' or ') : `${f.name} · ${sizeOf(f)}`; };
+  const metaOf = it => { if (it.href) return it.meta; const f = FORMAT[it.fmt]; return it.makes ? it.makes.map(k => MAKES[k]).join(' or ') : it.fmt === 'shopprint' ? 'Art print · fits a 7 × 5 in frame' : `${f.name} · ${sizeOf(f)}`; };
   // one card made as another of its formats (a First Edition card as a gift tag)
   const asMake = (it, k) => (!it.makes || !k || k === it.fmt) ? it : { ...it, fmt: k, folded: k === 'bifold' };
   const picture = (it, side = 'outside', px = 360, vals = null) => {
