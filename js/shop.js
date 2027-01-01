@@ -14,6 +14,8 @@ const Shop = (() => {
     // Jan 1: two more of her Dec 28 paintings, as art prints and postcards (1536 px across ≈ 250 dpi on a 7 × 5 in print)
     'jana-scissors-and-paper': { src: 'assets/shop/scissors-and-paper.webp', w: 1536, h: 1024, label: 'Scissors and paper (Jana’s painting)' },
     'jana-garden-supper': { src: 'assets/shop/garden-supper.webp', w: 1536, h: 1024, label: 'Garden supper (Jana’s painting)' },
+    // the lemon sprig from her Garden supper painting, as cut for the European Menu class (479 px: sharp on a 60 mm tag)
+    'jana-lemon-sprig': { src: 'classes/european-menu/art/lemon.png', w: 479, h: 296, label: 'Lemon sprig (from Jana’s Garden supper painting)' },
   };
   // a framed print that fits a 7 × 5 in frame and prints on A4 or US Letter at home; her painting sits on a white mat
   if (!FORMAT.shopprint) FORMAT.shopprint = { id: 'shopprint', cat: 'artprints', kind: 'stack', name: 'Art print', size: 'Fits a 7 × 5 in frame · 178 × 127 mm', pose: 'lie', oneSided: true,
@@ -65,10 +67,10 @@ const Shop = (() => {
     { id: 'folk-market-gift-tag', group: 'tags', name: 'Folk market gift tag', fmt: 'tag', look: 'folkmarket' },
     // Finished sets (Jan 1, test copy): a whole occasion in one print file, beside the single cards. Jana is testing a
     // set at about C$9 against single cards at C$4. Pieces are her paintings only, each sharp in print (1536 px across).
-    { id: 'garden-supper-set', group: 'sets', name: 'Garden supper set', meta: 'Invitation, gift tags and thank-you card', set: [
+    { id: 'garden-supper-set', group: 'sets', name: 'Garden supper set', meta: 'Invitation, lemon gift tags and thank-you card', set: [
       { id: 'garden-supper-set-invitation', name: 'Invitation', fmt: 'invite', paint: 'jana-garden-supper',
         example: { date: 'Saturday 6 June', time: '7 PM', venue: '4 Orchard Lane', rsvp: '30 May' } },
-      { id: 'garden-supper-set-tag', name: 'Gift tags', fmt: 'tag', paint: 'jana-garden-supper' },
+      { id: 'garden-supper-set-tag', name: 'Lemon gift tags', fmt: 'tag', paint: 'jana-lemon-sprig' },
       { id: 'garden-supper-set-thanks', name: 'Thank-you card', fmt: 'postcard', paint: 'jana-thank-you' }] },
   ].filter(it => it.href || (it.set && it.set.every(p => FORMAT[p.fmt])) || (FORMAT[it.fmt] && (it.paint || STYLES[it.look])));
   const byId = id => ITEMS.find(it => it.id === id);
